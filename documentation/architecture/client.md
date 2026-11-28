@@ -12,7 +12,7 @@ points to.
 | `index.js` | The entry point: loads entities the server preloaded into the page, sets up logging, renders `App`. |
 | `App.js` | Initialization (`GET /system/initialization`, then `GET /authentication`), and every route. |
 | `layouts/`, `pages/` | The layouts routes render inside, and one component per route or group of routes, by area. |
-| `components/` | Everything else that renders, by domain (`posts/`, `groups/`, ...), plus the `ui/` kit and `generic/` building blocks. Each component's CSS file sits beside it. |
+| `components/` | Everything else that renders, by domain (`posts/`, `groups/`, ...), plus the `ui/` kit. `generic/` is the previous kit: it's deprecated and being migrated into `ui/`, so use and add to `ui/`. Each component's CSS file sits beside it. |
 | `state/` | The Redux store: a slice and thunks per entity (`state/Post/`), system slices, and `state/lib/` (`makeRequest`, relations, reset). |
 | `lib/hooks/` | A folder of hooks per entity (`lib/hooks/Post/`), and general hooks (`useRequest`, `useFeature`, `useSocket`, ...). |
 | `lib/permission/` | `can()`, using the rules in `packages/shared`. |

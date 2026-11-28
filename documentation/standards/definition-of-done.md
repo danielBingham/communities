@@ -20,8 +20,11 @@ don't.
 - [ ] Every new route has a rate limit in `router.js`.
 - [ ] Every input is cleaned and validated, route parameters included,
       with the entity's Schema where it has one.
-- [ ] Every read and write is checked with `PermissionService.can()`, for
-      every entity the request touches. What the user can't see answers 404.
+- [ ] `PermissionService.can()` confirms the user may perform every action
+      the request performs, and may read every entity it returns, in
+      `entity` or `dictionary` and in `relations`. A request can read
+      entities the user can't, to perform an action they can, as long as
+      it doesn't return them. What the user can't see answers 404.
 - [ ] SQL takes values only as parameters, never in the string.
 - [ ] No secrets in code, logs or responses.
 - [ ] User-supplied URLs are only fetched through
