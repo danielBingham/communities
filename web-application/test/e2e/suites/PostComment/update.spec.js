@@ -46,8 +46,8 @@ const { makeFriends, clearRelationship } = require('../../../lib/relationships')
 const { startBrowser, stopBrowser, openAs, cleanUp } = require('../../lib/browser')
 const { checkSuite } = require('../../lib/suites')
 const { openPage, followHeaderLink, logOut, logIn, getNotifications, waitForNotification } = require('../../lib/app')
-const posts = require('../../lib/posts')
-const comments = require('../../lib/comments')
+const postLib = require('../../lib/posts')
+const commentLib = require('../../lib/comments')
 
 describe('Update PostComment', function() {
 
@@ -76,7 +76,7 @@ describe('Update PostComment', function() {
         await deleteAllPostsForUser(user1.session, user1.user.id)
         post = await createPost(user1.session, user1.user.id, {
             visibility: 'public',
-            content: posts.uniqueText('A post to comment on')
+            content: postLib.uniqueText('A post to comment on')
         })
     })
 
@@ -98,104 +98,135 @@ describe('Update PostComment', function() {
         if ( user3 ) await logout(user3.session)
     })
 
+    /**
+     * The path to User1's post.
+     *
+     * @returns {string}
+     */
     const permalink = () => `/${user1.fixture.username}/${post.id}`
 
-    // Open User1's post on its own page, where its comments show, and return
-    // it.
+    /**
+     * Open User1's post on its own page, where its comments show.
+     *
+     * @param {Page} page
+     *
+     * @returns {Promise<Locator>} The post, as the page shows it.
+     */
     const openPost = async function(page) {
         await openPage(page, permalink())
-        await posts.waitForPermalinkPage(page)
-        const view = posts.getPostById(page, post.id)
+        await postLib.waitForPermalinkPage(page)
+        const view = postLib.getPostById(page, post.id)
         assert.equal(await view.count(), 1, `Expected User1's post on its page.`)
         return view
     }
 
-    // A comment of User2's on the post, made through the API, to edit.
+    /**
+     * Make a comment of User2's on the post, through the API, to edit.
+     *
+     * @param {string} content What the comment says.
+     *
+     * @returns {Promise<PostComment>}
+     */
     const createCommentToEdit = async function(content) {
         return await addComment(user2.session, post.id, content)
     }
 
-    // Assert that `view`, User1's post, shows the comment with this id, saying
-    // `text`, and not in an edit.
+    /**
+     * Assert that `view` shows the comment with this id, saying `text`, and
+     * not in an edit.
+     *
+     * @param {Locator} view User1's post, from openPost().
+     * @param {string} id The comment's id.
+     * @param {string} text What the comment should say.
+     *
+     * @returns {Promise<void>}
+     */
     const assertComment = async function(view, id, text) {
-        const shown = comments.getCommentById(view, id)
+        const shown = commentLib.getCommentById(view, id)
         assert.equal(await shown.count(), 1, `Expected the comment on User1's post.`)
-        assert.equal(await comments.getCommentContent(shown).innerText(), text)
-        assert.equal(await comments.getEditForm(view).count(), 0, `Expected no edit open.`)
+        assert.equal(await commentLib.getCommentContent(shown).innerText(), text)
+        assert.equal(await commentLib.getEditForm(view).count(), 0, `Expected no edit open.`)
     }
 
-    // Assert that `view` shows the edit of a comment open, with `text` in it.
+    /**
+     * Assert that `view` shows the edit of a comment open, with `text` in it.
+     *
+     * @param {Locator} view User1's post, from openPost().
+     * @param {string} text What the edit should have in it.
+     *
+     * @returns {Promise<void>}
+     */
     const assertEditing = async function(view, text) {
-        await comments.waitForEditForm(view)
-        assert.equal(await comments.getCommentTextbox(comments.getEditForm(view)).inputValue(), text)
+        await commentLib.waitForEditForm(view)
+        assert.equal(await commentLib.getCommentTextbox(commentLib.getEditForm(view)).inputValue(), text)
     }
 
     it('As a user, I can edit my comments.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
-        const original = await createCommentToEdit(posts.uniqueText('Before the edit'))
-        const edited = posts.uniqueText('After the edit')
+        const original = await createCommentToEdit(postLib.uniqueText('Before the edit'))
+        const edited = postLib.uniqueText('After the edit')
         const { page } = await openAs('user2')
 
         const view = await openPost(page)
-        const comment = comments.getCommentById(view, original.id)
+        const comment = commentLib.getCommentById(view, original.id)
         await assertComment(view, original.id, original.content)
 
         // The edit starts with the comment's text.
-        await comments.editComment(view, comment)
-        const textbox = comments.getCommentTextbox(comments.getEditForm(view))
+        await commentLib.editComment(view, comment)
+        const textbox = commentLib.getCommentTextbox(commentLib.getEditForm(view))
         assert.equal(await textbox.inputValue(), original.content)
         await textbox.fill(edited)
-        await comments.saveCommentEdit(view, comment)
+        await commentLib.saveCommentEdit(view, comment)
 
         // The comment shows the edit, here and after a reload.
         await assertComment(view, original.id, edited)
         assert.equal(await view.getByText(original.content).count(), 0)
 
         await page.reload()
-        await posts.waitForPermalinkPage(page)
+        await postLib.waitForPermalinkPage(page)
         await assertComment(view, original.id, edited)
         assert.equal(await view.getByText(original.content).count(), 0)
     })
 
     it('As a user, I can cancel edits on my comments.', { tags: [ 'full-regression' ] }, async function() {
-        const original = await createCommentToEdit(posts.uniqueText('A comment to keep'))
-        const cancelled = posts.uniqueText('An edit to cancel')
+        const original = await createCommentToEdit(postLib.uniqueText('A comment to keep'))
+        const cancelled = postLib.uniqueText('An edit to cancel')
         const { page } = await openAs('user2')
 
         const view = await openPost(page)
-        const comment = comments.getCommentById(view, original.id)
-        await comments.editComment(view, comment)
-        await comments.getCommentTextbox(comments.getEditForm(view)).fill(cancelled)
-        await comments.discardCommentForm(comments.getEditForm(view))
+        const comment = commentLib.getCommentById(view, original.id)
+        await commentLib.editComment(view, comment)
+        await commentLib.getCommentTextbox(commentLib.getEditForm(view)).fill(cancelled)
+        await commentLib.discardCommentForm(commentLib.getEditForm(view))
 
         // The comment shows its original text, here and after a reload.
         await assertComment(view, original.id, original.content)
         assert.equal(await view.getByText(cancelled).count(), 0)
 
         await page.reload()
-        await posts.waitForPermalinkPage(page)
+        await postLib.waitForPermalinkPage(page)
         await assertComment(view, original.id, original.content)
     })
 
     it(`As a user, I'm asked before my edits to a comment are discarded.`, { tags: [ 'full-regression' ] }, async function() {
-        const original = await createCommentToEdit(posts.uniqueText('A comment to change'))
-        const changed = posts.uniqueText('A change to discard')
+        const original = await createCommentToEdit(postLib.uniqueText('A comment to change'))
+        const changed = postLib.uniqueText('A change to discard')
         const { page } = await openAs('user2')
-        const dialog = comments.getDiscardCommentDialog(page)
+        const dialog = commentLib.getDiscardCommentDialog(page)
 
         const view = await openPost(page)
-        const comment = comments.getCommentById(view, original.id)
-        const form = comments.getEditForm(view)
-        const textbox = comments.getCommentTextbox(form)
+        const comment = commentLib.getCommentById(view, original.id)
+        const form = commentLib.getEditForm(view)
+        const textbox = commentLib.getCommentTextbox(form)
 
         // Without a change, Cancel closes the edit without asking.
-        await comments.editComment(view, comment)
+        await commentLib.editComment(view, comment)
         await form.getByRole('button', { name: 'Cancel', exact: true }).click()
         await comment.waitFor()
         assert.equal(await dialog.count(), 0)
         await assertComment(view, original.id, original.content)
 
         // With one, it asks.
-        await comments.editComment(view, comment)
+        await commentLib.editComment(view, comment)
         await textbox.fill(changed)
         await form.getByRole('button', { name: 'Cancel', exact: true }).click()
         await dialog.waitFor()
@@ -207,21 +238,30 @@ describe('Update PostComment', function() {
         await assertEditing(view, changed)
 
         // Discard it: the comment is as it was.
-        await comments.discardCommentForm(form)
+        await commentLib.discardCommentForm(form)
         await assertComment(view, original.id, original.content)
         assert.equal(await view.getByText(changed).count(), 0)
     })
 
     it(`A user cannot edit another user's comment.`, { tags: [ 'full-regression' ] }, async function() {
-        const comment = await createCommentToEdit(posts.uniqueText(`A comment of User2's`))
+        const comment = await createCommentToEdit(postLib.uniqueText(`A comment of User2's`))
         const author = await openAs('user1')
         const commenter = await openAs('user2')
 
+        /**
+         * Open User1's post in `page`, open the menu of User2's comment, and
+         * get what's in it.
+         *
+         * @param {Page} page A window of the user whose menu to check.
+         *
+         * @returns {Promise<string[]>} The menu's items: 'Copy Link', 'edit',
+         * and so on.
+         */
         const getActions = async function(page) {
-            const shown = comments.getCommentById(await openPost(page), comment.id)
+            const shown = commentLib.getCommentById(await openPost(page), comment.id)
             assert.equal(await shown.count(), 1, `Expected User2's comment on User1's post.`)
-            await comments.openCommentMenu(shown)
-            return (await comments.getCommentMenuItems(shown).allInnerTexts()).map((item) => item.trim())
+            await commentLib.openCommentMenu(shown)
+            return (await commentLib.getCommentMenuItems(shown).allInnerTexts()).map((item) => item.trim())
         }
 
         // User1, whose post it's on, isn't offered "edit" on User2's comment.
@@ -236,9 +276,17 @@ describe('Update PostComment', function() {
 
     describe('Mentions', function() {
 
-        // The notification User3 gets when User2 mentions them in `content`.
+        /**
+         * Get the notification User3 gets when User2 mentions them in
+         * `content`, once the notification menu is open.
+         *
+         * @param {Page} page User3's window.
+         * @param {string} content The comment's content, as it was written.
+         *
+         * @returns {Locator}
+         */
         const getMention = function(page, content) {
-            return getNotifications(page, comments.mentionNotificationText({
+            return getNotifications(page, commentLib.mentionNotificationText({
                 commenter: user2.fixture.name,
                 comment: content,
                 postAuthor: user1.fixture.name,
@@ -250,7 +298,7 @@ describe('Update PostComment', function() {
             // The notification quotes the comment's first 20 characters,
             // which the short uniqueText() makes unique to it. The edit keeps
             // them, so a second notification would quote them too.
-            const intro = posts.uniqueText('Hi')
+            const intro = postLib.uniqueText('Hi')
             const original = await createCommentToEdit(`${intro} @${user3.fixture.username}, before the edit.`)
             const edited = `${intro} @${user3.fixture.username}, after the edit.`
             const mentioned = await openAs('user3')
@@ -263,15 +311,15 @@ describe('Update PostComment', function() {
 
             // User2 edits the comment, keeping the mention.
             const view = await openPost(commenter.page)
-            const comment = comments.getCommentById(view, original.id)
-            await comments.editComment(view, comment)
-            await comments.getCommentTextbox(comments.getEditForm(view)).fill(edited)
-            await comments.saveCommentEdit(view, comment)
+            const comment = commentLib.getCommentById(view, original.id)
+            await commentLib.editComment(view, comment)
+            await commentLib.getCommentTextbox(commentLib.getEditForm(view)).fill(edited)
+            await commentLib.saveCommentEdit(view, comment)
 
             // Then mentions User3 again in a new comment. Once User3 has
             // been notified of that, the worker has done whatever it was
             // going to do about the edit, which came first.
-            const later = await addComment(user2.session, post.id, `${posts.uniqueText('Hi')} @${user3.fixture.username}, again.`)
+            const later = await addComment(user2.session, post.id, `${postLib.uniqueText('Hi')} @${user3.fixture.username}, again.`)
             await waitForNotification(mentioned.page, getMention(mentioned.page, later.content))
 
             // User3 has still only been notified of the first mention once.
@@ -282,7 +330,7 @@ describe('Update PostComment', function() {
             tags: [ 'full-regression' ],
             todo: 'Editing a comment sends no notifications, so a mention added in an edit goes unannounced.'
         }, async function() {
-            const intro = posts.uniqueText('Hi')
+            const intro = postLib.uniqueText('Hi')
             const original = await createCommentToEdit(`${intro}, no mentions yet.`)
             const edited = `${intro}, now mentioning @${user3.fixture.username}.`
             const mentioned = await openAs('user3')
@@ -290,10 +338,10 @@ describe('Update PostComment', function() {
 
             // User2 adds a mention of User3 in an edit.
             const view = await openPost(commenter.page)
-            const comment = comments.getCommentById(view, original.id)
-            await comments.editComment(view, comment)
-            await comments.getCommentTextbox(comments.getEditForm(view)).fill(edited)
-            await comments.saveCommentEdit(view, comment)
+            const comment = commentLib.getCommentById(view, original.id)
+            await commentLib.editComment(view, comment)
+            await commentLib.getCommentTextbox(commentLib.getEditForm(view)).fill(edited)
+            await commentLib.saveCommentEdit(view, comment)
 
             // User3 is notified: of a mention in the comment. Found by what it
             // quotes, since the bug's fix may word it differently from a
@@ -307,20 +355,20 @@ describe('Update PostComment', function() {
     describe('Drafts', function() {
 
         it('As a user, my comment edit drafts are saved.', { tags: [ 'full-regression' ] }, async function() {
-            const original = await createCommentToEdit(posts.uniqueText('Saved before the draft'))
-            const draft = posts.uniqueText('An edit in progress')
+            const original = await createCommentToEdit(postLib.uniqueText('Saved before the draft'))
+            const draft = postLib.uniqueText('An edit in progress')
             const reader = await openAs('user1')
             const commenter = await openAs('user2')
             const page = commenter.page
 
             const view = await openPost(page)
-            const comment = comments.getCommentById(view, original.id)
-            await comments.editComment(view, comment)
-            await comments.getCommentTextbox(comments.getEditForm(view)).fill(draft)
+            const comment = commentLib.getCommentById(view, original.id)
+            await commentLib.editComment(view, comment)
+            await commentLib.getCommentTextbox(commentLib.getEditForm(view)).fill(draft)
 
             // Reload: the edit is still open, with the draft in it.
             await page.reload()
-            await posts.waitForPermalinkPage(page)
+            await postLib.waitForPermalinkPage(page)
             await assertEditing(view, draft)
             assert.equal(await comment.count(), 0, `Expected the edit in the comment's place.`)
 
@@ -329,7 +377,7 @@ describe('Update PostComment', function() {
             await page.waitForURL('/friends')
             await page.goBack()
             await page.waitForURL((url) => url.pathname === permalink())
-            await posts.waitForPermalinkPage(page)
+            await postLib.waitForPermalinkPage(page)
             await assertEditing(view, draft)
 
             // User1 sees the comment as it's saved, without the draft.
@@ -338,25 +386,25 @@ describe('Update PostComment', function() {
             assert.equal(await theirView.getByText(draft).count(), 0)
 
             // User2 saves it: the comment shows the edit, for both.
-            await comments.saveCommentEdit(view, comment)
+            await commentLib.saveCommentEdit(view, comment)
             await assertComment(view, original.id, draft)
 
             await reader.page.reload()
-            await posts.waitForPermalinkPage(reader.page)
+            await postLib.waitForPermalinkPage(reader.page)
             await assertComment(theirView, original.id, draft)
             assert.equal(await theirView.getByText(original.content).count(), 0)
         })
 
         it('As a user, my comment edit drafts are deleted when I log out.', { tags: [ 'full-regression' ] }, async function() {
-            const original = await createCommentToEdit(posts.uniqueText('Saved before the lost draft'))
-            const draft = posts.uniqueText('An edit to lose')
+            const original = await createCommentToEdit(postLib.uniqueText('Saved before the lost draft'))
+            const draft = postLib.uniqueText('An edit to lose')
             // Its own session, since logging out ends it.
             const { page, fixture } = await openAs('user2', { fresh: true })
 
             const view = await openPost(page)
-            const comment = comments.getCommentById(view, original.id)
-            await comments.editComment(view, comment)
-            await comments.getCommentTextbox(comments.getEditForm(view)).fill(draft)
+            const comment = commentLib.getCommentById(view, original.id)
+            await commentLib.editComment(view, comment)
+            await commentLib.getCommentTextbox(commentLib.getEditForm(view)).fill(draft)
 
             await logOut(page)
             await logIn(page, fixture)
@@ -367,32 +415,32 @@ describe('Update PostComment', function() {
             await assertComment(view, original.id, original.content)
             assert.equal(await view.getByText(draft).count(), 0)
 
-            await comments.editComment(view, comment)
+            await commentLib.editComment(view, comment)
             await assertEditing(view, original.content)
         })
 
         it('As a user, I can cancel a comment edit and the draft is deleted.', { tags: [ 'full-regression' ] }, async function() {
-            const original = await createCommentToEdit(posts.uniqueText('Saved before the cancelled draft'))
-            const draft = posts.uniqueText('An edit to cancel')
+            const original = await createCommentToEdit(postLib.uniqueText('Saved before the cancelled draft'))
+            const draft = postLib.uniqueText('An edit to cancel')
             const { page } = await openAs('user2')
 
             const view = await openPost(page)
-            const comment = comments.getCommentById(view, original.id)
-            await comments.editComment(view, comment)
-            await comments.getCommentTextbox(comments.getEditForm(view)).fill(draft)
+            const comment = commentLib.getCommentById(view, original.id)
+            await commentLib.editComment(view, comment)
+            await commentLib.getCommentTextbox(commentLib.getEditForm(view)).fill(draft)
 
             // Reload: the draft is still there.
             await page.reload()
-            await posts.waitForPermalinkPage(page)
+            await postLib.waitForPermalinkPage(page)
             await assertEditing(view, draft)
 
             // Cancel it: the comment is as it was, and stays that way after a
             // reload, with no edit open.
-            await comments.discardCommentForm(comments.getEditForm(view))
+            await commentLib.discardCommentForm(commentLib.getEditForm(view))
             await assertComment(view, original.id, original.content)
 
             await page.reload()
-            await posts.waitForPermalinkPage(page)
+            await postLib.waitForPermalinkPage(page)
             await assertComment(view, original.id, original.content)
             assert.equal(await view.getByText(draft).count(), 0)
         })

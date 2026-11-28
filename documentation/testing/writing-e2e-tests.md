@@ -64,11 +64,11 @@ be ready to check; never let a wait be the check.
 
 ```javascript
 // Wait for the page to load...
-await posts.waitForPermalinkPage(page)
+await postLib.waitForPermalinkPage(page)
 
 // ...then assert on what it shows: the post, with the edit...
-const post = posts.getPostById(page, original.id)
-assert.equal(await posts.getPostContent(post).innerText(), edited)
+const post = postLib.getPostById(page, original.id)
+assert.equal(await postLib.getPostContent(post).innerText(), edited)
 
 // ...and without the text it had before.
 assert.equal(await page.getByText(original.content).count(), 0)
@@ -114,7 +114,16 @@ there's nothing else, with a comment saying why.
 A helper that gets something from the page without acting is named
 `get...()`: `getPostById()` returns a Locator, `getPermalink()` a value. A
 helper named for an action (`openPostForm()`, `editPost()`) does it.
-Assertions stay in the tests.
+Assertions stay in the tests. Document helpers, in `lib/` and inline in a
+test file, to the [JSDoc](../standards/jsdoc.md) standard.
+
+A test file that imports a whole helper library names it for its entity
+with `Lib` on the end, so it doesn't read as a list of entities:
+
+```javascript
+const postLib = require('../../lib/posts')
+const commentLib = require('../../lib/comments')
+```
 
 ## Media and Links
 
