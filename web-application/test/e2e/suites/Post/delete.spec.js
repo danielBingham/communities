@@ -103,19 +103,19 @@ describe('Delete Post', function() {
     const openAsFriend = async function(page, post) {
         await openPage(page, post.permalink)
         await postLib.waitForPermalinkPage(page)
-        const view = postLib.getPostById(page, post.id)
-        assert.equal(await view.count(), 1, `Expected User2 to see the post.`)
-        assert.equal(await postLib.getPostContent(view).innerText(), post.content)
+        const postLocator = postLib.getPostById(page, post.id)
+        assert.equal(await postLocator.count(), 1, `Expected User2 to see the post.`)
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), post.content)
         if ( post.files.length > 0 ) {
-            const shown = mediaLib.getShownMedia(view)
-            await mediaLib.waitForMedia(shown)
-            assert.equal(await mediaLib.getFileId(shown), post.files[0])
+            const mediaLocator = mediaLib.getShownMedia(postLocator)
+            await mediaLib.waitForMedia(mediaLocator)
+            assert.equal(await mediaLib.getFileId(mediaLocator), post.files[0])
         }
         if ( post.linkPreviewId ) {
-            await mediaLib.getLinkPreview(view).waitFor()
-            assert.equal(await mediaLib.getLinkPreview(view).count(), 1, `Expected the post's link preview.`)
+            await mediaLib.getLinkPreview(postLocator).waitFor()
+            assert.equal(await mediaLib.getLinkPreview(postLocator).count(), 1, `Expected the post's link preview.`)
         }
-        return view
+        return postLocator
     }
 
     // As User1, delete the post from the feed.
@@ -142,9 +142,9 @@ describe('Delete Post', function() {
         const friend = await openAs('user2')
 
         // User2 comments and reacts.
-        const friendsView = await openAsFriend(friend.page, post)
-        await postLib.react(friendsView, 'Like')
-        await postLib.comment(friendsView, postLib.uniqueText('A comment on a doomed post'))
+        const friendsPostLocator = await openAsFriend(friend.page, post)
+        await postLib.react(friendsPostLocator, 'Like')
+        await postLib.comment(friendsPostLocator, postLib.uniqueText('A comment on a doomed post'))
 
         // User1 deletes it: it's gone from their feed, and its permalink
         // shows the 404.
@@ -168,19 +168,19 @@ describe('Delete Post', function() {
         const friend = await openAs('user2')
 
         // User2 comments, reacts and shares.
-        const friendsView = await openAsFriend(friend.page, post)
-        await postLib.react(friendsView, 'Like')
-        await postLib.comment(friendsView, postLib.uniqueText('A comment on a doomed post'))
-        await postLib.share(friend.page, friendsView, sharing)
+        const friendsPostLocator = await openAsFriend(friend.page, post)
+        await postLib.react(friendsPostLocator, 'Like')
+        await postLib.comment(friendsPostLocator, postLib.uniqueText('A comment on a doomed post'))
+        await postLib.share(friend.page, friendsPostLocator, sharing)
 
         // The share, on User2's feed, shows the post, until User1 deletes
         // it.
         await openPage(friend.page, '/')
         await postLib.waitForPostList(friend.page)
-        const share = postLib.getPostByText(friend.page, sharing)
-        assert.equal(await share.count(), 1, `Expected User2's share in their feed.`)
-        await postLib.getSharedPost(share).waitFor()
-        assert.equal(await postLib.getSharedPost(share).getAttribute('id'), post.id)
+        const sharingPostLocator = postLib.getPostByText(friend.page, sharing)
+        assert.equal(await sharingPostLocator.count(), 1, `Expected User2's share in their feed.`)
+        await postLib.getSharedPost(sharingPostLocator).waitFor()
+        assert.equal(await postLib.getSharedPost(sharingPostLocator).getAttribute('id'), post.id)
 
         await deleteFromFeed(author.page, post)
         await assertGone(author.page, post)
@@ -190,9 +190,9 @@ describe('Delete Post', function() {
         // and stays, with User2's own text.
         await openPage(friend.page, '/')
         await postLib.waitForPostList(friend.page)
-        assert.equal(await share.count(), 1, `Expected User2's share to stay in their feed.`)
-        assert.equal(await postLib.getPostContent(share).innerText(), sharing)
-        assert.equal(await postLib.getSharedPost(share).count(), 0, `Expected User2's share to no longer show the deleted post.`)
+        assert.equal(await sharingPostLocator.count(), 1, `Expected User2's share to stay in their feed.`)
+        assert.equal(await postLib.getPostContent(sharingPostLocator).innerText(), sharing)
+        assert.equal(await postLib.getSharedPost(sharingPostLocator).count(), 0, `Expected User2's share to no longer show the deleted post.`)
         assert.equal(await friend.page.getByText(post.content).count(), 0)
     }
 
@@ -227,25 +227,25 @@ describe('Delete Post', function() {
     it(`As a user, I'm asked to confirm before a post is deleted.`, { tags: [ 'full-regression' ] }, async function() {
         const kept = await createPostToDelete('A post that stays', { visibility: 'private' })
         const { page } = await openAs('user1')
-        const post = postLib.getPostById(page, kept.id)
-        const question = page.getByRole('alertdialog').filter({ hasText: 'Are you sure you want to delete this post?' })
+        const postLocator = postLib.getPostById(page, kept.id)
+        const questionLocator = page.getByRole('alertdialog').filter({ hasText: 'Are you sure you want to delete this post?' })
 
         await openPage(page, '/')
         await postLib.waitForPostList(page)
-        await postLib.choosePostAction(post, 'Delete')
+        await postLib.choosePostAction(postLocator, 'Delete')
 
         // It asks. Cancel: the post stays, here and after a reload.
-        await question.waitFor()
-        assert.equal(await question.isVisible(), true, `Expected to be asked whether to delete the post.`)
-        await question.getByRole('button', { name: 'Cancel', exact: true }).click()
-        await question.waitFor({ state: 'detached' })
-        assert.equal(await post.count(), 1, `Expected the post to stay.`)
-        assert.equal(await postLib.getPostContent(post).innerText(), kept.content)
+        await questionLocator.waitFor()
+        assert.equal(await questionLocator.isVisible(), true, `Expected to be asked whether to delete the post.`)
+        await questionLocator.getByRole('button', { name: 'Cancel', exact: true }).click()
+        await questionLocator.waitFor({ state: 'detached' })
+        assert.equal(await postLocator.count(), 1, `Expected the post to stay.`)
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), kept.content)
 
         await page.reload()
         await postLib.waitForPostList(page)
-        assert.equal(await post.count(), 1, `Expected the post to stay after a reload.`)
-        assert.equal(await postLib.getPostContent(post).innerText(), kept.content)
+        assert.equal(await postLocator.count(), 1, `Expected the post to stay after a reload.`)
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), kept.content)
     })
 
     it('As a user, I can only delete my own posts.', { tags: [ 'full-regression' ] }, async function() {
@@ -259,10 +259,10 @@ describe('Delete Post', function() {
         const getActions = async function(id) {
             await openPage(page, '/')
             await postLib.waitForPostList(page)
-            const post = postLib.getPostById(page, id)
-            assert.equal(await post.count(), 1, `Expected Post(${id}) on User2's feed.`)
-            await postLib.openPostMenu(post)
-            return (await postLib.getPostMenuItems(post).allInnerTexts()).map((item) => item.trim())
+            const postLocator = postLib.getPostById(page, id)
+            assert.equal(await postLocator.count(), 1, `Expected Post(${id}) on User2's feed.`)
+            await postLib.openPostMenu(postLocator)
+            return (await postLib.getPostMenuItems(postLocator).allInnerTexts()).map((item) => item.trim())
         }
 
         // User1's post, which User2 can see as their friend, can't be

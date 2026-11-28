@@ -159,9 +159,9 @@ describe('Read PostComment', function() {
     }
 
     /**
-     * Assert that `view` shows `comment`, saying what it says.
+     * Assert that `postLocator` shows `comment`, saying what it says.
      *
-     * @param {Locator} view The post, from openPost().
+     * @param {Locator} postLocator The post, from openPost().
      * @param {PostComment} comment A comment made through the API.
      * @param {string} [content] What the comment should read, if that's
      * different from how it was written, as a comment with a mention is once
@@ -169,39 +169,39 @@ describe('Read PostComment', function() {
      *
      * @returns {Promise<void>}
      */
-    const assertShowsComment = async function(view, comment, content = comment.content) {
-        const shown = commentLib.getCommentById(view, comment.id)
-        assert.equal(await shown.count(), 1, `Expected the comment "${comment.content}" to show.`)
-        await eventually(async () => assert.equal(await commentLib.getCommentContent(shown).innerText(), content))
+    const assertShowsComment = async function(postLocator, comment, content = comment.content) {
+        const commentLocator = commentLib.getCommentById(postLocator, comment.id)
+        assert.equal(await commentLocator.count(), 1, `Expected the comment "${comment.content}" to show.`)
+        await eventually(async () => assert.equal(await commentLib.getCommentContent(commentLocator).innerText(), content))
     }
 
     /**
-     * Assert that `view` doesn't show `comment`.
+     * Assert that `postLocator` doesn't show `comment`.
      *
-     * @param {Locator} view The post, from openPost().
+     * @param {Locator} postLocator The post, from openPost().
      * @param {PostComment} comment A comment made through the API.
      *
      * @returns {Promise<void>}
      */
-    const assertHidesComment = async function(view, comment) {
-        assert.equal(await commentLib.getCommentById(view, comment.id).count(), 0, `Expected the comment "${comment.content}" not to show.`)
-        assert.equal(await view.page().getByText(comment.content).count(), 0)
+    const assertHidesComment = async function(postLocator, comment) {
+        assert.equal(await commentLib.getCommentById(postLocator, comment.id).count(), 0, `Expected the comment "${comment.content}" not to show.`)
+        assert.equal(await postLocator.page().getByText(comment.content).count(), 0)
     }
 
     /**
      * Assert that the page a link to `comment` opened shows it, highlighted,
      * as a comment that's been linked to is.
      *
-     * @param {Locator} view The post, from openPost().
+     * @param {Locator} postLocator The post, from openPost().
      * @param {PostComment} comment A comment made through the API.
      * @param {string} [content] What the comment should read, as for
      * assertShowsComment().
      *
      * @returns {Promise<void>}
      */
-    const assertLinkedComment = async function(view, comment, content = comment.content) {
-        await assertShowsComment(view, comment, content)
-        const classes = (await commentLib.getCommentById(view, comment.id).getAttribute('class')).split(/\s+/)
+    const assertLinkedComment = async function(postLocator, comment, content = comment.content) {
+        await assertShowsComment(postLocator, comment, content)
+        const classes = (await commentLib.getCommentById(postLocator, comment.id).getAttribute('class')).split(/\s+/)
         assert.ok(classes.includes('highlight'), `Expected the linked comment to be highlighted: its classes are ${JSON.stringify(classes)}.`)
     }
 
@@ -266,10 +266,10 @@ describe('Read PostComment', function() {
 
         // User3, who isn't User1's friend, follows the link to the comment:
         // the post shows, with the comment.
-        const view = await openPost(page, post, commentLinkOf(post, comment))
-        assert.equal(await view.count(), 1, `Expected the public post to show.`)
-        assert.equal(await postLib.getPostContent(view).innerText(), post.content)
-        await assertLinkedComment(view, comment)
+        const postLocator = await openPost(page, post, commentLinkOf(post, comment))
+        assert.equal(await postLocator.count(), 1, `Expected the public post to show.`)
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), post.content)
+        await assertLinkedComment(postLocator, comment)
     })
 
     it(`As a user, comments on private posts are only visible to the post author's friends.`, { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
@@ -331,20 +331,20 @@ describe('Read PostComment', function() {
         // they've allowed it. (These are Chromium's names for it.)
         await commenter.context.grantPermissions([ 'clipboard-read', 'clipboard-write' ])
 
-        const view = await openPost(commenter.page, post)
-        await commentLib.chooseCommentAction(commentLib.getCommentById(view, comment.id), 'Copy Link')
+        const postLocator = await openPost(commenter.page, post)
+        await commentLib.chooseCommentAction(commentLib.getCommentById(postLocator, comment.id), 'Copy Link')
 
         // It says so, and the link to the comment is on the clipboard.
-        const copied = commenter.page.getByRole('alert').filter({ hasText: 'Link copied.' })
-        await copied.waitFor()
-        assert.equal(await copied.innerText(), 'Link copied.')
+        const copiedLocator = commenter.page.getByRole('alert').filter({ hasText: 'Link copied.' })
+        await copiedLocator.waitFor()
+        assert.equal(await copiedLocator.innerText(), 'Link copied.')
         const link = await commenter.page.evaluate(() => navigator.clipboard.readText())
         assert.equal(link, new URL(commentLinkOf(post, comment), config.BASE_URL).href)
 
         // User3 opens it: the post, with the comment highlighted.
-        const opened = await openPost(reader.page, post, link)
-        assert.equal(await opened.count(), 1, `Expected the copied link to open the post.`)
-        await assertLinkedComment(opened, comment)
+        const openedPostLocator = await openPost(reader.page, post, link)
+        assert.equal(await openedPostLocator.count(), 1, `Expected the copied link to open the post.`)
+        await assertLinkedComment(openedPostLocator, comment)
     })
 
     it(`As a user, a post's comments are folded away in the feed until I show them.`, { tags: [ 'full-regression' ] }, async function() {
@@ -352,36 +352,36 @@ describe('Read PostComment', function() {
         const first = await addComment(user2.session, post.id, postLib.uniqueText('The first comment'))
         const second = await addComment(user2.session, post.id, postLib.uniqueText('The second comment'))
         const { page } = await openAs('user1')
-        const view = postLib.getPostById(page, post.id)
-        const show = commentLib.getShowCommentsLink(view)
-        const hide = commentLib.getHideCommentsLink(view)
+        const postLocator = postLib.getPostById(page, post.id)
+        const showLinkLocator = commentLib.getShowCommentsLink(postLocator)
+        const hideLinkLocator = commentLib.getHideCommentsLink(postLocator)
 
         // In the feed, the post offers to show its two comments, and doesn't.
         await openPage(page, '/')
         await postLib.waitForPostList(page)
-        assert.equal(await view.count(), 1, `Expected the post in User1's feed.`)
-        assert.equal(await show.count(), 1, `Expected a link to show the comments.`)
-        assert.equal(await show.innerText(), 'Show 2 comments.')
-        assert.equal(await commentLib.getComments(view).count(), 0)
+        assert.equal(await postLocator.count(), 1, `Expected the post in User1's feed.`)
+        assert.equal(await showLinkLocator.count(), 1, `Expected a link to show the comments.`)
+        assert.equal(await showLinkLocator.innerText(), 'Show 2 comments.')
+        assert.equal(await commentLib.getComments(postLocator).count(), 0)
 
         // Show them: both, in the order they were made.
-        await show.click()
-        await hide.waitFor()
-        assert.equal(await hide.innerText(), 'Hide 2 comments.')
-        assert.deepEqual(await commentLib.getCommentIds(view), [ first.id, second.id ])
-        await assertShowsComment(view, first)
-        await assertShowsComment(view, second)
+        await showLinkLocator.click()
+        await hideLinkLocator.waitFor()
+        assert.equal(await hideLinkLocator.innerText(), 'Hide 2 comments.')
+        assert.deepEqual(await commentLib.getCommentIds(postLocator), [ first.id, second.id ])
+        await assertShowsComment(postLocator, first)
+        await assertShowsComment(postLocator, second)
 
         // Hide them again.
-        await hide.click()
-        await show.waitFor()
-        assert.equal(await commentLib.getComments(view).count(), 0)
+        await hideLinkLocator.click()
+        await showLinkLocator.waitFor()
+        assert.equal(await commentLib.getComments(postLocator).count(), 0)
 
         // On the post's own page, they show without asking.
         await openPost(page, post)
-        assert.deepEqual(await commentLib.getCommentIds(view), [ first.id, second.id ])
-        assert.equal(await show.count(), 0)
-        assert.equal(await hide.innerText(), 'Hide 2 comments.')
+        assert.deepEqual(await commentLib.getCommentIds(postLocator), [ first.id, second.id ])
+        assert.equal(await showLinkLocator.count(), 0)
+        assert.equal(await hideLinkLocator.innerText(), 'Hide 2 comments.')
     })
 
     it(`As a user, I don't see the comments of users I've blocked, or who have blocked me.`, { tags: [ 'full-regression' ] }, async function() {
@@ -398,20 +398,20 @@ describe('Read PostComment', function() {
             const blocked = await openAs('user2')
 
             // User3 sees their own comment, and not User2's.
-            const blockersView = await openPost(blocker.page, post)
-            await assertShowsComment(blockersView, fromUser3)
-            await assertHidesComment(blockersView, fromUser2)
+            const blockersPostLocator = await openPost(blocker.page, post)
+            await assertShowsComment(blockersPostLocator, fromUser3)
+            await assertHidesComment(blockersPostLocator, fromUser2)
 
             // User2 sees their own, and not User3's.
-            const blockedView = await openPost(blocked.page, post)
-            await assertShowsComment(blockedView, fromUser2)
-            await assertHidesComment(blockedView, fromUser3)
+            const blockedPostLocator = await openPost(blocked.page, post)
+            await assertShowsComment(blockedPostLocator, fromUser2)
+            await assertHidesComment(blockedPostLocator, fromUser3)
 
             // User1 sees both.
-            const authorsView = await openPost(author.page, post)
-            assert.deepEqual(await commentLib.getCommentIds(authorsView), [ fromUser2.id, fromUser3.id ])
-            await assertShowsComment(authorsView, fromUser2)
-            await assertShowsComment(authorsView, fromUser3)
+            const authorsPostLocator = await openPost(author.page, post)
+            assert.deepEqual(await commentLib.getCommentIds(authorsPostLocator), [ fromUser2.id, fromUser3.id ])
+            await assertShowsComment(authorsPostLocator, fromUser2)
+            await assertShowsComment(authorsPostLocator, fromUser3)
         } finally {
             await clearRelationship(user2.session, user2.user.id, user3.session, user3.user.id)
             await makeFriends(user2.session, user2.user.id, user3.session, user3.user.id)
@@ -425,7 +425,7 @@ describe('Read PostComment', function() {
             const comment = await addComment(user2.session, post.id,
                 `${postLib.uniqueText('Hi')} @${user3.fixture.username}, look at this.`)
             const { page } = await openAs('user3')
-            const notification = getNotifications(page, commentLib.mentionNotificationText({
+            const notificationLocator = getNotifications(page, commentLib.mentionNotificationText({
                 commenter: user2.fixture.name,
                 comment: comment.content,
                 postAuthor: user1.fixture.name,
@@ -433,16 +433,16 @@ describe('Read PostComment', function() {
             }))
 
             // User3 is notified.
-            await waitForNotification(page, notification)
-            assert.equal(await notification.count(), 1, `Expected one notification of the mention.`)
+            await waitForNotification(page, notificationLocator)
+            assert.equal(await notificationLocator.count(), 1, `Expected one notification of the mention.`)
 
             // It links to the comment, which shows, highlighted.
-            await notification.click()
+            await notificationLocator.click()
             await page.waitForURL((url) => url.pathname === permalinkOf(post) && url.hash === `#comment-${comment.id}`)
             await postLib.waitForPermalinkPage(page)
-            const view = postLib.getPostById(page, post.id)
-            assert.equal(await view.count(), 1, `Expected the notification to open the post.`)
-            await assertLinkedComment(view, comment, comment.content.replace(`@${user3.fixture.username}`, `@${user3.fixture.name}`))
+            const postLocator = postLib.getPostById(page, post.id)
+            assert.equal(await postLocator.count(), 1, `Expected the notification to open the post.`)
+            await assertLinkedComment(postLocator, comment, comment.content.replace(`@${user3.fixture.username}`, `@${user3.fixture.name}`))
         })
 
         it('As a user, I am not notified when mentioned on a post I cannot see.', { tags: [ 'full-regression' ] }, async function() {

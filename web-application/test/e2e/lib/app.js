@@ -90,15 +90,15 @@ const openNotifications = async function(page, path = '/') {
 }
 
 /**
- * Wait for `notification` (from getNotifications()) to arrive, and leave the
- * notification menu open on it. The worker sends notifications, so one may
- * take a moment: this opens the menu again, on a fresh page, until it's
- * there.
+ * Wait for `notificationLocator` (from getNotifications()) to arrive, and
+ * leave the notification menu open on it. The worker sends notifications, so
+ * one may take a moment: this opens the menu again, on a fresh page, until
+ * it's there.
  */
-const waitForNotification = async function(page, notification) {
+const waitForNotification = async function(page, notificationLocator) {
     await eventually(async () => {
         await openNotifications(page)
-        await notification.first().waitFor({ timeout: 1000 })
+        await notificationLocator.first().waitFor({ timeout: 1000 })
     }, { timeout: NOTIFICATION_TIMEOUT })
 }
 
@@ -125,10 +125,10 @@ const logOut = async function(page) {
 const logIn = async function(page, fixture) {
     await page.goto('/login')
 
-    const form = page.locator('form').filter({ has: page.getByRole('heading', { name: 'Log in to Communities' }) })
-    await form.getByRole('textbox', { name: 'Email', exact: true }).fill(fixture.email)
-    await form.getByRole('textbox', { name: 'Password', exact: true }).fill(fixture.password)
-    await form.getByRole('button', { name: 'Log In' }).click()
+    const formLocator = page.locator('form').filter({ has: page.getByRole('heading', { name: 'Log in to Communities' }) })
+    await formLocator.getByRole('textbox', { name: 'Email', exact: true }).fill(fixture.email)
+    await formLocator.getByRole('textbox', { name: 'Password', exact: true }).fill(fixture.password)
+    await formLocator.getByRole('button', { name: 'Log In' }).click()
 
     await getAccountMenuButton(page).waitFor()
 }

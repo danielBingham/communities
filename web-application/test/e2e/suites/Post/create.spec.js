@@ -119,16 +119,16 @@ describe('Create Post', function() {
     // The ids of the Files a post's gallery shows, in order, read by paging
     // through it. Each image is loaded before it's read, and the gallery is
     // left on the last.
-    const getGalleryFileIds = async function(post) {
-        await mediaLib.getGalleryPosition(post).waitFor()
-        const total = Number((await mediaLib.getGalleryPosition(post).innerText()).split(' / ')[1])
+    const getGalleryFileIds = async function(postLocator) {
+        await mediaLib.getGalleryPosition(postLocator).waitFor()
+        const total = Number((await mediaLib.getGalleryPosition(postLocator).innerText()).split(' / ')[1])
         const ids = []
         for (let index = 1; index <= total; index++) {
-            await eventually(async () => assert.equal(await mediaLib.getGalleryPosition(post).innerText(), `${index} / ${total}`))
-            await mediaLib.waitForMedia(mediaLib.getShownMedia(post))
-            ids.push(await mediaLib.getFileId(mediaLib.getShownMedia(post)))
+            await eventually(async () => assert.equal(await mediaLib.getGalleryPosition(postLocator).innerText(), `${index} / ${total}`))
+            await mediaLib.waitForMedia(mediaLib.getShownMedia(postLocator))
+            ids.push(await mediaLib.getFileId(mediaLib.getShownMedia(postLocator)))
             if ( index < total ) {
-                await mediaLib.getNextItemButton(post).click()
+                await mediaLib.getNextItemButton(postLocator).click()
             }
         }
         return ids
@@ -146,10 +146,10 @@ describe('Create Post', function() {
         // Back on the feed, with the post, by User1.
         assert.equal(new URL(page.url()).pathname, '/')
         await postLib.waitForPostList(page)
-        const post = postLib.getPostByText(page, text)
-        assert.equal(await post.count(), 1, `Expected the post on the feed.`)
-        assert.equal(await postLib.getPostContent(post).innerText(), text)
-        assert.equal(await post.getByRole('link', { name: user1.fixture.name, exact: true }).getAttribute('href'),
+        const postLocator = postLib.getPostByText(page, text)
+        assert.equal(await postLocator.count(), 1, `Expected the post on the feed.`)
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), text)
+        assert.equal(await postLocator.getByRole('link', { name: user1.fixture.name, exact: true }).getAttribute('href'),
             `/${user1.fixture.username}`)
     })
 
@@ -158,51 +158,51 @@ describe('Create Post', function() {
         const first = NEWS_LINKS.protocols
         const second = NEWS_LINKS.enshittification
         const intro = postLib.uniqueText('A post with a link')
-        const textbox = postLib.getPostFormTextbox(page)
-        const preview = mediaLib.getLinkPreview(page)
+        const textboxLocator = postLib.getPostFormTextbox(page)
+        const previewLocator = mediaLib.getLinkPreview(page)
 
         await openPage(page, '/')
         await postLib.openPostForm(page)
-        await textbox.fill(`${intro} ${first.url}`)
+        await textboxLocator.fill(`${intro} ${first.url}`)
 
         // The link gets a preview, and the form stops offering to attach
         // images and videos.
         await mediaLib.waitForLinkPreview(page)
-        assert.equal(await preview.count(), 1, `Expected one link preview.`)
-        assert.equal(await mediaLib.getLinkPreviewTitle(preview).innerText(), first.title)
-        assert.equal(await mediaLib.getLinkPreviewSite(preview).innerText(), first.siteName)
-        assert.equal(await preview.getAttribute('href'), first.url)
+        assert.equal(await previewLocator.count(), 1, `Expected one link preview.`)
+        assert.equal(await mediaLib.getLinkPreviewTitle(previewLocator).innerText(), first.title)
+        assert.equal(await mediaLib.getLinkPreviewSite(previewLocator).innerText(), first.siteName)
+        assert.equal(await previewLocator.getAttribute('href'), first.url)
         assert.equal(await mediaLib.getAddImageButton(page).count(), 0)
         assert.equal(await mediaLib.getAddVideoButton(page).count(), 0)
 
         // Remove it: it's gone, and images and videos can be attached again.
         await mediaLib.removeLinkPreview(page)
-        assert.equal(await preview.count(), 0)
+        assert.equal(await previewLocator.count(), 0)
         assert.equal(await mediaLib.getAddImageButton(page).isVisible(), true)
         assert.equal(await mediaLib.getAddVideoButton(page).isVisible(), true)
 
         // Add another link: it gets the preview, since the first was
         // removed.
         const text = `${intro} ${first.url} and ${second.url}`
-        await textbox.fill(text)
+        await textboxLocator.fill(text)
         await mediaLib.waitForLinkPreview(page)
-        assert.equal(await preview.count(), 1, `Expected one link preview.`)
-        assert.equal(await mediaLib.getLinkPreviewTitle(preview).innerText(), second.title)
-        assert.equal(await preview.getAttribute('href'), second.url)
+        assert.equal(await previewLocator.count(), 1, `Expected one link preview.`)
+        assert.equal(await mediaLib.getLinkPreviewTitle(previewLocator).innerText(), second.title)
+        assert.equal(await previewLocator.getAttribute('href'), second.url)
 
         // Post it: the post shows the second link's preview.
         await postLib.submitPost(page, '/')
         await postLib.waitForPostList(page)
-        const post = postLib.getPostByText(page, intro)
-        assert.equal(await post.count(), 1, `Expected the post on the feed.`)
-        assert.equal(await postLib.getPostContent(post).innerText(), text)
+        const postLocator = postLib.getPostByText(page, intro)
+        assert.equal(await postLocator.count(), 1, `Expected the post on the feed.`)
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), text)
 
-        const posted = mediaLib.getLinkPreview(post)
-        await posted.waitFor()
-        assert.equal(await posted.count(), 1, `Expected the post to show one link preview.`)
-        assert.equal(await mediaLib.getLinkPreviewTitle(posted).innerText(), second.title)
-        assert.equal(await mediaLib.getLinkPreviewSite(posted).innerText(), second.siteName)
-        assert.equal(await posted.getAttribute('href'), second.url)
+        const postedPreviewLocator = mediaLib.getLinkPreview(postLocator)
+        await postedPreviewLocator.waitFor()
+        assert.equal(await postedPreviewLocator.count(), 1, `Expected the post to show one link preview.`)
+        assert.equal(await mediaLib.getLinkPreviewTitle(postedPreviewLocator).innerText(), second.title)
+        assert.equal(await mediaLib.getLinkPreviewSite(postedPreviewLocator).innerText(), second.siteName)
+        assert.equal(await postedPreviewLocator.getAttribute('href'), second.url)
 
         // Clicking it opens the link in a new tab. The link is on
         // production, which the windows don't let the page reach (see
@@ -211,7 +211,7 @@ describe('Create Post', function() {
         const [ tab, request ] = await Promise.all([
             context.waitForEvent('page'),
             context.waitForEvent('request', (request) => request.url() === second.url),
-            posted.click()
+            postedPreviewLocator.click()
         ])
         assert.notEqual(tab, page, `Expected the link to open in a new tab.`)
         assert.equal(request.isNavigationRequest(), true, `Expected the new tab to open the link.`)
@@ -231,18 +231,18 @@ describe('Create Post', function() {
         // posts show) before it's shown.
         await mediaLib.attachMedia(page, [ images[0] ])
         assert.equal(await mediaLib.getDraftFiles(page).count(), 1)
-        const first = mediaLib.getDraftFile(page, images[0].name)
-        assert.equal(await first.count(), 1, `Expected ${images[0].name} in the post form.`)
-        assert.equal((await mediaLib.getMediaSize(mediaLib.getMediaIn(first))).width, PROCESSED_WIDTH)
+        const firstDraftFileLocator = mediaLib.getDraftFile(page, images[0].name)
+        assert.equal(await firstDraftFileLocator.count(), 1, `Expected ${images[0].name} in the post form.`)
+        assert.equal((await mediaLib.getMediaSize(mediaLib.getMediaIn(firstDraftFileLocator))).width, PROCESSED_WIDTH)
 
         // Two more at once: the same, after the first.
         await mediaLib.attachMedia(page, images.slice(1))
         assert.equal(await mediaLib.getDraftFiles(page).count(), 3)
         for (const [ index, image ] of images.entries()) {
-            const draftFile = mediaLib.getDraftFiles(page).nth(index)
-            assert.equal(await mediaLib.getDraftFile(page, image.name).getAttribute('id'), await draftFile.getAttribute('id'),
+            const draftFileLocator = mediaLib.getDraftFiles(page).nth(index)
+            assert.equal(await mediaLib.getDraftFile(page, image.name).getAttribute('id'), await draftFileLocator.getAttribute('id'),
                 `Expected ${image.name} to be attachment ${index + 1}.`)
-            assert.equal((await mediaLib.getMediaSize(mediaLib.getMediaIn(draftFile))).width, PROCESSED_WIDTH)
+            assert.equal((await mediaLib.getMediaSize(mediaLib.getMediaIn(draftFileLocator))).width, PROCESSED_WIDTH)
         }
         const ids = await mediaLib.getDraftFileIds(page)
 
@@ -250,12 +250,12 @@ describe('Create Post', function() {
         // were added.
         await postLib.submitPost(page, '/')
         await postLib.waitForPostList(page)
-        const post = postLib.getPostByText(page, text)
-        assert.equal(await post.count(), 1, `Expected the post on the feed.`)
-        assert.equal(await postLib.getPostContent(post).innerText(), text)
-        assert.equal(await mediaLib.getGallery(post).count(), 1, `Expected the post to have a gallery.`)
-        assert.deepEqual(await getGalleryFileIds(post), ids)
-        assert.equal((await mediaLib.getMediaSize(mediaLib.getShownMedia(post))).width, PROCESSED_WIDTH)
+        const postLocator = postLib.getPostByText(page, text)
+        assert.equal(await postLocator.count(), 1, `Expected the post on the feed.`)
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), text)
+        assert.equal(await mediaLib.getGallery(postLocator).count(), 1, `Expected the post to have a gallery.`)
+        assert.deepEqual(await getGalleryFileIds(postLocator), ids)
+        assert.equal((await mediaLib.getMediaSize(mediaLib.getShownMedia(postLocator))).width, PROCESSED_WIDTH)
     })
 
     it('As a user, I should be able to attach a video to a post.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
@@ -270,18 +270,18 @@ describe('Create Post', function() {
         // The video is uploaded and processed (scaled down to the width
         // posts show), then shown in a player.
         await mediaLib.attachMedia(page, [ video ])
-        const draftFile = mediaLib.getDraftFile(page, video.name)
-        assert.equal(await draftFile.count(), 1, `Expected ${video.name} in the post form.`)
-        assert.equal(await mediaLib.getPlayVideoButton(draftFile).isVisible(), true)
-        const player = draftFile.locator('video')
-        assert.equal((await mediaLib.getMediaSize(player)).width, PROCESSED_WIDTH)
+        const draftFileLocator = mediaLib.getDraftFile(page, video.name)
+        assert.equal(await draftFileLocator.count(), 1, `Expected ${video.name} in the post form.`)
+        assert.equal(await mediaLib.getPlayVideoButton(draftFileLocator).isVisible(), true)
+        const playerLocator = draftFileLocator.locator('video')
+        assert.equal((await mediaLib.getMediaSize(playerLocator)).width, PROCESSED_WIDTH)
         const [ id ] = await mediaLib.getDraftFileIds(page)
 
         // It plays.
-        await mediaLib.playVideo(draftFile)
-        const started = (await mediaLib.getPlayback(player)).currentTime
+        await mediaLib.playVideo(draftFileLocator)
+        const started = (await mediaLib.getPlayback(playerLocator)).currentTime
         await eventually(async () => {
-            const playback = await mediaLib.getPlayback(player)
+            const playback = await mediaLib.getPlayback(playerLocator)
             assert.equal(playback.error, null)
             assert.equal(playback.paused, false)
             assert.ok(playback.currentTime >= started + 1, `Expected the video to keep playing: it's at ${playback.currentTime}s.`)
@@ -290,21 +290,21 @@ describe('Create Post', function() {
         // Post it: the post shows the video, which plays.
         await postLib.submitPost(page, '/')
         await postLib.waitForPostList(page)
-        const post = postLib.getPostByText(page, text)
-        assert.equal(await post.count(), 1, `Expected the post on the feed.`)
-        assert.equal(await postLib.getPostContent(post).innerText(), text)
-        const shown = mediaLib.getShownMedia(post)
-        await mediaLib.waitForMedia(shown)
-        assert.equal(await mediaLib.getFileId(shown), id)
+        const postLocator = postLib.getPostByText(page, text)
+        assert.equal(await postLocator.count(), 1, `Expected the post on the feed.`)
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), text)
+        const mediaLocator = mediaLib.getShownMedia(postLocator)
+        await mediaLib.waitForMedia(mediaLocator)
+        assert.equal(await mediaLib.getFileId(mediaLocator), id)
 
-        await mediaLib.playVideo(post)
+        await mediaLib.playVideo(postLocator)
         await eventually(async () => {
-            const playback = await mediaLib.getPlayback(shown)
+            const playback = await mediaLib.getPlayback(mediaLocator)
             assert.equal(playback.error, null)
             assert.equal(playback.paused, false)
             assert.ok(playback.currentTime >= 1, `Expected the video to keep playing: it's at ${playback.currentTime}s.`)
         })
-        assert.equal((await mediaLib.getMediaSize(shown)).width, PROCESSED_WIDTH)
+        assert.equal((await mediaLib.getMediaSize(mediaLocator)).width, PROCESSED_WIDTH)
     })
 
     it('As a user, I should be able to mention my friends in a post.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
@@ -315,49 +315,49 @@ describe('Create Post', function() {
         await openPage(page, '/')
         await postLib.openPostForm(page)
 
-        const textbox = postLib.getPostFormTextbox(page)
-        const suggestions = page.getByRole('listbox', { name: 'User suggestions' })
+        const textboxLocator = postLib.getPostFormTextbox(page)
+        const suggestionsLocator = page.getByRole('listbox', { name: 'User suggestions' })
 
-        await textbox.pressSequentially(`${text}: `)
+        await textboxLocator.pressSequentially(`${text}: `)
 
         // Start a mention with part of the friend's name. Only friends are
         // suggested: User3's name matches too, but they're a stranger.
-        await textbox.pressSequentially('@Test Us')
-        await suggestions.getByRole('option').first().waitFor()
-        assert.deepEqual(await suggestions.getByRole('option').allInnerTexts(), [ friend.name ])
+        await textboxLocator.pressSequentially('@Test Us')
+        await suggestionsLocator.getByRole('option').first().waitFor()
+        assert.deepEqual(await suggestionsLocator.getByRole('option').allInnerTexts(), [ friend.name ])
 
         // Select it: the mention is completed with the friend's username.
-        await textbox.press('Enter')
-        await eventually(async () => assert.equal(await suggestions.isVisible(), false,
+        await textboxLocator.press('Enter')
+        await eventually(async () => assert.equal(await suggestionsLocator.isVisible(), false,
             `Expected the suggestions to close once one was chosen.`))
-        assert.equal(await textbox.inputValue(), `${text}: @${friend.username} `)
+        assert.equal(await textboxLocator.inputValue(), `${text}: @${friend.username} `)
 
         // Start another with the friend's username, and finish typing it
         // without choosing the suggestion. Pausing before the last
         // character, as a person would, lets the suggestions catch up:
         // the list only closes when they include the username typed.
-        await textbox.pressSequentially(`and @${friend.username.slice(0, -1)}`)
-        await suggestions.getByRole('option').first().waitFor()
-        assert.deepEqual(await suggestions.getByRole('option').allInnerTexts(), [ friend.name ])
+        await textboxLocator.pressSequentially(`and @${friend.username.slice(0, -1)}`)
+        await suggestionsLocator.getByRole('option').first().waitFor()
+        assert.deepEqual(await suggestionsLocator.getByRole('option').allInnerTexts(), [ friend.name ])
 
-        await textbox.pressSequentially(friend.username.slice(-1))
-        await eventually(async () => assert.equal(await suggestions.isVisible(), false,
+        await textboxLocator.pressSequentially(friend.username.slice(-1))
+        await eventually(async () => assert.equal(await suggestionsLocator.isVisible(), false,
             `Expected the suggestions to close once the username was typed in full.`))
-        assert.equal(await textbox.inputValue(), `${text}: @${friend.username} and @${friend.username}`)
+        assert.equal(await textboxLocator.inputValue(), `${text}: @${friend.username} and @${friend.username}`)
 
         await postLib.submitPost(page, '/')
 
         // The post shows both mentions by the friend's name, as links to
         // their profile.
         await postLib.waitForPostList(page)
-        const post = postLib.getPostByText(page, text)
-        assert.equal(await post.count(), 1, `Expected the post on the feed.`)
-        const mentions = post.getByRole('link', { name: /^@/ })
-        await eventually(async () => assert.deepEqual(await mentions.allInnerTexts(), [ `@${friend.name}`, `@${friend.name}` ],
+        const postLocator = postLib.getPostByText(page, text)
+        assert.equal(await postLocator.count(), 1, `Expected the post on the feed.`)
+        const mentionsLocator = postLocator.getByRole('link', { name: /^@/ })
+        await eventually(async () => assert.deepEqual(await mentionsLocator.allInnerTexts(), [ `@${friend.name}`, `@${friend.name}` ],
             `Expected both mentions to show the friend's name.`))
-        assert.equal(await postLib.getPostContent(post).innerText(), `${text}: @${friend.name} and @${friend.name}`)
-        for (const mention of await mentions.all()) {
-            assert.equal(await mention.getAttribute('href'), `/${friend.username}`)
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), `${text}: @${friend.name} and @${friend.name}`)
+        for (const mentionLocator of await mentionsLocator.all()) {
+            assert.equal(await mentionLocator.getAttribute('href'), `/${friend.username}`)
         }
     })
 
@@ -393,9 +393,9 @@ describe('Create Post', function() {
         // moveDraftFile()).
         await postLib.submitPost(page, '/')
         await postLib.waitForPostList(page)
-        const post = postLib.getPostByText(page, text)
-        assert.equal(await post.count(), 1, `Expected the post on the feed.`)
-        assert.deepEqual(await getGalleryFileIds(post), [ third, second, first ])
+        const postLocator = postLib.getPostByText(page, text)
+        assert.equal(await postLocator.count(), 1, `Expected the post on the feed.`)
+        assert.deepEqual(await getGalleryFileIds(postLocator), [ third, second, first ])
     })
 
     it('As a user, I should be able to post long strings without breaking the app.', { tags: [ 'full-regression' ] }, async function() {
@@ -408,15 +408,15 @@ describe('Create Post', function() {
         await postLib.submitPost(page, '/')
 
         await postLib.waitForPostList(page)
-        const post = postLib.getPostByText(page, text)
-        assert.equal(await post.count(), 1, `Expected the post on the feed.`)
-        assert.equal(await postLib.getPostContent(post).innerText(), text)
+        const postLocator = postLib.getPostByText(page, text)
+        assert.equal(await postLocator.count(), 1, `Expected the post on the feed.`)
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), text)
 
         // Neither the post nor the page grows wider than the window, on
         // a desktop or on a phone.
         for (const [ name, viewport ] of Object.entries(config.VIEWPORTS)) {
             await page.setViewportSize(viewport)
-            await assertFitsWindow(page, post, name, viewport)
+            await assertFitsWindow(page, postLocator, name, viewport)
         }
     })
 
@@ -424,8 +424,8 @@ describe('Create Post', function() {
         const { page } = await openAs('user1')
         const image = getMedia('image-1')
         const text = postLib.uniqueText('A post to discard')
-        const textbox = postLib.getPostFormTextbox(page)
-        const dialog = postLib.getDiscardDialog(page)
+        const textboxLocator = postLib.getPostFormTextbox(page)
+        const dialogLocator = postLib.getDiscardDialog(page)
 
         // With nothing written, Cancel goes back to the feed without
         // asking.
@@ -434,21 +434,21 @@ describe('Create Post', function() {
         await page.getByRole('button', { name: 'Cancel', exact: true }).click()
         await page.waitForURL((url) => url.pathname === '/')
         await postLib.waitForPostList(page)
-        assert.equal(await dialog.count(), 0)
+        assert.equal(await dialogLocator.count(), 0)
 
         // With text and an image, it asks.
         await postLib.openPostForm(page)
-        await textbox.fill(text)
+        await textboxLocator.fill(text)
         await mediaLib.attachMedia(page, [ image ])
         await page.getByRole('button', { name: 'Cancel', exact: true }).click()
-        await dialog.waitFor()
-        assert.equal(await dialog.isVisible(), true, `Expected to be asked whether to discard the post.`)
+        await dialogLocator.waitFor()
+        assert.equal(await dialogLocator.isVisible(), true, `Expected to be asked whether to discard the post.`)
 
         // Keep editing: the form has both still.
-        await dialog.getByRole('button', { name: 'Keep Editing', exact: true }).click()
-        await dialog.waitFor({ state: 'detached' })
+        await dialogLocator.getByRole('button', { name: 'Keep Editing', exact: true }).click()
+        await dialogLocator.waitFor({ state: 'detached' })
         assert.equal(new URL(page.url()).pathname, '/create')
-        assert.equal(await textbox.inputValue(), text)
+        assert.equal(await textboxLocator.inputValue(), text)
         assert.equal(await mediaLib.getDraftFile(page, image.name).count(), 1, `Expected the image to stay attached.`)
 
         // Discard it: back to the feed, and the form starts over.
@@ -459,7 +459,7 @@ describe('Create Post', function() {
         assert.equal(await postLib.getPostByText(page, text).count(), 0)
 
         await postLib.openPostForm(page)
-        assert.equal(await textbox.inputValue(), '')
+        assert.equal(await textboxLocator.inputValue(), '')
         assert.equal(await mediaLib.getDraftFiles(page).count(), 0)
     })
 
@@ -479,10 +479,10 @@ describe('Create Post', function() {
             // The form, as it opens again: the draft's text and image.
             const assertDraft = async function() {
                 assert.equal(await postLib.getPostFormTextbox(page).inputValue(), draft)
-                const attached = mediaLib.getDraftFiles(page)
-                await mediaLib.getRemoveFileButton(attached.first()).waitFor()
+                const attachedLocator = mediaLib.getDraftFiles(page)
+                await mediaLib.getRemoveFileButton(attachedLocator.first()).waitFor()
                 assert.deepEqual(await mediaLib.getDraftFileIds(page), ids)
-                assert.equal((await mediaLib.getMediaSize(mediaLib.getMediaIn(attached.first()))).width, PROCESSED_WIDTH)
+                assert.equal((await mediaLib.getMediaSize(mediaLib.getMediaIn(attachedLocator.first()))).width, PROCESSED_WIDTH)
             }
 
             // Navigate away from the feed and back. The create post link
@@ -512,12 +512,12 @@ describe('Create Post', function() {
             // draft.
             await postLib.submitPost(page, '/')
             await postLib.waitForPostList(page)
-            const post = postLib.getPostByText(page, draft)
-            assert.equal(await post.count(), 1, `Expected the post on the feed.`)
-            assert.equal(await postLib.getPostContent(post).innerText(), draft)
-            const shown = mediaLib.getShownMedia(post)
-            await mediaLib.waitForMedia(shown)
-            assert.equal(await mediaLib.getFileId(shown), ids[0])
+            const postLocator = postLib.getPostByText(page, draft)
+            assert.equal(await postLocator.count(), 1, `Expected the post on the feed.`)
+            assert.equal(await postLib.getPostContent(postLocator).innerText(), draft)
+            const mediaLocator = mediaLib.getShownMedia(postLocator)
+            await mediaLib.waitForMedia(mediaLocator)
+            assert.equal(await mediaLib.getFileId(mediaLocator), ids[0])
             assert.equal(await postLib.getCreatePostLink(page).innerText(), 'Write a new post to your feed...')
         })
 
@@ -563,10 +563,10 @@ describe('Create Post', function() {
             const assertDraft = async function() {
                 assert.equal(await postLib.getPostFormTextbox(page).inputValue(), draft)
                 await mediaLib.waitForLinkPreview(page)
-                const preview = mediaLib.getLinkPreview(page)
-                assert.equal(await preview.count(), 1, `Expected the draft's link preview.`)
-                assert.equal(await mediaLib.getLinkPreviewTitle(preview).innerText(), link.title)
-                assert.equal(await preview.getAttribute('href'), link.url)
+                const previewLocator = mediaLib.getLinkPreview(page)
+                assert.equal(await previewLocator.count(), 1, `Expected the draft's link preview.`)
+                assert.equal(await mediaLib.getLinkPreviewTitle(previewLocator).innerText(), link.title)
+                assert.equal(await previewLocator.getAttribute('href'), link.url)
             }
 
             // Navigate away from the feed and back.
@@ -593,13 +593,13 @@ describe('Create Post', function() {
             // Post it: it's on the feed with its preview.
             await postLib.submitPost(page, '/')
             await postLib.waitForPostList(page)
-            const post = postLib.getPostByText(page, draft)
-            assert.equal(await post.count(), 1, `Expected the post on the feed.`)
-            assert.equal(await postLib.getPostContent(post).innerText(), draft)
-            const preview = mediaLib.getLinkPreview(post)
-            await preview.waitFor()
-            assert.equal(await mediaLib.getLinkPreviewTitle(preview).innerText(), link.title)
-            assert.equal(await preview.getAttribute('href'), link.url)
+            const postLocator = postLib.getPostByText(page, draft)
+            assert.equal(await postLocator.count(), 1, `Expected the post on the feed.`)
+            assert.equal(await postLib.getPostContent(postLocator).innerText(), draft)
+            const previewLocator = mediaLib.getLinkPreview(postLocator)
+            await previewLocator.waitFor()
+            assert.equal(await mediaLib.getLinkPreviewTitle(previewLocator).innerText(), link.title)
+            assert.equal(await previewLocator.getAttribute('href'), link.url)
             assert.equal(await postLib.getCreatePostLink(page).innerText(), 'Write a new post to your feed...')
         })
 
@@ -641,15 +641,15 @@ describe('Create Post', function() {
 
             for (const [ label, link, href ] of [ [ 'A full link:', full, full ], [ 'An incomplete link:', incomplete, `http://${incomplete}` ] ]) {
                 const text = `${postLib.uniqueText(label)} ${link} is a link.`
-                const post = await postFromFeed(page, text)
-                assert.equal(await post.count(), 1, `Expected the post on the feed.`)
-                assert.equal(await postLib.getPostContent(post).innerText(), text)
+                const postLocator = await postFromFeed(page, text)
+                assert.equal(await postLocator.count(), 1, `Expected the post on the feed.`)
+                assert.equal(await postLib.getPostContent(postLocator).innerText(), text)
 
                 // The link, in the text, is a link, which opens in a new tab.
-                const highlighted = postLib.getPostContent(post).getByRole('link', { name: link, exact: true })
-                assert.equal(await highlighted.count(), 1, `Expected '${link}' to be a link.`)
-                assert.equal(await highlighted.getAttribute('href'), href)
-                assert.equal(await highlighted.getAttribute('target'), '_blank')
+                const highlightedLocator = postLib.getPostContent(postLocator).getByRole('link', { name: link, exact: true })
+                assert.equal(await highlightedLocator.count(), 1, `Expected '${link}' to be a link.`)
+                assert.equal(await highlightedLocator.getAttribute('href'), href)
+                assert.equal(await highlightedLocator.getAttribute('target'), '_blank')
             }
         })
 
@@ -660,13 +660,13 @@ describe('Create Post', function() {
             const link = `${NEWS_LINKS.protocols.url}#${'a'.repeat(300)}`
             const text = `${postLib.uniqueText('A long link:')} ${link}`
 
-            const post = await postFromFeed(page, text)
-            assert.equal(await post.count(), 1, `Expected the post on the feed.`)
-            assert.equal(await postLib.getPostContent(post).innerText(), text)
-            assert.equal(await postLib.getPostContent(post).getByRole('link', { name: link, exact: true }).count(), 1)
+            const postLocator = await postFromFeed(page, text)
+            assert.equal(await postLocator.count(), 1, `Expected the post on the feed.`)
+            assert.equal(await postLib.getPostContent(postLocator).innerText(), text)
+            assert.equal(await postLib.getPostContent(postLocator).getByRole('link', { name: link, exact: true }).count(), 1)
 
             await page.setViewportSize(config.VIEWPORTS.mobile)
-            await assertFitsWindow(page, post, 'mobile', config.VIEWPORTS.mobile)
+            await assertFitsWindow(page, postLocator, 'mobile', config.VIEWPORTS.mobile)
         })
     })
 
@@ -686,18 +686,18 @@ describe('Create Post', function() {
 
                 // The post shows the image, processed.
                 await postLib.waitForPostList(page)
-                const post = postLib.getPostByText(page, text)
-                assert.equal(await post.count(), 1, `Expected the ${image.name} post on the feed.`)
-                const shown = mediaLib.getShownMedia(post)
-                await mediaLib.waitForMedia(shown)
-                assert.equal(await mediaLib.getFileId(shown), id)
-                assert.equal((await mediaLib.getMediaSize(shown)).width, PROCESSED_WIDTH)
+                const postLocator = postLib.getPostByText(page, text)
+                assert.equal(await postLocator.count(), 1, `Expected the ${image.name} post on the feed.`)
+                const mediaLocator = mediaLib.getShownMedia(postLocator)
+                await mediaLib.waitForMedia(mediaLocator)
+                assert.equal(await mediaLib.getFileId(mediaLocator), id)
+                assert.equal((await mediaLib.getMediaSize(mediaLocator)).width, PROCESSED_WIDTH)
             }
         })
 
         it('As a user, corrupted images are rejected.', { tags: [ 'full-regression' ] }, async function() {
             const { page } = await openAs('user1')
-            const failure = page.getByRole('alert').filter({ hasText: 'Image failed to process.' })
+            const failureLocator = page.getByRole('alert').filter({ hasText: 'Image failed to process.' })
 
             await openPage(page, '/')
             await postLib.openPostForm(page)
@@ -708,10 +708,10 @@ describe('Create Post', function() {
 
                 // Processing it fails, which the form says, and it isn't
                 // attached once the message goes.
-                await failure.waitFor({ timeout: config.MEDIA_TIMEOUT })
-                assert.equal(await failure.innerText(),
+                await failureLocator.waitFor({ timeout: config.MEDIA_TIMEOUT })
+                assert.equal(await failureLocator.innerText(),
                     'Image failed to process. This could be because the file was corrupted or invalid in some way.')
-                await failure.waitFor({ state: 'detached' })
+                await failureLocator.waitFor({ state: 'detached' })
                 await eventually(async () => assert.equal(await mediaLib.getDraftFiles(page).count(), 0,
                     `Expected ${corrupted.name} not to be attached.`))
             }
@@ -725,9 +725,9 @@ describe('Create Post', function() {
             await postLib.openPostForm(page)
             await mediaLib.chooseFiles(page, mediaLib.getAddImageButton(page), [ unsupported ])
 
-            const error = page.getByRole('alert').filter({ hasText: unsupported.name })
-            await error.waitFor()
-            assert.equal(await error.innerText(), `'${unsupported.name}' was an invalid file type. Supported types are: image/jpeg,image/png`)
+            const errorLocator = page.getByRole('alert').filter({ hasText: unsupported.name })
+            await errorLocator.waitFor()
+            assert.equal(await errorLocator.innerText(), `'${unsupported.name}' was an invalid file type. Supported types are: image/jpeg,image/png`)
             assert.equal(await mediaLib.getDraftFiles(page).count(), 0)
         })
 
@@ -750,12 +750,12 @@ describe('Create Post', function() {
             // The post has the one image, without a gallery.
             await postLib.submitPost(page, '/')
             await postLib.waitForPostList(page)
-            const post = postLib.getPostByText(page, text)
-            assert.equal(await post.count(), 1, `Expected the post on the feed.`)
-            const shown = mediaLib.getShownMedia(post)
-            await mediaLib.waitForMedia(shown)
-            assert.equal(await mediaLib.getFileId(shown), kept)
-            assert.equal(await mediaLib.getGallery(post).count(), 0)
+            const postLocator = postLib.getPostByText(page, text)
+            assert.equal(await postLocator.count(), 1, `Expected the post on the feed.`)
+            const mediaLocator = mediaLib.getShownMedia(postLocator)
+            await mediaLib.waitForMedia(mediaLocator)
+            assert.equal(await mediaLib.getFileId(mediaLocator), kept)
+            assert.equal(await mediaLib.getGallery(postLocator).count(), 0)
         })
     })
 
@@ -775,15 +775,15 @@ describe('Create Post', function() {
 
                 // The post shows the video, which plays.
                 await postLib.waitForPostList(page)
-                const post = postLib.getPostByText(page, text)
-                assert.equal(await post.count(), 1, `Expected the ${video.name} post on the feed.`)
-                const shown = mediaLib.getShownMedia(post)
-                await mediaLib.waitForMedia(shown)
-                assert.equal(await mediaLib.getFileId(shown), id)
+                const postLocator = postLib.getPostByText(page, text)
+                assert.equal(await postLocator.count(), 1, `Expected the ${video.name} post on the feed.`)
+                const mediaLocator = mediaLib.getShownMedia(postLocator)
+                await mediaLib.waitForMedia(mediaLocator)
+                assert.equal(await mediaLib.getFileId(mediaLocator), id)
 
-                await mediaLib.playVideo(post)
+                await mediaLib.playVideo(postLocator)
                 await eventually(async () => {
-                    const playback = await mediaLib.getPlayback(shown)
+                    const playback = await mediaLib.getPlayback(mediaLocator)
                     assert.equal(playback.error, null)
                     assert.ok(playback.currentTime >= 1 || playback.ended, `Expected the ${video.name} to play: it's at ${playback.currentTime}s.`)
                 })
@@ -792,7 +792,7 @@ describe('Create Post', function() {
 
         it('As a user, corrupted videos are rejected.', { tags: [ 'full-regression' ] }, async function() {
             const { page } = await openAs('user1')
-            const failure = page.getByRole('alert').filter({ hasText: 'Video failed to process.' })
+            const failureLocator = page.getByRole('alert').filter({ hasText: 'Video failed to process.' })
 
             await openPage(page, '/')
             await postLib.openPostForm(page)
@@ -801,10 +801,10 @@ describe('Create Post', function() {
                 const corrupted = getCorruptedMedia(key)
                 await mediaLib.chooseFiles(page, mediaLib.getAddVideoButton(page), [ corrupted ])
 
-                await failure.waitFor({ timeout: config.MEDIA_TIMEOUT })
-                assert.equal(await failure.innerText(),
+                await failureLocator.waitFor({ timeout: config.MEDIA_TIMEOUT })
+                assert.equal(await failureLocator.innerText(),
                     'Video failed to process. This could be because the file was corrupted or invalid in some way.')
-                await failure.waitFor({ state: 'detached' })
+                await failureLocator.waitFor({ state: 'detached' })
                 await eventually(async () => assert.equal(await mediaLib.getDraftFiles(page).count(), 0,
                     `Expected ${corrupted.name} not to be attached.`))
             }
@@ -818,9 +818,9 @@ describe('Create Post', function() {
             await postLib.openPostForm(page)
             await mediaLib.chooseFiles(page, mediaLib.getAddVideoButton(page), [ unsupported ])
 
-            const error = page.getByRole('alert').filter({ hasText: unsupported.name })
-            await error.waitFor()
-            assert.equal(await error.innerText(), `'${unsupported.name}' was an invalid file type. Supported types are: video/mp4,video/quicktime`)
+            const errorLocator = page.getByRole('alert').filter({ hasText: unsupported.name })
+            await errorLocator.waitFor()
+            assert.equal(await errorLocator.innerText(), `'${unsupported.name}' was an invalid file type. Supported types are: video/mp4,video/quicktime`)
             assert.equal(await mediaLib.getDraftFiles(page).count(), 0)
         })
     })
@@ -845,16 +845,16 @@ describe('Create Post', function() {
 
             // The post says it's public.
             await postLib.waitForPostList(page)
-            const post = postLib.getPostByText(page, text)
-            assert.equal(await post.count(), 1, `Expected the post on the feed.`)
-            assert.equal(await postLib.getPostVisibility(post).innerText(), 'Public')
+            const postLocator = postLib.getPostByText(page, text)
+            assert.equal(await postLocator.count(), 1, `Expected the post on the feed.`)
+            assert.equal(await postLib.getPostVisibility(postLocator).innerText(), 'Public')
 
             // A stranger sees it on User1's profile.
             await openPage(stranger.page, `/${user1.fixture.username}`)
             await postLib.waitForPostList(stranger.page)
-            const seen = postLib.getPostByText(stranger.page, text)
-            assert.equal(await seen.count(), 1, `Expected the public post on User1's profile.`)
-            assert.equal(await postLib.getPostContent(seen).innerText(), text)
+            const seenPostLocator = postLib.getPostByText(stranger.page, text)
+            assert.equal(await seenPostLocator.count(), 1, `Expected the public post on User1's profile.`)
+            assert.equal(await postLib.getPostContent(seenPostLocator).innerText(), text)
         })
 
         it('As a user, mentioning someone in a post notifies them.', { tags: [ 'full-regression' ] }, async function() {
@@ -872,27 +872,27 @@ describe('Create Post', function() {
             await postLib.getPostFormTextbox(author.page).fill(text)
             await postLib.submitPost(author.page, '/')
             await postLib.waitForPostList(author.page)
-            const post = postLib.getPostByText(author.page, intro)
-            assert.equal(await post.count(), 1, `Expected the post on the feed.`)
-            const id = await post.getAttribute('id')
+            const postLocator = postLib.getPostByText(author.page, intro)
+            assert.equal(await postLocator.count(), 1, `Expected the post on the feed.`)
+            const id = await postLocator.getAttribute('id')
 
             // The worker sends the notification, so it may take a moment to
             // arrive: open the notification menu until it's there.
             const page = mentioned.page
-            const notifications = getNotificationsButton(page)
-            const notification = page.getByRole('menuitem').filter({ hasText: `mentioned you in their post, "${intro}` })
+            const notificationsButtonLocator = getNotificationsButton(page)
+            const notificationLocator = page.getByRole('menuitem').filter({ hasText: `mentioned you in their post, "${intro}` })
             await eventually(async () => {
                 await openPage(page, '/')
-                await notifications.click()
-                await notification.waitFor({ timeout: 1000 })
+                await notificationsButtonLocator.click()
+                await notificationLocator.waitFor({ timeout: 1000 })
             }, { timeout: Math.max(config.TIMEOUT, 30000) })
 
-            assert.match(await notifications.getAttribute('aria-label'), /^Notifications, [1-9]\d* unread$/)
-            assert.equal(await notification.innerText(),
+            assert.match(await notificationsButtonLocator.getAttribute('aria-label'), /^Notifications, [1-9]\d* unread$/)
+            assert.equal(await notificationLocator.innerText(),
                 `${author.fixture.name} mentioned you in their post, "${text.substring(0, 20)}...".`)
 
             // It links to the post.
-            await notification.click()
+            await notificationLocator.click()
             await postLib.waitForPermalinkPage(page)
             assert.equal(new URL(page.url()).pathname, `/${author.fixture.username}/${id}`)
             // The mention shows the username until the user has loaded, and
@@ -946,10 +946,10 @@ describe('Create Post', function() {
                     await postLib.getPostFormTextbox(page).fill(text)
                     await postLib.submitPost(page, '/')
                     await postLib.waitForPostList(page)
-                    const post = postLib.getPostByText(page, text)
-                    assert.equal(await post.count(), 1, `Expected the ${type} post on the feed.`)
-                    assert.equal(await postLib.getPostType(post).innerText(), type)
-                    assert.equal(await postLib.getPostVisibility(post).innerText(), 'Public')
+                    const postLocator = postLib.getPostByText(page, text)
+                    assert.equal(await postLocator.count(), 1, `Expected the ${type} post on the feed.`)
+                    assert.equal(await postLib.getPostType(postLocator).innerText(), type)
+                    assert.equal(await postLib.getPostVisibility(postLocator).innerText(), 'Public')
                     made.push({ text: text, type: type })
                 }
 
@@ -957,9 +957,9 @@ describe('Create Post', function() {
                 await openPage(reader.page, '/')
                 await postLib.waitForPostList(reader.page)
                 for (const { text, type } of made) {
-                    const post = postLib.getPostByText(reader.page, text)
-                    assert.equal(await post.count(), 1, `Expected the ${type} post on User1's feed.`)
-                    assert.equal(await postLib.getPostType(post).innerText(), type)
+                    const postLocator = postLib.getPostByText(reader.page, text)
+                    assert.equal(await postLocator.count(), 1, `Expected the ${type} post on User1's feed.`)
+                    assert.equal(await postLib.getPostType(postLocator).innerText(), type)
                 }
             } finally {
                 await deleteAllPostsForUser(admin.session, admin.user.id)
@@ -973,22 +973,22 @@ describe('Create Post', function() {
 
         it('As a user, the post form stops at 10,000 characters.', { tags: [ 'full-regression' ] }, async function() {
             const { page } = await openAs('user1')
-            const textbox = postLib.getPostFormTextbox(page)
-            const error = page.getByText('Posts are limited to 10,000 characters...')
+            const textboxLocator = postLib.getPostFormTextbox(page)
+            const errorLocator = page.getByText('Posts are limited to 10,000 characters...')
 
             await openPage(page, '/')
             await postLib.openPostForm(page)
 
             // One character too many: it says so, and doesn't take it.
-            await textbox.fill('a'.repeat(10001))
-            await error.waitFor()
-            assert.equal(await error.isVisible(), true)
-            assert.equal(await textbox.inputValue(), '')
+            await textboxLocator.fill('a'.repeat(10001))
+            await errorLocator.waitFor()
+            assert.equal(await errorLocator.isVisible(), true)
+            assert.equal(await textboxLocator.inputValue(), '')
 
             // Exactly the limit: it takes it, and the error goes.
-            await textbox.fill('a'.repeat(10000))
-            await error.waitFor({ state: 'detached' })
-            assert.equal((await textbox.inputValue()).length, 10000)
+            await textboxLocator.fill('a'.repeat(10000))
+            await errorLocator.waitFor({ state: 'detached' })
+            assert.equal((await textboxLocator.inputValue()).length, 10000)
         })
     })
 
@@ -1004,17 +1004,17 @@ describe('Create Post', function() {
 
             await openPage(page, '/')
             await postLib.waitForPostList(page)
-            const post = postLib.getPostById(page, original.id)
-            assert.equal(await post.count(), 1, `Expected User2's post on User1's feed.`)
+            const postLocator = postLib.getPostById(page, original.id)
+            assert.equal(await postLocator.count(), 1, `Expected User2's post on User1's feed.`)
 
             // Share opens the post form with the post in it, and nothing
             // else to attach.
-            await postLib.getShareButton(post).click()
+            await postLib.getShareButton(postLocator).click()
             await page.waitForURL(/\/create\?.*sharedPostId=/)
-            const shared = postLib.getSharedPostInForm(page)
-            await shared.waitFor()
-            assert.equal(await shared.getAttribute('id'), original.id)
-            assert.equal(await postLib.getPostContent(shared).innerText(), original.content)
+            const sharedInFormLocator = postLib.getSharedPostInForm(page)
+            await sharedInFormLocator.waitFor()
+            assert.equal(await sharedInFormLocator.getAttribute('id'), original.id)
+            assert.equal(await postLib.getPostContent(sharedInFormLocator).innerText(), original.content)
             assert.equal(await mediaLib.getAddImageButton(page).count(), 0)
             assert.equal(await mediaLib.getAddVideoButton(page).count(), 0)
 
@@ -1022,13 +1022,13 @@ describe('Create Post', function() {
             await postLib.getPostFormTextbox(page).fill(sharing)
             await postLib.submitPost(page, '/')
             await postLib.waitForPostList(page)
-            const share = postLib.getPostByText(page, sharing)
-            assert.equal(await share.count(), 1, `Expected the share on User1's feed.`)
-            assert.equal(await postLib.getPostContent(share).innerText(), sharing)
-            const inside = postLib.getSharedPost(share)
-            await inside.waitFor()
-            assert.equal(await inside.getAttribute('id'), original.id)
-            assert.equal(await postLib.getPostContent(inside).innerText(), original.content)
+            const sharingPostLocator = postLib.getPostByText(page, sharing)
+            assert.equal(await sharingPostLocator.count(), 1, `Expected the share on User1's feed.`)
+            assert.equal(await postLib.getPostContent(sharingPostLocator).innerText(), sharing)
+            const sharedPostLocator = postLib.getSharedPost(sharingPostLocator)
+            await sharedPostLocator.waitFor()
+            assert.equal(await sharedPostLocator.getAttribute('id'), original.id)
+            assert.equal(await postLib.getPostContent(sharedPostLocator).innerText(), original.content)
         })
 
         it('As a user, I cannot share a private post.', { tags: [ 'full-regression' ] }, async function() {
@@ -1046,22 +1046,22 @@ describe('Create Post', function() {
             // shared.
             await openPage(page, '/')
             await postLib.waitForPostList(page)
-            const privateView = postLib.getPostById(page, privatePost.id)
-            const publicView = postLib.getPostById(page, publicPost.id)
-            assert.equal(await privateView.count(), 1, `Expected User2's private post on User1's feed.`)
-            assert.equal(await publicView.count(), 1, `Expected User2's public post on User1's feed.`)
-            assert.equal(await postLib.getShareButton(privateView).count(), 0)
-            assert.equal(await postLib.getShareButton(publicView).count(), 1)
+            const privatePostLocator = postLib.getPostById(page, privatePost.id)
+            const publicPostLocator = postLib.getPostById(page, publicPost.id)
+            assert.equal(await privatePostLocator.count(), 1, `Expected User2's private post on User1's feed.`)
+            assert.equal(await publicPostLocator.count(), 1, `Expected User2's public post on User1's feed.`)
+            assert.equal(await postLib.getShareButton(privatePostLocator).count(), 0)
+            assert.equal(await postLib.getShareButton(publicPostLocator).count(), 1)
         })
     })
 })
 
-// Assert that `post` and the page on it fit in the window, `viewport`, which
-// is called `name`: nothing runs past its sides, and it doesn't scroll
+// Assert that `postLocator` and the page on it fit in the window, `viewport`,
+// which is called `name`: nothing runs past its sides, and it doesn't scroll
 // sideways.
-const assertFitsWindow = async function(page, post, name, viewport) {
+const assertFitsWindow = async function(page, postLocator, name, viewport) {
     await eventually(async () => {
-        const box = await post.boundingBox()
+        const box = await postLocator.boundingBox()
         assert.ok(box.x >= 0 && box.x + box.width <= viewport.width,
             `On ${name}, the post (${box.x} to ${box.x + box.width}) runs outside the window (0 to ${viewport.width}).`)
 

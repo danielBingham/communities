@@ -96,66 +96,67 @@ describe('Delete PostComment', function() {
     const openPost = async function(page) {
         await openPage(page, `/${user1.fixture.username}/${post.id}`)
         await postLib.waitForPermalinkPage(page)
-        const view = postLib.getPostById(page, post.id)
-        assert.equal(await view.count(), 1, `Expected User1's post on its page.`)
-        return view
+        const postLocator = postLib.getPostById(page, post.id)
+        assert.equal(await postLocator.count(), 1, `Expected User1's post on its page.`)
+        return postLocator
     }
 
     /**
-     * Assert that `view` shows `comment`, saying what it says.
+     * Assert that `postLocator` shows `comment`, saying what it says.
      *
-     * @param {Locator} view User1's post, from openPost().
+     * @param {Locator} postLocator User1's post, from openPost().
      * @param {PostComment} comment A comment made through the API.
      *
      * @returns {Promise<void>}
      */
-    const assertShowsComment = async function(view, comment) {
-        const shown = commentLib.getCommentById(view, comment.id)
-        assert.equal(await shown.count(), 1, `Expected the comment on User1's post.`)
-        assert.equal(await commentLib.getCommentContent(shown).innerText(), comment.content)
+    const assertShowsComment = async function(postLocator, comment) {
+        const commentLocator = commentLib.getCommentById(postLocator, comment.id)
+        assert.equal(await commentLocator.count(), 1, `Expected the comment on User1's post.`)
+        assert.equal(await commentLib.getCommentContent(commentLocator).innerText(), comment.content)
     }
 
     /**
-     * Assert that `view` doesn't show `comment`.
+     * Assert that `postLocator` doesn't show `comment`.
      *
-     * @param {Locator} view User1's post, from openPost().
+     * @param {Locator} postLocator User1's post, from openPost().
      * @param {PostComment} comment A comment made through the API.
      *
      * @returns {Promise<void>}
      */
-    const assertCommentGone = async function(view, comment) {
-        assert.equal(await commentLib.getCommentById(view, comment.id).count(), 0)
-        assert.equal(await view.getByText(comment.content).count(), 0)
+    const assertCommentGone = async function(postLocator, comment) {
+        assert.equal(await commentLib.getCommentById(postLocator, comment.id).count(), 0)
+        assert.equal(await postLocator.getByText(comment.content).count(), 0)
     }
 
     /**
-     * Open `comment`'s menu and get what's in it.
+     * Open `commentLocator`'s menu and get what's in it.
      *
-     * @param {Locator} comment The comment, from commentLib.getCommentById().
+     * @param {Locator} commentLocator The comment, from
+     * commentLib.getCommentById().
      *
      * @returns {Promise<string[]>} The menu's items: 'Copy Link', 'delete',
      * and so on.
      */
-    const getActions = async function(comment) {
-        await commentLib.openCommentMenu(comment)
-        return (await commentLib.getCommentMenuItems(comment).allInnerTexts()).map((item) => item.trim())
+    const getActions = async function(commentLocator) {
+        await commentLib.openCommentMenu(commentLocator)
+        return (await commentLib.getCommentMenuItems(commentLocator).allInnerTexts()).map((item) => item.trim())
     }
 
     it('As a user, I can delete my comments.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
         const comment = await addComment(user2.session, post.id, postLib.uniqueText('A comment to delete'))
         const { page } = await openAs('user2')
 
-        const view = await openPost(page)
-        await assertShowsComment(view, comment)
+        const postLocator = await openPost(page)
+        await assertShowsComment(postLocator, comment)
 
         // Delete it: it's gone, and stays gone after a reload.
-        await commentLib.deleteComment(commentLib.getCommentById(view, comment.id))
-        await assertCommentGone(view, comment)
+        await commentLib.deleteComment(commentLib.getCommentById(postLocator, comment.id))
+        await assertCommentGone(postLocator, comment)
 
         await page.reload()
         await postLib.waitForPermalinkPage(page)
-        assert.equal(await view.count(), 1, `Expected User1's post still on its page.`)
-        await assertCommentGone(view, comment)
+        assert.equal(await postLocator.count(), 1, `Expected User1's post still on its page.`)
+        await assertCommentGone(postLocator, comment)
     })
 
     it(`A user cannot delete another user's comment.`, { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
@@ -165,37 +166,37 @@ describe('Delete PostComment', function() {
 
         // User1, whose post it's on, isn't offered "delete" on User2's
         // comment.
-        const theirs = commentLib.getCommentById(await openPost(author.page), comment.id)
-        assert.equal(await theirs.count(), 1, `Expected User2's comment on User1's post.`)
-        const theirActions = await getActions(theirs)
+        const theirCommentLocator = commentLib.getCommentById(await openPost(author.page), comment.id)
+        assert.equal(await theirCommentLocator.count(), 1, `Expected User2's comment on User1's post.`)
+        const theirActions = await getActions(theirCommentLocator)
         assert.ok(theirActions.includes('Copy Link'), `Expected the menu to open: it has ${JSON.stringify(theirActions)}.`)
         assert.ok( ! theirActions.includes('delete'), `Expected no delete on someone else's comment: ${JSON.stringify(theirActions)}.`)
 
         // User2 is, on their own.
-        const mine = commentLib.getCommentById(await openPost(commenter.page), comment.id)
-        const myActions = await getActions(mine)
+        const myCommentLocator = commentLib.getCommentById(await openPost(commenter.page), comment.id)
+        const myActions = await getActions(myCommentLocator)
         assert.ok(myActions.includes('delete'), `Expected delete on one's own comment: ${JSON.stringify(myActions)}.`)
     })
 
     it(`As a user, I'm asked to confirm before a comment is deleted.`, { tags: [ 'full-regression' ] }, async function() {
         const comment = await addComment(user2.session, post.id, postLib.uniqueText('A comment that stays'))
         const { page } = await openAs('user2')
-        const question = commentLib.getDeleteCommentDialog(page)
+        const questionLocator = commentLib.getDeleteCommentDialog(page)
 
-        const view = await openPost(page)
-        const shown = commentLib.getCommentById(view, comment.id)
-        await commentLib.chooseCommentAction(shown, 'delete')
+        const postLocator = await openPost(page)
+        const commentLocator = commentLib.getCommentById(postLocator, comment.id)
+        await commentLib.chooseCommentAction(commentLocator, 'delete')
 
         // It asks. Cancel: the comment stays, here and after a reload.
-        await question.waitFor()
-        assert.equal(await question.isVisible(), true, `Expected to be asked whether to delete the comment.`)
-        await question.getByRole('button', { name: 'Cancel', exact: true }).click()
-        await question.waitFor({ state: 'detached' })
-        await assertShowsComment(view, comment)
+        await questionLocator.waitFor()
+        assert.equal(await questionLocator.isVisible(), true, `Expected to be asked whether to delete the comment.`)
+        await questionLocator.getByRole('button', { name: 'Cancel', exact: true }).click()
+        await questionLocator.waitFor({ state: 'detached' })
+        await assertShowsComment(postLocator, comment)
 
         await page.reload()
         await postLib.waitForPermalinkPage(page)
-        await assertShowsComment(view, comment)
+        await assertShowsComment(postLocator, comment)
     })
 
     it('As a user mentioned in a deleted comment, I can still view the post from the notification.', { tags: [ 'full-regression' ] }, async function() {
@@ -205,7 +206,7 @@ describe('Delete PostComment', function() {
             `${postLib.uniqueText('Hi')} @${user1.fixture.username}, this won't last.`)
         const mentioned = await openAs('user1')
         const commenter = await openAs('user2')
-        const notification = getNotifications(mentioned.page, commentLib.mentionNotificationText({
+        const notificationLocator = getNotifications(mentioned.page, commentLib.mentionNotificationText({
             commenter: user2.fixture.name,
             comment: comment.content,
             postAuthor: user1.fixture.name,
@@ -213,24 +214,24 @@ describe('Delete PostComment', function() {
         }))
 
         // User1 is notified of the mention.
-        await waitForNotification(mentioned.page, notification)
+        await waitForNotification(mentioned.page, notificationLocator)
 
         // User2 deletes the comment.
-        const view = await openPost(commenter.page)
-        await commentLib.deleteComment(commentLib.getCommentById(view, comment.id))
-        await assertCommentGone(view, comment)
+        const postLocator = await openPost(commenter.page)
+        await commentLib.deleteComment(commentLib.getCommentById(postLocator, comment.id))
+        await assertCommentGone(postLocator, comment)
 
         // The notification still takes User1 to the post, which shows, but
         // not the comment.
         await openNotifications(mentioned.page)
-        assert.equal(await notification.count(), 1, `Expected the notification of the deleted comment.`)
-        await notification.click()
+        assert.equal(await notificationLocator.count(), 1, `Expected the notification of the deleted comment.`)
+        await notificationLocator.click()
         await mentioned.page.waitForURL((url) => url.pathname === `/${user1.fixture.username}/${post.id}`)
         await postLib.waitForPermalinkPage(mentioned.page)
 
-        const shown = postLib.getPostById(mentioned.page, post.id)
-        assert.equal(await shown.count(), 1, `Expected the notification to show the post.`)
-        assert.equal(await postLib.getPostContent(shown).innerText(), post.content)
-        await assertCommentGone(shown, comment)
+        const mentionedPostLocator = postLib.getPostById(mentioned.page, post.id)
+        assert.equal(await mentionedPostLocator.count(), 1, `Expected the notification to show the post.`)
+        assert.equal(await postLib.getPostContent(mentionedPostLocator).innerText(), post.content)
+        await assertCommentGone(mentionedPostLocator, comment)
     })
 })

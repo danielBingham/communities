@@ -70,112 +70,113 @@ const getCommentById = function(scope, id) {
 }
 
 /**
- * Get the comments `post` shows, in the order it shows them.
+ * Get the comments `postLocator` shows, in the order it shows them.
  *
- * @param {Locator} post The post, from postLib.getPostById().
+ * @param {Locator} postLocator The post, from postLib.getPostById().
  *
  * @returns {Locator}
  */
-const getComments = function(post) {
-    return post.locator(COMMENT)
+const getComments = function(postLocator) {
+    return postLocator.locator(COMMENT)
 }
 
 /**
- * Get the ids of the comments `post` shows, in the order it shows them. A
- * value, read from the page.
+ * Get the ids of the comments `postLocator` shows, in the order it shows them.
+ * A value, read from the page.
  *
- * @param {Locator} post The post, from postLib.getPostById().
+ * @param {Locator} postLocator The post, from postLib.getPostById().
  *
  * @returns {Promise<string[]>}
  */
-const getCommentIds = async function(post) {
-    return await getComments(post).evaluateAll((shown) => shown.map((comment) => comment.id.replace(/^comment-/, '')))
+const getCommentIds = async function(postLocator) {
+    return await getComments(postLocator).evaluateAll((shown) => shown.map((comment) => comment.id.replace(/^comment-/, '')))
 }
 
 /**
- * Get the comments in `post` whose text includes `text`. For a comment the
- * test made in the browser, whose id it doesn't know.
+ * Get the comments in `postLocator` whose text includes `text`. For a comment
+ * the test made in the browser, whose id it doesn't know.
  *
- * @param {Locator} post The post, from postLib.getPostById().
+ * @param {Locator} postLocator The post, from postLib.getPostById().
  * @param {string} text Text in the comment, as it reads on the page.
  *
  * @returns {Locator}
  */
-const getCommentByText = function(post, text) {
-    return getComments(post).filter({ hasText: text })
+const getCommentByText = function(postLocator, text) {
+    return getComments(postLocator).filter({ hasText: text })
 }
 
 /**
- * Get what `comment` says: its innerText() is the comment as it reads, with
- * mentions shown as '@' and the name of the person mentioned. For a comment
- * a moderator removed, it's the notice saying so. Found by class: it's the
- * comment's text, with nothing around it to find it by.
+ * Get what `commentLocator` says: its innerText() is the comment as it reads,
+ * with mentions shown as '@' and the name of the person mentioned. For a
+ * comment a moderator removed, it's the notice saying so. Found by class: it's
+ * the comment's text, with nothing around it to find it by.
  *
- * @param {Locator} comment The comment, from getCommentById().
+ * @param {Locator} commentLocator The comment, from getCommentById().
  *
  * @returns {Locator}
  */
-const getCommentContent = function(comment) {
-    return comment.locator(':scope > .post-comment__content')
+const getCommentContent = function(commentLocator) {
+    return commentLocator.locator(':scope > .post-comment__content')
 }
 
 /**
- * Get the link to the profile of the user who wrote `comment`, which is
+ * Get the link to the profile of the user who wrote `commentLocator`, which is
  * named for them. The first link in its header, which is found by class.
  *
- * @param {Locator} comment The comment, from getCommentById().
+ * @param {Locator} commentLocator The comment, from getCommentById().
  *
  * @returns {Locator}
  */
-const getCommentAuthor = function(comment) {
-    return comment.locator(':scope > .post-comment__header').getByRole('link').first()
+const getCommentAuthor = function(commentLocator) {
+    return commentLocator.locator(':scope > .post-comment__header').getByRole('link').first()
 }
 
 /**
- * Get the link that shows `post`'s comments, which a feed folds away: 'Show 2
+ * Get the link that shows `postLocator`'s comments, which a feed folds away:
+ * 'Show 2 comments.'
+ *
+ * @param {Locator} postLocator The post, from postLib.getPostById().
+ *
+ * @returns {Locator}
+ */
+const getShowCommentsLink = function(postLocator) {
+    return postLocator.getByRole('link', { name: /^Show \d+ comments\.$/ })
+}
+
+/**
+ * Get the link that folds `postLocator`'s comments away again: 'Hide 2
  * comments.'
  *
- * @param {Locator} post The post, from postLib.getPostById().
+ * @param {Locator} postLocator The post, from postLib.getPostById().
  *
  * @returns {Locator}
  */
-const getShowCommentsLink = function(post) {
-    return post.getByRole('link', { name: /^Show \d+ comments\.$/ })
+const getHideCommentsLink = function(postLocator) {
+    return postLocator.getByRole('link', { name: /^Hide \d+ comments\.$/ })
 }
 
 /**
- * Get the link that folds `post`'s comments away again: 'Hide 2 comments.'
+ * Get `commentLocator`'s "Reply" link, which is named for who it replies to:
+ * 'Reply to Test User1'.
  *
- * @param {Locator} post The post, from postLib.getPostById().
+ * @param {Locator} commentLocator The comment, from getCommentById().
  *
  * @returns {Locator}
  */
-const getHideCommentsLink = function(post) {
-    return post.getByRole('link', { name: /^Hide \d+ comments\.$/ })
+const getReplyLink = function(commentLocator) {
+    return commentLocator.getByRole('link', { name: /^Reply to / })
 }
 
 /**
- * Get `comment`'s "Reply" link, which is named for who it replies to: 'Reply
- * to Test User1'.
+ * Get the items in `commentLocator`'s menu ('Copy Link', 'edit', 'delete',
+ * ...), once it's open.
  *
- * @param {Locator} comment The comment, from getCommentById().
- *
- * @returns {Locator}
- */
-const getReplyLink = function(comment) {
-    return comment.getByRole('link', { name: /^Reply to / })
-}
-
-/**
- * Get the items in `comment`'s menu ('Copy Link', 'edit', 'delete', ...),
- * once it's open.
- *
- * @param {Locator} comment The comment, from getCommentById().
+ * @param {Locator} commentLocator The comment, from getCommentById().
  *
  * @returns {Locator}
  */
-const getCommentMenuItems = function(comment) {
-    return comment.getByRole('menuitem')
+const getCommentMenuItems = function(commentLocator) {
+    return commentLocator.getByRole('menuitem')
 }
 
 /**
@@ -194,50 +195,51 @@ const getDeleteCommentDialog = function(page) {
 // ============================================================================
 
 /**
- * Get the link at the end of `post`'s thread that opens the form for a new
- * comment.
+ * Get the link at the end of `postLocator`'s thread that opens the form for a
+ * new comment.
  *
- * @param {Locator} post The post, from postLib.getPostById().
+ * @param {Locator} postLocator The post, from postLib.getPostById().
  *
  * @returns {Locator}
  */
-const getStartCommentLink = function(post) {
-    return post.getByRole('link', { name: 'Start a comment...', exact: true })
+const getStartCommentLink = function(postLocator) {
+    return postLocator.getByRole('link', { name: 'Start a comment...', exact: true })
 }
 
 /**
- * Get the form for a new comment on `post`, at the end of its thread, once
- * it's open.
+ * Get the form for a new comment on `postLocator`, at the end of its thread,
+ * once it's open.
  *
- * @param {Locator} post The post, from postLib.getPostById().
+ * @param {Locator} postLocator The post, from postLib.getPostById().
  *
  * @returns {Locator}
  */
-const getCommentForm = function(post) {
-    return post.locator(COMMENT_FORM).filter({ has: post.page().getByRole('button', { name: 'Comment', exact: true }) })
+const getCommentForm = function(postLocator) {
+    return postLocator.locator(COMMENT_FORM).filter({ has: postLocator.page().getByRole('button', { name: 'Comment', exact: true }) })
 }
 
 /**
- * Get the form editing a comment on `post`, which takes the comment's place
- * in the thread while it's open.
+ * Get the form editing a comment on `postLocator`, which takes the comment's
+ * place in the thread while it's open.
  *
- * @param {Locator} post The post, from postLib.getPostById().
+ * @param {Locator} postLocator The post, from postLib.getPostById().
  *
  * @returns {Locator}
  */
-const getEditForm = function(post) {
-    return post.locator(COMMENT_FORM).filter({ has: post.page().getByRole('button', { name: 'Save Edit', exact: true }) })
+const getEditForm = function(postLocator) {
+    return postLocator.locator(COMMENT_FORM).filter({ has: postLocator.page().getByRole('button', { name: 'Save Edit', exact: true }) })
 }
 
 /**
- * Get the text box of `form`.
+ * Get the text box of `formLocator`.
  *
- * @param {Locator} form The form, from getCommentForm() or getEditForm().
+ * @param {Locator} formLocator The form, from getCommentForm() or
+ * getEditForm().
  *
  * @returns {Locator}
  */
-const getCommentTextbox = function(form) {
-    return form.getByRole('combobox', { name: 'Write a comment...' })
+const getCommentTextbox = function(formLocator) {
+    return formLocator.getByRole('combobox', { name: 'Write a comment...' })
 }
 
 /**
@@ -279,44 +281,44 @@ const getCommentErrorDialog = function(page) {
 }
 
 /**
- * Open the form for a new comment on `post`. If it's already open (with a
- * draft in it, say), leave it as it is.
+ * Open the form for a new comment on `postLocator`. If it's already open (with
+ * a draft in it, say), leave it as it is.
  *
- * @param {Locator} post The post, from postLib.getPostById().
+ * @param {Locator} postLocator The post, from postLib.getPostById().
  *
  * @returns {Promise<void>}
  */
-const openCommentForm = async function(post) {
-    const textbox = getCommentTextbox(getCommentForm(post))
-    await getStartCommentLink(post).or(textbox).first().waitFor()
-    if ( ! await textbox.isVisible() ) {
-        await getStartCommentLink(post).click()
+const openCommentForm = async function(postLocator) {
+    const textboxLocator = getCommentTextbox(getCommentForm(postLocator))
+    await getStartCommentLink(postLocator).or(textboxLocator).first().waitFor()
+    if ( ! await textboxLocator.isVisible() ) {
+        await getStartCommentLink(postLocator).click()
     }
-    await textbox.waitFor()
+    await textboxLocator.waitFor()
 }
 
 /**
- * Start a comment on `post` and write `text` in it, without posting it: a
- * draft.
+ * Start a comment on `postLocator` and write `text` in it, without posting it:
+ * a draft.
  *
- * @param {Locator} post The post, from postLib.getPostById().
+ * @param {Locator} postLocator The post, from postLib.getPostById().
  * @param {string} text What to write.
  *
  * @returns {Promise<void>}
  */
-const writeComment = async function(post, text) {
-    await openCommentForm(post)
-    await getCommentTextbox(getCommentForm(post)).fill(text)
+const writeComment = async function(postLocator, text) {
+    await openCommentForm(postLocator)
+    await getCommentTextbox(getCommentForm(postLocator)).fill(text)
 }
 
 /**
- * Type `keys` into `textbox`, where they continue a mention, and wait for
- * the suggestions for it. The form asks the server for them once typing
+ * Type `keys` into `textboxLocator`, where they continue a mention, and wait
+ * for the suggestions for it. The form asks the server for them once typing
  * stops, and until they come, it shows the ones it had before, which may be
  * the same names, so a check of the list could pass on them, only for it to
  * change under the next keystroke.
  *
- * @param {Locator} textbox A comment form's text box, from
+ * @param {Locator} textboxLocator A comment form's text box, from
  * getCommentTextbox(), or the post form's.
  * @param {string} keys What to type.
  * @param {string} mention The whole of the mention once `keys` are typed,
@@ -324,75 +326,76 @@ const writeComment = async function(post, text) {
  *
  * @returns {Promise<void>}
  */
-const typeMention = async function(textbox, keys, mention) {
-    const suggested = textbox.page().waitForResponse((response) => {
+const typeMention = async function(textboxLocator, keys, mention) {
+    const suggested = textboxLocator.page().waitForResponse((response) => {
         const url = new URL(response.url())
         return url.pathname.endsWith('/users') && url.searchParams.get('mention') === mention
     })
-    await textbox.pressSequentially(keys)
+    await textboxLocator.pressSequentially(keys)
     await suggested
 }
 
 /**
- * Wait for `done`, which shows once the comment form has done what the test
- * just clicked. If the request it made fails instead, the app says why, and
- * this throws with what it said rather than waiting out the timeout.
+ * Wait for `doneLocator`, which shows once the comment form has done what the
+ * test just clicked. If the request it made fails instead, the app says why,
+ * and this throws with what it said rather than waiting out the timeout.
  *
  * @param {Page} page
- * @param {Locator} done What shows once the request is done.
+ * @param {Locator} doneLocator What shows once the request is done.
  * @param {string} action What the test asked for, to say what failed:
  * 'Posting the comment', say.
  *
  * @returns {Promise<void>}
  */
-const waitForCommentRequest = async function(page, done, action) {
-    const failed = getCommentErrorDialog(page)
-    await done.or(failed).first().waitFor()
-    if ( await failed.isVisible() ) {
-        throw new Error(`${action} failed. The app says: "${await failed.innerText()}"`)
+const waitForCommentRequest = async function(page, doneLocator, action) {
+    const failedLocator = getCommentErrorDialog(page)
+    await doneLocator.or(failedLocator).first().waitFor()
+    if ( await failedLocator.isVisible() ) {
+        throw new Error(`${action} failed. The app says: "${await failedLocator.innerText()}"`)
     }
 }
 
 /**
- * Post the new comment in `post`'s comment form, and wait for it to be
+ * Post the new comment in `postLocator`'s comment form, and wait for it to be
  * posted: the form closes, leaving the link to start another.
  *
- * @param {Locator} post The post, from postLib.getPostById().
+ * @param {Locator} postLocator The post, from postLib.getPostById().
  *
  * @returns {Promise<void>}
  */
-const submitComment = async function(post) {
-    await getCommentForm(post).getByRole('button', { name: 'Comment', exact: true }).click()
-    await waitForCommentRequest(post.page(), getStartCommentLink(post), 'Posting the comment')
+const submitComment = async function(postLocator) {
+    await getCommentForm(postLocator).getByRole('button', { name: 'Comment', exact: true }).click()
+    await waitForCommentRequest(postLocator.page(), getStartCommentLink(postLocator), 'Posting the comment')
 }
 
 /**
- * Comment `text` on `post`, through the comment form, and wait for it to be
- * posted.
+ * Comment `text` on `postLocator`, through the comment form, and wait for it
+ * to be posted.
  *
- * @param {Locator} post The post, from postLib.getPostById().
+ * @param {Locator} postLocator The post, from postLib.getPostById().
  * @param {string} text What to comment.
  *
  * @returns {Promise<void>}
  */
-const commentOn = async function(post, text) {
-    await writeComment(post, text)
-    await submitComment(post)
+const commentOn = async function(postLocator, text) {
+    await writeComment(postLocator, text)
+    await submitComment(postLocator)
 }
 
 /**
- * Cancel `form` with changes in it, confirming that they should be
+ * Cancel `formLocator` with changes in it, confirming that they should be
  * discarded, and wait for it to close.
  *
- * @param {Locator} form The form, from getCommentForm() or getEditForm().
+ * @param {Locator} formLocator The form, from getCommentForm() or
+ * getEditForm().
  *
  * @returns {Promise<void>}
  */
-const discardCommentForm = async function(form) {
-    const page = form.page()
-    await form.getByRole('button', { name: 'Cancel', exact: true }).click()
+const discardCommentForm = async function(formLocator) {
+    const page = formLocator.page()
+    await formLocator.getByRole('button', { name: 'Cancel', exact: true }).click()
     await getDiscardCommentDialog(page).getByRole('button', { name: /^Discard (Comment|Edits)$/ }).click()
-    await form.waitFor({ state: 'detached' })
+    await formLocator.waitFor({ state: 'detached' })
 }
 
 // ============================================================================
@@ -400,35 +403,35 @@ const discardCommentForm = async function(form) {
 // ============================================================================
 
 /**
- * Open `comment`'s menu.
+ * Open `commentLocator`'s menu.
  *
- * @param {Locator} comment The comment, from getCommentById().
+ * @param {Locator} commentLocator The comment, from getCommentById().
  *
  * @returns {Promise<void>}
  */
-const openCommentMenu = async function(comment) {
-    await comment.getByRole('button', { name: 'More options' }).click()
-    await getCommentMenuItems(comment).first().waitFor()
+const openCommentMenu = async function(commentLocator) {
+    await commentLocator.getByRole('button', { name: 'More options' }).click()
+    await getCommentMenuItems(commentLocator).first().waitFor()
 }
 
 /**
- * Choose `action` from `comment`'s menu.
+ * Choose `action` from `commentLocator`'s menu.
  *
- * @param {Locator} comment The comment, from getCommentById().
+ * @param {Locator} commentLocator The comment, from getCommentById().
  * @param {string} action The menu item: 'Copy Link', 'edit', 'delete' or
  * 'Flag for Site Moderators'.
  *
  * @returns {Promise<void>}
  */
-const chooseCommentAction = async function(comment, action) {
-    await openCommentMenu(comment)
-    await comment.getByRole('menuitem', { name: action, exact: true }).click()
+const chooseCommentAction = async function(commentLocator, action) {
+    await openCommentMenu(commentLocator)
+    await commentLocator.getByRole('menuitem', { name: action, exact: true }).click()
 }
 
 /**
- * Wait for the form editing a comment on `post` to be ready to use. It opens
- * with its text box empty, and fills in the comment's text, or the draft of
- * an edit to it, on its next render: until then, what the text box says
+ * Wait for the form editing a comment on `postLocator` to be ready to use. It
+ * opens with its text box empty, and fills in the comment's text, or the draft
+ * of an edit to it, on its next render: until then, what the text box says
  * isn't what it will, and anything typed in it is overwritten. So this waits
  * for the text box to have text, which every comment the tests edit has.
  *
@@ -436,78 +439,79 @@ const chooseCommentAction = async function(comment, action) {
  * with a draft opens on its own when the post's page loads: wait for this
  * before checking it.
  *
- * @param {Locator} post The post, from postLib.getPostById().
+ * @param {Locator} postLocator The post, from postLib.getPostById().
  *
  * @returns {Promise<void>}
  */
-const waitForEditForm = async function(post) {
-    const textbox = getCommentTextbox(getEditForm(post))
-    await textbox.waitFor()
+const waitForEditForm = async function(postLocator) {
+    const textboxLocator = getCommentTextbox(getEditForm(postLocator))
+    await textboxLocator.waitFor()
     await eventually(async () => {
-        if ( await textbox.inputValue() === '' ) {
+        if ( await textboxLocator.inputValue() === '' ) {
             throw new Error(`The edit form hasn't filled in the comment's text.`)
         }
     })
 }
 
 /**
- * Open the form to edit `comment`, on `post`, and wait for it to be ready to
- * use. The form takes the comment's place in the thread.
+ * Open the form to edit `commentLocator`, on `postLocator`, and wait for it to
+ * be ready to use. The form takes the comment's place in the thread.
  *
- * @param {Locator} post The post, from postLib.getPostById().
- * @param {Locator} comment The comment, from getCommentById().
+ * @param {Locator} postLocator The post, from postLib.getPostById().
+ * @param {Locator} commentLocator The comment, from getCommentById().
  *
  * @returns {Promise<void>}
  */
-const editComment = async function(post, comment) {
-    await chooseCommentAction(comment, 'edit')
-    await waitForEditForm(post)
+const editComment = async function(postLocator, commentLocator) {
+    await chooseCommentAction(commentLocator, 'edit')
+    await waitForEditForm(postLocator)
 }
 
 /**
- * Save the edit of `comment` open in `post`'s thread, and wait for it to be
- * saved: the form closes, and the comment is back in its place.
+ * Save the edit of `commentLocator` open in `postLocator`'s thread, and wait
+ * for it to be saved: the form closes, and the comment is back in its place.
  *
- * @param {Locator} post The post, from postLib.getPostById().
- * @param {Locator} comment The comment being edited, from getCommentById().
- * While the edit is open it finds nothing; it's how this knows the edit is
- * saved.
+ * @param {Locator} postLocator The post, from postLib.getPostById().
+ * @param {Locator} commentLocator The comment being edited, from
+ * getCommentById(). While the edit is open it finds nothing; it's how this
+ * knows the edit is saved.
  *
  * @returns {Promise<void>}
  */
-const saveCommentEdit = async function(post, comment) {
-    await getEditForm(post).getByRole('button', { name: 'Save Edit', exact: true }).click()
-    await waitForCommentRequest(post.page(), comment, 'Saving the edit')
+const saveCommentEdit = async function(postLocator, commentLocator) {
+    await getEditForm(postLocator).getByRole('button', { name: 'Save Edit', exact: true }).click()
+    await waitForCommentRequest(postLocator.page(), commentLocator, 'Saving the edit')
 }
 
 /**
- * Delete `comment` through its menu, confirming it, and wait for it to go.
+ * Delete `commentLocator` through its menu, confirming it, and wait for it to
+ * go.
  *
- * @param {Locator} comment The comment, from getCommentById().
+ * @param {Locator} commentLocator The comment, from getCommentById().
  *
  * @returns {Promise<void>}
  */
-const deleteComment = async function(comment) {
-    await chooseCommentAction(comment, 'delete')
-    await getDeleteCommentDialog(comment.page()).getByRole('button', { name: 'Yes', exact: true }).click()
-    await comment.waitFor({ state: 'detached' })
+const deleteComment = async function(commentLocator) {
+    await chooseCommentAction(commentLocator, 'delete')
+    await getDeleteCommentDialog(commentLocator.page()).getByRole('button', { name: 'Yes', exact: true }).click()
+    await commentLocator.waitFor({ state: 'detached' })
 }
 
 /**
- * Flag `comment` for the site moderators through its menu, confirming it,
- * and wait for its menu to say so.
+ * Flag `commentLocator` for the site moderators through its menu, confirming
+ * it, and wait for its menu to say so.
  *
- * @param {Locator} comment The comment, from getCommentById().
+ * @param {Locator} commentLocator The comment, from getCommentById().
  *
  * @returns {Promise<void>}
  */
-const flagComment = async function(comment) {
-    const question = comment.page().getByRole('alertdialog').filter({ hasText: 'Are you sure you want to flag this comment for Site moderators?' })
-    await chooseCommentAction(comment, 'Flag for Site Moderators')
-    await question.getByRole('button', { name: 'Yes', exact: true }).click()
-    await question.waitFor({ state: 'detached' })
-    await openCommentMenu(comment)
-    await comment.getByRole('menuitem', { name: 'Flagged', exact: true }).waitFor()
+const flagComment = async function(commentLocator) {
+    const questionLocator = commentLocator.page().getByRole('alertdialog').filter({ hasText: 'Are you sure you want to flag this comment for Site moderators?' })
+    await chooseCommentAction(commentLocator, 'Flag for Site Moderators')
+    await questionLocator.getByRole('button', { name: 'Yes', exact: true }).click()
+    await questionLocator.waitFor({ state: 'detached' })
+    await openCommentMenu(commentLocator)
+    await commentLocator.getByRole('menuitem', { name: 'Flagged', exact: true }).waitFor()
 }
 
 // ============================================================================

@@ -25,15 +25,15 @@ Use the canonical tags from the [JSDoc reference](https://jsdoc.app/):
 
 ```javascript
 /**
- * Open the form to edit `comment`, on `post`, and wait for it to be ready to
- * use. The form takes the comment's place in the thread.
+ * Open the form to edit `commentLocator`, on `postLocator`, and wait for it to
+ * be ready to use. The form takes the comment's place in the thread.
  *
- * @param {Locator} post The post, from postLib.getPostById().
- * @param {Locator} comment The comment, from getCommentById().
+ * @param {Locator} postLocator The post, from postLib.getPostById().
+ * @param {Locator} commentLocator The comment, from getCommentById().
  *
  * @returns {Promise<void>}
  */
-const editComment = async function(post, comment) {
+const editComment = async function(postLocator, commentLocator) {
 ```
 
 That includes helpers defined inside another function or a test file. It

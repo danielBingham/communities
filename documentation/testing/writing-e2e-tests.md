@@ -67,8 +67,8 @@ be ready to check; never let a wait be the check.
 await postLib.waitForPermalinkPage(page)
 
 // ...then assert on what it shows: the post, with the edit...
-const post = postLib.getPostById(page, original.id)
-assert.equal(await postLib.getPostContent(post).innerText(), edited)
+const postLocator = postLib.getPostById(page, original.id)
+assert.equal(await postLib.getPostContent(postLocator).innerText(), edited)
 
 // ...and without the text it had before.
 assert.equal(await page.getByText(original.content).count(), 0)
@@ -109,7 +109,7 @@ Helpers in `lib/` find elements by role and accessible name
 screen reader does, and only fall back on markup (an id, a class) when
 there's nothing else, with a comment saying why.
 
-## Name Helpers for What They Do
+## Name Things for What They Are
 
 A helper that gets something from the page without acting is named
 `get...()`: `getPostById()` returns a Locator, `getPermalink()` a value. A
@@ -123,6 +123,15 @@ with `Lib` on the end, so it doesn't read as a list of entities:
 ```javascript
 const postLib = require('../../lib/posts')
 const commentLib = require('../../lib/comments')
+```
+
+A variable or parameter that holds a Locator ends in `Locator`, and is
+named for what it finds, so it can't be mistaken for an entity: `post` is
+the Post a test made through the API, `postLocator` that post on the page.
+
+```javascript
+const post = await createPost(user1.session, user1.user.id, { visibility: 'public', content: text })
+const postLocator = postLib.getPostById(page, post.id)
 ```
 
 ## Media and Links

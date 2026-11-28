@@ -105,36 +105,36 @@ describe('Read Post', function() {
     it('A user can see a public post.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
         // A stranger: the user least likely to see it.
         const { page } = await openAs('user3')
-        const post = postLib.getPostById(page, publicPost.id)
+        const postLocator = postLib.getPostById(page, publicPost.id)
 
         // On its permalink...
         await openPage(page, permalinkOf(publicPost))
         await postLib.waitForPermalinkPage(page)
-        assert.equal(await post.count(), 1, `Expected the public post on its permalink.`)
-        assert.equal(await postLib.getPostContent(post).innerText(), publicPost.content)
+        assert.equal(await postLocator.count(), 1, `Expected the public post on its permalink.`)
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), publicPost.content)
 
         // ... and on User1's profile.
         await openPage(page, `/${user1.fixture.username}`)
         await postLib.waitForPostList(page)
-        assert.equal(await post.count(), 1, `Expected the public post on User1's profile.`)
-        assert.equal(await postLib.getPostContent(post).innerText(), publicPost.content)
+        assert.equal(await postLocator.count(), 1, `Expected the public post on User1's profile.`)
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), publicPost.content)
     })
 
     it(`A friend of a user can see that user's private post.`, { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
         const { page } = await openAs('user2')
-        const post = postLib.getPostById(page, privatePost.id)
+        const postLocator = postLib.getPostById(page, privatePost.id)
 
         // In their feed...
         await openPage(page, '/')
         await postLib.waitForPostList(page)
-        assert.equal(await post.count(), 1, `Expected the private post in User2's feed.`)
-        assert.equal(await postLib.getPostContent(post).innerText(), privatePost.content)
+        assert.equal(await postLocator.count(), 1, `Expected the private post in User2's feed.`)
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), privatePost.content)
 
         // ... and on its permalink.
         await openPage(page, permalinkOf(privatePost))
         await postLib.waitForPermalinkPage(page)
-        assert.equal(await post.count(), 1, `Expected the private post on its permalink.`)
-        assert.equal(await postLib.getPostContent(post).innerText(), privatePost.content)
+        assert.equal(await postLocator.count(), 1, `Expected the private post on its permalink.`)
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), privatePost.content)
     })
 
     it(`A stranger cannot see a user's private post.`, { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
@@ -151,9 +151,9 @@ describe('Read Post', function() {
         // doesn't.
         await openPage(page, `/${user1.fixture.username}`)
         await postLib.waitForPostList(page)
-        const shown = postLib.getPostById(page, publicPost.id)
-        assert.equal(await shown.count(), 1, `Expected the public post on User1's profile.`)
-        assert.equal(await postLib.getPostContent(shown).innerText(), publicPost.content)
+        const postLocator = postLib.getPostById(page, publicPost.id)
+        assert.equal(await postLocator.count(), 1, `Expected the public post on User1's profile.`)
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), publicPost.content)
         assert.equal(await postLib.getPostById(page, privatePost.id).count(), 0)
         assert.equal(await page.getByText(privatePost.content).count(), 0)
     })
@@ -171,10 +171,10 @@ describe('Read Post', function() {
         await postLib.submitPost(author.page, '/')
 
         await postLib.waitForPostList(author.page)
-        const post = postLib.getPostByText(author.page, text)
-        assert.equal(await post.count(), 1, `Expected the post on User1's feed.`)
-        const id = await post.getAttribute('id')
-        const permalink = await postLib.getPermalink(post)
+        const postLocator = postLib.getPostByText(author.page, text)
+        assert.equal(await postLocator.count(), 1, `Expected the post on User1's feed.`)
+        const id = await postLocator.getAttribute('id')
+        const permalink = await postLib.getPermalink(postLocator)
         assert.equal(permalink, `/${user1.fixture.username}/${id}`)
 
         // The stranger gets the 404, and not the post.
@@ -187,7 +187,7 @@ describe('Read Post', function() {
 
     it('As a user, I can copy a link to a post.', { tags: [ 'full-regression' ] }, async function() {
         const { page, context } = await openAs('user1')
-        const post = postLib.getPostById(page, publicPost.id)
+        const postLocator = postLib.getPostById(page, publicPost.id)
 
         // Let the page use the clipboard, as a person's browser does once
         // they've allowed it. (These are Chromium's names for it.)
@@ -195,20 +195,20 @@ describe('Read Post', function() {
 
         await openPage(page, '/')
         await postLib.waitForPostList(page)
-        await postLib.choosePostAction(post, 'Copy Link')
+        await postLib.choosePostAction(postLocator, 'Copy Link')
 
         // It says so, and the link to the post is on the clipboard.
-        const copied = page.getByRole('alert').filter({ hasText: 'Link copied.' })
-        await copied.waitFor()
-        assert.equal(await copied.innerText(), 'Link copied.')
+        const copiedLocator = page.getByRole('alert').filter({ hasText: 'Link copied.' })
+        await copiedLocator.waitFor()
+        assert.equal(await copiedLocator.innerText(), 'Link copied.')
         const link = await page.evaluate(() => navigator.clipboard.readText())
         assert.equal(link, new URL(permalinkOf(publicPost), config.BASE_URL).href)
 
         // The link opens the post.
         await openPage(page, link)
         await postLib.waitForPermalinkPage(page)
-        assert.equal(await post.count(), 1, `Expected the copied link to open the post.`)
-        assert.equal(await postLib.getPostContent(post).innerText(), publicPost.content)
+        assert.equal(await postLocator.count(), 1, `Expected the copied link to open the post.`)
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), publicPost.content)
     })
 
     it('As a user, a long post is shortened until I choose to see all of it.', { tags: [ 'full-regression' ] }, async function() {
@@ -218,20 +218,20 @@ describe('Read Post', function() {
         })
         assert.ok(long.content.length > 1000, `The post has to be longer than 1,000 characters, but it's ${long.content.length}.`)
         const { page } = await openAs('user1')
-        const post = postLib.getPostById(page, long.id)
-        const showMore = postLib.getShowMoreLink(post)
+        const postLocator = postLib.getPostById(page, long.id)
+        const showMoreLinkLocator = postLib.getShowMoreLink(postLocator)
 
         // The feed shows its first 1,000 characters, and a link to the rest.
         await openPage(page, '/')
         await postLib.waitForPostList(page)
-        assert.equal(await post.count(), 1, `Expected the long post on the feed.`)
-        assert.equal(await showMore.count(), 1, `Expected a "Show More." link.`)
-        assert.equal(await postLib.getPostContent(post).innerText(), `${long.content.substring(0, 1000)}...\nShow More.`)
+        assert.equal(await postLocator.count(), 1, `Expected the long post on the feed.`)
+        assert.equal(await showMoreLinkLocator.count(), 1, `Expected a "Show More." link.`)
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), `${long.content.substring(0, 1000)}...\nShow More.`)
 
         // Show more: all of it, and no link.
-        await showMore.click()
-        await showMore.waitFor({ state: 'detached' })
-        assert.equal(await postLib.getPostContent(post).innerText(), long.content)
+        await showMoreLinkLocator.click()
+        await showMoreLinkLocator.waitFor({ state: 'detached' })
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), long.content)
     })
 
     it('As a user, I can page through the images in a post.', { tags: [ 'full-regression' ] }, async function() {
@@ -245,34 +245,34 @@ describe('Read Post', function() {
             files: images.map((image) => image.id)
         })
         const { page } = await openAs('user1')
-        const post = postLib.getPostById(page, gallery.id)
-        const position = mediaLib.getGalleryPosition(post)
-        const next = mediaLib.getNextItemButton(post)
-        const previous = mediaLib.getPreviousItemButton(post)
+        const postLocator = postLib.getPostById(page, gallery.id)
+        const positionLocator = mediaLib.getGalleryPosition(postLocator)
+        const nextButtonLocator = mediaLib.getNextItemButton(postLocator)
+        const previousButtonLocator = mediaLib.getPreviousItemButton(postLocator)
 
         // What the gallery is showing: `index` of the images, which are
         // numbered from 1, and the buttons either side.
         const assertShowing = async function(index, { hasPrevious, hasNext }) {
-            await eventually(async () => assert.equal(await position.innerText(), `${index} / 3`))
-            await mediaLib.waitForMedia(mediaLib.getShownMedia(post))
-            assert.equal(await mediaLib.getFileId(mediaLib.getShownMedia(post)), images[index - 1].id)
-            assert.equal(await previous.count(), hasPrevious ? 1 : 0)
-            assert.equal(await next.count(), hasNext ? 1 : 0)
+            await eventually(async () => assert.equal(await positionLocator.innerText(), `${index} / 3`))
+            await mediaLib.waitForMedia(mediaLib.getShownMedia(postLocator))
+            assert.equal(await mediaLib.getFileId(mediaLib.getShownMedia(postLocator)), images[index - 1].id)
+            assert.equal(await previousButtonLocator.count(), hasPrevious ? 1 : 0)
+            assert.equal(await nextButtonLocator.count(), hasNext ? 1 : 0)
         }
 
         await openPage(page, '/')
         await postLib.waitForPostList(page)
-        assert.equal(await post.count(), 1, `Expected the post on the feed.`)
-        await position.waitFor()
+        assert.equal(await postLocator.count(), 1, `Expected the post on the feed.`)
+        await positionLocator.waitFor()
         await assertShowing(1, { hasPrevious: false, hasNext: true })
 
-        await next.click()
+        await nextButtonLocator.click()
         await assertShowing(2, { hasPrevious: true, hasNext: true })
 
-        await next.click()
+        await nextButtonLocator.click()
         await assertShowing(3, { hasPrevious: true, hasNext: false })
 
-        await previous.click()
+        await previousButtonLocator.click()
         await assertShowing(2, { hasPrevious: true, hasNext: true })
     })
 
