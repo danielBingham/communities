@@ -476,8 +476,18 @@ describe('Create Post', function() {
             await mediaLib.attachMedia(page, [ getMedia('image-1') ])
             const ids = await mediaLib.getDraftFileIds(page)
 
-            // The form, as it opens again: the draft's text and image.
-            const assertDraft = async function() {
+            /**
+             * Assert that the post form, as it opens again, has the draft in
+             * it: its text and its image.
+             *
+             * @param {Page} page
+             * @param {string} draft The draft's text.
+             * @param {string[]} ids The ids of the draft's files, from
+             * mediaLib.getDraftFileIds().
+             *
+             * @returns {Promise<void>}
+             */
+            const assertDraft = async function(page, draft, ids) {
                 assert.equal(await postLib.getPostFormTextbox(page).inputValue(), draft)
                 const attachedLocator = mediaLib.getDraftFiles(page)
                 await mediaLib.getRemoveFileButton(attachedLocator.first()).waitFor()
@@ -494,7 +504,7 @@ describe('Create Post', function() {
             assert.equal(await postLib.getCreatePostLink(page).innerText(), draft)
 
             await postLib.openPostForm(page)
-            await assertDraft()
+            await assertDraft(page, draft, ids)
             await followHeaderLink(page, 'Feeds')
 
             // Close the window, open a new one and load the feed. The draft
@@ -506,7 +516,7 @@ describe('Create Post', function() {
             assert.equal(await postLib.getCreatePostLink(page).innerText(), draft)
 
             await postLib.openPostForm(page)
-            await assertDraft()
+            await assertDraft(page, draft, ids)
 
             // Post it: it's on the feed, with its image, and no longer a
             // draft.
@@ -559,8 +569,18 @@ describe('Create Post', function() {
             await postLib.getPostFormTextbox(page).fill(draft)
             await mediaLib.waitForLinkPreview(page)
 
-            // The form, as it opens again: the draft's text and preview.
-            const assertDraft = async function() {
+            /**
+             * Assert that the post form, as it opens again, has the draft in
+             * it: its text and its link's preview.
+             *
+             * @param {Page} page
+             * @param {string} draft The draft's text.
+             * @param {Object} link The link in it, from NEWS_LINKS: its `url`
+             * and `title`.
+             *
+             * @returns {Promise<void>}
+             */
+            const assertDraft = async function(page, draft, link) {
                 assert.equal(await postLib.getPostFormTextbox(page).inputValue(), draft)
                 await mediaLib.waitForLinkPreview(page)
                 const previewLocator = mediaLib.getLinkPreview(page)
@@ -577,7 +597,7 @@ describe('Create Post', function() {
             assert.equal(await postLib.getCreatePostLink(page).innerText(), draft)
 
             await postLib.openPostForm(page)
-            await assertDraft()
+            await assertDraft(page, draft, link)
             await followHeaderLink(page, 'Feeds')
 
             // Close the window, open a new one and load the feed.
@@ -588,7 +608,7 @@ describe('Create Post', function() {
             assert.equal(await postLib.getCreatePostLink(page).innerText(), draft)
 
             await postLib.openPostForm(page)
-            await assertDraft()
+            await assertDraft(page, draft, link)
 
             // Post it: it's on the feed with its preview.
             await postLib.submitPost(page, '/')

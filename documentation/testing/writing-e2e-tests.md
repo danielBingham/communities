@@ -134,6 +134,20 @@ const post = await createPost(user1.session, user1.user.id, { visibility: 'publi
 const postLocator = postLib.getPostById(page, post.id)
 ```
 
+A helper takes the fixtures it works with as parameters (the users, the
+posts, the windows), rather than reading them from the test file around it,
+so a call says what it does to what. The page or Locator it works in comes
+first, then the rest:
+
+```javascript
+// Opens User1's post. `openPost(page)` would hide whose post, and which.
+const postLocator = await openPost(page, user1, post)
+```
+
+If a helper does build a fixture in, because every test that calls it means
+the same one, its name says so: `openUser1sPublicPost(page)`, not
+`openPost(page)`.
+
 ## Media and Links
 
 - **Images and videos** are the files in `test/lib/fixtures/assets/`, named

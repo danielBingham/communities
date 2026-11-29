@@ -99,8 +99,16 @@ describe('Read Post', function() {
         if ( user3 ) await logout(user3.session)
     })
 
-
-    const permalinkOf = (post) => `/${user1.fixture.username}/${post.id}`
+    /**
+     * The path to `post`, by `author`: its own page.
+     *
+     * @param {Object} author The post's author, as loginAs() returns them:
+     * `{ session, user, fixture }`.
+     * @param {Post} post
+     *
+     * @returns {string}
+     */
+    const permalinkOf = (author, post) => `/${author.fixture.username}/${post.id}`
 
     it('A user can see a public post.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
         // A stranger: the user least likely to see it.
@@ -108,7 +116,7 @@ describe('Read Post', function() {
         const postLocator = postLib.getPostById(page, publicPost.id)
 
         // On its permalink...
-        await openPage(page, permalinkOf(publicPost))
+        await openPage(page, permalinkOf(user1, publicPost))
         await postLib.waitForPermalinkPage(page)
         assert.equal(await postLocator.count(), 1, `Expected the public post on its permalink.`)
         assert.equal(await postLib.getPostContent(postLocator).innerText(), publicPost.content)
@@ -131,7 +139,7 @@ describe('Read Post', function() {
         assert.equal(await postLib.getPostContent(postLocator).innerText(), privatePost.content)
 
         // ... and on its permalink.
-        await openPage(page, permalinkOf(privatePost))
+        await openPage(page, permalinkOf(user1, privatePost))
         await postLib.waitForPermalinkPage(page)
         assert.equal(await postLocator.count(), 1, `Expected the private post on its permalink.`)
         assert.equal(await postLib.getPostContent(postLocator).innerText(), privatePost.content)
@@ -141,7 +149,7 @@ describe('Read Post', function() {
         const { page } = await openAs('user3')
 
         // Its permalink shows the 404 instead.
-        await openPage(page, permalinkOf(privatePost))
+        await openPage(page, permalinkOf(user1, privatePost))
         await postLib.waitForPermalinkPage(page)
         assert.equal(await postLib.getPostNotFoundError(page).isVisible(), true, `Expected the 404 on the private post's permalink.`)
         assert.equal(await postLib.getPostById(page, privatePost.id).count(), 0)
@@ -202,7 +210,7 @@ describe('Read Post', function() {
         await copiedLocator.waitFor()
         assert.equal(await copiedLocator.innerText(), 'Link copied.')
         const link = await page.evaluate(() => navigator.clipboard.readText())
-        assert.equal(link, new URL(permalinkOf(publicPost), config.BASE_URL).href)
+        assert.equal(link, new URL(permalinkOf(user1, publicPost), config.BASE_URL).href)
 
         // The link opens the post.
         await openPage(page, link)
@@ -250,30 +258,43 @@ describe('Read Post', function() {
         const nextButtonLocator = mediaLib.getNextItemButton(postLocator)
         const previousButtonLocator = mediaLib.getPreviousItemButton(postLocator)
 
-        // What the gallery is showing: `index` of the images, which are
-        // numbered from 1, and the buttons either side.
-        const assertShowing = async function(index, { hasPrevious, hasNext }) {
-            await eventually(async () => assert.equal(await positionLocator.innerText(), `${index} / 3`))
+        /**
+         * Assert what `postLocator`'s gallery is showing: the image at
+         * `index` of `images`, numbered from 1, and the buttons either side.
+         *
+         * @param {Locator} postLocator The post, from postLib.getPostById().
+         * @param {File[]} images The post's images, in order.
+         * @param {number} index Which it should show, numbered from 1.
+         * @param {Object} buttons
+         * @param {boolean} buttons.hasPrevious Whether it should offer the
+         * previous image.
+         * @param {boolean} buttons.hasNext Whether it should offer the next.
+         *
+         * @returns {Promise<void>}
+         */
+        const assertShowing = async function(postLocator, images, index, { hasPrevious, hasNext }) {
+            const positionLocator = mediaLib.getGalleryPosition(postLocator)
+            await eventually(async () => assert.equal(await positionLocator.innerText(), `${index} / ${images.length}`))
             await mediaLib.waitForMedia(mediaLib.getShownMedia(postLocator))
             assert.equal(await mediaLib.getFileId(mediaLib.getShownMedia(postLocator)), images[index - 1].id)
-            assert.equal(await previousButtonLocator.count(), hasPrevious ? 1 : 0)
-            assert.equal(await nextButtonLocator.count(), hasNext ? 1 : 0)
+            assert.equal(await mediaLib.getPreviousItemButton(postLocator).count(), hasPrevious ? 1 : 0)
+            assert.equal(await mediaLib.getNextItemButton(postLocator).count(), hasNext ? 1 : 0)
         }
 
         await openPage(page, '/')
         await postLib.waitForPostList(page)
         assert.equal(await postLocator.count(), 1, `Expected the post on the feed.`)
         await positionLocator.waitFor()
-        await assertShowing(1, { hasPrevious: false, hasNext: true })
+        await assertShowing(postLocator, images, 1, { hasPrevious: false, hasNext: true })
 
         await nextButtonLocator.click()
-        await assertShowing(2, { hasPrevious: true, hasNext: true })
+        await assertShowing(postLocator, images, 2, { hasPrevious: true, hasNext: true })
 
         await nextButtonLocator.click()
-        await assertShowing(3, { hasPrevious: true, hasNext: false })
+        await assertShowing(postLocator, images, 3, { hasPrevious: true, hasNext: false })
 
         await previousButtonLocator.click()
-        await assertShowing(2, { hasPrevious: true, hasNext: true })
+        await assertShowing(postLocator, images, 2, { hasPrevious: true, hasNext: true })
     })
 
     describe('Post lists', function() {
@@ -286,7 +307,8 @@ describe('Read Post', function() {
                     content: postLib.uniqueText(label)
                 }))
             }
-            const [ first, second, third ] = made.map((post) => post.id)
+            const ids = made.map((post) => post.id)
+            const [ first, second, third ] = ids
 
             // User2 comments on the second twice, then the first once: the
             // second has the most activity, and the first the most recent.
@@ -296,26 +318,34 @@ describe('Read Post', function() {
 
             const { page } = await openAs('user1')
 
-            // The order the feed shows these three in, among its others.
-            const getOrder = async function() {
-                return (await postLib.getPostIds(page)).filter((id) => [ first, second, third ].includes(id))
+            /**
+             * Get the order `page`'s post list shows these posts in, among
+             * its others. A value, read from the page.
+             *
+             * @param {Page} page
+             * @param {string[]} ids The ids of the posts to look for.
+             *
+             * @returns {Promise<string[]>} Their ids, in the list's order.
+             */
+            const getOrder = async function(page, ids) {
+                return (await postLib.getPostIds(page)).filter((id) => ids.includes(id))
             }
 
             // Newest first, unless told otherwise.
             await openPage(page, '/')
             await postLib.waitForPostList(page)
             assert.equal((await postLib.getSortButton(page).innerText()).trim(), 'Newest')
-            assert.deepEqual(await getOrder(), [ third, second, first ])
+            assert.deepEqual(await getOrder(page, ids), [ third, second, first ])
 
             // The list reloads in its new order once it's chosen.
             await postLib.chooseSort(page, 'Most Activity')
-            await eventually(async () => assert.deepEqual(await getOrder(), [ second, first, third ]))
+            await eventually(async () => assert.deepEqual(await getOrder(page, ids), [ second, first, third ]))
 
             await postLib.chooseSort(page, 'Recent Activity')
-            await eventually(async () => assert.deepEqual(await getOrder(), [ first, second, third ]))
+            await eventually(async () => assert.deepEqual(await getOrder(page, ids), [ first, second, third ]))
 
             await postLib.chooseSort(page, 'Newest')
-            await eventually(async () => assert.deepEqual(await getOrder(), [ third, second, first ]))
+            await eventually(async () => assert.deepEqual(await getOrder(page, ids), [ third, second, first ]))
         })
     })
 })

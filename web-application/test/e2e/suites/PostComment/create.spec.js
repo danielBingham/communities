@@ -41,7 +41,7 @@ const assert = require('node:assert/strict')
 const { loginAs, logout } = require('../../../lib/authentication')
 const { createPost, deleteAllPostsForUser } = require('../../../lib/posts')
 const { addComment } = require('../../../lib/postComments')
-const { makeFriends, blockUser, clearRelationship } = require('../../../lib/relationships')
+const { makeFriends, blockUser, clearRelationship, clearRelationships } = require('../../../lib/relationships')
 
 const config = require('../../lib/config')
 const { startBrowser, stopBrowser, openAs, cleanUp } = require('../../lib/browser')
@@ -62,18 +62,6 @@ describe('Create PostComment', function() {
     let user5 = null
     let admin = null
 
-    /**
-     * The pairs of users whose relationships the tests set, all cleared
-     * before and after the tests.
-     *
-     * @returns {Object[][]} Pairs of users, as loginAs() returns them:
-     * `{ session, user, fixture }`.
-     */
-    const pairs = () => [
-        [ user1, user2 ], [ user1, user3 ], [ user1, user4 ], [ user1, user5 ],
-        [ user2, user3 ], [ user2, user4 ], [ user2, user5 ]
-    ]
-
     before(async function() {
         await startBrowser()
 
@@ -88,9 +76,7 @@ describe('Create PostComment', function() {
         // posts they all comment on, is a stranger to them, and they see the
         // posts because they're public. So is User5, whose name is like the
         // others'.
-        for (const [ a, b ] of pairs()) {
-            await clearRelationship(a.session, a.user.id, b.session, b.user.id)
-        }
+        await clearRelationships([ user1, user2, user3, user4, user5 ])
         await makeFriends(user2.session, user2.user.id, user3.session, user3.user.id)
         await makeFriends(user2.session, user2.user.id, user4.session, user4.user.id)
 
@@ -110,9 +96,7 @@ describe('Create PostComment', function() {
         if ( user1 ) {
             await deleteAllPostsForUser(user1.session, user1.user.id)
             await deleteAllPostsForUser(user2.session, user2.user.id)
-            for (const [ a, b ] of pairs()) {
-                await clearRelationship(a.session, a.user.id, b.session, b.user.id)
-            }
+            await clearRelationships([ user1, user2, user3, user4, user5 ])
         }
         for (const user of [ user1, user2, user3, user4, user5, admin ]) {
             if ( user ) await logout(user.session)
@@ -120,43 +104,49 @@ describe('Create PostComment', function() {
     })
 
     /**
-     * Make a public post of User1's, through the API, for the test to comment
-     * on.
+     * Make a public post of `author`'s, through the API, for the test to
+     * comment on.
      *
+     * @param {Object} author Who to post as, as loginAs() returns them:
+     * `{ session, user, fixture }`.
      * @param {string} label What the post says, made unique with
      * postLib.uniqueText().
      *
      * @returns {Promise<Post>}
      */
-    const createPostToCommentOn = async function(label) {
-        return await createPost(user1.session, user1.user.id, {
+    const createPublicPost = async function(author, label) {
+        return await createPost(author.session, author.user.id, {
             visibility: 'public',
             content: postLib.uniqueText(label)
         })
     }
 
     /**
-     * The path to `post`, a post of User1's.
+     * The path to `post`, by `author`: its own page.
      *
+     * @param {Object} author The post's author, as loginAs() returns them:
+     * `{ session, user, fixture }`.
      * @param {Post} post
      *
      * @returns {string}
      */
-    const permalinkOf = (post) => `/${user1.fixture.username}/${post.id}`
+    const permalinkOf = (author, post) => `/${author.fixture.username}/${post.id}`
 
     /**
-     * Open `post` on its own page, where its comments show.
+     * Open `post`, by `author`, on its own page, where its comments show.
      *
      * @param {Page} page
-     * @param {Post} post A post of User1's.
+     * @param {Object} author The post's author, as loginAs() returns them:
+     * `{ session, user, fixture }`.
+     * @param {Post} post
      *
      * @returns {Promise<Locator>} The post, as the page shows it.
      */
-    const openPost = async function(page, post) {
-        await openPage(page, permalinkOf(post))
+    const openPost = async function(page, author, post) {
+        await openPage(page, permalinkOf(author, post))
         await postLib.waitForPermalinkPage(page)
         const postLocator = postLib.getPostById(page, post.id)
-        assert.equal(await postLocator.count(), 1, `Expected User1's post on its page.`)
+        assert.equal(await postLocator.count(), 1, `Expected the post on its page.`)
         return postLocator
     }
 
@@ -231,42 +221,48 @@ describe('Create PostComment', function() {
     }
 
     /**
-     * Get the notification of a mention of User1 in User2's `comment` on
-     * `post`, once the notification menu is open.
+     * Get the notification of a mention in a comment, once the notification
+     * menu is open.
      *
-     * @param {Page} page User1's window.
-     * @param {Post} post A post of User1's.
-     * @param {string} comment The comment's content, as it was written.
+     * @param {Page} page A window of the user mentioned.
+     * @param {Object} mention
+     * @param {Object} mention.commenter Who mentioned them, as loginAs()
+     * returns them: `{ session, user, fixture }`.
+     * @param {string} mention.comment The comment's content, as it was
+     * written.
+     * @param {Object} mention.postAuthor Who wrote the post the comment is on,
+     * as loginAs() returns them.
+     * @param {Post} mention.post The post the comment is on.
      *
      * @returns {Locator}
      */
-    const getMentionOfUser1 = function(page, post, comment) {
+    const getMentionNotification = function(page, { commenter, comment, postAuthor, post }) {
         return getNotifications(page, commentLib.mentionNotificationText({
-            commenter: user2.fixture.name,
+            commenter: commenter.fixture.name,
             comment: comment,
-            postAuthor: user1.fixture.name,
+            postAuthor: postAuthor.fixture.name,
             post: post.content
         }))
     }
 
     it('As a user, I can comment on a post I can see.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
-        const post = await createPostToCommentOn('A post to comment on')
+        const post = await createPublicPost(user1, 'A post to comment on')
         const text = postLib.uniqueText('First.')
         const commenter = await openAs('user2')
         const author = await openAs('user1')
 
         // User2 comments: it shows on the post, by them.
-        const postLocator = await openPost(commenter.page, post)
+        const postLocator = await openPost(commenter.page, user1, post)
         await commentLib.commentOn(postLocator, text)
         await assertCommented(postLocator, text, user2.fixture)
 
         // It's there for User1 too, on their post.
-        const authorsPostLocator = await openPost(author.page, post)
+        const authorsPostLocator = await openPost(author.page, user1, post)
         assert.deepEqual(await getThread(authorsPostLocator), [ { author: user2.fixture.name, content: text } ])
     })
 
     it('As a user, comments appear in the order they are made.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
-        const post = await createPostToCommentOn('A post with a conversation')
+        const post = await createPublicPost(user1, 'A post with a conversation')
         const first = await addComment(user2.session, post.id, postLib.uniqueText('First.'))
         const second = postLib.uniqueText('Second.')
         const third = postLib.uniqueText('Third.')
@@ -274,12 +270,12 @@ describe('Create PostComment', function() {
         const commenter = await openAs('user2')
 
         // User1 comments after User2's first comment.
-        const authorsPostLocator = await openPost(author.page, post)
+        const authorsPostLocator = await openPost(author.page, user1, post)
         await commentLib.commentOn(authorsPostLocator, second)
         await assertCommented(authorsPostLocator, second, user1.fixture)
 
         // Then User2 again.
-        const postLocator = await openPost(commenter.page, post)
+        const postLocator = await openPost(commenter.page, user1, post)
         await commentLib.commentOn(postLocator, third)
         await assertCommented(postLocator, third, user2.fixture)
 
@@ -292,12 +288,12 @@ describe('Create PostComment', function() {
     })
 
     it(`As a user, I'm asked before a comment I've started is discarded.`, { tags: [ 'full-regression' ] }, async function() {
-        const post = await createPostToCommentOn('A post with a comment to discard')
+        const post = await createPublicPost(user1, 'A post with a comment to discard')
         const text = postLib.uniqueText('A comment to discard')
         const { page } = await openAs('user2')
         const dialogLocator = commentLib.getDiscardCommentDialog(page)
 
-        const postLocator = await openPost(page, post)
+        const postLocator = await openPost(page, user1, post)
         const startLinkLocator = commentLib.getStartCommentLink(postLocator)
         const formLocator = commentLib.getCommentForm(postLocator)
         const textboxLocator = commentLib.getCommentTextbox(formLocator)
@@ -331,11 +327,11 @@ describe('Create PostComment', function() {
     })
 
     it('As a user, the comment form stops at 5,000 characters.', { tags: [ 'full-regression' ] }, async function() {
-        const post = await createPostToCommentOn('A post with a long comment')
+        const post = await createPublicPost(user1, 'A post with a long comment')
         const { page } = await openAs('user2')
         const errorLocator = page.getByText('Comments are limited to 5000 characters...')
 
-        const postLocator = await openPost(page, post)
+        const postLocator = await openPost(page, user1, post)
         await commentLib.openCommentForm(postLocator)
         const textboxLocator = commentLib.getCommentTextbox(commentLib.getCommentForm(postLocator))
 
@@ -355,7 +351,7 @@ describe('Create PostComment', function() {
         tags: [ 'full-regression' ],
         todo: 'The comment form takes 5,000 characters, but the server only accepts fewer than 5,000, so the comment fails to post.'
     }, async function() {
-        const post = await createPostToCommentOn('A post with a full-length comment')
+        const post = await createPublicPost(user1, 'A post with a full-length comment')
         const { page } = await openAs('user2')
 
         // Exactly 5,000 characters, starting with a uniqueText() to find
@@ -364,7 +360,7 @@ describe('Create PostComment', function() {
         const text = `${`${intro} ${'This comment goes on and on. '.repeat(200)}`.substring(0, 4999)}.`
         assert.equal(text.length, 5000)
 
-        const postLocator = await openPost(page, post)
+        const postLocator = await openPost(page, user1, post)
         await commentLib.writeComment(postLocator, text)
         assert.equal(await commentLib.getCommentTextbox(commentLib.getCommentForm(postLocator)).inputValue(), text)
 
@@ -381,7 +377,7 @@ describe('Create PostComment', function() {
     describe('Mentions', function() {
 
         it('As a user, I can mention other users in comments.', { tags: [ 'full-regression' ] }, async function() {
-            const post = await createPostToCommentOn('A post to mention its author on')
+            const post = await createPublicPost(user1, 'A post to mention its author on')
             const commenter = await openAs('user2')
             const mentioned = await openAs('user1')
             const page = commenter.page
@@ -393,21 +389,23 @@ describe('Create PostComment', function() {
             const optionsLocator = suggestionsLocator.getByRole('option')
 
             /**
-             * Assert the names suggested, once the suggestions have caught
-             * up with what's been typed: they each include `typed`, and
-             * they're User2's friends and User1, whose post it is. Not User5,
-             * whose name is like theirs but who is neither, and not User2.
+             * Assert the users suggested, once the suggestions have caught up
+             * with what's been typed: exactly `expected`, each of their names
+             * including `typed`.
              *
+             * @param {Locator} optionsLocator The suggestions' options.
              * @param {string} typed The mention typed so far, without the
              * '@'.
+             * @param {Object[]} expected The users who should be suggested,
+             * as loginAs() returns them: `{ session, user, fixture }`.
              *
              * @returns {Promise<void>}
              */
-            const assertSuggestions = async function(typed) {
-                const expected = [ user1.fixture.name, user3.fixture.name, user4.fixture.name ]
+            const assertSuggestions = async function(optionsLocator, typed, expected) {
+                const expectedNames = expected.map((user) => user.fixture.name).sort()
                 await eventually(async () => {
                     const names = await optionsLocator.allInnerTexts()
-                    assert.deepEqual([ ...names ].sort(), expected, `Expected User1, User3 and User4 to be suggested.`)
+                    assert.deepEqual([ ...names ].sort(), expectedNames, `Expected ${expectedNames.join(', ')} to be suggested.`)
                     for (const name of names) {
                         assert.ok(name.toLowerCase().includes(typed.toLowerCase()), `Expected "${name}" to match "${typed}".`)
                     }
@@ -418,32 +416,37 @@ describe('Create PostComment', function() {
              * Get the position of the suggestion that's selected. A value,
              * read from the page.
              *
+             * @param {Locator} optionsLocator The suggestions' options.
+             *
              * @returns {Promise<number>} Its index, or -1 if none is.
              */
-            const getSelected = async function() {
+            const getSelected = async function(optionsLocator) {
                 return (await optionsLocator.evaluateAll((shown) => shown.map((option) => option.getAttribute('aria-selected'))))
                     .indexOf('true')
             }
 
-            const postLocator = await openPost(page, post)
+            const postLocator = await openPost(page, user1, post)
             await commentLib.openCommentForm(postLocator)
             const textboxLocator = commentLib.getCommentTextbox(commentLib.getCommentForm(postLocator))
 
-            // Start a mention with the beginning of User1's name.
+            // Start a mention with the beginning of User1's name. The users
+            // suggested are User2's friends, User3 and User4, and User1, whose
+            // post it is. Not User5, whose name is like theirs but who is
+            // neither, and not User2.
             await textboxLocator.pressSequentially(`${intro} `)
             await commentLib.typeMention(textboxLocator, '@Test Us', 'Test Us')
-            await assertSuggestions('Test Us')
+            await assertSuggestions(optionsLocator, 'Test Us', [ user1, user3, user4 ])
 
             // Type more of it: they still match.
             await commentLib.typeMention(textboxLocator, 'er', 'Test User')
-            await assertSuggestions('Test User')
+            await assertSuggestions(optionsLocator, 'Test User', [ user1, user3, user4 ])
 
             // Walk down the list and back up: the selection follows.
-            assert.equal(await getSelected(), 0, `Expected the first suggestion to be selected.`)
+            assert.equal(await getSelected(optionsLocator), 0, `Expected the first suggestion to be selected.`)
             await textboxLocator.press('ArrowDown')
-            await eventually(async () => assert.equal(await getSelected(), 1, `Expected the selection to move down.`))
+            await eventually(async () => assert.equal(await getSelected(optionsLocator), 1, `Expected the selection to move down.`))
             await textboxLocator.press('ArrowUp')
-            await eventually(async () => assert.equal(await getSelected(), 0, `Expected the selection to move back up.`))
+            await eventually(async () => assert.equal(await getSelected(optionsLocator), 0, `Expected the selection to move back up.`))
 
             // Select User1 and press Enter: the mention is completed with
             // their username, and the suggestions close.
@@ -451,7 +454,7 @@ describe('Create PostComment', function() {
             for (let step = 0; step < index; step++) {
                 await textboxLocator.press('ArrowDown')
             }
-            await eventually(async () => assert.equal(await getSelected(), index))
+            await eventually(async () => assert.equal(await getSelected(optionsLocator), index))
             await textboxLocator.press('Enter')
             await suggestionsLocator.waitFor({ state: 'detached' })
             assert.equal(await textboxLocator.inputValue(), `${intro} @${user1.fixture.username} `)
@@ -467,13 +470,15 @@ describe('Create PostComment', function() {
             const id = await getIdOf(commentLocator)
 
             // User1 is notified.
-            const notificationLocator = getMentionOfUser1(mentioned.page, post, text)
+            const notificationLocator = getMentionNotification(mentioned.page, {
+                commenter: user2, comment: text, postAuthor: user1, post
+            })
             await waitForNotification(mentioned.page, notificationLocator)
             assert.equal(await notificationLocator.count(), 1, `Expected one notification of the mention.`)
 
             // It links to the comment, which is highlighted.
             await notificationLocator.click()
-            await mentioned.page.waitForURL((url) => url.pathname === permalinkOf(post) && url.hash === `#comment-${id}`)
+            await mentioned.page.waitForURL((url) => url.pathname === permalinkOf(user1, post) && url.hash === `#comment-${id}`)
             await postLib.waitForPermalinkPage(mentioned.page)
             const linkedCommentLocator = commentLib.getCommentById(postLib.getPostById(mentioned.page, post.id), id)
             assert.equal(await linkedCommentLocator.count(), 1, `Expected the notification to open the comment.`)
@@ -481,7 +486,7 @@ describe('Create PostComment', function() {
         })
 
         it(`As a user, I'm notified of mentions and subscribed comments even when someone else involved has blocked the commenter.`, { tags: [ 'full-regression' ] }, async function() {
-            const post = await createPostToCommentOn('A post with a block among its commenters')
+            const post = await createPublicPost(user1, 'A post with a block among its commenters')
             const author = await openAs('user1')
             const blocker = await openAs('user3')
             const subscriber = await openAs('user4')
@@ -503,10 +508,12 @@ describe('Create PostComment', function() {
             try {
                 // User2 mentions User3, then User1.
                 const text = `@${user3.fixture.username} @${user1.fixture.username} Hello.`
-                await commentLib.commentOn(await openPost(commenter.page, post), text)
+                await commentLib.commentOn(await openPost(commenter.page, user1, post), text)
 
                 // User1 is notified of the mention.
-                const mentionNotificationLocator = getMentionOfUser1(author.page, post, text)
+                const mentionNotificationLocator = getMentionNotification(author.page, {
+                    commenter: user2, comment: text, postAuthor: user1, post
+                })
                 await waitForNotification(author.page, mentionNotificationLocator)
                 assert.equal(await mentionNotificationLocator.count(), 1, `Expected User1 to be notified of the mention.`)
 
@@ -535,14 +542,14 @@ describe('Create PostComment', function() {
     describe('Replies', function() {
 
         it(`As a user, I can reply to another user's comment.`, { tags: [ 'full-regression' ] }, async function() {
-            const post = await createPostToCommentOn('A post with a reply')
+            const post = await createPublicPost(user1, 'A post with a reply')
             const theirs = await addComment(user1.session, post.id, postLib.uniqueText('Reply to me.'))
             const mine = postLib.uniqueText('Me first.')
             const commenter = await openAs('user2')
             const mentioned = await openAs('user1')
             const page = commenter.page
 
-            const postLocator = await openPost(page, post)
+            const postLocator = await openPost(page, user1, post)
             await commentLib.commentOn(postLocator, mine)
             const myCommentLocator = await assertCommented(postLocator, mine, user2.fixture)
 
@@ -591,18 +598,20 @@ describe('Create PostComment', function() {
             assert.equal(ids[2], await getIdOf(replyCommentLocator), `Expected the reply at the end of the thread.`)
 
             // User1 is notified of the mention.
-            const notificationLocator = getMentionOfUser1(mentioned.page, post, text)
+            const notificationLocator = getMentionNotification(mentioned.page, {
+                commenter: user2, comment: text, postAuthor: user1, post
+            })
             await waitForNotification(mentioned.page, notificationLocator)
             assert.equal(await notificationLocator.count(), 1, `Expected User1 to be notified of the reply.`)
         })
 
         it(`As a user, replying doesn't discard a comment I'm already writing.`, { tags: [ 'full-regression' ] }, async function() {
-            const post = await createPostToCommentOn('A post with a reply to a draft')
+            const post = await createPublicPost(user1, 'A post with a reply to a draft')
             const theirs = await addComment(user1.session, post.id, postLib.uniqueText('Reply to me.'))
             const { page } = await openAs('user2')
             const warningLocator = page.getByRole('alert').filter({ hasText: `You're already replying.` })
 
-            const postLocator = await openPost(page, post)
+            const postLocator = await openPost(page, user1, post)
             const replyLinkLocator = commentLib.getReplyLink(commentLib.getCommentById(postLocator, theirs.id))
             const formLocator = commentLib.getCommentForm(postLocator)
             const textboxLocator = commentLib.getCommentTextbox(formLocator)
@@ -641,18 +650,41 @@ describe('Create PostComment', function() {
         })
 
         it('As a user, replying in a long thread brings the comment form into view.', { tags: [ 'full-regression' ] }, async function() {
-            const post = await createPostToCommentOn('A post with a long thread')
+            const post = await createPublicPost(user1, 'A post with a long thread')
             const ids = []
             for (let index = 1; index <= 12; index++) {
                 const text = `${postLib.uniqueText(`Comment ${index} of a long thread.`)} ${'This thread goes on and on. '.repeat(6)}`
                 ids.push((await addComment(user1.session, post.id, text)).id)
             }
 
+            /**
+             * Assert that `locator` is in view: within `area`, the part of the
+             * window between the header and the bottom.
+             *
+             * @param {Locator} locator
+             * @param {string} what What it is, to say what isn't in view.
+             * @param {Object} area The part of the window to be in.
+             * @param {string} area.name The window's name, from
+             * config.VIEWPORTS, to say which it is.
+             * @param {number} area.top Where the area starts: the bottom of
+             * the header.
+             * @param {number} area.bottom Where it ends: the bottom of the
+             * window.
+             *
+             * @returns {Promise<void>}
+             */
+            const assertInView = async function(locator, what, area) {
+                const box = await locator.boundingBox()
+                assert.ok(box.y >= area.top && box.y + box.height <= area.bottom,
+                    `On ${area.name}, expected the ${what} in view, between ${area.top} and ${area.bottom}, `
+                    + `but it's from ${box.y} to ${box.y + box.height}.`)
+            }
+
             // In a desktop window and a phone-sized one. (Whether the
             // keyboard on a phone leaves the form in view is checked by hand.)
             for (const [ name, viewport ] of Object.entries(config.VIEWPORTS)) {
                 const { page } = await openAs('user2', { viewport: viewport })
-                const postLocator = await openPost(page, post)
+                const postLocator = await openPost(page, user1, post)
                 await commentLib.getCommentById(postLocator, ids[ids.length - 1]).waitFor()
 
                 // The thread is taller than the window. Go to the top of it.
@@ -667,27 +699,12 @@ describe('Create PostComment', function() {
                 const textboxLocator = commentLib.getCommentTextbox(formLocator)
                 await textboxLocator.waitFor()
                 const header = await page.getByRole('banner').boundingBox()
-                /**
-                 * Assert that `locator` is in view, between the header and
-                 * the bottom of the window.
-                 *
-                 * @param {Locator} locator
-                 * @param {string} what What it is, to say what isn't in
-                 * view.
-                 *
-                 * @returns {Promise<void>}
-                 */
-                const inView = async function(locator, what) {
-                    const box = await locator.boundingBox()
-                    assert.ok(box.y >= header.y + header.height && box.y + box.height <= viewport.height,
-                        `On ${name}, expected the ${what} in view, between ${header.y + header.height} and ${viewport.height}, `
-                        + `but it's from ${box.y} to ${box.y + box.height}.`)
-                }
+                const area = { name: name, top: header.y + header.height, bottom: viewport.height }
                 await eventually(async () => {
                     assert.ok(await page.evaluate(() => window.scrollY) > 0, `On ${name}, expected the page to scroll.`)
-                    await inView(formLocator, 'comment form')
-                    await inView(formLocator.getByRole('button', { name: 'Cancel', exact: true }), 'Cancel button')
-                    await inView(formLocator.getByRole('button', { name: 'Comment', exact: true }), 'Comment button')
+                    await assertInView(formLocator, 'comment form', area)
+                    await assertInView(formLocator.getByRole('button', { name: 'Cancel', exact: true }), 'Cancel button', area)
+                    await assertInView(formLocator.getByRole('button', { name: 'Comment', exact: true }), 'Comment button', area)
                 })
                 assert.equal(await textboxLocator.evaluate((element) => document.activeElement === element), true,
                     `On ${name}, expected the comment form to be focused.`)
@@ -695,14 +712,14 @@ describe('Create PostComment', function() {
         })
 
         it('As a user, the "Reply" link only appears where I can reply.', { tags: [ 'full-regression' ] }, async function() {
-            const post = await createPostToCommentOn('A post with a comment to moderate')
+            const post = await createPublicPost(user1, 'A post with a comment to moderate')
             const theirs = await addComment(user1.session, post.id, postLib.uniqueText('A comment to flag'))
             const flagger = await openAs('user2')
             const moderator = await openAs('user-site-admin')
             const page = moderator.page
 
             // User2 flags User1's comment.
-            await commentLib.flagComment(commentLib.getCommentById(await openPost(flagger.page, post), theirs.id))
+            await commentLib.flagComment(commentLib.getCommentById(await openPost(flagger.page, user1, post), theirs.id))
 
             // In the site moderation queue, it has no Reply link.
             const queuedCommentLocator = commentLib.getCommentById(page, theirs.id)
@@ -713,7 +730,7 @@ describe('Create PostComment', function() {
 
             // Seen in context, in the post's thread, it has one.
             await page.getByRole('link', { name: 'View Context', exact: true }).and(page.locator(`[href$="#comment-${theirs.id}"]`)).click()
-            await page.waitForURL((url) => url.pathname === permalinkOf(post))
+            await page.waitForURL((url) => url.pathname === permalinkOf(user1, post))
             await postLib.waitForPermalinkPage(page)
             const inContextCommentLocator = commentLib.getCommentById(postLib.getPostById(page, post.id), theirs.id)
             assert.equal(await inContextCommentLocator.count(), 1, `Expected the comment in its post's thread.`)
@@ -729,7 +746,7 @@ describe('Create PostComment', function() {
             await queuedCommentLocator.waitFor({ state: 'detached' })
 
             // User2 sees it removed, with no Reply link.
-            const postLocator = await openPost(flagger.page, post)
+            const postLocator = await openPost(flagger.page, user1, post)
             const removedCommentLocator = commentLib.getCommentById(postLocator, theirs.id)
             assert.equal(await removedCommentLocator.count(), 1, `Expected the removed comment's place in the thread.`)
             assert.equal(await commentLib.getCommentContent(removedCommentLocator).innerText(), 'Comment removed by a Site moderator.')
@@ -753,12 +770,15 @@ describe('Create PostComment', function() {
             let postLocator = postLib.getPostById(page, post.id)
 
             /**
-             * Assert that the post's comment form on the feed has opened
-             * again, with the draft in it.
+             * Assert that the post's comment form has opened again, with
+             * `draft` in it.
+             *
+             * @param {Locator} postLocator The post, from postLib.getPostById().
+             * @param {string} draft What the form should have in it.
              *
              * @returns {Promise<void>}
              */
-            const assertDraft = async function() {
+            const assertDraft = async function(postLocator, draft) {
                 const textboxLocator = commentLib.getCommentTextbox(commentLib.getCommentForm(postLocator))
                 await textboxLocator.waitFor()
                 assert.equal(await textboxLocator.inputValue(), draft)
@@ -775,7 +795,7 @@ describe('Create PostComment', function() {
             await page.waitForURL('/friends')
             await followHeaderLink(page, 'Feeds')
             await postLib.waitForPostList(page)
-            await assertDraft()
+            await assertDraft(postLocator, draft)
 
             // Close the window, open a new one and load the feed.
             await page.close()
@@ -783,7 +803,7 @@ describe('Create PostComment', function() {
             postLocator = postLib.getPostById(page, post.id)
             await openPage(page, '/')
             await postLib.waitForPostList(page)
-            await assertDraft()
+            await assertDraft(postLocator, draft)
 
             // Post it: it's posted, and the draft is gone, after a reload too.
             await commentLib.submitComment(postLocator)
@@ -797,11 +817,11 @@ describe('Create PostComment', function() {
         })
 
         it(`As a user, my comment drafts keep being saved after I've posted a comment.`, { tags: [ 'full-regression' ] }, async function() {
-            const post = await createPostToCommentOn('A post with two comments')
+            const post = await createPublicPost(user1, 'A post with two comments')
             const first = postLib.uniqueText('A first comment')
             const draft = postLib.uniqueText('A second, in draft')
             const { page } = await openAs('user2')
-            const postLocator = await openPost(page, post)
+            const postLocator = await openPost(page, user1, post)
             const textboxLocator = commentLib.getCommentTextbox(commentLib.getCommentForm(postLocator))
 
             // Post a comment, then, without reloading, start another.
@@ -829,11 +849,11 @@ describe('Create PostComment', function() {
         })
 
         it('As a user, my comment drafts keep being saved after a comment fails to post.', { tags: [ 'full-regression' ] }, async function() {
-            const post = await createPostToCommentOn('A post with a comment that fails')
+            const post = await createPublicPost(user1, 'A post with a comment that fails')
             const draft = postLib.uniqueText('A draft to try')
             const edited = postLib.uniqueText('A draft, edited after it failed')
             const { page, context } = await openAs('user2')
-            const postLocator = await openPost(page, post)
+            const postLocator = await openPost(page, user1, post)
             const formLocator = commentLib.getCommentForm(postLocator)
             const textboxLocator = commentLib.getCommentTextbox(formLocator)
             const errorLocator = commentLib.getCommentErrorDialog(page)
@@ -867,19 +887,19 @@ describe('Create PostComment', function() {
         })
 
         it('As a user, my comment drafts are deleted when I log out.', { tags: [ 'full-regression' ] }, async function() {
-            const post = await createPostToCommentOn('A post with a draft to lose')
+            const post = await createPublicPost(user1, 'A post with a draft to lose')
             const draft = postLib.uniqueText('A draft to lose')
             // Its own session, since logging out ends it.
             const { page, fixture } = await openAs('user2', { fresh: true })
 
-            const postLocator = await openPost(page, post)
+            const postLocator = await openPost(page, user1, post)
             await commentLib.writeComment(postLocator, draft)
 
             await logOut(page)
             await logIn(page, fixture)
 
             // The draft is gone: the form isn't open, and opens empty.
-            await openPost(page, post)
+            await openPost(page, user1, post)
             assert.equal(await commentLib.getStartCommentLink(postLocator).isVisible(), true, `Expected no draft.`)
             assert.equal(await page.getByText(draft).count(), 0)
 
@@ -888,39 +908,42 @@ describe('Create PostComment', function() {
         })
 
         it('As a user, I can cancel a comment draft, which deletes it.', { tags: [ 'full-regression' ] }, async function() {
-            const post = await createPostToCommentOn('A post with a draft to cancel')
+            const post = await createPublicPost(user1, 'A post with a draft to cancel')
             const draft = postLib.uniqueText('A draft to cancel')
             const { page } = await openAs('user2')
-            const postLocator = await openPost(page, post)
-            const startLinkLocator = commentLib.getStartCommentLink(postLocator)
+            const postLocator = await openPost(page, user1, post)
 
             /**
-             * Assert that the draft is gone: the form isn't open.
+             * Assert that `draft` is gone from `postLocator`: its comment form
+             * isn't open, and the draft is nowhere on the page.
+             *
+             * @param {Locator} postLocator The post, from openPost().
+             * @param {string} draft What the form had in it.
              *
              * @returns {Promise<void>}
              */
-            const assertNoDraft = async function() {
-                assert.equal(await startLinkLocator.isVisible(), true, `Expected no draft.`)
+            const assertNoDraft = async function(postLocator, draft) {
+                assert.equal(await commentLib.getStartCommentLink(postLocator).isVisible(), true, `Expected no draft.`)
                 assert.equal(await commentLib.getCommentForm(postLocator).count(), 0)
-                assert.equal(await page.getByText(draft).count(), 0)
+                assert.equal(await postLocator.page().getByText(draft).count(), 0)
             }
 
             await commentLib.writeComment(postLocator, draft)
             await commentLib.discardCommentForm(commentLib.getCommentForm(postLocator))
-            await assertNoDraft()
+            await assertNoDraft(postLocator, draft)
 
             // Still, after a reload...
             await page.reload()
             await postLib.waitForPermalinkPage(page)
-            await assertNoDraft()
+            await assertNoDraft(postLocator, draft)
 
             // ... and after navigating away and back.
             await followHeaderLink(page, 'Friends')
             await page.waitForURL('/friends')
             await page.goBack()
-            await page.waitForURL((url) => url.pathname === permalinkOf(post))
+            await page.waitForURL((url) => url.pathname === permalinkOf(user1, post))
             await postLib.waitForPermalinkPage(page)
-            await assertNoDraft()
+            await assertNoDraft(postLocator, draft)
 
             // The form opens empty.
             await commentLib.openCommentForm(postLocator)

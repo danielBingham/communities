@@ -87,38 +87,41 @@ describe('Delete PostComment', function() {
     })
 
     /**
-     * Open User1's post on its own page, where its comments show.
+     * Open `post`, by `author`, on its own page, where its comments show.
      *
      * @param {Page} page
+     * @param {Object} author The post's author, as loginAs() returns them:
+     * `{ session, user, fixture }`.
+     * @param {Post} post
      *
      * @returns {Promise<Locator>} The post, as the page shows it.
      */
-    const openPost = async function(page) {
-        await openPage(page, `/${user1.fixture.username}/${post.id}`)
+    const openPost = async function(page, author, post) {
+        await openPage(page, `/${author.fixture.username}/${post.id}`)
         await postLib.waitForPermalinkPage(page)
         const postLocator = postLib.getPostById(page, post.id)
-        assert.equal(await postLocator.count(), 1, `Expected User1's post on its page.`)
+        assert.equal(await postLocator.count(), 1, `Expected the post on its page.`)
         return postLocator
     }
 
     /**
      * Assert that `postLocator` shows `comment`, saying what it says.
      *
-     * @param {Locator} postLocator User1's post, from openPost().
+     * @param {Locator} postLocator The post, from openPost().
      * @param {PostComment} comment A comment made through the API.
      *
      * @returns {Promise<void>}
      */
     const assertShowsComment = async function(postLocator, comment) {
         const commentLocator = commentLib.getCommentById(postLocator, comment.id)
-        assert.equal(await commentLocator.count(), 1, `Expected the comment on User1's post.`)
+        assert.equal(await commentLocator.count(), 1, `Expected the comment on the post.`)
         assert.equal(await commentLib.getCommentContent(commentLocator).innerText(), comment.content)
     }
 
     /**
      * Assert that `postLocator` doesn't show `comment`.
      *
-     * @param {Locator} postLocator User1's post, from openPost().
+     * @param {Locator} postLocator The post, from openPost().
      * @param {PostComment} comment A comment made through the API.
      *
      * @returns {Promise<void>}
@@ -146,7 +149,7 @@ describe('Delete PostComment', function() {
         const comment = await addComment(user2.session, post.id, postLib.uniqueText('A comment to delete'))
         const { page } = await openAs('user2')
 
-        const postLocator = await openPost(page)
+        const postLocator = await openPost(page, user1, post)
         await assertShowsComment(postLocator, comment)
 
         // Delete it: it's gone, and stays gone after a reload.
@@ -166,14 +169,14 @@ describe('Delete PostComment', function() {
 
         // User1, whose post it's on, isn't offered "delete" on User2's
         // comment.
-        const theirCommentLocator = commentLib.getCommentById(await openPost(author.page), comment.id)
+        const theirCommentLocator = commentLib.getCommentById(await openPost(author.page, user1, post), comment.id)
         assert.equal(await theirCommentLocator.count(), 1, `Expected User2's comment on User1's post.`)
         const theirActions = await getActions(theirCommentLocator)
         assert.ok(theirActions.includes('Copy Link'), `Expected the menu to open: it has ${JSON.stringify(theirActions)}.`)
         assert.ok( ! theirActions.includes('delete'), `Expected no delete on someone else's comment: ${JSON.stringify(theirActions)}.`)
 
         // User2 is, on their own.
-        const myCommentLocator = commentLib.getCommentById(await openPost(commenter.page), comment.id)
+        const myCommentLocator = commentLib.getCommentById(await openPost(commenter.page, user1, post), comment.id)
         const myActions = await getActions(myCommentLocator)
         assert.ok(myActions.includes('delete'), `Expected delete on one's own comment: ${JSON.stringify(myActions)}.`)
     })
@@ -183,7 +186,7 @@ describe('Delete PostComment', function() {
         const { page } = await openAs('user2')
         const questionLocator = commentLib.getDeleteCommentDialog(page)
 
-        const postLocator = await openPost(page)
+        const postLocator = await openPost(page, user1, post)
         const commentLocator = commentLib.getCommentById(postLocator, comment.id)
         await commentLib.chooseCommentAction(commentLocator, 'delete')
 
@@ -217,7 +220,7 @@ describe('Delete PostComment', function() {
         await waitForNotification(mentioned.page, notificationLocator)
 
         // User2 deletes the comment.
-        const postLocator = await openPost(commenter.page)
+        const postLocator = await openPost(commenter.page, user1, post)
         await commentLib.deleteComment(commentLib.getCommentById(postLocator, comment.id))
         await assertCommentGone(postLocator, comment)
 

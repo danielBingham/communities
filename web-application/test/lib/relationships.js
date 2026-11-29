@@ -123,6 +123,24 @@ const clearRelationship = async function(sessionA, userIdA, sessionB, userIdB) {
     }
 }
 
+/**
+ * Guarantee that no relationship of any kind exists between any two of
+ * `users`, with clearRelationship() for each pair. For a suite to clear the
+ * relationships among its users before it sets up its own, and after.
+ *
+ * @param {Object[]} users The users, as loginAs() returns them:
+ * `{ session, user, fixture }`.
+ *
+ * @returns {Promise<void>}
+ */
+const clearRelationships = async function(users) {
+    for (let a = 0; a < users.length; a++) {
+        for (let b = a + 1; b < users.length; b++) {
+            await clearRelationship(users[a].session, users[a].user.id, users[b].session, users[b].user.id)
+        }
+    }
+}
+
 module.exports = {
     sendFriendRequest: sendFriendRequest,
     acceptFriendRequest: acceptFriendRequest,
@@ -131,5 +149,6 @@ module.exports = {
     deleteRelationship: deleteRelationship,
     getUserRelationship: getUserRelationship,
     getUserRelationships: getUserRelationships,
-    clearRelationship: clearRelationship
+    clearRelationship: clearRelationship,
+    clearRelationships: clearRelationships
 }
