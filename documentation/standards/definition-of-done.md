@@ -11,6 +11,9 @@ don't.
       semicolons, and the patterns of the layer it's in.
 - [ ] New source files (JavaScript, CSS, SQL) start with the AGPL license
       header. Copy it from a neighboring file.
+- [ ] New and changed functions and methods have a JSDoc comment saying
+      why they exist and what they do, with their arguments' and return
+      value's types. See [JSDoc](jsdoc.md).
 - [ ] Behind a feature flag if it needs a migration, or should be turned on
       separately from the release. See
       [Add a Feature Flag](../how-to/add-a-feature-flag.md).

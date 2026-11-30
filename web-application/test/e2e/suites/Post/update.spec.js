@@ -44,8 +44,8 @@ const { getMedia } = require('../../../lib/fixtures/media')
 const { startBrowser, stopBrowser, openAs, cleanUp } = require('../../lib/browser')
 const { checkSuite } = require('../../lib/suites')
 const { openPage, followHeaderLink, logOut, logIn } = require('../../lib/app')
-const posts = require('../../lib/posts')
-const media = require('../../lib/media')
+const postLib = require('../../lib/posts')
+const mediaLib = require('../../lib/media')
 
 describe('Update Post', function() {
 
@@ -88,27 +88,42 @@ describe('Update Post', function() {
         if ( user3 ) await logout(user3.session)
     })
 
-    // A post of User1's to edit, made through the API: text, and an image
-    // (a media key, 'image-1') or a link (one of NEWS_LINKS) if asked for.
-    // The link goes at the end of the text, as a person would write it.
-    const createPostToEdit = async function(label, { visibility = 'private', image = null, link = null } = {}) {
-        const post = { visibility: visibility, content: posts.uniqueText(label) }
+    /**
+     * Make a post of `author`'s to edit, through the API: text, and an image
+     * or a link if asked for. The link goes at the end of the text, as a
+     * person would write it.
+     *
+     * @param {Object} author Who to post as, as loginAs() returns them:
+     * `{ session, user, fixture }`.
+     * @param {string} label What the post says, made unique with
+     * postLib.uniqueText().
+     * @param {Object} [options]
+     * @param {string} [options.visibility='private'] 'public' or 'private'.
+     * @param {string} [options.image] A media key, such as 'image-1', for an
+     * image to attach.
+     * @param {Object} [options.link] One of NEWS_LINKS, for a link to add,
+     * with its preview.
+     *
+     * @returns {Promise<Post>}
+     */
+    const createPostToEdit = async function(author, label, { visibility = 'private', image = null, link = null } = {}) {
+        const post = { visibility: visibility, content: postLib.uniqueText(label) }
         if ( image !== null ) {
-            post.files = [ (await uploadMedia(user1.session, user1.user.id, image)).id ]
+            post.files = [ (await uploadMedia(author.session, author.user.id, image)).id ]
         }
         if ( link !== null ) {
             post.content = `${post.content} ${link.url}`
-            post.linkPreviewId = (await createLinkPreview(user1.session, link.url)).id
+            post.linkPreviewId = (await createLinkPreview(author.session, link.url)).id
         }
-        return await createPost(user1.session, user1.user.id, post)
+        return await createPost(author.session, author.user.id, post)
     }
 
     // Swap the image in the post form for `image` (from getMedia()), and
     // return the new image's File id.
     const changeImage = async function(page, image) {
-        await media.removeDraftFile(media.getDraftFiles(page).first())
-        await media.attachMedia(page, [ image ])
-        const ids = await media.getDraftFileIds(page)
+        await mediaLib.removeDraftFile(mediaLib.getDraftFiles(page).first())
+        await mediaLib.attachMedia(page, [ image ])
+        const ids = await mediaLib.getDraftFileIds(page)
         assert.equal(ids.length, 1, `Expected only the new image in the post form.`)
         return ids[0]
     }
@@ -117,250 +132,260 @@ describe('Update Post', function() {
     // it, and remove the old link's preview, so the form makes one for the
     // new link.
     const changeLink = async function(page, text, link) {
-        await posts.getPostFormTextbox(page).fill(text)
-        await media.removeLinkPreview(page)
-        await media.waitForLinkPreview(page)
-        assert.equal(await media.getLinkPreviewTitle(media.getLinkPreview(page)).innerText(), link.title)
+        await postLib.getPostFormTextbox(page).fill(text)
+        await mediaLib.removeLinkPreview(page)
+        await mediaLib.waitForLinkPreview(page)
+        assert.equal(await mediaLib.getLinkPreviewTitle(mediaLib.getLinkPreview(page)).innerText(), link.title)
     }
 
-    // Assert that `post`, on the page, says `text` and shows the image with
-    // File id `imageId`.
-    const assertPostWithImage = async function(post, text, imageId) {
-        assert.equal(await post.count(), 1, `Expected the post on the page.`)
-        assert.equal(await posts.getPostContent(post).innerText(), text)
-        const shown = media.getShownMedia(post)
-        await media.waitForMedia(shown)
-        assert.equal(await media.getFileId(shown), imageId)
+    // Assert that `postLocator`, on the page, says `text` and shows the image
+    // with File id `imageId`.
+    const assertPostWithImage = async function(postLocator, text, imageId) {
+        assert.equal(await postLocator.count(), 1, `Expected the post on the page.`)
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), text)
+        const mediaLocator = mediaLib.getShownMedia(postLocator)
+        await mediaLib.waitForMedia(mediaLocator)
+        assert.equal(await mediaLib.getFileId(mediaLocator), imageId)
     }
 
-    // Assert that `post`, on the page, says `text` and shows a preview of
-    // `link`.
-    const assertPostWithLink = async function(post, text, link) {
-        assert.equal(await post.count(), 1, `Expected the post on the page.`)
-        assert.equal(await posts.getPostContent(post).innerText(), text)
-        const preview = media.getLinkPreview(post)
-        await preview.waitFor()
-        assert.equal(await preview.count(), 1, `Expected the post to show one link preview.`)
-        assert.equal(await media.getLinkPreviewTitle(preview).innerText(), link.title)
-        assert.equal(await preview.getAttribute('href'), link.url)
+    // Assert that `postLocator`, on the page, says `text` and shows a preview
+    // of `link`.
+    const assertPostWithLink = async function(postLocator, text, link) {
+        assert.equal(await postLocator.count(), 1, `Expected the post on the page.`)
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), text)
+        const previewLocator = mediaLib.getLinkPreview(postLocator)
+        await previewLocator.waitFor()
+        assert.equal(await previewLocator.count(), 1, `Expected the post to show one link preview.`)
+        assert.equal(await mediaLib.getLinkPreviewTitle(previewLocator).innerText(), link.title)
+        assert.equal(await previewLocator.getAttribute('href'), link.url)
     }
 
     it('As a user, I can edit the text of my post.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
-        const original = await createPostToEdit('Before the edit', { image: 'image-1' })
+        const original = await createPostToEdit(user1, 'Before the edit', { image: 'image-1' })
         const [ imageId ] = original.files
-        const edited = posts.uniqueText('After the edit')
+        const edited = postLib.uniqueText('After the edit')
         const { page } = await openAs('user1')
-        const post = posts.getPostById(page, original.id)
-        const textbox = posts.getPostFormTextbox(page)
+        const postLocator = postLib.getPostById(page, original.id)
+        const textboxLocator = postLib.getPostFormTextbox(page)
 
         await openPage(page, '/')
-        await posts.waitForPostList(page)
-        await assertPostWithImage(post, original.content, imageId)
+        await postLib.waitForPostList(page)
+        await assertPostWithImage(postLocator, original.content, imageId)
 
         // The form starts with the post's text and image.
-        await posts.editPost(page, post)
-        assert.equal(await textbox.inputValue(), original.content)
-        assert.deepEqual(await media.getDraftFileIds(page), [ imageId ])
-        await textbox.fill(edited)
-        await posts.saveEdit(page)
+        await postLib.editPost(page, postLocator)
+        assert.equal(await textboxLocator.inputValue(), original.content)
+        assert.deepEqual(await mediaLib.getDraftFileIds(page), [ imageId ])
+        await textboxLocator.fill(edited)
+        await postLib.saveEdit(page)
 
         // The post's page shows the edit, with the image still, and so does
         // the feed.
-        await posts.waitForPermalinkPage(page)
-        await assertPostWithImage(post, edited, imageId)
+        await postLib.waitForPermalinkPage(page)
+        await assertPostWithImage(postLocator, edited, imageId)
 
         await openPage(page, '/')
-        await posts.waitForPostList(page)
-        await assertPostWithImage(post, edited, imageId)
+        await postLib.waitForPostList(page)
+        await assertPostWithImage(postLocator, edited, imageId)
         assert.equal(await page.getByText(original.content).count(), 0)
     })
 
     describe('Post Editing', function() {
 
         it('As a user, I can edit a post with an image.', { tags: [ 'full-regression' ] }, async function() {
-            const original = await createPostToEdit('A post with an image', { image: 'image-1' })
-            const cancelled = posts.uniqueText('An edit to cancel')
+            const original = await createPostToEdit(user1, 'A post with an image', { image: 'image-1' })
+            const cancelled = postLib.uniqueText('An edit to cancel')
             const { page } = await openAs('user1')
-            const post = posts.getPostById(page, original.id)
+            const postLocator = postLib.getPostById(page, original.id)
 
             await openPage(page, '/')
-            await posts.waitForPostList(page)
+            await postLib.waitForPostList(page)
 
             // Change the image and save: the post has the new one.
-            await posts.editPost(page, post)
+            await postLib.editPost(page, postLocator)
             const imageId = await changeImage(page, getMedia('image-2'))
-            await posts.saveEdit(page)
-            await posts.waitForPermalinkPage(page)
-            await assertPostWithImage(post, original.content, imageId)
+            await postLib.saveEdit(page)
+            await postLib.waitForPermalinkPage(page)
+            await assertPostWithImage(postLocator, original.content, imageId)
 
             // Change the text and cancel: it isn't changed.
-            await posts.editPost(page, post)
-            await posts.getPostFormTextbox(page).fill(cancelled)
-            await posts.discardPostForm(page)
-            await posts.waitForPermalinkPage(page)
-            await assertPostWithImage(post, original.content, imageId)
+            await postLib.editPost(page, postLocator)
+            await postLib.getPostFormTextbox(page).fill(cancelled)
+            await postLib.discardPostForm(page)
+            await postLib.waitForPermalinkPage(page)
+            await assertPostWithImage(postLocator, original.content, imageId)
             assert.equal(await page.getByText(cancelled).count(), 0)
 
             // Change the image and cancel: it isn't changed either, here or
             // after a reload. (The form doesn't ask before discarding this
             // edit, as it does when the text changes: see cancelPostForm().)
-            await posts.editPost(page, post)
+            await postLib.editPost(page, postLocator)
             await changeImage(page, getMedia('image-3'))
-            await posts.cancelPostForm(page)
-            await posts.waitForPermalinkPage(page)
-            await assertPostWithImage(post, original.content, imageId)
+            await postLib.cancelPostForm(page)
+            await postLib.waitForPermalinkPage(page)
+            await assertPostWithImage(postLocator, original.content, imageId)
 
             await page.reload()
-            await posts.waitForPermalinkPage(page)
-            await assertPostWithImage(post, original.content, imageId)
+            await postLib.waitForPermalinkPage(page)
+            await assertPostWithImage(postLocator, original.content, imageId)
         })
 
         it('As a user, I can edit a post with a link.', { tags: [ 'full-regression' ] }, async function() {
             const first = NEWS_LINKS.protocols
             const second = NEWS_LINKS.enshittification
-            const original = await createPostToEdit('A post with a link', { link: first })
+            const original = await createPostToEdit(user1, 'A post with a link', { link: first })
             const { page } = await openAs('user1')
-            const post = posts.getPostById(page, original.id)
-            const textbox = posts.getPostFormTextbox(page)
+            const postLocator = postLib.getPostById(page, original.id)
+            const textboxLocator = postLib.getPostFormTextbox(page)
 
             await openPage(page, '/')
-            await posts.waitForPostList(page)
-            await assertPostWithLink(post, original.content, first)
+            await postLib.waitForPostList(page)
+            await assertPostWithLink(postLocator, original.content, first)
 
             // Change the text and save: it's updated, with the same link.
-            const savedText = `${posts.uniqueText('An edit to keep')} ${first.url}`
-            await posts.editPost(page, post)
-            await textbox.fill(savedText)
-            await posts.saveEdit(page)
-            await posts.waitForPermalinkPage(page)
-            await assertPostWithLink(post, savedText, first)
+            const savedText = `${postLib.uniqueText('An edit to keep')} ${first.url}`
+            await postLib.editPost(page, postLocator)
+            await textboxLocator.fill(savedText)
+            await postLib.saveEdit(page)
+            await postLib.waitForPermalinkPage(page)
+            await assertPostWithLink(postLocator, savedText, first)
 
             // Change the link and save: it has the new link's preview.
-            const savedLink = `${posts.uniqueText('A new link')} ${second.url}`
-            await posts.editPost(page, post)
+            const savedLink = `${postLib.uniqueText('A new link')} ${second.url}`
+            await postLib.editPost(page, postLocator)
             await changeLink(page, savedLink, second)
-            await posts.saveEdit(page)
-            await posts.waitForPermalinkPage(page)
-            await assertPostWithLink(post, savedLink, second)
+            await postLib.saveEdit(page)
+            await postLib.waitForPermalinkPage(page)
+            await assertPostWithLink(postLocator, savedLink, second)
 
             // Change the text and cancel: it isn't changed.
-            const cancelledText = `${posts.uniqueText('An edit to cancel')} ${second.url}`
-            await posts.editPost(page, post)
-            await textbox.fill(cancelledText)
-            await posts.discardPostForm(page)
-            await posts.waitForPermalinkPage(page)
-            await assertPostWithLink(post, savedLink, second)
+            const cancelledText = `${postLib.uniqueText('An edit to cancel')} ${second.url}`
+            await postLib.editPost(page, postLocator)
+            await textboxLocator.fill(cancelledText)
+            await postLib.discardPostForm(page)
+            await postLib.waitForPermalinkPage(page)
+            await assertPostWithLink(postLocator, savedLink, second)
 
             // Change the link and cancel: it isn't changed either, here or
             // after a reload.
-            await posts.editPost(page, post)
-            await changeLink(page, `${posts.uniqueText('A link to cancel')} ${first.url}`, first)
-            await posts.discardPostForm(page)
-            await posts.waitForPermalinkPage(page)
-            await assertPostWithLink(post, savedLink, second)
+            await postLib.editPost(page, postLocator)
+            await changeLink(page, `${postLib.uniqueText('A link to cancel')} ${first.url}`, first)
+            await postLib.discardPostForm(page)
+            await postLib.waitForPermalinkPage(page)
+            await assertPostWithLink(postLocator, savedLink, second)
 
             await page.reload()
-            await posts.waitForPermalinkPage(page)
-            await assertPostWithLink(post, savedLink, second)
+            await postLib.waitForPermalinkPage(page)
+            await assertPostWithLink(postLocator, savedLink, second)
         })
 
         it('As a user, I can change who can see my post.', { tags: [ 'full-regression' ] }, async function() {
-            const original = await createPostToEdit('A post to make public')
+            const original = await createPostToEdit(user1, 'A post to make public')
             const author = await openAs('user1')
             const stranger = await openAs('user3')
-            const post = posts.getPostById(author.page, original.id)
+            const postLocator = postLib.getPostById(author.page, original.id)
 
             // It's for friends, and a stranger doesn't see it on User1's
             // profile.
             await openPage(stranger.page, `/${user1.fixture.username}`)
-            await posts.waitForPostList(stranger.page)
-            assert.equal(await posts.getPostById(stranger.page, original.id).count(), 0)
+            await postLib.waitForPostList(stranger.page)
+            assert.equal(await postLib.getPostById(stranger.page, original.id).count(), 0)
 
             await openPage(author.page, '/')
-            await posts.waitForPostList(author.page)
-            assert.equal(await posts.getPostVisibility(post).innerText(), 'Friends')
+            await postLib.waitForPostList(author.page)
+            assert.equal(await postLib.getPostVisibility(postLocator).innerText(), 'Friends')
 
             // Make it public.
-            await posts.editPost(author.page, post)
-            assert.equal((await posts.getFormVisibility(author.page).innerText()).trim(), 'Friends')
-            await posts.chooseVisibility(author.page, 'Public')
-            await posts.saveEdit(author.page)
-            await posts.waitForPermalinkPage(author.page)
-            assert.equal(await posts.getPostVisibility(post).innerText(), 'Public')
-            assert.equal(await posts.getPostContent(post).innerText(), original.content)
+            await postLib.editPost(author.page, postLocator)
+            assert.equal((await postLib.getFormVisibility(author.page).innerText()).trim(), 'Friends')
+            await postLib.chooseVisibility(author.page, 'Public')
+            await postLib.saveEdit(author.page)
+            await postLib.waitForPermalinkPage(author.page)
+            assert.equal(await postLib.getPostVisibility(postLocator).innerText(), 'Public')
+            assert.equal(await postLib.getPostContent(postLocator).innerText(), original.content)
 
             // Now the stranger sees it.
             await openPage(stranger.page, `/${user1.fixture.username}`)
-            await posts.waitForPostList(stranger.page)
-            const seen = posts.getPostById(stranger.page, original.id)
-            assert.equal(await seen.count(), 1, `Expected the post, now public, on User1's profile.`)
-            assert.equal(await posts.getPostContent(seen).innerText(), original.content)
+            await postLib.waitForPostList(stranger.page)
+            const seenPostLocator = postLib.getPostById(stranger.page, original.id)
+            assert.equal(await seenPostLocator.count(), 1, `Expected the post, now public, on User1's profile.`)
+            assert.equal(await postLib.getPostContent(seenPostLocator).innerText(), original.content)
         })
 
         it('As a user, edits to a post I made propagate to shares of that post.', { tags: [ 'full-regression' ] }, async function() {
             const first = NEWS_LINKS.protocols
             const second = NEWS_LINKS.enshittification
-            const original = await createPostToEdit('A post to share', { visibility: 'public', link: first })
-            const sharing = posts.uniqueText('Sharing my friend\'s post')
-            const edited = `${posts.uniqueText('The shared post, edited')} ${second.url}`
+            const original = await createPostToEdit(user1, 'A post to share', { visibility: 'public', link: first })
+            const sharing = postLib.uniqueText('Sharing my friend\'s post')
+            const edited = `${postLib.uniqueText('The shared post, edited')} ${second.url}`
 
             const author = await openAs('user1')
             const sharer = await openAs('user2')
 
             // User2 shares the post.
             await openPage(sharer.page, `/${user1.fixture.username}/${original.id}`)
-            await posts.waitForPermalinkPage(sharer.page)
-            await posts.share(sharer.page, posts.getPostById(sharer.page, original.id), sharing)
+            await postLib.waitForPermalinkPage(sharer.page)
+            await postLib.share(sharer.page, postLib.getPostById(sharer.page, original.id), sharing)
 
             // User1 changes its text and link.
-            const post = posts.getPostById(author.page, original.id)
+            const postLocator = postLib.getPostById(author.page, original.id)
             await openPage(author.page, '/')
-            await posts.waitForPostList(author.page)
-            await posts.editPost(author.page, post)
+            await postLib.waitForPostList(author.page)
+            await postLib.editPost(author.page, postLocator)
             await changeLink(author.page, edited, second)
-            await posts.saveEdit(author.page)
-            await posts.waitForPermalinkPage(author.page)
-            await assertPostWithLink(post, edited, second)
+            await postLib.saveEdit(author.page)
+            await postLib.waitForPermalinkPage(author.page)
+            await assertPostWithLink(postLocator, edited, second)
 
             // User2's share still has their own text, and the post it
             // shares shows the edit, with the new link's preview.
             await openPage(sharer.page, '/')
-            await posts.waitForPostList(sharer.page)
-            const share = posts.getPostByText(sharer.page, sharing)
-            assert.equal(await share.count(), 1, `Expected User2's share in their feed.`)
-            assert.equal(await posts.getPostContent(share).innerText(), sharing)
+            await postLib.waitForPostList(sharer.page)
+            const sharingPostLocator = postLib.getPostByText(sharer.page, sharing)
+            assert.equal(await sharingPostLocator.count(), 1, `Expected User2's share in their feed.`)
+            assert.equal(await postLib.getPostContent(sharingPostLocator).innerText(), sharing)
 
-            const shared = posts.getSharedPost(share)
-            await shared.waitFor()
-            assert.equal(await shared.getAttribute('id'), original.id)
-            await assertPostWithLink(shared, edited, second)
+            const sharedPostLocator = postLib.getSharedPost(sharingPostLocator)
+            await sharedPostLocator.waitFor()
+            assert.equal(await sharedPostLocator.getAttribute('id'), original.id)
+            await assertPostWithLink(sharedPostLocator, edited, second)
         })
 
         it('As a user, I can only edit my own posts.', { tags: [ 'full-regression' ] }, async function() {
-            const theirs = await createPostToEdit('A post of User1\'s')
+            const theirs = await createPostToEdit(user1, 'A post of User1\'s')
             const mine = await createPost(user2.session, user2.user.id, {
                 visibility: 'private',
-                content: posts.uniqueText('A post of User2\'s')
+                content: postLib.uniqueText('A post of User2\'s')
             })
             const { page } = await openAs('user2')
 
-            const getActions = async function(id) {
+            /**
+             * Open the feed in `page`, open the menu of `post` on it, and get
+             * what's in it.
+             *
+             * @param {Page} page A window of the user whose menu to check.
+             * @param {Post} post A post in their feed.
+             *
+             * @returns {Promise<string[]>} The menu's items: 'Copy Link',
+             * 'Edit', and so on.
+             */
+            const getActions = async function(page, post) {
                 await openPage(page, '/')
-                await posts.waitForPostList(page)
-                const post = posts.getPostById(page, id)
-                assert.equal(await post.count(), 1, `Expected Post(${id}) on User2's feed.`)
-                await posts.openPostMenu(post)
-                return (await posts.getPostMenuItems(post).allInnerTexts()).map((item) => item.trim())
+                await postLib.waitForPostList(page)
+                const postLocator = postLib.getPostById(page, post.id)
+                assert.equal(await postLocator.count(), 1, `Expected Post(${post.id}) on the feed.`)
+                await postLib.openPostMenu(postLocator)
+                return (await postLib.getPostMenuItems(postLocator).allInnerTexts()).map((item) => item.trim())
             }
 
             // User1's post, which User2 can see as their friend, can't be
             // edited by them.
-            const theirActions = await getActions(theirs.id)
+            const theirActions = await getActions(page, theirs)
             assert.ok(theirActions.includes('Copy Link'), `Expected the menu to open: it has ${JSON.stringify(theirActions)}.`)
             assert.ok( ! theirActions.includes('Edit'), `Expected no Edit on someone else's post: ${JSON.stringify(theirActions)}.`)
 
             // Their own can.
-            const myActions = await getActions(mine.id)
+            const myActions = await getActions(page, mine)
             assert.ok(myActions.includes('Edit'), `Expected Edit on one's own post: ${JSON.stringify(myActions)}.`)
         })
     })
@@ -368,23 +393,32 @@ describe('Update Post', function() {
     describe('Post Edit Drafts', function() {
 
         it('As a user, my edit draft of a post with an image is saved across reloads.', { tags: [ 'full-regression' ] }, async function() {
-            const original = await createPostToEdit('Saved before the draft', { image: 'image-1' })
+            const original = await createPostToEdit(user1, 'Saved before the draft', { image: 'image-1' })
             const [ originalImageId ] = original.files
-            const draft = posts.uniqueText('An edit in progress')
+            const draft = postLib.uniqueText('An edit in progress')
             const window = await openAs('user1')
             let page = window.page
-            let post = posts.getPostById(page, original.id)
+            let postLocator = postLib.getPostById(page, original.id)
 
             await openPage(page, '/')
-            await posts.waitForPostList(page)
-            await posts.editPost(page, post)
-            await posts.getPostFormTextbox(page).fill(draft)
+            await postLib.waitForPostList(page)
+            await postLib.editPost(page, postLocator)
+            await postLib.getPostFormTextbox(page).fill(draft)
             const draftImageId = await changeImage(page, getMedia('image-2'))
 
-            // Editing it again picks up the draft: its text and image.
-            const assertDraft = async function() {
-                assert.equal(await posts.getPostFormTextbox(page).inputValue(), draft)
-                assert.deepEqual(await media.getDraftFileIds(page), [ draftImageId ])
+            /**
+             * Assert that editing the post again picks up the draft: its
+             * text and image.
+             *
+             * @param {Page} page
+             * @param {string} draft The draft's text.
+             * @param {string} imageId The File id of the draft's image.
+             *
+             * @returns {Promise<void>}
+             */
+            const assertDraft = async function(page, draft, imageId) {
+                assert.equal(await postLib.getPostFormTextbox(page).inputValue(), draft)
+                assert.deepEqual(await mediaLib.getDraftFileIds(page), [ imageId ])
             }
 
             // Navigate away from the feed and back. The post is unchanged,
@@ -392,45 +426,45 @@ describe('Update Post', function() {
             await followHeaderLink(page, 'Friends')
             await page.waitForURL('/friends')
             await followHeaderLink(page, 'Feeds')
-            await posts.waitForPostList(page)
-            await assertPostWithImage(post, original.content, originalImageId)
+            await postLib.waitForPostList(page)
+            await assertPostWithImage(postLocator, original.content, originalImageId)
 
-            await posts.editPost(page, post)
-            await assertDraft()
+            await postLib.editPost(page, postLocator)
+            await assertDraft(page, draft, draftImageId)
 
             // Close the window, open a new one and load the feed: the same.
             await page.close()
             page = await window.context.newPage()
-            post = posts.getPostById(page, original.id)
+            postLocator = postLib.getPostById(page, original.id)
             await openPage(page, '/')
-            await posts.waitForPostList(page)
-            await assertPostWithImage(post, original.content, originalImageId)
+            await postLib.waitForPostList(page)
+            await assertPostWithImage(postLocator, original.content, originalImageId)
 
-            await posts.editPost(page, post)
-            await assertDraft()
+            await postLib.editPost(page, postLocator)
+            await assertDraft(page, draft, draftImageId)
 
             // Post the draft: the post is updated, text and image.
-            await posts.saveEdit(page)
-            await posts.waitForPermalinkPage(page)
-            await assertPostWithImage(post, draft, draftImageId)
+            await postLib.saveEdit(page)
+            await postLib.waitForPermalinkPage(page)
+            await assertPostWithImage(postLocator, draft, draftImageId)
             assert.equal(await page.getByText(original.content).count(), 0)
         })
 
         it('As a user, my edit draft of a post with an image is cleared when I log out.', { tags: [ 'full-regression' ] }, async function() {
-            const original = await createPostToEdit('Saved before the lost draft', { image: 'image-1' })
+            const original = await createPostToEdit(user1, 'Saved before the lost draft', { image: 'image-1' })
             const [ originalImageId ] = original.files
-            const draft = posts.uniqueText('An edit to lose')
+            const draft = postLib.uniqueText('An edit to lose')
             // Its own session, since logging out ends it.
             const { page, fixture } = await openAs('user1', { fresh: true })
-            const post = posts.getPostById(page, original.id)
+            const postLocator = postLib.getPostById(page, original.id)
 
             await openPage(page, '/')
-            await posts.waitForPostList(page)
-            await posts.editPost(page, post)
-            await posts.getPostFormTextbox(page).fill(draft)
+            await postLib.waitForPostList(page)
+            await postLib.editPost(page, postLocator)
+            await postLib.getPostFormTextbox(page).fill(draft)
             await changeImage(page, getMedia('image-2'))
             await followHeaderLink(page, 'Feeds')
-            await posts.waitForPostList(page)
+            await postLib.waitForPostList(page)
 
             await logOut(page)
             await logIn(page, fixture)
@@ -438,76 +472,86 @@ describe('Update Post', function() {
 
             // The post is unchanged, and editing it starts from what's
             // saved, not the draft.
-            await posts.waitForPostList(page)
-            await assertPostWithImage(post, original.content, originalImageId)
+            await postLib.waitForPostList(page)
+            await assertPostWithImage(postLocator, original.content, originalImageId)
 
-            await posts.editPost(page, post)
-            assert.equal(await posts.getPostFormTextbox(page).inputValue(), original.content)
-            assert.deepEqual(await media.getDraftFileIds(page), [ originalImageId ])
+            await postLib.editPost(page, postLocator)
+            assert.equal(await postLib.getPostFormTextbox(page).inputValue(), original.content)
+            assert.deepEqual(await mediaLib.getDraftFileIds(page), [ originalImageId ])
         })
 
         it('As a user, my edit draft of a post with a link is saved across reloads.', { tags: [ 'full-regression' ] }, async function() {
             const first = NEWS_LINKS.protocols
             const second = NEWS_LINKS.enshittification
-            const original = await createPostToEdit('Saved before the link draft', { link: first })
-            const draft = `${posts.uniqueText('A link edit in progress')} ${second.url}`
+            const original = await createPostToEdit(user1, 'Saved before the link draft', { link: first })
+            const draft = `${postLib.uniqueText('A link edit in progress')} ${second.url}`
             const window = await openAs('user1')
             let page = window.page
-            let post = posts.getPostById(page, original.id)
+            let postLocator = postLib.getPostById(page, original.id)
 
             await openPage(page, '/')
-            await posts.waitForPostList(page)
-            await posts.editPost(page, post)
+            await postLib.waitForPostList(page)
+            await postLib.editPost(page, postLocator)
             await changeLink(page, draft, second)
 
-            // Editing it again picks up the draft: its text and link.
-            const assertDraft = async function() {
-                assert.equal(await posts.getPostFormTextbox(page).inputValue(), draft)
-                await media.waitForLinkPreview(page)
-                assert.equal(await media.getLinkPreviewTitle(media.getLinkPreview(page)).innerText(), second.title)
+            /**
+             * Assert that editing the post again picks up the draft: its
+             * text and link.
+             *
+             * @param {Page} page
+             * @param {string} draft The draft's text.
+             * @param {Object} link The draft's link, from NEWS_LINKS: its
+             * `url` and `title`.
+             *
+             * @returns {Promise<void>}
+             */
+            const assertDraft = async function(page, draft, link) {
+                assert.equal(await postLib.getPostFormTextbox(page).inputValue(), draft)
+                await mediaLib.waitForLinkPreview(page)
+                assert.equal(await mediaLib.getLinkPreviewTitle(mediaLib.getLinkPreview(page)).innerText(), link.title)
             }
 
             // Navigate away from the feed and back.
             await followHeaderLink(page, 'Friends')
             await page.waitForURL('/friends')
             await followHeaderLink(page, 'Feeds')
-            await posts.waitForPostList(page)
-            await assertPostWithLink(post, original.content, first)
+            await postLib.waitForPostList(page)
+            await assertPostWithLink(postLocator, original.content, first)
 
-            await posts.editPost(page, post)
-            await assertDraft()
+            await postLib.editPost(page, postLocator)
+            await assertDraft(page, draft, second)
 
             // Close the window, open a new one and load the feed.
             await page.close()
             page = await window.context.newPage()
-            post = posts.getPostById(page, original.id)
+            postLocator = postLib.getPostById(page, original.id)
             await openPage(page, '/')
-            await posts.waitForPostList(page)
-            await assertPostWithLink(post, original.content, first)
+            await postLib.waitForPostList(page)
+            await assertPostWithLink(postLocator, original.content, first)
 
-            await posts.editPost(page, post)
-            await assertDraft()
+            await postLib.editPost(page, postLocator)
+            await assertDraft(page, draft, second)
 
             // Post the draft: the post is updated, text and link.
-            await posts.saveEdit(page)
-            await posts.waitForPermalinkPage(page)
-            await assertPostWithLink(post, draft, second)
+            await postLib.saveEdit(page)
+            await postLib.waitForPermalinkPage(page)
+            await assertPostWithLink(postLocator, draft, second)
         })
 
         it('As a user, my edit draft of a post with a link is cleared when I log out.', { tags: [ 'full-regression' ] }, async function() {
             const first = NEWS_LINKS.protocols
             const second = NEWS_LINKS.enshittification
-            const original = await createPostToEdit('Saved before the lost link draft', { link: first })
+            const original = await createPostToEdit(user1, 'Saved before the lost link draft', { link: first })
             // Its own session, since logging out ends it.
             const { page, fixture } = await openAs('user1', { fresh: true })
-            const post = posts.getPostById(page, original.id)
+            const postLocator = postLib.getPostById(page, original.id)
 
             await openPage(page, '/')
-            await posts.waitForPostList(page)
-            await posts.editPost(page, post)
-            await changeLink(page, `${posts.uniqueText('A link edit to lose')} ${second.url}`, second)
+            await postLib.waitForPostList(page)
+            await postLib.editPost(page, postLocator)
+            await changeLink(page, `${postLib.uniqueText('A link edit to lose')} ${second.url}`, second)
             await followHeaderLink(page, 'Feeds')
-            await posts.waitForPostList(page)
+            await postLib.waitForPostList(page)
 
             await logOut(page)
             await logIn(page, fixture)
@@ -515,13 +559,13 @@ describe('Update Post', function() {
 
             // The post is unchanged, and editing it starts from what's
             // saved: its text and link.
-            await posts.waitForPostList(page)
-            await assertPostWithLink(post, original.content, first)
+            await postLib.waitForPostList(page)
+            await assertPostWithLink(postLocator, original.content, first)
 
-            await posts.editPost(page, post)
-            assert.equal(await posts.getPostFormTextbox(page).inputValue(), original.content)
-            await media.waitForLinkPreview(page)
-            assert.equal(await media.getLinkPreviewTitle(media.getLinkPreview(page)).innerText(), first.title)
+            await postLib.editPost(page, postLocator)
+            assert.equal(await postLib.getPostFormTextbox(page).inputValue(), original.content)
+            await mediaLib.waitForLinkPreview(page)
+            assert.equal(await mediaLib.getLinkPreviewTitle(mediaLib.getLinkPreview(page)).innerText(), first.title)
         })
     })
 })
