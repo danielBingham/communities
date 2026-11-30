@@ -22,15 +22,15 @@ read alike and say plainly what they check. Running them is in
 ## Organization
 
 The files follow the manual test cases: one file per entity and action, so
-`documentation/testing/test-cases/Post/update.md` is automated in
+the cases in `documentation/testing/test-cases/Post/update/` are automated in
 `suites/Post/update.spec.js`. In a file, an `it` for each case, named as the
-case is, and a `describe` for each subsection of the case file (Post Drafts,
-say) that has cases in it.
+case is, and a `describe` for each subsection of the case files (Post
+Drafts, say) that has cases in it.
 
 ## Tags
 
 Each test is tagged with every suite it's in: `full-regression` always, and
-`smoke-test` too if its case is in the case file's Smoke Test section.
+`smoke-test` too if its case is in the action's `smoke-test.md`.
 
 ```javascript
 it('As a user, I should be able to make a post.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {

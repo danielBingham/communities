@@ -1,0 +1,55 @@
+## [Read Group](documentation/testing/test-cases/Group/read/full-regression.md)
+
+Cases covering reading groups: who can see that a group exists and read its
+description, and who can view its content.
+
+### [Manual Regression](documentation/testing/test-cases/Group/read/manual-regression.md)
+
+### Full Regression
+
+#### Pre-requisites
+
+- [ ] A Public Group, Public Group, has been created.
+    - [ ] The following subgroups of Public Group have been created:
+        - [ ] A Public Group named Public - Public Group
+        - [ ] A Private Group named Public - Private Group
+        - [ ] A Hidden Group named Public - Hidden Group
+- [ ] A Private Group, Private Group, has been created.
+    - [ ] The following subgroups of Private Group have been created:
+        - [ ] An Open Group named Private - Open Group
+        - [ ] A Private Group named Private - Private Group
+        - [ ] A Hidden Group named Private - Hidden Group
+- [ ] A Hidden Group, Hidden Group, has been created.
+    - [ ] The following subgroups of Hidden Group have been created:
+        - [ ] An Open Group named Hidden - Open Group
+        - [ ] A Private Group named Hidden - Private Group
+        - [ ] A Hidden Group named Hidden - Hidden Group
+
+- [ ] Every group and subgroup contains posts.
+
+- [ ] User1 has been created and added as an admin of each group.
+- [ ] User2 has been created and added as a moderator of each group.
+- [ ] User3 has been created and added as a member of each group.
+
+- [ ] User4 has been created and added as an admin only of the top level groups.
+- [ ] User5 has been created an added as a moderator only of the top level groups.
+- [ ] User6 has been created and added as a member only of the top level groups.
+
+- [ ] User7 has been created and is a non-member of all groups.
+- [ ] User8 has been created, has a pending invitation to each group, and has not accepted.
+- [ ] User9 has been created and has been banned from each group.
+- [ ] A site moderator has been created.
+
+#### Basics
+
+- [ ] As an unauthenticated visitor, I cannot read a group. (covered: integration)
+    - As unauthenticated user:
+        - Attempt to visit Public Group.
+            - **Confirm the request is refused.**
+
+- [ ] As a user, a group that doesn't exist is not found. (covered: integration)
+    - As User3:
+        - Visit a group URL for a group id that does not exist.
+            - **Confirm a not found result.**
+
+### [Permissions](documentation/testing/test-cases/Group/read/permissions.md)

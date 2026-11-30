@@ -139,7 +139,7 @@ describe('GET /group/:id', function() {
         // Group metadata: `canViewGroup` governs who may read a group's
         // existence and description via GET /group/:id.  Cases mirror the "can
         // see a Group exists and read its description" column of
-        // documentation/testing/test-cases/Group/regression/read.md.
+        // documentation/testing/test-cases/Group/read/permissions.md.
         //
         // This is deliberately DIFFERENT from the GroupPost read model
         // (getPost.spec.js):

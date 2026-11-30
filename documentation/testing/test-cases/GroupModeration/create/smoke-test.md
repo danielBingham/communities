@@ -1,0 +1,54 @@
+## [Create GroupModeration](documentation/testing/test-cases/GroupModeration/create/smoke-test.md)
+
+Cases covering GroupModeration creation.  Who can flag the posts in a group for group moderators?
+
+### Smoke Test
+
+#### Pre-requisites
+
+- [ ] A Public Group, Public Group, and a Private Group, Private Group, have
+      been created.
+
+- [ ] User1 has been created and added as an admin of each group.
+- [ ] User2 has been created and added as a moderator of each group.
+- [ ] User3 has been created, added as a member of each group, and has made
+      posts in each.
+- [ ] User7 has been created and is a non-member of all groups.
+
+#### Cases
+
+- [ ] As a user, I can flag a post for the group's moderators.
+    - As User7:
+        - Visit Public Group and flag one of User3's posts.
+            - **Confirm the flag is accepted and a confirmation is shown.**
+    - As User2, a group moderator:
+        - Open Public Group -> Moderation.
+            - **Confirm the flagged post is listed with its reason.**
+
+- [ ] As a user, I cannot flag a post I cannot see.
+    - As User7:
+        - Visit Private Group.
+            - **Confirm the group's posts are not visible and no flag control is offered.**
+
+#### Top level Groups
+
+##### Public Groups
+
+- [ ] Non-members **can** flag posts.
+- [ ] Members **can** flag posts.
+- [ ] Group Moderators **can** flag posts.
+- [ ] Group Admins **can** flag posts.
+
+##### Private Groups
+
+- [ ] Non-members **cannot** flag posts.
+- [ ] Members **can** flag posts.
+- [ ] Group Moderators **can** flag posts.
+- [ ] Group Admins **can** flag posts.
+
+##### Hidden Groups
+
+- [ ] Non-members **cannot** flag posts.
+- [ ] Members **can** flag posts.
+- [ ] Group Moderators **can** flag posts.
+- [ ] Group Admins **can** flag posts.

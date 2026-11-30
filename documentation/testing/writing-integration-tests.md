@@ -48,10 +48,11 @@ body:
 
 ## Permissions
 
-Test the permission matrix the case file describes, one `it` per role, in a
-`describe` per situation (`for PRIVATE posts`, `for Open groups`). Set up a
-user in each role in `before()`, and use a small assertion helper inside
-the file (`assertCanView(session, post)`) so each row reads as one line.
+Test the permission matrix the action's `permissions.md` describes, one
+`it` per role, in a `describe` per situation (`for PRIVATE posts`, `for Open
+groups`). Set up a user in each role in `before()`, and use a small
+assertion helper inside the file (`assertCanView(session, post)`) so each
+row reads as one line.
 
 The server answers 404 (`not-found`) when a user isn't allowed to see
 something, so its existence doesn't leak, and 403 (`not-authorized`) when

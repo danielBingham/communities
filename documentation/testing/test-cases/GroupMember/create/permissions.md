@@ -1,0 +1,137 @@
+## [Create GroupMember](documentation/testing/test-cases/GroupMember/create/permissions.md)
+
+Cases covering GroupMember creation: joining a group, requesting membership,
+and inviting others to join.
+
+Accepting, rejecting and banning are status transitions and are covered in
+[Update GroupMember](documentation/testing/test-cases/GroupMember/update/).
+
+### Permissions
+
+#### Pre-requisites
+
+- [ ] A Public Group, Public Group, has been created.
+    - [ ] The following subgroups of Public Group have been created:
+        - [ ] A Public Group named Public - Public Group
+        - [ ] A Private Group named Public - Private Group
+        - [ ] A Hidden Group named Public - Hidden Group
+- [ ] A Private Group, Private Group, has been created.
+    - [ ] The following subgroups of Private Group have been created:
+        - [ ] An Open Group named Private - Open Group
+        - [ ] A Private Group named Private - Private Group
+        - [ ] A Hidden Group named Private - Hidden Group
+- [ ] A Hidden Group, Hidden Group, has been created.
+    - [ ] The following subgroups of Hidden Group have been created:
+        - [ ] An Open Group named Hidden - Open Group
+        - [ ] A Private Group named Hidden - Private Group
+        - [ ] A Hidden Group named Hidden - Hidden Group
+
+- [ ] User1 has been created and added as an admin of each group.
+- [ ] User2 has been created and added as a moderator of each group.
+- [ ] User3 has been created and added as a member of each group.
+
+- [ ] User4 has been created and added as an admin only of the top level groups.
+- [ ] User5 has been created an added as a moderator only of the top level groups.
+- [ ] User6 has been created and added as a member only of the top level groups.
+
+- [ ] User7 has been created and is a non-member of all groups.
+- [ ] User8 has been created, has a pending invitation to each group, and has not accepted.
+- [ ] User9 has been created and has been banned from each group.
+- [ ] A site moderator has been created.
+
+#### Top level Groups
+
+##### Public Groups
+
+- [ ] A non-member **can** add themselves as a confirmed member. (covered: integration)
+- [ ] A Group Moderator **can** invite a non-member. (covered: integration)
+- [ ] A Group Admin **can** invite a non-member. (covered: integration)
+- [ ] A plain Member **cannot** invite someone else. (covered: integration)
+- [ ] A banned member **cannot** add anyone, and is told the group is not found. (covered: integration)
+- [ ] A Group Moderator **can** accept or reject a non-member's membership request. (covered: integration)
+
+##### Private Groups
+
+- [ ] A non-member **can** request membership, and the request is recorded as pending-requested. (covered: integration)
+- [ ] A Group Moderator **can** invite a non-member, and the invitation is recorded as pending-invited. (covered: integration)
+- [ ] A plain Member **cannot** invite someone else. (covered: integration)
+- [ ] A banned member **cannot** add anyone. (covered: integration)
+- [ ] A Group Moderator **can** accept or reject a non-member's membership request. (covered: integration)
+
+##### Hidden Groups
+
+- [ ] A Group Moderator **can** invite a non-member, and the invitation is recorded as pending-invited. (covered: integration)
+- [ ] A non-member **cannot** add themselves, and is told the group is not found because they cannot see it. (covered: integration)
+- [ ] A plain Member **cannot** invite someone else. (covered: integration)
+- [ ] A banned member **cannot** add anyone. (covered: integration)
+- [ ] A Group Moderator **can** accept or reject a non-member's membership request. (covered: integration)
+
+#### Subgroups of Public Groups
+
+##### Public Subgroups of Public Groups
+
+- [ ] A non-member **can** add themselves as a confirmed member. (covered: integration)
+- [ ] A Parent Group Member **can** add themselves as a confirmed member. (covered: integration)
+- [ ] A Parent Group Admin **can** add themselves as an admin. (covered: integration)
+- [ ] A Group Moderator **can** invite a non-member (pending-invited). (covered: integration)
+- [ ] A Parent Group Member **cannot** add someone else. (covered: integration)
+
+##### Private Subgroups of Public Groups
+
+- [ ] A non-member **can** request membership (pending-requested). (covered: integration)
+- [ ] A Parent Group Member **can** request membership (pending-requested). (covered: integration)
+- [ ] A Parent Group Admin **can** add themselves as an admin. (covered: integration)
+- [ ] A Group Moderator **can** invite a non-member (pending-invited). (covered: integration)
+- [ ] A Group Moderator **can** accept or reject a non-member's membership request. (covered: integration)
+
+##### Hidden Subgroups of Public Groups
+
+- [ ] A Parent Group Admin **can** add themselves as an admin. (covered: integration)
+- [ ] A Group Moderator **can** invite a non-member (pending-invited). (covered: integration)
+- [ ] A Parent Group Member **cannot** add themselves -- a plain hidden subgroup is invisible to parent members. (covered: integration)
+- [ ] A non-member **cannot** add themselves. (covered: integration)
+
+#### Subgroups of Private Groups
+
+##### Open Subgroups of Private Groups (PRIVATE-OPEN)
+
+- [ ] A Parent Group Member **can** add themselves as a confirmed member. (covered: integration)
+- [ ] A non-parent non-member **can** request membership (pending-requested). (covered: integration)
+- [ ] A Parent Group Admin **can** add themselves as an admin. (covered: integration)
+- [ ] A Group Moderator **can** invite a non-member (pending-invited). (covered: integration)
+- [ ] A Group Moderator **can** accept or reject a non-member's membership request. (covered: integration)
+
+##### Private Subgroups of Private Groups
+
+- [ ] A non-member **can** request membership (pending-requested). (covered: integration)
+- [ ] A Parent Group Member **can** request membership (pending-requested). (covered: integration)
+- [ ] A Parent Group Admin **can** add themselves as an admin. (covered: integration)
+- [ ] A Group Moderator **can** invite a non-member (pending-invited). (covered: integration)
+- [ ] A Group Moderator **can** accept or reject a non-member's membership request. (covered: integration)
+
+##### Hidden Subgroups of Private Groups
+
+- [ ] A Parent Group Admin **can** add themselves as an admin. (covered: integration)
+- [ ] A Group Moderator **can** invite a non-member (pending-invited). (covered: integration)
+
+#### Subgroups of Hidden Groups
+
+##### Open Subgroups of Hidden Groups (HIDDEN-OPEN)
+
+- [ ] A Parent Group Member **can** add themselves as a confirmed member. (covered: integration)
+- [ ] A Parent Group Admin **can** add themselves as an admin. (covered: integration)
+- [ ] A Group Moderator **can** invite a non-member (pending-invited). (covered: integration)
+- [ ] A non-parent non-member **cannot** add themselves -- they cannot see a hidden-open subgroup. (covered: integration)
+
+##### Private Subgroups of Hidden Groups (HIDDEN-PRIVATE)
+
+- [ ] A Parent Group Member **can** request membership (pending-requested). (covered: integration)
+- [ ] A Parent Group Admin **can** add themselves as an admin. (covered: integration)
+- [ ] A Group Moderator **can** invite a non-member (pending-invited). (covered: integration)
+- [ ] A Group Moderator **can** accept or reject a non-member's membership request. (covered: integration)
+
+##### Hidden Subgroups of Hidden Groups
+
+- [ ] A Parent Group Admin **can** add themselves as an admin. (covered: integration)
+- [ ] A Group Moderator **can** invite a non-member (pending-invited). (covered: integration)
+- [ ] A Group Moderator **can** accept or reject a non-member's membership request. (covered: integration)

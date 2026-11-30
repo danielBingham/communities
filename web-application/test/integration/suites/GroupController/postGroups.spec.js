@@ -315,7 +315,7 @@ describe('POST /groups', function() {
         })
 
         describe("subgroups -- an admin can create every subgroup type", function() {
-            // Mirrors documentation/testing/test-cases/Group/regression/create.md:
+            // Mirrors documentation/testing/test-cases/Group/create/permissions.md:
             // an admin of the parent can create each child type under each parent
             // type.  The stored child `type` per (parent, choice):
             //   PUBLIC:  open->'open'          private->'private'        hidden->'hidden'

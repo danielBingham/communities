@@ -17,10 +17,13 @@ themselves are in `test-cases/`, and their format is in
      `test-runs/releases/version-0.22.0/`.
 2. Copy `test-index.md` into the run's directory once for each target the
    suite covers (see [The Suites](#the-suites)), at the path given there.
-3. In each copy, under each heading, paste the linked case file's sections
-   for the suite you're running. Each suite builds on the one before it, so
-   a Manual Regression includes the Smoke Test cases, and a Full Regression
-   includes both.
+3. In each copy, under each heading, paste the content of the suite file
+   you're running from the linked action directory: `smoke-test.md`,
+   `manual-regression.md` or `full-regression.md`. Where a suite file links
+   to another file under a heading, paste that file's content under the
+   heading. Each suite builds on the one before it, so a Manual Regression
+   includes the Smoke Test cases, and a Full Regression includes both, plus
+   the action's `permissions.md`.
 
 ## Marking Results
 
@@ -56,9 +59,9 @@ directly affects, before and after it runs.
 
 The Full Regression's targets are every browser and app we support.
 
-Some case files have no Manual Regression section, because their cases are
-automated (so far, Post's). From those, run the Smoke Test cases, and the
-Full Regression cases that aren't marked as covered.
+Some actions have no `manual-regression.md`, because their cases are
+automated (so far, Post's). For those, run `smoke-test.md`, and the cases in
+`full-regression.md` and `permissions.md` that aren't marked as covered.
 
 ## Full Regressions with Migrations
 

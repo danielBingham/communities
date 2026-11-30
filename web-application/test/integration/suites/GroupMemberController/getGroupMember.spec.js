@@ -66,7 +66,7 @@ const SUBGROUPS_FEATURE = 'issue-165-subgroups'
 //
 // GroupMember read is categorized as Group *content* and is intended to follow
 // the GroupPost read model (see documentation/testing/test-cases/GroupMember/
-// regression/read.md and the getPost suite).  It differs from GroupPost in one
+// read/permissions.md and the getPost suite).  It differs from GroupPost in one
 // important way, which shapes this whole suite:
 //
 //   *** The TARGET member's status matters. ***
@@ -770,8 +770,8 @@ describe('GET /group/:groupId/member/:userId', function() {
                 describe("For an OPEN subgroup of a PRIVATE group (PRIVATE-OPEN)", function() {
                     // ===========================================================
                     // >>> KNOWN DISCREPANCY <<<
-                    // documentation/testing/test-cases/GroupMember/regression/
-                    // read.md says "Public Subgroups of Private Groups: Parent
+                    // documentation/testing/test-cases/GroupMember/read/
+                    // permissions.md says "Public Subgroups of Private Groups: Parent
                     // Group Members can view GroupMembers", and the GroupPost
                     // model (canViewGroupPost) DOES grant the parent-member path
                     // to 'private-open'.  But canViewGroupMember only grants that
