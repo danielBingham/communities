@@ -25,6 +25,12 @@ settings, and resetting a forgotten password.
 - [ ] User1 has registered.
 - [ ] User2 has registered.
 - [ ] Email, desktop and mobile notification channels are all available to check.
+- [ ] User1 and User2 are friends, and each has made a PUBLIC feed post.
+- [ ] An email client (mailinator) is available for User1's address.
+- [ ] User1 is logged in on the web, with Communities open in a browser that
+      has allowed desktop notifications for the site.
+- [ ] User1 has the iOS or Android app installed and is logged in, with push
+      notifications allowed.
 
 ##### MFA
 
@@ -173,23 +179,170 @@ Cases covering the user updating their profile to toggle Notifications.
 ###### Email
 
 - [ ] As a user, I should not receive Email notifications when All Notifications: Email is turned off.
+    - As User1:
+        - Navigate to User Menu -> Notifications, and turn off "Email" under
+          All Notifications.
+            - **Confirm "Email" is off for every notification on the page.**
+    - As User2:
+        - Comment on User1's post.
+        - Mention User1 in a comment on your own post.
+    - As User1:
+        - **Confirm both notifications appear in the notification menu.**
+        - **Confirm no email arrives for either.**
+
 - [ ] As a user, I should receive Email Notifications when All Notifications: Email is turned on.
+    - As User1:
+        - Navigate to User Menu -> Notifications, and turn on "Email" under
+          All Notifications.
+            - **Confirm "Email" is on for every notification on the page.**
+    - As User2:
+        - Comment on User1's post.
+    - As User1:
+        - **Confirm an email arrives for the comment.**
+
 - [ ] As a user, I should not receive Email notifications when a specific notification is turned off, if All Notifications: Email is turned on.
+    - As User1:
+        - Navigate to User Menu -> Notifications. With "Email" on under All
+          Notifications, turn off "Email" for "Comments on Subscribed Posts".
+            - **Confirm "Email" under All Notifications is still on.**
+    - As User2:
+        - Comment on User1's post.
+    - As User1:
+        - **Confirm the comment notification appears in the notification menu, and no email arrives.**
+    - As User2:
+        - Mention User1 in a comment on your own post.
+    - As User1:
+        - **Confirm an email arrives for the mention.**
+
 - [ ] As a user, turning on a specific notification should turn All Notifications: Email back on when it is off.
+    - As User1:
+        - Navigate to User Menu -> Notifications, and turn off "Email" under
+          All Notifications.
+        - Turn on "Email" for "Mentions in Comments".
+            - **Confirm "Email" under All Notifications shows on again.**
+            - **Confirm "Email" is still off for "Comments on Subscribed Posts".**
+    - As User2:
+        - Mention User1 in a comment on your own post.
+    - As User1:
+        - **Confirm an email arrives for the mention.**
+    - As User2:
+        - Comment on User1's post.
+    - As User1:
+        - **Confirm no email arrives for the comment.**
+        - Turn "Email" under All Notifications off and back on, so every
+          notification sends emails again.
 
 ###### Desktop
 
 - [ ] As a user, I should not receive Desktop notifications when All Notifications: Desktop is turned off.
+    - As User1:
+        - Navigate to User Menu -> Notifications, and turn off "Desktop" under
+          All Notifications.
+            - **Confirm "Desktop" is off for every notification on the page.**
+    - As User2:
+        - Comment on User1's post.
+        - Mention User1 in a comment on your own post.
+    - As User1:
+        - **Confirm both notifications appear in the notification menu.**
+        - **Confirm no desktop notification appears for either.**
+
 - [ ] As a user, I should receive Desktop notifications when All Notifications: Desktop is turned on.
-- [ ] As a user, I should not recieve a Desktop notification when All Notifications: Desktop is turned on, but a more specific Desktop notification is turned off.
+    - As User1:
+        - Navigate to User Menu -> Notifications, and turn on "Desktop" under
+          All Notifications.
+            - **Confirm "Desktop" is on for every notification on the page.**
+    - As User2:
+        - Comment on User1's post.
+    - As User1:
+        - **Confirm a desktop notification appears for the comment.**
+
+- [ ] As a user, I should not receive a Desktop notification when All Notifications: Desktop is turned on, but a more specific Desktop notification is turned off.
+    - As User1:
+        - Navigate to User Menu -> Notifications. With "Desktop" on under All
+          Notifications, turn off "Desktop" for "Comments on Subscribed Posts".
+            - **Confirm "Desktop" under All Notifications is still on.**
+    - As User2:
+        - Comment on User1's post.
+    - As User1:
+        - **Confirm the comment notification appears in the notification menu, and no desktop notification appears.**
+    - As User2:
+        - Mention User1 in a comment on your own post.
+    - As User1:
+        - **Confirm a desktop notification appears for the mention.**
+
 - [ ] As a user, turning on a more specific Desktop notification should turn All Notifications: Desktop back on.
+    - As User1:
+        - Navigate to User Menu -> Notifications, and turn off "Desktop" under
+          All Notifications.
+        - Turn on "Desktop" for "Mentions in Comments".
+            - **Confirm "Desktop" under All Notifications shows on again.**
+            - **Confirm "Desktop" is still off for "Comments on Subscribed Posts".**
+    - As User2:
+        - Mention User1 in a comment on your own post.
+    - As User1:
+        - **Confirm a desktop notification appears for the mention.**
+    - As User2:
+        - Comment on User1's post.
+    - As User1:
+        - **Confirm no desktop notification appears for the comment.**
+        - Turn "Desktop" under All Notifications off and back on, so every
+          notification sends desktop notifications again.
 
 ###### Mobile
 
-- [ ] As a user, I should not recieve mobile notifications when All Notifications: Mobile is turned off.
-- [ ] As a user, I should recieve mobile notifications when All Notifications: Mobile is turned on.
-- [ ] As a user, I should not recieve a Mobile notification when All Notifications: Mobile is turned on, but a more specific Mobile notification is turned off.
+- [ ] As a user, I should not receive mobile notifications when All Notifications: Mobile is turned off.
+    - As User1:
+        - Navigate to User Menu -> Notifications, and turn off "Mobile" under
+          All Notifications.
+            - **Confirm "Mobile" is off for every notification on the page.**
+    - As User2:
+        - Comment on User1's post.
+        - Mention User1 in a comment on your own post.
+    - As User1:
+        - **Confirm both notifications appear in the notification menu.**
+        - **Confirm no push notification arrives on the phone for either.**
+
+- [ ] As a user, I should receive mobile notifications when All Notifications: Mobile is turned on.
+    - As User1:
+        - Navigate to User Menu -> Notifications, and turn on "Mobile" under
+          All Notifications.
+            - **Confirm "Mobile" is on for every notification on the page.**
+    - As User2:
+        - Comment on User1's post.
+    - As User1:
+        - **Confirm a push notification arrives on the phone for the comment.**
+
+- [ ] As a user, I should not receive a Mobile notification when All Notifications: Mobile is turned on, but a more specific Mobile notification is turned off.
+    - As User1:
+        - Navigate to User Menu -> Notifications. With "Mobile" on under All
+          Notifications, turn off "Mobile" for "Comments on Subscribed Posts".
+            - **Confirm "Mobile" under All Notifications is still on.**
+    - As User2:
+        - Comment on User1's post.
+    - As User1:
+        - **Confirm the comment notification appears in the notification menu, and no push notification arrives on the phone.**
+    - As User2:
+        - Mention User1 in a comment on your own post.
+    - As User1:
+        - **Confirm a push notification arrives on the phone for the mention.**
+
 - [ ] As a user, turning on a more specific Mobile notification should turn All Notifications: Mobile on.
+    - As User1:
+        - Navigate to User Menu -> Notifications, and turn off "Mobile" under
+          All Notifications.
+        - Turn on "Mobile" for "Mentions in Comments".
+            - **Confirm "Mobile" under All Notifications shows on again.**
+            - **Confirm "Mobile" is still off for "Comments on Subscribed Posts".**
+    - As User2:
+        - Mention User1 in a comment on your own post.
+    - As User1:
+        - **Confirm a push notification arrives on the phone for the mention.**
+    - As User2:
+        - Comment on User1's post.
+    - As User1:
+        - **Confirm no push notification arrives on the phone for the comment.**
+        - Turn "Mobile" under All Notifications off and back on, so every
+          notification sends mobile notifications again.
 
 ##### Friends
 
