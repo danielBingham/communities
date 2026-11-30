@@ -11,7 +11,7 @@ Cases covering group deletion.
 
 #### Cases
 
-- [ ] As a group admin, I can delete a group and all of its content goes with it.
+- [ ] As a group admin, I can delete a group and all of its content goes with it. (covered: e2e)
     - As User1:
         - Create a post in the Group and have User3 comment on and react to it.
         - Go to Group -> Settings -> Delete Group and confirm the deletion.

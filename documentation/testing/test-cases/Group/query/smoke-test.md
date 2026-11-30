@@ -15,7 +15,7 @@ Cases covering group querying: the Find Group list and the search control.
 
 #### Cases
 
-- [ ] As a user, the Find Group list only includes groups I am allowed to see.
+- [ ] As a user, the Find Group list only includes groups I am allowed to see. (covered: e2e)
     - As User7, a non-member of all groups:
         - Go to the Find Group page.
             - **Confirm Public Group and Private Group are listed.**

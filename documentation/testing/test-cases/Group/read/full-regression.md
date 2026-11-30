@@ -3,13 +3,14 @@
 Cases covering reading groups: who can see that a group exists and read its
 description, and who can view its content.
 
-### [Manual Regression](documentation/testing/test-cases/Group/read/manual-regression.md)
+### [Smoke Test](documentation/testing/test-cases/Group/read/smoke-test.md)
 
 ### Full Regression
 
 #### Pre-requisites
 
-- [ ] A Public Group, Public Group, has been created.
+- [ ] A Public Group, Public Group, has been created with a profile image, a
+      title, a short description, an About text and rules.
     - [ ] The following subgroups of Public Group have been created:
         - [ ] A Public Group named Public - Public Group
         - [ ] A Private Group named Public - Private Group
@@ -39,6 +40,34 @@ description, and who can view its content.
 - [ ] User8 has been created, has a pending invitation to each group, and has not accepted.
 - [ ] User9 has been created and has been banned from each group.
 - [ ] A site moderator has been created.
+- [ ] The `feat-408-flag-profiles-and-groups` feature is enabled.
+
+#### Cases
+
+- [ ] As a user, a group page renders its profile image, title and description. (covered: e2e)
+    - As User3:
+        - Visit Public Group.
+            - **Confirm the group image, title, short description and About text all render.**
+            - **Confirm the rules render where they are set.**
+
+- [ ] As a user, a group's subgroup list only shows the subgroups I can see. (covered: e2e)
+    - As User7:
+        - Visit Public Group and open the Subgroups tab.
+            - **Confirm Public - Public Group and Public - Private Group are listed.**
+            - **Confirm Public - Hidden Group is *not* listed.**
+    - As User3:
+        - Visit Public Group and open the Subgroups tab.
+            - **Confirm all three subgroups are listed.**
+
+- [ ] As a member, the group's "More" menu offers its actions. (covered: e2e)
+    - As User3:
+        - Visit Public Group and open "More".
+            - **Confirm it offers "About", "Flag for Site Moderators", "Copy Link" and "Leave".**
+        - Click "Copy Link".
+            - **Confirm the group's address is copied.**
+    - As User7:
+        - Visit Public Group and open "More".
+            - **Confirm it offers "About", "Flag for Site Moderators" and "Copy Link", and not "Leave".**
 
 #### Basics
 

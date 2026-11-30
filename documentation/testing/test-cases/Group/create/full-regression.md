@@ -2,7 +2,7 @@
 
 Cases covering group creation.
 
-### [Manual Regression](documentation/testing/test-cases/Group/create/manual-regression.md)
+### [Smoke Test](documentation/testing/test-cases/Group/create/smoke-test.md)
 
 ### Full Regression
 
@@ -16,7 +16,29 @@ Cases covering group creation.
 - [ ] User4 has been added as a second admin, User5 as a moderator and User6
       as a plain member of each parent group.
 - [ ] User7 has been created and is a non-member of every parent group.
-- [ ] Sample images are available to upload as group images.
+- [ ] Sample images are available to upload as group images, including one
+      that does not have a 1:1 aspect ratio.
+
+#### The Group Form
+
+- [ ] As a user, the create group form behaves correctly. (covered: e2e)
+    - As User1:
+        - Go to Groups -> Create.
+        - Enter a name containing spaces and punctuation.
+            - **Confirm the URL field autopopulates with a slugified version of the name.**
+        - Edit the URL field by hand, then change the name again.
+            - **Confirm the hand-edited URL is not overwritten.**
+        - Upload an image that does not have a 1:1 aspect ratio.
+            - **Confirm the crop tool is offered.**
+        - Drag the crop box to an appropriate crop and submit.
+            - **Confirm the group image is cropped to the chosen crop box.**
+
+- [ ] As a user, I cannot create a group with a URL that is already taken. (covered: e2e)
+    - As User1:
+        - Create a group with the name 'Public Group'.
+        - Go to Groups -> Create and enter the name 'Public Group' again.
+        - Submit.
+            - **Confirm the form says a group with that URL already exists, and stays open.**
 
 #### Basics
 
@@ -33,7 +55,7 @@ Cases covering group creation.
 
 #### Top level Groups
 
-- [ ] As a user, I can create a Public group. (covered: integration)
+- [ ] As a user, I can create a Public group. (covered: e2e, integration)
     - As User1:
         - Go to Groups -> Create.
         - Upload an image, crop it, enter the name 'Public Group'.
@@ -87,7 +109,7 @@ Cases covering group creation.
 
 #### Subgroups of Public Groups
 
-- [ ] As a user, I can create a Public subgroup of a Public group. (covered: integration)
+- [ ] As a user, I can create a Public subgroup of a Public group. (covered: e2e, integration)
     - As User1:
         - Create a Public group called 'Public Group'.
         - Go to 'Public Group' -> Subgroups -> Create Subgroup.

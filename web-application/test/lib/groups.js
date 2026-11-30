@@ -28,6 +28,27 @@ const getGroup = async function(session, groupId) {
     return await fetchEndpoint('GET', `/group/${encodeURIComponent(groupId)}`, { session: session })
 }
 
+/**
+ * Find the group with this slug (the end of its URL, `/group/<slug>`), for a
+ * group a test made in the browser, whose id it doesn't know.
+ *
+ * @param {Object} session The session to look as, from loginAs(): it only
+ * finds a group that user can see.
+ * @param {string} slug
+ *
+ * @returns {Promise<Group|null>} The group, or null if there's none the
+ * session can see.
+ */
+const getGroupBySlug = async function(session, slug) {
+    const response = await fetchEndpoint('GET', `/groups?slug=${encodeURIComponent(slug)}`, { session: session })
+    if ( ! response.ok ) {
+        throw new Error(`Failed to look up the group with slug '${slug}': ${response.status} ${JSON.stringify(response.content)}`)
+    }
+
+    const [ id ] = response.content.list
+    return id === undefined ? null : response.content.dictionary[id]
+}
+
 // Patch a group by id and return the raw fetchEndpoint result
 // ({ status, ok, content, raw }).  Mirrors lib/posts.patchPost -- it does not
 // throw on non-2xx so callers (e.g. the patchGroup permission and validation
@@ -273,6 +294,7 @@ const removeGroupMember = async function(adminSession, groupId, userId) {
 
 module.exports = {
     getGroup: getGroup,
+    getGroupBySlug: getGroupBySlug,
     patchGroup: patchGroup,
     createGroup: createGroup,
     createSubgroup: createSubgroup,
