@@ -43,8 +43,8 @@ const { createLinkPreview, NEWS_LINKS } = require('../../../lib/linkPreviews')
 const { startBrowser, stopBrowser, openAs, cleanUp } = require('../../lib/browser')
 const { checkSuite } = require('../../lib/suites')
 const { openPage } = require('../../lib/app')
-const posts = require('../../lib/posts')
-const media = require('../../lib/media')
+const postLib = require('../../lib/posts')
+const mediaLib = require('../../lib/media')
 
 describe('Delete Post', function() {
 
@@ -83,196 +83,265 @@ describe('Delete Post', function() {
         if ( user2 ) await logout(user2.session)
     })
 
-    // A post of User1's to delete, made through the API, with an image (a
-    // media key) or a link (one of NEWS_LINKS), and its permalink.
-    const createPostToDelete = async function(label, { visibility, image = null, link = null }) {
-        const submission = { visibility: visibility, content: posts.uniqueText(label) }
+    /**
+     * Make a post of `author`'s to delete, through the API, with an image or
+     * a link.
+     *
+     * @param {Object} author Who to post as, as loginAs() returns them:
+     * `{ session, user, fixture }`.
+     * @param {string} label What the post says, made unique with
+     * postLib.uniqueText().
+     * @param {Object} options
+     * @param {string} options.visibility 'public' or 'private'.
+     * @param {string} [options.image] A media key, for an image to attach.
+     * @param {Object} [options.link] One of NEWS_LINKS, for a link to add,
+     * with its preview.
+     *
+     * @returns {Promise<Post>} The post, with its `permalink`.
+     */
+    const createPostToDelete = async function(author, label, { visibility, image = null, link = null }) {
+        const submission = { visibility: visibility, content: postLib.uniqueText(label) }
         if ( image !== null ) {
-            submission.files = [ (await uploadMedia(user1.session, user1.user.id, image)).id ]
+            submission.files = [ (await uploadMedia(author.session, author.user.id, image)).id ]
         }
         if ( link !== null ) {
             submission.content = `${submission.content} ${link.url}`
-            submission.linkPreviewId = (await createLinkPreview(user1.session, link.url)).id
+            submission.linkPreviewId = (await createLinkPreview(author.session, link.url)).id
         }
-        const post = await createPost(user1.session, user1.user.id, submission)
-        return { ...post, permalink: `/${user1.fixture.username}/${post.id}` }
+        const post = await createPost(author.session, author.user.id, submission)
+        return { ...post, permalink: `/${author.fixture.username}/${post.id}` }
     }
 
-    // As User2, open the post, and check it's there with its image or link
-    // preview before doing anything to it. Returns the post.
+    /**
+     * As a friend of its author's, open `post`, and check it's there with its
+     * image or link preview before doing anything to it.
+     *
+     * @param {Page} page A window of the author's friend.
+     * @param {Post} post A post from createPostToDelete().
+     *
+     * @returns {Promise<Locator>} The post, as the page shows it.
+     */
     const openAsFriend = async function(page, post) {
         await openPage(page, post.permalink)
-        await posts.waitForPermalinkPage(page)
-        const view = posts.getPostById(page, post.id)
-        assert.equal(await view.count(), 1, `Expected User2 to see the post.`)
-        assert.equal(await posts.getPostContent(view).innerText(), post.content)
+        await postLib.waitForPermalinkPage(page)
+        const postLocator = postLib.getPostById(page, post.id)
+        assert.equal(await postLocator.count(), 1, `Expected the author's friend to see the post.`)
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), post.content)
         if ( post.files.length > 0 ) {
-            const shown = media.getShownMedia(view)
-            await media.waitForMedia(shown)
-            assert.equal(await media.getFileId(shown), post.files[0])
+            const mediaLocator = mediaLib.getShownMedia(postLocator)
+            await mediaLib.waitForMedia(mediaLocator)
+            assert.equal(await mediaLib.getFileId(mediaLocator), post.files[0])
         }
         if ( post.linkPreviewId ) {
-            await media.getLinkPreview(view).waitFor()
-            assert.equal(await media.getLinkPreview(view).count(), 1, `Expected the post's link preview.`)
+            await mediaLib.getLinkPreview(postLocator).waitFor()
+            assert.equal(await mediaLib.getLinkPreview(postLocator).count(), 1, `Expected the post's link preview.`)
         }
-        return view
+        return postLocator
     }
 
-    // As User1, delete the post from the feed.
+    /**
+     * As its author, delete `post` from the feed.
+     *
+     * @param {Page} page A window of the post's author.
+     * @param {Post} post
+     *
+     * @returns {Promise<void>}
+     */
     const deleteFromFeed = async function(page, post) {
         await openPage(page, '/')
-        await posts.waitForPostList(page)
-        await posts.deletePost(page, posts.getPostById(page, post.id))
+        await postLib.waitForPostList(page)
+        await postLib.deletePost(page, postLib.getPostById(page, post.id))
     }
 
-    // Assert that `post`'s permalink, opened on `page`, shows the 404 and
-    // nothing of the post.
+    /**
+     * Assert that `post`'s permalink, opened on `page`, shows the 404 and
+     * nothing of the post.
+     *
+     * @param {Page} page
+     * @param {Post} post A post from createPostToDelete().
+     *
+     * @returns {Promise<void>}
+     */
     const assertGone = async function(page, post) {
         await openPage(page, post.permalink)
-        await posts.waitForPermalinkPage(page)
-        assert.equal(await posts.getPostNotFoundError(page).isVisible(), true, `Expected the 404 on the deleted post's permalink.`)
-        assert.equal(await posts.getPostById(page, post.id).count(), 0)
+        await postLib.waitForPermalinkPage(page)
+        assert.equal(await postLib.getPostNotFoundError(page).isVisible(), true, `Expected the 404 on the deleted post's permalink.`)
+        assert.equal(await postLib.getPostById(page, post.id).count(), 0)
         assert.equal(await page.getByText(post.content).count(), 0)
     }
 
-    // A private post, which User2 comments on and reacts to before User1
-    // deletes it: gone from User1's feed, and from its permalink for both.
-    const deletePrivatePost = async function(post) {
-        const author = await openAs('user1')
-        const friend = await openAs('user2')
+    /**
+     * Delete `post`, a private post, once `friend` has commented on it and
+     * reacted to it: it's gone from the author's feed, and from its
+     * permalink for both.
+     *
+     * @param {Object} author A window of the post's author, from openAs().
+     * @param {Object} friend A window of a friend of theirs, from openAs().
+     * @param {Post} post A post from createPostToDelete().
+     *
+     * @returns {Promise<void>}
+     */
+    const deletePrivatePost = async function(author, friend, post) {
+        // The friend comments and reacts.
+        const friendsPostLocator = await openAsFriend(friend.page, post)
+        await postLib.react(friendsPostLocator, 'Like')
+        await postLib.comment(friendsPostLocator, postLib.uniqueText('A comment on a doomed post'))
 
-        // User2 comments and reacts.
-        const friendsView = await openAsFriend(friend.page, post)
-        await posts.react(friendsView, 'Like')
-        await posts.comment(friendsView, posts.uniqueText('A comment on a doomed post'))
-
-        // User1 deletes it: it's gone from their feed, and its permalink
-        // shows the 404.
+        // The author deletes it: it's gone from their feed, and its
+        // permalink shows the 404.
         await deleteFromFeed(author.page, post)
         await openPage(author.page, '/')
-        await posts.waitForPostList(author.page)
-        assert.equal(await posts.getPostById(author.page, post.id).count(), 0)
+        await postLib.waitForPostList(author.page)
+        assert.equal(await postLib.getPostById(author.page, post.id).count(), 0)
         assert.equal(await author.page.getByText(post.content).count(), 0)
         await assertGone(author.page, post)
 
-        // Gone for User2 too.
+        // Gone for the friend too.
         await assertGone(friend.page, post)
     }
 
-    // A public post, which User2 comments on, reacts to and shares before
-    // User1 deletes it: gone from its permalink for both, and from User2's
-    // share, which stays, with User2's own text.
-    const deleteSharedPost = async function(post) {
-        const sharing = posts.uniqueText('Sharing a doomed post')
-        const author = await openAs('user1')
-        const friend = await openAs('user2')
+    /**
+     * Delete `post`, a public post, once `friend` has commented on it,
+     * reacted to it and shared it: it's gone from its permalink for both,
+     * and from the friend's share, which stays, with the friend's own text.
+     *
+     * @param {Object} author A window of the post's author, from openAs().
+     * @param {Object} friend A window of a friend of theirs, from openAs().
+     * @param {Post} post A post from createPostToDelete().
+     *
+     * @returns {Promise<void>}
+     */
+    const deleteSharedPost = async function(author, friend, post) {
+        const sharing = postLib.uniqueText('Sharing a doomed post')
 
-        // User2 comments, reacts and shares.
-        const friendsView = await openAsFriend(friend.page, post)
-        await posts.react(friendsView, 'Like')
-        await posts.comment(friendsView, posts.uniqueText('A comment on a doomed post'))
-        await posts.share(friend.page, friendsView, sharing)
+        // The friend comments, reacts and shares.
+        const friendsPostLocator = await openAsFriend(friend.page, post)
+        await postLib.react(friendsPostLocator, 'Like')
+        await postLib.comment(friendsPostLocator, postLib.uniqueText('A comment on a doomed post'))
+        await postLib.share(friend.page, friendsPostLocator, sharing)
 
-        // The share, on User2's feed, shows the post, until User1 deletes
-        // it.
+        // The share, on the friend's feed, shows the post, until the author
+        // deletes it.
         await openPage(friend.page, '/')
-        await posts.waitForPostList(friend.page)
-        const share = posts.getPostByText(friend.page, sharing)
-        assert.equal(await share.count(), 1, `Expected User2's share in their feed.`)
-        await posts.getSharedPost(share).waitFor()
-        assert.equal(await posts.getSharedPost(share).getAttribute('id'), post.id)
+        await postLib.waitForPostList(friend.page)
+        const sharingPostLocator = postLib.getPostByText(friend.page, sharing)
+        assert.equal(await sharingPostLocator.count(), 1, `Expected the friend's share in their feed.`)
+        await postLib.getSharedPost(sharingPostLocator).waitFor()
+        assert.equal(await postLib.getSharedPost(sharingPostLocator).getAttribute('id'), post.id)
 
         await deleteFromFeed(author.page, post)
         await assertGone(author.page, post)
         await assertGone(friend.page, post)
 
-        // The share no longer shows it. The share itself is User2's post,
-        // and stays, with User2's own text.
+        // The share no longer shows it. The share itself is the friend's
+        // post, and stays, with their own text.
         await openPage(friend.page, '/')
-        await posts.waitForPostList(friend.page)
-        assert.equal(await share.count(), 1, `Expected User2's share to stay in their feed.`)
-        assert.equal(await posts.getPostContent(share).innerText(), sharing)
-        assert.equal(await posts.getSharedPost(share).count(), 0, `Expected User2's share to no longer show the deleted post.`)
+        await postLib.waitForPostList(friend.page)
+        assert.equal(await sharingPostLocator.count(), 1, `Expected the friend's share to stay in their feed.`)
+        assert.equal(await postLib.getPostContent(sharingPostLocator).innerText(), sharing)
+        assert.equal(await postLib.getSharedPost(sharingPostLocator).count(), 0, `Expected the friend's share to no longer show the deleted post.`)
         assert.equal(await friend.page.getByText(post.content).count(), 0)
     }
 
     it('As a user, I can delete a private post with an image.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
-        await deletePrivatePost(await createPostToDelete('A private post with an image to delete', {
+        const post = await createPostToDelete(user1, 'A private post with an image to delete', {
             visibility: 'private',
             image: 'image-1'
-        }))
+        })
+        const author = await openAs('user1')
+        const friend = await openAs('user2')
+        await deletePrivatePost(author, friend, post)
     })
 
     it('As a user, I can delete a private post with a link.', { tags: [ 'full-regression' ] }, async function() {
-        await deletePrivatePost(await createPostToDelete('A private post with a link to delete', {
+        const post = await createPostToDelete(user1, 'A private post with a link to delete', {
             visibility: 'private',
             link: NEWS_LINKS.protocols
-        }))
+        })
+        const author = await openAs('user1')
+        const friend = await openAs('user2')
+        await deletePrivatePost(author, friend, post)
     })
 
     it('As a user, I can delete a public post with an image that has been shared.', { tags: [ 'full-regression' ] }, async function() {
-        await deleteSharedPost(await createPostToDelete('A public post with an image to share and delete', {
+        const post = await createPostToDelete(user1, 'A public post with an image to share and delete', {
             visibility: 'public',
             image: 'image-1'
-        }))
+        })
+        const author = await openAs('user1')
+        const friend = await openAs('user2')
+        await deleteSharedPost(author, friend, post)
     })
 
     it('As a user, I can delete a public post with a link that has been shared.', { tags: [ 'full-regression' ] }, async function() {
-        await deleteSharedPost(await createPostToDelete('A public post with a link to share and delete', {
+        const post = await createPostToDelete(user1, 'A public post with a link to share and delete', {
             visibility: 'public',
             link: NEWS_LINKS.protocols
-        }))
+        })
+        const author = await openAs('user1')
+        const friend = await openAs('user2')
+        await deleteSharedPost(author, friend, post)
     })
 
     it(`As a user, I'm asked to confirm before a post is deleted.`, { tags: [ 'full-regression' ] }, async function() {
-        const kept = await createPostToDelete('A post that stays', { visibility: 'private' })
+        const kept = await createPostToDelete(user1, 'A post that stays', { visibility: 'private' })
         const { page } = await openAs('user1')
-        const post = posts.getPostById(page, kept.id)
-        const question = page.getByRole('alertdialog').filter({ hasText: 'Are you sure you want to delete this post?' })
+        const postLocator = postLib.getPostById(page, kept.id)
+        const questionLocator = page.getByRole('alertdialog').filter({ hasText: 'Are you sure you want to delete this post?' })
 
         await openPage(page, '/')
-        await posts.waitForPostList(page)
-        await posts.choosePostAction(post, 'Delete')
+        await postLib.waitForPostList(page)
+        await postLib.choosePostAction(postLocator, 'Delete')
 
         // It asks. Cancel: the post stays, here and after a reload.
-        await question.waitFor()
-        assert.equal(await question.isVisible(), true, `Expected to be asked whether to delete the post.`)
-        await question.getByRole('button', { name: 'Cancel', exact: true }).click()
-        await question.waitFor({ state: 'detached' })
-        assert.equal(await post.count(), 1, `Expected the post to stay.`)
-        assert.equal(await posts.getPostContent(post).innerText(), kept.content)
+        await questionLocator.waitFor()
+        assert.equal(await questionLocator.isVisible(), true, `Expected to be asked whether to delete the post.`)
+        await questionLocator.getByRole('button', { name: 'Cancel', exact: true }).click()
+        await questionLocator.waitFor({ state: 'detached' })
+        assert.equal(await postLocator.count(), 1, `Expected the post to stay.`)
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), kept.content)
 
         await page.reload()
-        await posts.waitForPostList(page)
-        assert.equal(await post.count(), 1, `Expected the post to stay after a reload.`)
-        assert.equal(await posts.getPostContent(post).innerText(), kept.content)
+        await postLib.waitForPostList(page)
+        assert.equal(await postLocator.count(), 1, `Expected the post to stay after a reload.`)
+        assert.equal(await postLib.getPostContent(postLocator).innerText(), kept.content)
     })
 
     it('As a user, I can only delete my own posts.', { tags: [ 'full-regression' ] }, async function() {
-        const theirs = await createPostToDelete('A post of User1\'s', { visibility: 'private' })
+        const theirs = await createPostToDelete(user1, 'A post of User1\'s', { visibility: 'private' })
         const mine = await createPost(user2.session, user2.user.id, {
             visibility: 'private',
-            content: posts.uniqueText('A post of User2\'s')
+            content: postLib.uniqueText('A post of User2\'s')
         })
         const { page } = await openAs('user2')
 
-        const getActions = async function(id) {
+        /**
+         * Open the feed in `page`, open the menu of `post` on it, and get
+         * what's in it.
+         *
+         * @param {Page} page A window of the user whose menu to check.
+         * @param {Post} post A post in their feed.
+         *
+         * @returns {Promise<string[]>} The menu's items: 'Copy Link',
+         * 'Delete', and so on.
+         */
+        const getActions = async function(page, post) {
             await openPage(page, '/')
-            await posts.waitForPostList(page)
-            const post = posts.getPostById(page, id)
-            assert.equal(await post.count(), 1, `Expected Post(${id}) on User2's feed.`)
-            await posts.openPostMenu(post)
-            return (await posts.getPostMenuItems(post).allInnerTexts()).map((item) => item.trim())
+            await postLib.waitForPostList(page)
+            const postLocator = postLib.getPostById(page, post.id)
+            assert.equal(await postLocator.count(), 1, `Expected Post(${post.id}) on the feed.`)
+            await postLib.openPostMenu(postLocator)
+            return (await postLib.getPostMenuItems(postLocator).allInnerTexts()).map((item) => item.trim())
         }
 
         // User1's post, which User2 can see as their friend, can't be
         // deleted by them.
-        const theirActions = await getActions(theirs.id)
+        const theirActions = await getActions(page, theirs)
         assert.ok(theirActions.includes('Copy Link'), `Expected the menu to open: it has ${JSON.stringify(theirActions)}.`)
         assert.ok( ! theirActions.includes('Delete'), `Expected no Delete on someone else's post: ${JSON.stringify(theirActions)}.`)
 
         // Their own can.
-        const myActions = await getActions(mine.id)
+        const myActions = await getActions(page, mine)
         assert.ok(myActions.includes('Delete'), `Expected Delete on one's own post: ${JSON.stringify(myActions)}.`)
     })
 })

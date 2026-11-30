@@ -64,11 +64,11 @@ be ready to check; never let a wait be the check.
 
 ```javascript
 // Wait for the page to load...
-await posts.waitForPermalinkPage(page)
+await postLib.waitForPermalinkPage(page)
 
 // ...then assert on what it shows: the post, with the edit...
-const post = posts.getPostById(page, original.id)
-assert.equal(await posts.getPostContent(post).innerText(), edited)
+const postLocator = postLib.getPostById(page, original.id)
+assert.equal(await postLib.getPostContent(postLocator).innerText(), edited)
 
 // ...and without the text it had before.
 assert.equal(await page.getByText(original.content).count(), 0)
@@ -109,12 +109,44 @@ Helpers in `lib/` find elements by role and accessible name
 screen reader does, and only fall back on markup (an id, a class) when
 there's nothing else, with a comment saying why.
 
-## Name Helpers for What They Do
+## Name Things for What They Are
 
 A helper that gets something from the page without acting is named
 `get...()`: `getPostById()` returns a Locator, `getPermalink()` a value. A
 helper named for an action (`openPostForm()`, `editPost()`) does it.
-Assertions stay in the tests.
+Assertions stay in the tests. Document helpers, in `lib/` and inline in a
+test file, to the [JSDoc](../standards/jsdoc.md) standard.
+
+A test file that imports a whole helper library names it for its entity
+with `Lib` on the end, so it doesn't read as a list of entities:
+
+```javascript
+const postLib = require('../../lib/posts')
+const commentLib = require('../../lib/comments')
+```
+
+A variable or parameter that holds a Locator ends in `Locator`, and is
+named for what it finds, so it can't be mistaken for an entity: `post` is
+the Post a test made through the API, `postLocator` that post on the page.
+
+```javascript
+const post = await createPost(user1.session, user1.user.id, { visibility: 'public', content: text })
+const postLocator = postLib.getPostById(page, post.id)
+```
+
+A helper takes the fixtures it works with as parameters (the users, the
+posts, the windows), rather than reading them from the test file around it,
+so a call says what it does to what. The page or Locator it works in comes
+first, then the rest:
+
+```javascript
+// Opens User1's post. `openPost(page)` would hide whose post, and which.
+const postLocator = await openPost(page, user1, post)
+```
+
+If a helper does build a fixture in, because every test that calls it means
+the same one, its name says so: `openUser1sPublicPost(page)`, not
+`openPost(page)`.
 
 ## Media and Links
 

@@ -21,7 +21,7 @@ start here, go to the directory you need, and read only the file you need.
 | [architecture/](architecture/README.md) | How the pieces fit together, and where to look in the server, backend, shared package, client, worker and mobile apps. |
 | [database/](database/README.md) | How databases are initialized, locally and on staging. |
 | [how-to/](how-to/README.md) | Checklists for feature flags, migrations, configuration values, worker jobs and notifications. |
-| [standards/](standards/README.md) | Git workflow, dependencies, what a change includes, and what goes in the documentation. |
+| [standards/](standards/README.md) | Git workflow, dependencies, what a change includes, what goes in the documentation, and JSDoc comments. |
 | [testing/](testing/README.md) | Unit, integration, end-to-end and manual tests: running and writing them. |
 | [api/](api/README.md) | The API reference (to be rewritten). |
 
@@ -50,3 +50,4 @@ your change needs for a release.
 | Run or write end-to-end tests | [testing/e2e-tests.md](testing/e2e-tests.md), [testing/writing-e2e-tests.md](testing/writing-e2e-tests.md) |
 | Run a manual test run | [testing/manual-tests.md](testing/manual-tests.md) |
 | Write documentation | [standards/documentation.md](standards/documentation.md) |
+| Document a function or method | [standards/jsdoc.md](standards/jsdoc.md) |

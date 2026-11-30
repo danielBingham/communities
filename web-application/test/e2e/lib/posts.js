@@ -133,37 +133,37 @@ const getPostByText = function(scope, text) {
 }
 
 /**
- * Get the text the author wrote in `post`: its own content, without anything
- * it shares. Its innerText() is the post as it reads, with mentions shown as
- * '@' and the name of the person mentioned.
+ * Get the text the author wrote in `postLocator`: its own content, without
+ * anything it shares. Its innerText() is the post as it reads, with mentions
+ * shown as '@' and the name of the person mentioned.
  */
-const getPostContent = function(post) {
-    return post.locator(':scope > .post__content')
+const getPostContent = function(postLocator) {
+    return postLocator.locator(':scope > .post__content')
 }
 
 /**
- * Get the post that `post` shares, which shows inside it.
+ * Get the post that `postLocator` shares, which shows inside it.
  */
-const getSharedPost = function(post) {
-    return post.locator(`:scope > ${SHARED_POST}`)
+const getSharedPost = function(postLocator) {
+    return postLocator.locator(`:scope > ${SHARED_POST}`)
 }
 
 /**
- * Get where `post` lives: the link on its timestamp, which is what a user
- * copies to share it. A path, like '/test-1a2b3c4d-user1/<post id>'. A
+ * Get where `postLocator` lives: the link on its timestamp, which is what a
+ * user copies to share it. A path, like '/test-1a2b3c4d-user1/<post id>'. A
  * value, read from the page.
  */
-const getPermalink = async function(post) {
-    const id = await post.getAttribute('id')
-    return await post.locator(`a[href$="/${id}"]`).first().getAttribute('href')
+const getPermalink = async function(postLocator) {
+    const id = await postLocator.getAttribute('id')
+    return await postLocator.locator(`a[href$="/${id}"]`).first().getAttribute('href')
 }
 
 /**
- * Get who `post` is for, as it says under its author's name: 'Friends' or
- * 'Public'. Found by class: it's plain text with an icon.
+ * Get who `postLocator` is for, as it says under its author's name: 'Friends'
+ * or 'Public'. Found by class: it's plain text with an icon.
  */
-const getPostVisibility = function(post) {
-    return post.locator(':scope > .post__header .post__visibility .text')
+const getPostVisibility = function(postLocator) {
+    return postLocator.locator(':scope > .post__header .post__visibility .text')
 }
 
 /**
@@ -171,23 +171,23 @@ const getPostVisibility = function(post) {
  * author's name: 'Announcement' or 'Info'. Feed posts don't show one. Found
  * by class, like getPostVisibility().
  */
-const getPostType = function(post) {
-    return post.locator(':scope > .post__header .post__type')
+const getPostType = function(postLocator) {
+    return postLocator.locator(':scope > .post__header .post__type')
 }
 
 /**
  * Get the link that shows the rest of a post longer than 1,000 characters.
  */
-const getShowMoreLink = function(post) {
-    return post.getByRole('link', { name: 'Show More.', exact: true })
+const getShowMoreLink = function(postLocator) {
+    return postLocator.getByRole('link', { name: 'Show More.', exact: true })
 }
 
 /**
- * Get `post`'s "Share" button, which only public posts (and shares of them)
- * have.
+ * Get `postLocator`'s "Share" button, which only public posts (and shares of
+ * them) have.
  */
-const getShareButton = function(post) {
-    return post.getByRole('button', { name: 'Share post' })
+const getShareButton = function(postLocator) {
+    return postLocator.getByRole('button', { name: 'Share post' })
 }
 
 /**
@@ -331,15 +331,15 @@ const discardPostForm = async function(page) {
  * Where the form should ask, use discardPostForm(), which expects it to.
  */
 const cancelPostForm = async function(page) {
-    const dialog = getDiscardDialog(page)
+    const dialogLocator = getDiscardDialog(page)
     await page.getByRole('button', { name: 'Cancel', exact: true }).click()
     await eventually(async () => {
-        if ( new URL(page.url()).pathname === '/create' && ! await dialog.isVisible() ) {
+        if ( new URL(page.url()).pathname === '/create' && ! await dialogLocator.isVisible() ) {
             throw new Error(`The post form neither closed nor asked whether to discard it.`)
         }
     })
     if ( new URL(page.url()).pathname === '/create' ) {
-        await dialog.getByRole('button', { name: /^Discard (Post|Edits)$/ }).click()
+        await dialogLocator.getByRole('button', { name: /^Discard (Post|Edits)$/ }).click()
         await page.waitForURL((url) => url.pathname !== '/create')
     }
 }
@@ -349,34 +349,35 @@ const cancelPostForm = async function(page) {
 // ============================================================================
 
 /**
- * Get the items in `post`'s menu ('Copy Link', 'Edit', ...), once it's open.
+ * Get the items in `postLocator`'s menu ('Copy Link', 'Edit', ...), once it's
+ * open.
  */
-const getPostMenuItems = function(post) {
-    return post.getByRole('menuitem')
+const getPostMenuItems = function(postLocator) {
+    return postLocator.getByRole('menuitem')
 }
 
 /**
- * Open `post`'s menu.
+ * Open `postLocator`'s menu.
  */
-const openPostMenu = async function(post) {
-    await post.getByRole('button', { name: 'More options' }).click()
-    await getPostMenuItems(post).first().waitFor()
+const openPostMenu = async function(postLocator) {
+    await postLocator.getByRole('button', { name: 'More options' }).click()
+    await getPostMenuItems(postLocator).first().waitFor()
 }
 
 /**
  * Choose `action` ('Edit', 'Delete', 'Copy Link', ...) from the post's menu.
  */
-const choosePostAction = async function(post, action) {
-    await openPostMenu(post)
-    await post.getByRole('menuitem', { name: action, exact: true }).click()
+const choosePostAction = async function(postLocator, action) {
+    await openPostMenu(postLocator)
+    await postLocator.getByRole('menuitem', { name: action, exact: true }).click()
 }
 
 /**
- * Open the post form to edit `post`.
+ * Open the post form to edit `postLocator`.
  */
-const editPost = async function(page, post) {
-    const id = await post.getAttribute('id')
-    await choosePostAction(post, 'Edit')
+const editPost = async function(page, postLocator) {
+    const id = await postLocator.getAttribute('id')
+    await choosePostAction(postLocator, 'Edit')
     await page.waitForURL((url) => url.pathname === '/create' && url.searchParams.get('postId') === id)
     await getPostFormTextbox(page).waitFor()
 }
@@ -391,39 +392,39 @@ const saveEdit = async function(page) {
 }
 
 /**
- * Delete `post` through its menu, and wait for it to go.
+ * Delete `postLocator` through its menu, and wait for it to go.
  */
-const deletePost = async function(page, post) {
-    await choosePostAction(post, 'Delete')
+const deletePost = async function(page, postLocator) {
+    await choosePostAction(postLocator, 'Delete')
     await page.getByRole('alertdialog').getByRole('button', { name: 'Yes', exact: true }).click()
-    await post.waitFor({ state: 'detached' })
+    await postLocator.waitFor({ state: 'detached' })
 }
 
 /**
- * React to `post` with 'Like' or 'Dislike', and wait for the reaction to
- * register.
+ * React to `postLocator` with 'Like' or 'Dislike', and wait for the reaction
+ * to register.
  */
-const react = async function(post, reaction) {
-    await post.getByRole('button', { name: reaction, exact: true }).click()
-    await post.getByRole('button', { name: reaction, exact: true, pressed: true }).waitFor()
+const react = async function(postLocator, reaction) {
+    await postLocator.getByRole('button', { name: reaction, exact: true }).click()
+    await postLocator.getByRole('button', { name: reaction, exact: true, pressed: true }).waitFor()
 }
 
 /**
- * Comment on `post`, and wait for the comment to show.
+ * Comment on `postLocator`, and wait for the comment to show.
  */
-const comment = async function(post, text) {
-    await post.getByRole('link', { name: 'Start a comment...' }).click()
-    await post.getByRole('combobox', { name: 'Write a comment...' }).fill(text)
-    await post.getByRole('button', { name: 'Comment', exact: true }).click()
-    await post.getByText(text).waitFor()
+const comment = async function(postLocator, text) {
+    await postLocator.getByRole('link', { name: 'Start a comment...' }).click()
+    await postLocator.getByRole('combobox', { name: 'Write a comment...' }).fill(text)
+    await postLocator.getByRole('button', { name: 'Comment', exact: true }).click()
+    await postLocator.getByText(text).waitFor()
 }
 
 /**
- * Share `post`, with `text` of one's own, from the page it's on.
+ * Share `postLocator`, with `text` of one's own, from the page it's on.
  */
-const share = async function(page, post, text) {
+const share = async function(page, postLocator, text) {
     const origin = new URL(page.url()).pathname
-    await post.getByRole('button', { name: 'Share post' }).click()
+    await postLocator.getByRole('button', { name: 'Share post' }).click()
     await page.waitForURL(/\/create\?.*sharedPostId=/)
     await getPostFormTextbox(page).fill(text)
     await submitPost(page, origin)

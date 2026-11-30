@@ -101,31 +101,32 @@ const getMediaIn = function(scope) {
  * Processing scales images and videos down to 650 pixels wide for posts, so
  * what a post shows is 650 wide however big the file uploaded was.
  */
-const getMediaSize = async function(media) {
-    return await media.evaluate((element) => element.tagName === 'VIDEO'
+const getMediaSize = async function(mediaLocator) {
+    return await mediaLocator.evaluate((element) => element.tagName === 'VIDEO'
         ? { width: element.videoWidth, height: element.videoHeight }
         : { width: element.naturalWidth, height: element.naturalHeight })
 }
 
 /**
- * Get the button that removes `draftFile` from the post form.
+ * Get the button that removes `draftFileLocator` from the post form.
  */
-const getRemoveFileButton = function(draftFile) {
-    return draftFile.getByRole('button', { name: 'Remove file' })
+const getRemoveFileButton = function(draftFileLocator) {
+    return draftFileLocator.getByRole('button', { name: 'Remove file' })
 }
 
 /**
- * Choose files with an "Add Image" or "Add Video" button (`button`), the way
- * a user picks them in the file chooser it opens. Waits for nothing after,
- * since a file might be refused, or fail to process: attachMedia() waits for
- * them to be shown.
+ * Choose files with an "Add Image" or "Add Video" button (`buttonLocator`),
+ * the way a user picks them in the file chooser it opens. Waits for nothing
+ * after, since a file might be refused, or fail to process: attachMedia()
+ * waits for them to be shown.
  *
- * @param {Locator} button  getAddImageButton(page) or getAddVideoButton(page).
+ * @param {Locator} buttonLocator getAddImageButton(page) or
+ * getAddVideoButton(page).
  * @param {Array} files     Paths (getMedia(key).path), or files made in
  * memory ({ name, mimeType, buffer }, like getCorruptedMedia(key)).
  */
-const chooseFiles = async function(page, button, files) {
-    const [ chooser ] = await Promise.all([ page.waitForEvent('filechooser'), button.click() ])
+const chooseFiles = async function(page, buttonLocator, files) {
+    const [ chooser ] = await Promise.all([ page.waitForEvent('filechooser'), buttonLocator.click() ])
     await chooser.setFiles(files)
 }
 
@@ -140,13 +141,13 @@ const chooseFiles = async function(page, button, files) {
  * the wait for every file attached with it.
  */
 const waitForDraftFile = async function(page, name) {
-    const shown = getRemoveFileButton(getDraftFile(page, name))
-    const failed = page.getByRole('alert').filter({ hasText: `'${name}' failed to upload.` })
+    const shownLocator = getRemoveFileButton(getDraftFile(page, name))
+    const failedLocator = page.getByRole('alert').filter({ hasText: `'${name}' failed to upload.` })
         .or(page.getByRole('alert').filter({ hasText: 'failed to process.' }))
 
-    await shown.or(failed).first().waitFor({ timeout: config.MEDIA_TIMEOUT })
-    if ( ! await shown.isVisible() ) {
-        throw new Error(`Attaching ${name} failed. The post form says: "${await failed.first().innerText()}"`)
+    await shownLocator.or(failedLocator).first().waitFor({ timeout: config.MEDIA_TIMEOUT })
+    if ( ! await shownLocator.isVisible() ) {
+        throw new Error(`Attaching ${name} failed. The post form says: "${await failedLocator.first().innerText()}"`)
     }
 }
 
@@ -158,8 +159,8 @@ const waitForDraftFile = async function(page, name) {
  * video.
  */
 const attachMedia = async function(page, media) {
-    const button = media[0].kind === 'video' ? getAddVideoButton(page) : getAddImageButton(page)
-    await chooseFiles(page, button, media.map((file) => file.path))
+    const buttonLocator = media[0].kind === 'video' ? getAddVideoButton(page) : getAddImageButton(page)
+    await chooseFiles(page, buttonLocator, media.map((file) => file.path))
 
     // Wait for them all at once: the form only shows that a file failed for
     // 5 seconds, so waiting for each in turn could miss it.
@@ -171,11 +172,11 @@ const attachMedia = async function(page, media) {
 }
 
 /**
- * Remove `draftFile` from the post form, and wait for it to go.
+ * Remove `draftFileLocator` from the post form, and wait for it to go.
  */
-const removeDraftFile = async function(draftFile) {
-    await getRemoveFileButton(draftFile).click()
-    await draftFile.waitFor({ state: 'detached' })
+const removeDraftFile = async function(draftFileLocator) {
+    await getRemoveFileButton(draftFileLocator).click()
+    await draftFileLocator.waitFor({ state: 'detached' })
 }
 
 /**
@@ -189,11 +190,11 @@ const removeDraftFile = async function(draftFile) {
  * the post will be saved with isn't. Check the post's order after posting.
  */
 const moveDraftFile = async function(page, from, to) {
-    const files = getDraftFiles(page)
+    const filesLocator = getDraftFiles(page)
     const before = await getDraftFileIds(page)
 
-    const source = await files.nth(from).boundingBox()
-    const target = await files.nth(to).boundingBox()
+    const source = await filesLocator.nth(from).boundingBox()
+    const target = await filesLocator.nth(to).boundingBox()
 
     // Pick it up, nudge it so the drag starts, and drop it over the target,
     // past its middle in the direction it's moving.
@@ -223,37 +224,37 @@ const moveDraftFile = async function(page, from, to) {
  * Get the gallery of a post with more than one image or video. A post with
  * only one shows it without a gallery around it.
  */
-const getGallery = function(post) {
-    return post.getByRole('group', { name: 'Post media gallery' })
+const getGallery = function(postLocator) {
+    return postLocator.getByRole('group', { name: 'Post media gallery' })
 }
 
 /**
  * Get where a post's gallery is: '2 / 3' while it's showing the second of
  * three.
  */
-const getGalleryPosition = function(post) {
-    return getGallery(post).getByText(/^\d+ \/ \d+$/)
+const getGalleryPosition = function(postLocator) {
+    return getGallery(postLocator).getByText(/^\d+ \/ \d+$/)
 }
 
-const getNextItemButton = function(post) {
-    return getGallery(post).getByRole('button', { name: 'Next item' })
+const getNextItemButton = function(postLocator) {
+    return getGallery(postLocator).getByRole('button', { name: 'Next item' })
 }
 
-const getPreviousItemButton = function(post) {
-    return getGallery(post).getByRole('button', { name: 'Previous item' })
+const getPreviousItemButton = function(postLocator) {
+    return getGallery(postLocator).getByRole('button', { name: 'Previous item' })
 }
 
 /**
- * Get the image or video `post` is showing: its only one, or the one its
- * gallery is on. Not the shared post's, nor the gallery's hidden copies of
+ * Get the image or video `postLocator` is showing: its only one, or the one
+ * its gallery is on. Not the shared post's, nor the gallery's hidden copies of
  * the ones either side, which it loads ahead.
  *
  * Found by class: the gallery's hidden copies are the same images.
  */
-const getShownMedia = function(post) {
+const getShownMedia = function(postLocator) {
     // An image's .file is the <img>; a video's is around the <video>.
-    const shown = post.locator(':scope > .post-gallery > .file:not(.post-gallery__preload)')
-    return shown.and(post.getByRole('img')).or(shown.locator('video'))
+    const shownLocator = postLocator.locator(':scope > .post-gallery > .file:not(.post-gallery__preload)')
+    return shownLocator.and(postLocator.getByRole('img')).or(shownLocator.locator('video'))
 }
 
 /**
@@ -264,10 +265,10 @@ const getShownMedia = function(post) {
  * on S3 takes a moment. Wait for this before checking which file is shown
  * (getFileId()) or its size (getMediaSize()).
  */
-const waitForMedia = async function(media) {
-    await media.waitFor({ state: 'attached' })
+const waitForMedia = async function(mediaLocator) {
+    await mediaLocator.waitFor({ state: 'attached' })
     await eventually(async () => {
-        const loaded = await media.evaluate((element) => element.tagName === 'VIDEO'
+        const loaded = await mediaLocator.evaluate((element) => element.tagName === 'VIDEO'
             ? element.readyState >= HTMLMediaElement.HAVE_METADATA && element.videoWidth > 0
             : element.complete && element.naturalWidth > 0)
         if ( ! loaded ) {
@@ -277,12 +278,12 @@ const waitForMedia = async function(media) {
 }
 
 /**
- * Get the id of the File `media` shows: images and videos are served from
- * links with the File's id in them, '.../files/<id>.650.jpeg'. A value, read
- * from the page.
+ * Get the id of the File `mediaLocator` shows: images and videos are served
+ * from links with the File's id in them, '.../files/<id>.650.jpeg'. A value,
+ * read from the page.
  */
-const getFileId = async function(media) {
-    const source = await media.evaluate((element) => element.currentSrc || element.src)
+const getFileId = async function(mediaLocator) {
+    const source = await mediaLocator.evaluate((element) => element.currentSrc || element.src)
     const match = /\/files\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})[./]/.exec(source)
     if ( match === null ) {
         throw new Error(`Couldn't find a File's id in '${source}'.`)
@@ -302,12 +303,12 @@ const getPlayVideoButton = function(scope) {
 }
 
 /**
- * Get how far `video` has played: { currentTime, paused, ended, error }, the
- * error being the MediaError's code if it couldn't play. A value, read from
- * the page.
+ * Get how far `videoLocator` has played: { currentTime, paused, ended,
+ * error }, the error being the MediaError's code if it couldn't play. A
+ * value, read from the page.
  */
-const getPlayback = async function(video) {
-    return await video.evaluate((element) => ({
+const getPlayback = async function(videoLocator) {
+    return await videoLocator.evaluate((element) => ({
         currentTime: element.currentTime,
         paused: element.paused,
         ended: element.ended,
@@ -320,10 +321,10 @@ const getPlayback = async function(video) {
  * to start.
  */
 const playVideo = async function(scope) {
-    const video = scope.locator('video')
+    const videoLocator = scope.locator('video')
     await getPlayVideoButton(scope).click()
     await eventually(async () => {
-        const playback = await getPlayback(video)
+        const playback = await getPlayback(videoLocator)
         if ( playback.paused || playback.currentTime <= 0 ) {
             throw new Error(`The video hasn't started playing: ${JSON.stringify(playback)}`)
         }
@@ -344,18 +345,18 @@ const getLinkPreview = function(scope) {
 }
 
 /**
- * Get the title of the page `preview` links to.
+ * Get the title of the page `previewLocator` links to.
  */
-const getLinkPreviewTitle = function(preview) {
-    return preview.getByRole('heading', { level: 2 })
+const getLinkPreviewTitle = function(previewLocator) {
+    return previewLocator.getByRole('heading', { level: 2 })
 }
 
 /**
- * Get the name of the site `preview` links to. Found by class: it's plain
- * text above the title.
+ * Get the name of the site `previewLocator` links to. Found by class: it's
+ * plain text above the title.
  */
-const getLinkPreviewSite = function(preview) {
-    return preview.locator('.link-preview__site')
+const getLinkPreviewSite = function(previewLocator) {
+    return previewLocator.locator('.link-preview__site')
 }
 
 /**
