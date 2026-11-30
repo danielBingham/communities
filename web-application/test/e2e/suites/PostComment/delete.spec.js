@@ -19,11 +19,12 @@
  ******************************************************************************/
 
 /******************************************************************************
- * Delete PostComment: documentation/testing/test-cases/PostComment/delete.md
+ * Delete PostComment: documentation/testing/test-cases/PostComment/delete/
  *
- * Every case. The post the comments are on, and the comments each test
- * deletes, are made through the API (../../../lib/posts.js and
- * ../../../lib/postComments.js).
+ * Every case but the two run by hand: activity, and a group moderator
+ * deleting a comment through the API. The post the comments are on, and the
+ * comments each test deletes, are made through the API
+ * (../../../lib/posts.js and ../../../lib/postComments.js).
  *
  * Each test is tagged with every suite it's in (see ../../lib/suites.js):
  * all of them 'full-regression', and the Smoke Test's cases 'smoke-test'

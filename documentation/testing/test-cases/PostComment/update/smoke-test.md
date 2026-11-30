@@ -11,7 +11,7 @@ Cases covering editing comments on posts.
 
 #### Cases
 
-- [ ] As a user, I can edit my comments.
+- [ ] As a user, I can edit my comments. (covered: e2e)
     - As User2:
         - Comment on User1's post.
         - Edit the comment.

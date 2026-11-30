@@ -11,13 +11,13 @@ Cases covering deleting comments on posts.
 
 #### Cases
 
-- [ ] As a user, I can delete my comments.
+- [ ] As a user, I can delete my comments. (covered: e2e)
     - As User2:
         - Comment on User1's post.
         - Delete the comment.
             - **Confirm the comment is removed.**
 
-- [ ] A user **cannot** delete another user's comment.
+- [ ] A user **cannot** delete another user's comment. (covered: e2e)
     - As User2:
         - Comment on User1's post.
     - As User1:

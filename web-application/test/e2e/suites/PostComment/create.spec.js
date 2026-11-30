@@ -19,9 +19,10 @@
  ******************************************************************************/
 
 /******************************************************************************
- * Create PostComment: documentation/testing/test-cases/PostComment/create.md
+ * Create PostComment: documentation/testing/test-cases/PostComment/create/
  *
- * Every case, though only part of the one about replying in a long thread:
+ * Every case but those run by hand (the requests to the API, and empty
+ * comments), and only part of the one about replying in a long thread:
  * it's tested in a desktop and a phone-sized window, but whether the keyboard
  * on a phone leaves the form in view is still checked by hand.
  *

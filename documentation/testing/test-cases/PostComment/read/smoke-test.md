@@ -12,7 +12,7 @@ Cases covering who can and cannot see post comments.
 
 #### Cases
 
-- [ ] As a user, comments on public posts are always viewable.
+- [ ] As a user, comments on public posts are always viewable. (covered: e2e)
     - As User1:
         - Create a public post.
     - As User2:
@@ -21,7 +21,7 @@ Cases covering who can and cannot see post comments.
         - Attempt to view User2's comment by direct link.
             - **Confirm visible.**
 
-- [ ] As a user, comments on private posts are only visible to the post author's friends.
+- [ ] As a user, comments on private posts are only visible to the post author's friends. (covered: e2e)
     - As User1:
         - Create a private post.
     - As User2:

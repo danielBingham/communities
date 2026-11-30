@@ -19,7 +19,7 @@
  ******************************************************************************/
 
 /******************************************************************************
- * Read PostComment: documentation/testing/test-cases/PostComment/read.md
+ * Read PostComment: documentation/testing/test-cases/PostComment/read/
  *
  * Every case. What each case starts from (the post, the comments on it, a
  * change of who can see the post, a block) is set up through the API; what

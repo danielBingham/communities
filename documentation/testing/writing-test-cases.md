@@ -43,8 +43,8 @@ Each case is in exactly one file, never repeated, except permission cases
 still in the Smoke Test, which are in `permissions.md` too.
 
 Once an action's cases are automated, it has no `manual-regression.md`. So
-far that's Post's create, read, update and delete actions. See
-[Testing Strategy](strategy.md).
+far that's the create, read, update and delete actions of Post and
+PostComment. See [Testing Strategy](strategy.md).
 
 ## The Suites
 
