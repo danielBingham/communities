@@ -4,4 +4,16 @@ Cases covering user deletion.
 
 ### Permissions
 
-The permissions matrix hasn't been written yet.
+#### Pre-requisites
+
+- [ ] User1 and User2 have been created.
+- [ ] A site moderator has been created.
+- [ ] A site admin has been created.
+
+#### Accounts
+
+- [ ] An unauthenticated visitor **cannot** delete a user.
+- [ ] A user **can** delete their own account.
+- [ ] A user **cannot** delete another user.
+- [ ] A site moderator **cannot** delete another user.
+- [ ] A site admin **can** delete another user.

@@ -4,4 +4,11 @@ Cases covering logging out.
 
 ### Permissions
 
-The permissions matrix hasn't been written yet.
+#### Pre-requisites
+
+- [ ] User1 has been created.
+
+#### Logging out
+
+- [ ] A logged in user **can** log out. (covered: integration)
+- [ ] An unauthenticated visitor **can** log out, which does nothing. (covered: integration)
