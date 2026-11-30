@@ -54,34 +54,6 @@ Posts made to a group are covered separately in
         - Click "Previous item".
             - **Confirm it shows the second image again, and "2 / 3".**
 
-#### Post lists
-
-- [ ] As a user, I can sort my feed. (covered: e2e)
-    - As User1:
-        - Make three posts, one after another.
-    - As User2:
-        - Comment on the second post twice, then on the first post once.
-    - As User1:
-        - Go to the Feed page.
-            - **Confirm it's sorted by "Newest" unless you choose otherwise: the third post, then the second, then the first.**
-        - Choose "Most Activity" from the sort menu.
-            - **Confirm the second post comes first, then the first, then the third.**
-        - Choose "Recent Activity" from the sort menu.
-            - **Confirm the first post comes first, then the second, then the third.**
-        - Choose "Newest" from the sort menu.
-            - **Confirm the order is back to the third, the second, and the first.**
-
-- [ ] As a user, the post list matches what I can read individually. (covered: integration)
-    - As User1:
-        - Page through the feed.
-            - **Confirm every post shown can also be opened by permalink.**
-            - **Confirm no post that cannot be opened by permalink appears in the feed.**
-
-- [ ] As a user with no visible posts, the feed is empty rather than erroring. (covered: integration)
-    - As a newly registered user with no friends and no posts:
-        - Load the feed.
-            - **Confirm the feed loads and shows only public posts.**
-
 #### Basics
 
 - [ ] As a user, I can view my own post. (covered: integration)

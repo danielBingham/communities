@@ -16,6 +16,7 @@ Cases covering searching for and browsing lists of users.
 - [ ] User6 has been created and has had their profile rejected by a site moderator.
 - [ ] A user has been invited but has never registered.
 - [ ] A site moderator has been created.
+- [ ] A site admin has been created.
 
 #### Cases
 
@@ -57,5 +58,18 @@ Cases covering searching for and browsing lists of users.
     - As a site moderator:
         - Go to the Find Users page and search for User6.
             - **Confirm User6 *is* present in the results.**
+
+#### The admin user list
+
+- [ ] As a site admin, I can see every user with their account status.
+    - As the site admin:
+        - Go to Admin and click "Users".
+            - **Confirm the list shows each user's ID, name, username, email, status, role, last login attempt and join date.**
+            - **Confirm User4 shows as unconfirmed, User5 as banned, and the invited user as invited.**
+            - **Confirm User6, whose profile was rejected, is listed.**
+        - Search for User1 by name, then by their exact username, then by email.
+            - **Confirm User1 is found each time.**
+        - Click User1's ID.
+            - **Confirm User1's admin page opens, with their profile and "Posts" and "Comments" tabs.**
 
 ### [Permissions](documentation/testing/test-cases/User/query/permissions.md)
