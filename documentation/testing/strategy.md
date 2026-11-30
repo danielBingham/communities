@@ -37,10 +37,11 @@ Smoke Test (`npm run test:e2e:smoke-test`) and Full Regression
 
 ## Where It's Heading
 
-As a case file's cases are automated, its Manual Regression section goes
-away: whatever isn't in the Smoke Test moves to Full Regression, marked
-covered. Post's case files are done; the others will follow, until there
-are only the Smoke Test and Full Regression, and running a Full Regression
+As an action's cases are automated, its `manual-regression.md` goes away:
+whatever isn't in the Smoke Test moves to Full Regression, marked covered.
+Post's and PostComment's create, read, update and delete actions are done;
+the others will follow, until there are only the Smoke Test and Full
+Regression (with the permission matrices), and running a Full Regression
 mostly means running the automated tests.
 
 ## What a Change Needs
@@ -48,7 +49,7 @@ mostly means running the automated tests.
 | Change | Tests |
 | ------ | ----- |
 | Logic in `packages/shared` or `packages/backend` (permissions, validation, services) | Unit tests. |
-| An endpoint, or its behavior or permissions | Integration tests, and the cases in the case file, marked covered. |
+| An endpoint, or its behavior or permissions | Integration tests, and the cases in the action's case files, marked covered. |
 | Something in the UI | End-to-end tests where the case can be automated; otherwise the case in its file, for the manual suites. |
 | A migration | Running it forward and back locally, as in [Running Manual Tests](manual-tests.md#migrations). |
 

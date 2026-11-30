@@ -19,11 +19,11 @@
  ******************************************************************************/
 
 /******************************************************************************
- * Update PostComment: documentation/testing/test-cases/PostComment/update.md
+ * Update PostComment: documentation/testing/test-cases/PostComment/update/
  *
- * Every case. The post the comments are on, and the comments each test
- * edits, are made through the API (../../../lib/posts.js and
- * ../../../lib/postComments.js).
+ * Every case but the requests to the API, which are run by hand. The post
+ * the comments are on, and the comments each test edits, are made through
+ * the API (../../../lib/posts.js and ../../../lib/postComments.js).
  *
  * One case covers a bug that hasn't been fixed: editing a comment to mention
  * someone doesn't notify them. Its test is a to-do (Node's test runner's

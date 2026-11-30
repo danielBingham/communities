@@ -19,7 +19,7 @@
  ******************************************************************************/
 
 /******************************************************************************
- * Read Post: documentation/testing/test-cases/Post/read.md
+ * Read Post: documentation/testing/test-cases/Post/read/
  *
  * Every case the integration tests don't cover. The integration tests also
  * cover the Smoke Test's permissions at the API

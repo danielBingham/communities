@@ -20,7 +20,7 @@
 
 
 /******************************************************************************
- * Delete Post: documentation/testing/test-cases/Post/delete.md
+ * Delete Post: documentation/testing/test-cases/Post/delete/
  *
  * Every case the integration tests don't cover. The posts each test deletes
  * are made through the API, with their images (../../../lib/files.js) and

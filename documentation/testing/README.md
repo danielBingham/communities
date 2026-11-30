@@ -25,8 +25,8 @@ how they fit together, and how to run and write each.
 | [writing-e2e-tests.md](writing-e2e-tests.md) | Writing an end-to-end test. |
 | [manual-tests.md](manual-tests.md) | Running a manual test run for a feature or release. |
 | [writing-test-cases.md](writing-test-cases.md) | Writing or changing a manual test case, or marking one covered. |
-| [test-index.md](test-index.md) | The list of every case file, copied to start a manual run. |
-| [test-cases/](test-cases) | The manual test cases, by entity and action. |
+| [test-index.md](test-index.md) | The list of every action's case files, copied to start a manual run. |
+| [test-cases/](test-cases) | The manual test cases: a directory per entity and action, with a file per suite and a permission matrix. |
 | [test-runs/](test-runs) | Records of past manual test runs. |
 
 `test-index.md` and the case files link to each other by paths from the

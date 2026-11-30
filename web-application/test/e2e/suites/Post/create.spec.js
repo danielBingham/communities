@@ -20,7 +20,7 @@
 
 
 /******************************************************************************
- * Create Post: documentation/testing/test-cases/Post/create.md
+ * Create Post: documentation/testing/test-cases/Post/create/
  *
  * Every case but the YouTube ones, which would depend on YouTube, and the
  * ones the integration tests cover. The links are to the Communities News

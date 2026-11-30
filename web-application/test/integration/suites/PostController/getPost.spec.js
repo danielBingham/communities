@@ -376,7 +376,7 @@ describe('GET /post/:id', function() {
     describe("for posts to a group", function() {
         // ======================================================================
         // Group posts: group permissions govern who can view a post.  Cases mirror
-        // documentation/testing/test-cases/GroupPost/regression/read.md.  Setup is
+        // documentation/testing/test-cases/GroupPost/read/permissions.md.  Setup is
         // shared per describe: a top-level group (with its members + post) is built
         // once per group type; for subgroups the parent group + its role members
         // are built once per parent type and reused across that parent's three

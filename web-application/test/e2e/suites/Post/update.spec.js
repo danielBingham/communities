@@ -20,7 +20,7 @@
 
 
 /******************************************************************************
- * Update Post: documentation/testing/test-cases/Post/update.md
+ * Update Post: documentation/testing/test-cases/Post/update/
  *
  * Every case the integration tests don't cover. The posts each test edits
  * are made through the API, with their images (../../../lib/files.js) and
