@@ -77,3 +77,13 @@ all email invitation cases live here.
         - Visit Public Group -> Members -> Invite and begin typing a name.
             - **Confirm the suggestion list is limited to your friends.**
             - **Confirm existing members are not suggested.**
+
+#### Membership requests
+
+- [ ] As a group moderator, I'm notified when someone asks to join.
+    - As User7:
+        - Visit Private Group and click "Request".
+    - As User2:
+        - **Confirm a notification is received that User7 asked to join group "Private Group".**
+        - Open the notification.
+            - **Confirm it opens Private Group's Requests list, with User7's request in it.**

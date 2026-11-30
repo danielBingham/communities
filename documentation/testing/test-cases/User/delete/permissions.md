@@ -17,3 +17,5 @@ Cases covering user deletion.
 - [ ] A user **cannot** delete another user.
 - [ ] A site moderator **cannot** delete another user.
 - [ ] A site admin **can** delete another user.
+
+- [ ] A banned user **cannot** delete their own account.

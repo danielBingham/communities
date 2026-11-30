@@ -12,6 +12,13 @@ Cases covering rejecting and cancelling friend requests, and removing friends.
 - [ ] User2 has been created.
 - [ ] User1 and User2 are not friends.
 - [ ] Two browser sessions are available, one logged in as each user.
+- [ ] User4 has been created.
+- [ ] User3 has been created, is friends with User4, and has made a PRIVATE
+      feed post.
+- [ ] User5 has been created, is friends with User4, and has set "Who can see
+      your mutual friends?" to "Anyone".
+- [ ] User6 has been created and has been blocked by User4.
+- [ ] User7 has been created and is friends with User4 and User5.
 
 #### Cases
 
@@ -45,3 +52,38 @@ Cases covering rejecting and cancelling friend requests, and removing friends.
         - With two browser windows open, one as User1 and one as User2,
           simultaneously remove each other as friends.
             - **Confirm no error occurs and the relationship is removed for both.**
+
+#### Unfriending
+
+- [ ] As a user, unfriending someone ends our access to each other's private posts.
+    - As User4:
+        - Open User3's PRIVATE post.
+            - **Confirm the post shows.**
+        - Go to User3's profile and click "Remove".
+        - Open User3's PRIVATE post again.
+            - **Confirm the post isn't found.**
+            - **Confirm User3's PRIVATE post isn't in your feed.**
+
+- [ ] As a user, unfriending someone removes our mutual friends.
+    - As User4:
+        - Go to User5's profile.
+            - **Confirm it shows "1 mutual friend", and clicking it lists User7.**
+    - As User7:
+        - Remove User5 as a friend.
+    - As User4:
+        - After a few seconds, reload User5's profile.
+            - **Confirm it no longer shows a mutual friend.**
+
+#### Unblocking
+
+- [ ] As a user, I can unblock someone, after confirming, and then we can see each other and send friend requests.
+    - As User4:
+        - Go to User6's profile and click "Unblock".
+            - **Confirm the app asks whether you're sure you want to unblock User6, and explains that they'll be able to see your public posts and send you a friend request.**
+        - Click "Yes".
+            - **Confirm the profile offers "Block" and "Add Friend".**
+    - As User6:
+        - Search for User4 on the Discover Friends page.
+            - **Confirm User4 is found.**
+        - Go to User4's profile and click "Add Friend".
+            - **Confirm the button changes to "Cancel", since the request was sent.**

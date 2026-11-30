@@ -94,4 +94,17 @@ uses.
         - Delete one of your own posts, then attempt to delete it again.
             - **Confirm a not found result.**
 
+#### Notifications
+
+- [ ] As a user, a notification about a post that's since been deleted opens to a not-found page.
+    - As User1:
+        - Make a post mentioning User2.
+    - As User2:
+        - **Confirm a notification of the mention is received.**
+    - As User1:
+        - Delete the post.
+    - As User2:
+        - Open the notification.
+            - **Confirm the app says the post doesn't seem to exist, rather than erroring.**
+
 ### [Permissions](documentation/testing/test-cases/Post/delete/permissions.md)

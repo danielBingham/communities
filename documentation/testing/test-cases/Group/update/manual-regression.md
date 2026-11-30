@@ -9,6 +9,7 @@ Cases covering group updates.
 #### Pre-requisites
 
 - [ ] A Public Group, Public Group, has been created with User1 as admin.
+- [ ] User2 and User3 have been created and are members of Public Group.
 
 #### Cases
 
@@ -25,3 +26,25 @@ Cases covering group updates.
         - Go to Public Group -> Settings.
             - **Confirm the URL field is not editable.**
             - **Confirm the Visibility control is not editable.**
+
+- [ ] As a group admin, renaming the group notifies its members.
+    - As User1:
+        - Go to Public Group -> Settings, change the title to "Renamed Group" and submit.
+    - As User2:
+        - **Confirm a notification is received that an admin changed the title of group Public Group to Renamed Group.**
+        - Open the notification.
+            - **Confirm it opens the group.**
+    - As User1:
+        - **Confirm you aren't notified of your own change.**
+
+- [ ] As a group admin, changing Posting Permissions takes effect right away.
+    - As User1:
+        - Go to the group's Settings, set Posting Permissions to 'Requires Approval' and submit.
+    - As User3:
+        - Post in the group.
+            - **Confirm the post is held pending approval.**
+    - As User1:
+        - Set Posting Permissions back to 'Anyone' and submit.
+    - As User3:
+        - Post in the group again.
+            - **Confirm the post is published straight away.**

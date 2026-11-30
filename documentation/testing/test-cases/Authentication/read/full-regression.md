@@ -2,7 +2,7 @@
 
 Cases covering reading the current session.
 
-### [Smoke Test](documentation/testing/test-cases/Authentication/read/smoke-test.md)
+### [Manual Regression](documentation/testing/test-cases/Authentication/read/manual-regression.md)
 
 ### Full Regression
 

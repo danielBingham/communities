@@ -56,6 +56,17 @@ settings, and resetting a forgotten password.
 - [ ] User4 has registered is *not* friends with User1, User2, or User3.
 - [ ] User5 has registered and is friends with User1 and User2.
 
+##### Site admin
+
+- [ ] User6 has registered and hasn't confirmed their email.
+- [ ] User7 has registered and is logged in on a second browser.
+- [ ] A site moderator and a site admin have been created.
+
+##### Notices
+
+- [ ] User8 has registered, accepted the Terms of Service, and hasn't
+      dismissed the welcome notice.
+
 #### Profile
 
 Cases covering the user updating their profile.
@@ -441,3 +452,55 @@ Cases covering the user updating their feed and display preferences.
     - As User5:
         - Navigate to User1's profile page.
             - **Confirm mutual friends are shown.**
+
+#### Site admin
+
+Cases covering a site admin changing another user's account status from the
+admin user list.
+
+- [ ] As a site admin, I can confirm a user who hasn't confirmed their email.
+    - As the site admin:
+        - Go to Admin, click "Users", and open the menu on User6's row.
+            - **Confirm it offers "Confirm" and "Delete", and not "Ban" or "Unban".**
+        - Click "Confirm".
+            - **Confirm User6's status shows as confirmed.**
+    - As User6:
+        - Log in.
+            - **Confirm you aren't asked to confirm your email.**
+
+- [ ] As a site admin, banning a user logs them out everywhere and stops them logging in.
+    - As the site admin:
+        - Open the menu on User7's row and click "Ban".
+            - **Confirm User7's status shows as banned.**
+    - As User7, in the second browser:
+        - Open any page, or take any action.
+            - **Confirm the app logs you out.**
+        - Log in.
+            - **Confirm the log in fails with "Authentication failed."**
+
+- [ ] As a site admin, unbanning a user lets them log in again.
+    - As the site admin:
+        - Open the menu on User7's row.
+            - **Confirm it offers "Unban" and "Delete".**
+        - Click "Unban".
+            - **Confirm User7's status shows as confirmed.**
+    - As User7:
+        - Log in.
+            - **Confirm you're logged in.**
+
+- [ ] As a site moderator, I can't change another user's account status.
+    - As the site moderator:
+        - Go to `/admin/user/` followed by User7's id.
+            - **Confirm there's no way to ban, unban, confirm or delete User7.**
+
+#### Notices
+
+- [ ] As a user, dismissing the welcome notice is remembered.
+    - As User8:
+        - Log in.
+            - **Confirm the "Welcome to Communities" notice shows.**
+        - Click "Get Started".
+        - Reload the page.
+            - **Confirm the welcome notice doesn't show.**
+        - Log out, and log in again from another browser.
+            - **Confirm the welcome notice doesn't show.**

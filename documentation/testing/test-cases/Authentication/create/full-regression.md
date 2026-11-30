@@ -2,7 +2,7 @@
 
 Cases covering logging in.
 
-### [Smoke Test](documentation/testing/test-cases/Authentication/create/smoke-test.md)
+### [Manual Regression](documentation/testing/test-cases/Authentication/create/manual-regression.md)
 
 ### Full Regression
 

@@ -19,6 +19,7 @@ description, and who can view its content.
 - [ ] User3 has been created and added as a member of Public Group and each of
       its subgroups.
 - [ ] User7 has been created and is a non-member of all groups.
+- [ ] The `feat-408-flag-profiles-and-groups` feature is enabled.
 
 #### Cases
 
@@ -36,3 +37,13 @@ description, and who can view its content.
     - As User3:
         - Visit Public Group and open the Subgroups tab.
             - **Confirm all three subgroups are listed.**
+
+- [ ] As a member, the group's "More" menu offers its actions.
+    - As User3:
+        - Visit Public Group and open "More".
+            - **Confirm it offers "About", "Flag for Site Moderators", "Copy Link" and "Leave".**
+        - Click "Copy Link".
+            - **Confirm the group's address is copied.**
+    - As User7:
+        - Visit Public Group and open "More".
+            - **Confirm it offers "About", "Flag for Site Moderators" and "Copy Link", and not "Leave".**

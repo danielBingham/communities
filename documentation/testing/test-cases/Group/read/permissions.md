@@ -321,3 +321,10 @@ description, and who can view its content.
 - [ ] Non-members **cannot** view the content of a Hidden - Hidden Group. (covered: integration)
 - [ ] Site moderators **can** view the content of a Hidden - Hidden Group. (covered: integration)
 - [ ] Banned members **cannot** view the content of a Hidden - Hidden Group. (covered: integration)
+
+#### Groups removed by site moderators
+
+- [ ] Members **cannot** view a group site moderators have removed.
+- [ ] Group Admins **cannot** view a group site moderators have removed.
+- [ ] Non-members **cannot** find a group site moderators have removed.
+- [ ] Site moderators **can** view a group site moderators have removed.

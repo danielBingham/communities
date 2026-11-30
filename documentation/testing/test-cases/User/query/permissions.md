@@ -62,3 +62,8 @@ Each user a search can find is one the searcher can also view directly; see
 #### Mentions
 
 - [ ] A user **cannot** search for people to mention in a comment on a group post they can't view.
+
+- [ ] A user **can** find their friends when searching for people to mention in a new feed post.
+- [ ] A user **cannot** find someone who isn't their friend when searching for people to mention in a new feed post.
+- [ ] A user **cannot** find anyone on either side of a block with them when searching for people to mention.
+- [ ] A user **cannot** find someone who can't see a post when searching for people to mention in a comment on it.

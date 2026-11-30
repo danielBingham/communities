@@ -2,6 +2,6 @@
 
 Cases covering accepting friend requests.
 
-### [Smoke Test](documentation/testing/test-cases/UserRelationship/update/smoke-test.md)
+### [Manual Regression](documentation/testing/test-cases/UserRelationship/update/manual-regression.md)
 
 ### [Permissions](documentation/testing/test-cases/UserRelationship/update/permissions.md)

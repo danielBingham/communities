@@ -18,6 +18,8 @@ Posts made to a group are covered separately in
 - [ ] User5 has been created and has a pending friend request to User1.
 - [ ] A site moderator has been created.
 - [ ] Sample images are available to upload.
+- [ ] User1 has made a third PUBLIC feed post, which site moderators have
+      removed.
 
 #### Cases
 
@@ -75,5 +77,18 @@ Posts made to a group are covered separately in
     - As User3:
         - Open a permalink for User1's private post.
             - **Confirm a not found result rather than a permission error.**
+
+#### Moderated posts
+
+- [ ] As a user, a post site moderators removed isn't found by its link, except by its author and site moderators.
+    - As User2:
+        - Open the removed post by its link.
+            - **Confirm the app says the post doesn't seem to exist.**
+    - As User1:
+        - Open the removed post by its link.
+            - **Confirm the post shows "Post removed by a Site moderator", with the moderator's explanation if they gave one, and not its content.**
+    - As the site moderator:
+        - Open the removed post by its link.
+            - **Confirm the post shows "Post removed by a Site moderator".**
 
 ### [Permissions](documentation/testing/test-cases/Post/read/permissions.md)

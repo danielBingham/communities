@@ -21,3 +21,10 @@ Cases covering reacting to Posts.
             - **Confirm User1 is shown as disliking.**
         - Sort the feed by "Most Activity".
             - **Confirm post increases rank.**
+
+- [ ] As a user, I can react to my own post.
+    - As User2:
+        - Like one of your own posts.
+            - **Confirm like highlighted and "likes" is incremented by 1.**
+        - Click on the reactions.
+            - **Confirm User2 is shown as liking.**

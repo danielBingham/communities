@@ -272,3 +272,8 @@ role and group type.  The expected visibility for each role is defined in
 - [ ] Parent Group Admins **can** query Invitations. (covered: integration)
 - [ ] Parent Group Admins **can** query Requests. (covered: integration)
 - [ ] Parent Group Admins **can** query Banned Users. (covered: integration)
+
+#### Blocks
+
+- [ ] Members **cannot** see members who have blocked them when they query Members.
+- [ ] Group Moderators **can** see members who have blocked them when they query Members.

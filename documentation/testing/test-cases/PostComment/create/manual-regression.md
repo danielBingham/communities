@@ -10,6 +10,7 @@ Cases covering making comments on posts.
 
 - [ ] User1 has been created and has created a public post.
 - [ ] User2 has been created and has friends who can be mentioned.
+- [ ] User3 has been created and has made a PUBLIC feed post.
 
 #### Mentions
 
@@ -145,3 +146,13 @@ Cases covering making comments on posts.
             - **Confirm draft is still gone.**
         - Navigate away and back.
             - **Confirm draft is still gone.**
+
+#### Empty comments
+
+- [ ] As a user, an empty comment isn't posted.
+    - NOTE: This case covers a current bug.
+    - As User2:
+        - Start a comment on User3's post, leave it empty, and click "Comment".
+            - **Confirm no comment is posted.**
+        - Type only spaces, and click "Comment".
+            - **Confirm no comment is posted.**

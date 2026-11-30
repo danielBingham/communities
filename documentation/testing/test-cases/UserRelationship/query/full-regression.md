@@ -2,7 +2,7 @@
 
 Cases covering the relationship list.
 
-### [Smoke Test](documentation/testing/test-cases/UserRelationship/query/smoke-test.md)
+### [Manual Regression](documentation/testing/test-cases/UserRelationship/query/manual-regression.md)
 
 ### Full Regression
 

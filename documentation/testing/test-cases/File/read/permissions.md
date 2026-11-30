@@ -39,6 +39,8 @@ Thumbnails and other versions of a file follow the file they were made from.
 - [ ] A user who has blocked the post's author **cannot** view an image on their PUBLIC post.
 - [ ] A site moderator **can** view an image on another user's PRIVATE post.
 
+- [ ] A stranger **cannot** view any resized version, or the poster image, of an image or video on a PRIVATE post.
+
 #### Profile images
 
 - [ ] A stranger **can** view a user's profile image.

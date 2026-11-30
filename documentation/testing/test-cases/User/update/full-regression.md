@@ -52,6 +52,11 @@ None.
 The user preferences endpoint is not yet covered by the Integration suite.
 All preference cases are defined in the Manual Regression section above.
 
+##### Username
+
+- [ ] User1 has registered.
+- [ ] A site admin has been created.
+
 #### MFA
 
 Cases cover Multifactor Authentication (MFA) setup.
@@ -112,5 +117,16 @@ Cases covering the user updating their feed and display preferences.
     - As User4:
         - Navigate to User1's profile page.
             - **Confirm User1's friends list is shown.**
+
+#### Username
+
+- [ ] As a user, I can never change my username.
+    - As User1:
+        - Request to change your username, both with and without
+          reauthenticating with your password.
+            - **Confirm each request is refused, and your username is unchanged.**
+    - As a site admin:
+        - Request to change User1's username.
+            - **Confirm the request is refused, and User1's username is unchanged.**
 
 ### [Permissions](documentation/testing/test-cases/User/update/permissions.md)

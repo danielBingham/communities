@@ -14,6 +14,7 @@ invitation, and confirming an email address.
 - [ ] A user with the username `john-doe` has been registered -- the state
       left by the Smoke Test above.
 - [ ] An email client (mailinator) is available for the addresses under test.
+- [ ] User4 has been registered and has been banned by a site admin.
 
 ##### Invitation
 
@@ -21,6 +22,7 @@ invitation, and confirming an email address.
 - [ ] User2 has been registered and has made a public post.
 - [ ] An email client (mailinator) is available for the invited addresses.
 - [ ] A second browser session is available.
+- [ ] User3 has been registered and isn't friends with User1.
 
 ##### Email Confirmation
 
@@ -47,6 +49,23 @@ Cases covering the User Registration flow.
             - **Confirm landed in the app as an authenticated user.**
         - Turn off all email notifications.
 
+- [ ] As someone under 18, I can't register, and nothing is kept.
+    - As unauthenticated user:
+        - Go to the registration form and register Young Doe
+          (communities-young-doe@mailinator.com), with a date of birth less
+          than 18 years ago.
+            - **Confirm the app says you must be at least 18 years of age to use Communities, and that your data has been deleted.**
+        - Log in with that email and password.
+            - **Confirm the log in fails.**
+        - Register again with the same email and a date of birth more than 18
+          years ago.
+            - **Confirm registration succeeds, since the email isn't taken.**
+
+- [ ] As a banned user, I can't register again with my email.
+    - As unauthenticated user:
+        - Register with User4's email address and a new username.
+            - **Confirm registration is refused, saying you are banned.**
+
 #### Invitation
 
 Cases covering the User Invitation flow, in which a user is sent an invitation
@@ -71,6 +90,41 @@ email and may use it to register on the platform.
         - Turn off all email notifications.
         - Accept the friend request and view User2's profile page.
             - **Confirm User2's profile is visible.**
+
+- [ ] As a user, inviting someone who already has an account sends them a friend request instead.
+    - As User1:
+        - Invite User3's email address.
+            - **Confirm the app doesn't report an error.**
+    - As User3:
+        - **Confirm a friend request notification from User1 is received, and no invitation email.**
+        - Go to Friends and open "Requests".
+            - **Confirm User1's request is listed.**
+
+- [ ] As a user, the Invitations page shows the people I've invited.
+    - As User1:
+        - Invite Jill Smith (communities-jill-smith@mailinator.com).
+        - Go to Friends and open "Invitations".
+            - **Confirm the invitation to Jill Smith is listed, with a "Cancel" button.**
+            - **Confirm it isn't listed under "Requests".**
+    - As Jill Smith:
+        - Accept the invite and register with username `jill-smith`, and
+          confirm the email address.
+    - As User1:
+        - Go to Friends and open "Invitations".
+            - **Confirm Jill Smith is no longer listed.**
+        - Open "Requests".
+            - **Confirm the friend request to Jill Smith is listed.**
+
+- [ ] As someone under 18 who was invited, I can't register, and the invitation is removed.
+    - As User1:
+        - Invite Young Smith (communities-young-smith@mailinator.com).
+    - As Young Smith:
+        - Accept the invite and register with a date of birth less than 18
+          years ago.
+            - **Confirm the app says you must be at least 18 years of age to use Communities.**
+    - As User1:
+        - Go to Friends and open "Invitations".
+            - **Confirm Young Smith is no longer listed.**
 
 #### Email Confirmation
 

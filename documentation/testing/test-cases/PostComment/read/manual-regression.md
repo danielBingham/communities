@@ -11,6 +11,9 @@ Cases covering who can and cannot see post comments.
 - [ ] User1 has been created.
 - [ ] User2 has been created and is friends with User1.
 - [ ] User3 has been created and is friends with User2, but not User1.
+- [ ] User2 has made a PUBLIC feed post.
+- [ ] User4 has been created and has commented on User2's PUBLIC post.
+- [ ] User5 has been created and has commented on User2's PUBLIC post.
 
 #### Cases
 
@@ -49,3 +52,17 @@ Cases covering who can and cannot see post comments.
         - **Confirm no mention notification.**
         - Attempt to visit direct link for the comment.
             - **Confirm not visible.**
+
+#### Blocks
+
+- [ ] As a user, I don't see comments from people on either side of a block with me.
+    - As User1:
+        - Block User4.
+    - As User5:
+        - Block User1.
+    - As User1:
+        - Open User2's PUBLIC post.
+            - **Confirm neither User4's nor User5's comment is shown.**
+    - As User3:
+        - Open User2's PUBLIC post.
+            - **Confirm both User4's and User5's comments are shown.**

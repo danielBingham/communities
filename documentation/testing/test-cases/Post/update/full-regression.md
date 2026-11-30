@@ -73,6 +73,16 @@ uses.
         - Open the menu on one of your own posts.
             - **Confirm it offers "Edit".**
 
+- [ ] As a user, removing the link from my post removes its preview.
+    - As User1:
+        - Create a post with text and a link.
+            - **Confirm the link's preview shows.**
+        - Edit the post, delete the link from the text, and click the "X" on
+          its preview. Save the edit.
+            - **Confirm the post shows no link preview.**
+        - Reload the page.
+            - **Confirm the post still shows no link preview.**
+
 #### Post Edit Drafts
 
 - [ ] As a user, my edit draft of a post with an image is saved across reloads. (covered: e2e)

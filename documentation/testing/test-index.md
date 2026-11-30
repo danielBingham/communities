@@ -30,6 +30,7 @@ file under a heading, copy that file's content under that heading the same way.
 ## [Delete Post](documentation/testing/test-cases/Post/delete/)
 
 ## [Create PostReaction](documentation/testing/test-cases/PostReaction/create/)
+## [Read PostReaction](documentation/testing/test-cases/PostReaction/read/)
 ## [Update PostReaction](documentation/testing/test-cases/PostReaction/update/)
 ## [Delete PostReaction](documentation/testing/test-cases/PostReaction/delete/)
 

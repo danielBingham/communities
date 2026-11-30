@@ -332,4 +332,27 @@ Cases covering group creation.
         - Attempt to visit User1's post using the permalink.
             - **Confirm the post is *not* visible.**
 
+#### Field validation
+
+- [ ] As a user, a new group's title is validated. (covered: integration)
+    - As User1:
+        - Create a group with no title, then with a null title, an empty
+          title, a non-string title and a title of 512 characters.
+            - **Confirm each is refused.**
+
+- [ ] As a user, a new group's URL is validated. (covered: integration)
+    - As User1:
+        - Create a group with no URL, then with a null URL, an empty URL and
+          a non-string URL.
+            - **Confirm each is refused.**
+        - Create a group whose URL has characters other than letters,
+          numbers, '-' and '_', then one that doesn't start with a letter,
+          then one of 512 characters.
+            - **Confirm each is refused.**
+        - Create a group with the URL of an existing group, then with the
+          same URL in different capitals.
+            - **Confirm each is refused.**
+        - Create a group with the URL `  New-Group  `.
+            - **Confirm the group is created with the URL `new-group`.**
+
 ### [Permissions](documentation/testing/test-cases/Group/create/permissions.md)

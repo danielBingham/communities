@@ -32,6 +32,9 @@ Cases covering GroupModeration updating.  Who can moderate the posts in a group?
 - [ ] User4 has been created and added as an admin only of the top level groups.
 - [ ] User6 has been created and added as a member only of the top level groups.
 - [ ] User7 has been created and is a non-member of all groups.
+- [ ] Two comments by User6 on a post in Public Group have been flagged for
+      the group's moderators.
+- [ ] A post User3 made in Public Group has been flagged.
 
 #### Cases
 
@@ -48,3 +51,33 @@ Cases covering GroupModeration updating.  Who can moderate the posts in a group?
     - As User2:
         - Reject a flagged post in Public Group, then approve it.
             - **Confirm the post returns to the group.**
+
+#### Comments
+
+- [ ] As a group moderator, I can approve a flagged comment, and it stays.
+    - As User2:
+        - Open Public Group -> Moderation and approve the first of User6's flagged comments.
+            - **Confirm it's no longer waiting for a decision.**
+    - As User3:
+        - Open the post.
+            - **Confirm User6's comment is still shown.**
+
+- [ ] As a group moderator, rejecting a flagged comment hides it and tells its author.
+    - NOTE: This case covers a current bug.
+    - As User2:
+        - Reject the second of User6's flagged comments, with a reason.
+    - As User3:
+        - Open the post.
+            - **Confirm the comment shows "Comment removed by a Group moderator", with the reason, and not its text.**
+    - As User6:
+        - **Confirm a notification is received that the group's moderators removed your comment.**
+
+#### Notifications
+
+- [ ] As the author, I'm notified when a group moderator rejects my flagged post.
+    - As User2:
+        - Reject User3's flagged post, with a reason.
+    - As User3:
+        - **Confirm a notification is received that the moderators of Public Group removed your post.**
+        - Open the notification.
+            - **Confirm the post shows "Post removed by a Group moderator", with the reason.**

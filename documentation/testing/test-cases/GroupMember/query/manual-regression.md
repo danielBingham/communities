@@ -28,6 +28,7 @@ Cases covering searching or browsing for GroupMembers.
 - [ ] User3 has been created and added as a member of each group.
 - [ ] User4 has been created and added as an admin only of the top level groups.
 - [ ] Every group and subgroup has outstanding Email Invitations.
+- [ ] User5 has been created and added as a member of Public Group.
 
 #### Cases
 
@@ -37,3 +38,16 @@ Cases covering searching or browsing for GroupMembers.
             - **Confirm the list filters down to matching members.**
         - Clear the Search control.
             - **Confirm the full list returns.**
+
+#### Blocks
+
+- [ ] As a member, I don't see members who have blocked me in the member list.
+    - NOTE: This case covers a current bug.
+    - As User3:
+        - Block User5.
+    - As User5:
+        - Open Public Group's member list.
+            - **Confirm User3 isn't listed.**
+    - As User2:
+        - Open Public Group's member list.
+            - **Confirm User3 is listed, since group moderators see every member.**

@@ -94,7 +94,7 @@ Who can see a single post is covered in
 - [ ] As a member of a group that requires approval, my pending post shows only to me.
     - As User1:
         - Post in Approval Group.
-            - **Confirm the post shows in Approval Group's feed for User1.**
+            - **Confirm the post shows in Approval Group's feed for User1, marked "pending" with a clock icon.**
     - As User2:
         - Open Approval Group's feed.
             - **Confirm User1's pending post isn't shown.**
