@@ -18,7 +18,7 @@ description, and who can view its content.
 
 #### Cases
 
-- [ ] As a non-member, I can find and read a Public Group but a Hidden Group is invisible to me.
+- [ ] As a non-member, I can find and read a Public Group but a Hidden Group is invisible to me. (covered: e2e)
     - As User7:
         - Visit Public Group.
             - **Confirm the group page loads with its description.**
@@ -26,19 +26,19 @@ description, and who can view its content.
         - Visit Hidden Group.
             - **Confirm the group is not visible and a not found page renders.**
 
-- [ ] As a non-member, I can read a Private Group's description but not its content.
+- [ ] As a non-member, I can read a Private Group's description but not its content. (covered: e2e)
     - As User7:
         - Visit Private Group.
             - **Confirm the group page loads with its description.**
             - **Confirm the group's posts are *not* visible.**
 
-- [ ] As a member, I can read the content of every group I belong to.
+- [ ] As a member, I can read the content of every group I belong to. (covered: e2e)
     - As User3:
         - Visit Public Group, Private Group and Hidden Group in turn.
             - **Confirm each group page loads with its description.**
             - **Confirm each group's posts are visible.**
 
-- [ ] As a banned member, a group I have been banned from is invisible to me.
+- [ ] As a banned member, a group I have been banned from is invisible to me. (covered: e2e)
     - As User9:
         - Visit Public Group.
             - **Confirm the group is not visible and a not found page renders.**

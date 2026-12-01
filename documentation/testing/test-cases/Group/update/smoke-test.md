@@ -13,7 +13,7 @@ Cases covering group updates.
 
 #### Cases
 
-- [ ] As a group admin, I can update a group's profile.
+- [ ] As a group admin, I can update a group's profile. (covered: e2e)
     - As User1:
         - Go to Public Group -> Settings.
         - Upload a new profile image and crop it.

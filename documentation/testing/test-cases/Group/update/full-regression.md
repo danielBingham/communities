@@ -2,7 +2,7 @@
 
 Cases covering group updates.
 
-### [Manual Regression](documentation/testing/test-cases/Group/update/manual-regression.md)
+### [Smoke Test](documentation/testing/test-cases/Group/update/smoke-test.md)
 
 ### Full Regression
 
@@ -19,6 +19,46 @@ Cases covering group updates.
 - [ ] A group tree three levels deep has been created, plus a HIDDEN-OPEN
       subgroup, with User1 as admin of each parent.
 - [ ] A file has been uploaded that can be referenced by fileId.
+- [ ] A Public Group, Public Group, has been created with User1 as admin, and
+      User2 and User3 as members.
+
+#### Cases
+
+- [ ] As a group admin, the group settings form doesn't commit until submitted. (covered: e2e)
+    - As User1:
+        - Go to Public Group -> Settings and change the title and description.
+        - In a separate tab, load the group page.
+            - **Confirm the changes do not show.**
+        - Submit the form and refresh the separate tab.
+            - **Confirm the changes do show.**
+
+- [ ] As a group admin, I cannot change a group's URL or visibility after creation. (covered: e2e)
+    - As User1:
+        - Go to Public Group -> Settings.
+            - **Confirm the URL field is not editable.**
+            - **Confirm the Visibility control is not editable.**
+
+- [ ] As a group admin, renaming the group notifies its members. (covered: e2e)
+    - As User1:
+        - Go to Public Group -> Settings, change the title to "Renamed Group" and submit.
+    - As User2:
+        - **Confirm a notification is received that an admin changed the title of group Public Group to Renamed Group.**
+        - Open the notification.
+            - **Confirm it opens the group.**
+    - As User1:
+        - **Confirm you aren't notified of your own change.**
+
+- [ ] As a group admin, changing Posting Permissions takes effect right away. (covered: e2e)
+    - As User1:
+        - Go to the group's Settings, set Posting Permissions to 'Requires Approval' and submit.
+    - As User3:
+        - Post in the group.
+            - **Confirm the post is held pending approval.**
+    - As User1:
+        - Set Posting Permissions back to 'Anyone' and submit.
+    - As User3:
+        - Post in the group again.
+            - **Confirm the post is published straight away.**
 
 #### Basics
 

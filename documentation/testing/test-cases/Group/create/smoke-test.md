@@ -13,7 +13,7 @@ Cases covering group creation.
 
 #### Top level Groups
 
-- [ ] As a user, I can create a Public group.
+- [ ] As a user, I can create a Public group. (covered: e2e)
     - As User1:
         - Go to Groups -> Create.
         - Upload an image.
@@ -40,7 +40,7 @@ Cases covering group creation.
 
 #### Subgroups
 
-- [ ] As a user, I can create a Public subgroup of a Public group.
+- [ ] As a user, I can create a Public subgroup of a Public group. (covered: e2e)
     - As User1:
         - Create a Public group called 'Public Group'.
         - Go to 'Public Group' -> Subgroups -> Create Subgroup.
