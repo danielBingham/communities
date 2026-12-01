@@ -58,6 +58,8 @@ Each user a search can find is one the searcher can also view directly; see
 - [ ] A site admin **can** list users with their account status.
 - [ ] A site moderator **cannot** list users with their account status.
 - [ ] A user **cannot** list users with their account status.
+- [ ] A site admin **can** see when each user was last active, and list them by it. (covered: integration)
+- [ ] A user **cannot** list users by when they were last active. (covered: integration)
 
 #### Mentions
 

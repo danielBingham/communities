@@ -40,3 +40,8 @@ definitions.
 - [ ] A site moderator **can** view a rejected profile. (covered: integration)
 - [ ] A rejected user **can** still view their own profile. (covered: integration)
 - [ ] A rejected user's own email **is** still disclosed to themselves. (covered: integration)
+
+#### Activity
+
+- [ ] A user's last active time **is** disclosed to themselves. (covered: integration)
+- [ ] A user's last active time **is not** disclosed to another user. (covered: integration)

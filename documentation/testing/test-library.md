@@ -14,6 +14,16 @@ test`, so the session ID travels in the `X-Communities-Auth` header rather
 than a cookie. `loginAs(key)` (`authentication.js`) logs in as a fixture
 user and returns `{ session, user, fixture }`; pass `session` to any helper.
 
+## Sockets
+
+`socket.js` opens the WebSocket as a session, the way the apps do, with
+Node's built-in WebSocket client: `openSocket(session)`, `ping(socket)` and
+`closeSocket(socket)`. Its URL is `/socket` on `API_ROOT`'s host; set
+`WS_HOST` if the socket is somewhere else. Opening a socket records its
+user as active, which the stats tests (`stats.js`) count on the `test`
+platform: real users never use it, so those counts only move with the
+tests, even on staging.
+
 ## The Fixture Users
 
 `setup.js` runs once before the first test file and once after the last
@@ -63,7 +73,8 @@ For staging, pass it in the environment; see
 
 Every API request goes through `fetchEndpoint.js`, which refuses an
 `API_ROOT` on production: `communities.social` or any host under it except
-`staging.communities.social`. The end-to-end tests also check `BASE_URL`,
+`staging.communities.social`. `socket.js` refuses a socket URL there the
+same way. The end-to-end tests also check `BASE_URL`,
 and abort any request the page makes to production. The fixtures' email
 addresses are at `mailinator.com`, so anything staging does send goes
 somewhere harmless.

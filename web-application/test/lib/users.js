@@ -28,6 +28,21 @@ const getUser = async function(session, userId) {
     return await fetchEndpoint('GET', `/user/${encodeURIComponent(userId)}`, { session: session })
 }
 
+/**
+ * GET /users with `query` as its search parameters, such as
+ * `{ admin: true, sort: 'active' }`.  Doesn't throw on a non-2xx, so callers
+ * can check a denied query.
+ *
+ * @param {Object} session The session, from loginAs() or initialize().
+ * @param {Object} [query] The search parameters.
+ *
+ * @returns {Promise<Object>} The fetchEndpoint() result: `{ status, ok, content, raw }`.
+ */
+const getUsers = async function(session, query) {
+    const search = new URLSearchParams(query ?? {}).toString()
+    return await fetchEndpoint('GET', search ? `/users?${search}` : '/users', { session: session })
+}
+
 // PATCH a user and return the raw fetchEndpoint result.  `body` MUST include an
 // `id` matching `userId` -- the controller rejects a patch whose body id does
 // not match the route.
@@ -75,6 +90,7 @@ const restoreUserSettings = async function(session, userId, originalSettings) {
 
 module.exports = {
     getUser: getUser,
+    getUsers: getUsers,
     patchUser: patchUser,
     setViewFriendsPrivacy: setViewFriendsPrivacy,
     setUserSetting: setUserSetting,

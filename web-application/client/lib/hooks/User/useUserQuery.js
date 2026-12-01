@@ -6,6 +6,19 @@ import { useRequest } from '/lib/hooks/useRequest'
 
 import { getUsers, clearUserQuery } from '/state/User'
 
+/**
+ * Query users, with the page, search terms and sort from the URL's search
+ * parameters merged into `queryParameters`, and keep the result in the store
+ * until the component unmounts.
+ *
+ * @param {Object} [queryParameters] The query's fixed parameters, such as
+ * `admin: true`.  A `sort` here is the default, which the URL's `sort`
+ * overrides; without either, users are sorted 'newest' first.
+ *
+ * @returns {Array} `[ query, request, resetRequest ]`: the query's result
+ * (`{ meta, list }`) or null until it arrives, the request, and a function
+ * that resets it.
+ */
 export const useUserQuery = function(queryParameters) {
     const params = queryParameters ? queryParameters : {}
     const [ searchParams, setSearchParams ] = useSearchParams()
@@ -25,7 +38,7 @@ export const useUserQuery = function(queryParameters) {
         params.email = searchParams.get('email')
     }
 
-    params.sort = searchParams.get('sort') || 'newest'
+    params.sort = searchParams.get('sort') || params.sort || 'newest'
 
     // TODO TECHDEBT The order of items in an object is not guaranteed, so just
     // because the params objects are the same does not mean the generated keys are the

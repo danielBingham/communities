@@ -134,7 +134,8 @@ module.exports = class UserController extends BaseController{
      * @param {int} quer.page    (Optional) A page number indicating which page of
      * results we want.
      * @param {string} query.sort (Optional) A sort parameter describing how we want
-     * to sort users.
+     * to sort users: 'newest' (the default), 'oldest', 'relevance', or, for the
+     * admin list, 'active'.
      * @param {Object} options  A dictionary of options that adjust how we
      * parse it.
      * @param {boolean} options.ignorePage  Skip the page parameter.  It will
@@ -541,6 +542,13 @@ module.exports = class UserController extends BaseController{
             } else if ( query.sort === 'relevance' ) {
                 // Skip.  We'll have set the order above and we don't want to
                 // override it.
+            } else if ( query.sort === 'active'
+                && result.fields === 'all'
+                && this.core.features.has('feat-292-mau-tracking')
+            ) {
+                // Most recently active first, for the admin user list only:
+                // anywhere else, the order would show who's been online.
+                result.order = 'users.active_date desc nulls last, users.created_date desc'
             } else {
                 result.order = 'users.created_date desc'
             }
@@ -568,7 +576,8 @@ module.exports = class UserController extends BaseController{
      * @param {int} request.query.page    (Optional) A page number indicating
      * which page of results we want.
      * @param {string} request.query.sort (Optional) A sort parameter
-     * describing how we want to sort users.
+     * describing how we want to sort users: 'newest' (the default), 'oldest',
+     * 'relevance', or, for the admin list, 'active'.
      * @param {Object} response Standard Express response object.
      *
      * @returns {Promise}   Resolves to void.

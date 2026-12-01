@@ -30,16 +30,92 @@ import ComponentErrorBoundary from '/components/errors/ComponentErrorBoundary'
 
 import './AdminDashboard.css'
 
-const AdminDashboardElementData = function({ stats }) {
+// The platforms in the order the dashboard lists them, with their labels.
+const PLATFORM_LABELS = {
+    web: 'Web',
+    ios: 'iOS',
+    android: 'Android',
+    test: 'Test'
+}
+
+/**
+ * The label for one row of a stat: its day or month, in UTC.
+ *
+ * @param {Object} row The row: `{ stat, day }` or `{ stat, month }`.  `day`
+ * is a `YYYY-MM-DD` string; `month` is a timestamp or a `YYYY-MM-DD` string
+ * for its first day.
+ * @param {Object} [options]
+ * @param {string} [options.granularity='month'] 'day' or 'month'.
+ * @param {boolean} [options.markInProgress=false] Mark today, or this month,
+ * "so far", since its count is still going up.
+ * @param {Date} [options.now] The current time; defaults to now.  For tests.
+ *
+ * @returns {string} Such as "December 2026", "Dec 1, 2026" or "Dec 1, 2026 (so far)".
+ */
+export const formatStatLabel = function(row, options) {
+    const granularity = options?.granularity ?? 'month'
+    const today = ( options?.now ?? new Date() ).toISOString().substring(0, 10)
+
+    let label = null
+    let inProgress = false
+    if ( granularity === 'day' ) {
+        label = new Date(row.day).toLocaleString('default', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' })
+        inProgress = row.day === today
+    } else {
+        const date = new Date(row.month)
+        label = date.toLocaleString('default', { timeZone: 'UTC', month: 'long', year: 'numeric' })
+        inProgress = date.toISOString().substring(0, 7) === today.substring(0, 7)
+    }
+
+    return options?.markInProgress === true && inProgress ? `${label} (so far)` : label
+}
+
+/**
+ * A stat's count on each platform, such as "Web 12 · iOS 3", in a fixed
+ * platform order.
+ *
+ * @param {Object} [platforms] Each platform's count, by platform.
+ *
+ * @returns {string|null} The counts, or null when there are none.
+ */
+export const formatPlatforms = function(platforms) {
+    if ( ! platforms ) {
+        return null
+    }
+
+    const counts = []
+    for(const [ platform, label ] of Object.entries(PLATFORM_LABELS)) {
+        if ( platforms[platform] ) {
+            counts.push(`${label} ${platforms[platform]}`)
+        }
+    }
+    return counts.length > 0 ? counts.join(' · ') : null
+}
+
+/**
+ * The rows of one dashboard card: a label and a count for each day or month,
+ * newest first, with the count on each platform where the stat has them.
+ *
+ * @param {Object} props
+ * @param {Object[]|null} [props.stats] The rows; nothing is shown without them.
+ * @param {string} [props.granularity='month'] 'day' or 'month'.
+ * @param {boolean} [props.markInProgress=false] Mark the current day or
+ * month "so far".
+ *
+ * @returns {JSX.Element}
+ */
+const AdminDashboardElementData = function({ stats, granularity, markInProgress }) {
     const views = []
     if ( stats !== undefined && stats !== null && stats.length > 0 ) {
         for(const row of stats ) {
+            const platforms = formatPlatforms(row.platforms)
             views.push(
-                <div key={row.month} className="admin-dashboard-element__row">
+                <div key={granularity === 'day' ? row.day : row.month} className="admin-dashboard-element__row">
+                    <div>{ formatStatLabel(row, { granularity: granularity, markInProgress: markInProgress }) }</div>
                     <div>
-                        { new Date(row.month).toLocaleString('default', { timeZone: "UTC", month: 'long', year: 'numeric' }) }
+                        { row.stat }
+                        { platforms && <div className="admin-dashboard-element__platforms">{ platforms }</div> }
                     </div>
-                    <div>{ row.stat}</div>
                 </div>
             )
         }
@@ -53,13 +129,45 @@ const AdminDashboardElementData = function({ stats }) {
     )
 }
 
-const AdminDashboardElement = function({ className, title, stats }) {
+/**
+ * One card on the dashboard: a title over a stat's rows.
+ *
+ * @param {Object} props
+ * @param {string} [props.className] Classes for the card.
+ * @param {string} props.title The card's title.
+ * @param {Object[]|null} [props.stats] The stat's rows.
+ * @param {string} [props.granularity='month'] See AdminDashboardElementData.
+ * @param {boolean} [props.markInProgress=false] See AdminDashboardElementData.
+ *
+ * @returns {JSX.Element}
+ */
+const AdminDashboardElement = function({ className, title, stats, granularity, markInProgress }) {
     return (
         <Card className={className}>
             <ComponentErrorBoundary fallback={<span>Failed to load { title }</span>}>
                 <div className="admin-dashboard-element__header">{ title }</div>
-                <AdminDashboardElementData stats={stats} />
+                <AdminDashboardElementData stats={stats} granularity={granularity} markInProgress={markInProgress} />
             </ComponentErrorBoundary>
+        </Card>
+    )
+}
+
+/**
+ * The row across the top of the dashboard: how many users have the app open
+ * right now, for timing releases.
+ *
+ * @param {Object} props
+ * @param {number} props.count Users whose socket checked in during the last
+ * five minutes.
+ *
+ * @returns {JSX.Element}
+ */
+const AdminDashboardCurrentlyActive = function({ count }) {
+    return (
+        <Card className="admin-dashboard-currently-active">
+            <div className="admin-dashboard-element__header">Currently Active Users</div>
+            <div className="admin-dashboard-currently-active__count">{ count }</div>
+            <div className="admin-dashboard-currently-active__explanation">Users with the app open in the last 5 minutes.</div>
         </Card>
     )
 }
@@ -88,9 +196,10 @@ const AdminDashboardData = function() {
 
     return (
         <div className="admin-dashboard-data admin-dashboard-data__grid">
+            { stats.currentlyActive !== null && stats.currentlyActive !== undefined && <AdminDashboardCurrentlyActive count={stats.currentlyActive} /> }
             <AdminDashboardElement title="Users per Month" stats={stats.usersPerMonth} />
-            <AdminDashboardElement title="Daily Active Users" />
-            <AdminDashboardElement title="Monthly Active Users" />
+            <AdminDashboardElement title="Daily Active Users" stats={stats.dau} granularity="day" markInProgress={true} />
+            <AdminDashboardElement title="Monthly Active Users" stats={stats.mau} granularity="month" markInProgress={true} />
             <AdminDashboardElement title="Posts Per Month" stats={stats.postsPerMonth} />
             <AdminDashboardElement title="Moderation Requests per Month" stats={stats.moderationsPerMonth} />
         </div>

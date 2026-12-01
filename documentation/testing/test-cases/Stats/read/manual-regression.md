@@ -1,7 +1,8 @@
 ## [Read Stats: Admin Dashboard](documentation/testing/test-cases/Stats/read/manual-regression.md)
 
-Cases covering the admin dashboard, which shows platform stats by month: new
-users, new posts and moderation requests.
+Cases covering the admin dashboard, which shows platform stats: the users
+active right now, active users by day and by month (in UTC, by platform),
+and new users, new posts and moderation requests by month.
 
 ### [Smoke Test](documentation/testing/test-cases/Stats/read/smoke-test.md)
 
@@ -9,7 +10,7 @@ users, new posts and moderation requests.
 
 #### Pre-requisites
 
-- [ ] User1 has been created.
+- [ ] User1 has been created, and hasn't used the app today (in UTC).
 - [ ] A site admin has been created.
 
 #### Cases
@@ -23,6 +24,29 @@ users, new posts and moderation requests.
     - As the site admin:
         - Reload the Dashboard.
             - **Confirm the current month's "Posts Per Month" count has gone up by one.**
+
+- [ ] As a site admin, the dashboard counts a user as active once a day and once a month, however many devices they use. (covered: integration)
+    - As the site admin:
+        - Go to Admin and note "Currently Active Users", and today's "Daily Active Users" and this month's "Monthly Active Users" counts, with their Web, iOS and Android counts.
+    - As User1:
+        - Log in on the web, and leave the app open.
+    - As the site admin:
+        - Reload the Dashboard.
+            - **Confirm "Currently Active Users" has gone up by one.**
+            - **Confirm today's "Daily Active Users" and this month's "Monthly Active Users" have each gone up by one, and so have their Web counts.**
+    - As User1:
+        - Log in on the iOS or Android app too.
+    - As the site admin:
+        - Reload the Dashboard.
+            - **Confirm today's and this month's counts haven't changed, but the iOS or Android count has gone up by one.**
+
+- [ ] As a site admin, a user stops being currently active once they close the app.
+    - As User1:
+        - Close the app on every device.
+    - As the site admin:
+        - Wait 10 minutes, then reload the Dashboard.
+            - **Confirm "Currently Active Users" has gone back down by one.**
+            - **Confirm today's "Daily Active Users" count hasn't changed.**
 
 - [ ] As a user, I can't reach the admin pages.
     - As User1:

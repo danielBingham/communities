@@ -35,6 +35,7 @@ const Feat61MultifactorAuthenticationMigration = require('../migrations/Feat61Mu
 const Fix563VideoPosterFailsOnMobileMigration = require('../migrations/Fix563VideoPosterFailsOnMobileMigration')
 const Feat268CommentReactionsMigration = require('../migrations/Feat268CommentReactionsMigration')
 const RecoveryCodesPrimaryKeyMigration = require('../migrations/RecoveryCodesPrimaryKeyMigration')
+const Feat292MauTrackingMigration = require('../migrations/Feat292MauTrackingMigration')
 
 const ServiceError = require('../errors/ServiceError')
 const MigrationError = require('../errors/MigrationError')
@@ -112,6 +113,9 @@ module.exports = class FeatureService {
             },
             'recovery-codes-primary-key': {
                 migration: new RecoveryCodesPrimaryKeyMigration(core)
+            },
+            'feat-292-mau-tracking': {
+                migration: new Feat292MauTrackingMigration(core)
             }
 
         }
