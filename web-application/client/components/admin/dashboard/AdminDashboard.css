@@ -7,31 +7,14 @@
     grid-template-columns: repeat(auto-fill, 360px);
     column-gap: 10px;
     row-gap: 10px;
-    /* Each card is as tall as its rows, so a short card isn't stretched to
-     * match the 30 days of Daily Active Users beside it. */
+    /* Each card is as tall as its contents, so opening one chart's table
+     * doesn't stretch the cards beside it. */
     align-items: start;
 }
 .admin-dashboard-element__header {
     padding: 7px;
     text-align: center;
     font-weight: bold;
-}
-
-.admin-dashboard-element__row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    justify-items: center;
-    padding: 3px;
-}
-
-.admin-dashboard-element__row > div {
-    text-align: center;
-}
-
-.admin-dashboard-element__platforms {
-    font-size: 0.8em;
-    color: var(--primary-color-grey);
 }
 
 /* Currently Active runs across the top of the grid. */

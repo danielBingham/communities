@@ -18,20 +18,20 @@ describe('UserActivityDAO', function() {
     })
 
     describe('recordConnection()', function() {
-        it('Should pass the user, platform and throttle, and return the UTC day', async function() {
+        it('Should pass the user and throttle, and return the UTC day', async function() {
             core.database.query.mockResolvedValue({ rowCount: 1, rows: [ { day: '2026-12-01' } ] })
 
             const dao = new UserActivityDAO(core)
-            const day = await dao.recordConnection('user-1', 'ios', 150)
+            const day = await dao.recordConnection('user-1', 150)
 
             expect(day).toBe('2026-12-01')
             expect(core.database.query).toHaveBeenCalledTimes(1)
 
             const [ sql, params ] = core.database.query.mock.calls[0]
-            expect(params).toEqual([ 'user-1', 'ios', 150 ])
+            expect(params).toEqual([ 'user-1', 150 ])
             expect(sql).toMatch(/UPDATE users SET active_date = now\(\)/)
             expect(sql).toMatch(/INSERT INTO user_activity_history/)
-            expect(sql).toMatch(/ON CONFLICT \(user_id, active_date, platform\) DO NOTHING/)
+            expect(sql).toMatch(/ON CONFLICT \(user_id, active_date\) DO NOTHING/)
             expect(sql).toMatch(/AT TIME ZONE 'UTC'/)
         })
 
@@ -40,7 +40,7 @@ describe('UserActivityDAO', function() {
 
             const dao = new UserActivityDAO(core)
 
-            await expect(dao.recordConnection('user-1', 'web', 150)).rejects.toThrow(DAOError)
+            await expect(dao.recordConnection('user-1', 150)).rejects.toThrow(DAOError)
         })
     })
 
@@ -76,16 +76,16 @@ describe('UserActivityDAO', function() {
     })
 
     describe('recordActiveDay()', function() {
-        it('Should insert the day for the platform, doing nothing on a duplicate', async function() {
+        it('Should insert the day, doing nothing on a duplicate', async function() {
             core.database.query.mockResolvedValue({ rowCount: 0, rows: [] })
 
             const dao = new UserActivityDAO(core)
-            await dao.recordActiveDay('user-1', 'android', '2026-12-02')
+            await dao.recordActiveDay('user-1', '2026-12-02')
 
             const [ sql, params ] = core.database.query.mock.calls[0]
-            expect(params).toEqual([ 'user-1', 'android', '2026-12-02' ])
+            expect(params).toEqual([ 'user-1', '2026-12-02' ])
             expect(sql).toMatch(/INSERT INTO user_activity_history/)
-            expect(sql).toMatch(/ON CONFLICT \(user_id, active_date, platform\) DO NOTHING/)
+            expect(sql).toMatch(/ON CONFLICT \(user_id, active_date\) DO NOTHING/)
         })
 
         it('Should throw a DAOError when the query fails', async function() {
@@ -93,7 +93,7 @@ describe('UserActivityDAO', function() {
 
             const dao = new UserActivityDAO(core)
 
-            await expect(dao.recordActiveDay('user-1', 'web', '2026-12-02')).rejects.toThrow(DAOError)
+            await expect(dao.recordActiveDay('user-1', '2026-12-02')).rejects.toThrow(DAOError)
         })
     })
 })

@@ -1,0 +1,127 @@
+.stat-chart {
+    position: relative;
+    margin: 4px 0;
+    border-radius: 4px;
+}
+.stat-chart:focus {
+    outline: none;
+}
+.stat-chart:focus-visible {
+    outline: 2px solid var(--primary-highlight-color);
+    outline-offset: 2px;
+}
+
+.stat-chart__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+/* Hairline gridlines, one step off the card. */
+.stat-chart__grid {
+    stroke: var(--chart-grid-color);
+    stroke-width: 1;
+    shape-rendering: crispEdges;
+}
+
+.stat-chart__axis-label {
+    fill: var(--chart-text-color);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-chart__hover-band {
+    fill: var(--chart-hover-band-color);
+}
+
+.stat-chart__column {
+    fill: var(--chart-mark-color);
+}
+.stat-chart__column--active {
+    fill: var(--chart-mark-highlight-color);
+}
+
+/* The current day or month is still counting: a light wash, outlined. */
+.stat-chart__column--in-progress {
+    fill-opacity: 0.25;
+    stroke: var(--chart-mark-color);
+    stroke-width: 1.5;
+}
+.stat-chart__column--in-progress.stat-chart__column--active {
+    stroke: var(--chart-mark-highlight-color);
+}
+
+.stat-chart__target {
+    fill: transparent;
+}
+
+/* Sits above the hovered column, nudged inward near the chart's edges. */
+.stat-chart__tooltip {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+
+    padding: 4px 8px;
+    border: thin solid var(--chart-tooltip-border-color);
+    border-radius: 4px;
+    box-shadow: 0px 1px 4px -1px var(--card-shadow-color);
+    background-color: var(--chart-tooltip-background-color);
+
+    white-space: nowrap;
+    text-align: center;
+    transform: translate(-50%, calc(-100% - 6px));
+}
+.stat-chart__tooltip--start {
+    text-align: left;
+    transform: translate(-12px, calc(-100% - 6px));
+}
+.stat-chart__tooltip--end {
+    text-align: right;
+    transform: translate(calc(-100% + 12px), calc(-100% - 6px));
+}
+.stat-chart__tooltip-value {
+    font-weight: bold;
+    font-size: 1.1em;
+    color: var(--main-text-color);
+}
+.stat-chart__tooltip-label {
+    font-size: 0.9em;
+    color: var(--main-text-color-dim);
+}
+
+/* For screen readers only: what the tooltip says. */
+.stat-chart__announcement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.stat-chart__empty {
+    padding: 20px;
+    text-align: center;
+    color: var(--main-text-color-dim);
+}
+
+.stat-chart__table summary {
+    padding: 2px 4px;
+    font-size: 0.9em;
+    color: var(--main-text-color-dim);
+    cursor: pointer;
+}
+.stat-chart__table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+.stat-chart__table th,
+.stat-chart__table td {
+    padding: 2px 4px;
+    text-align: left;
+}
+.stat-chart__table .stat-chart__table-value {
+    text-align: right;
+}

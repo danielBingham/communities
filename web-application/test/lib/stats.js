@@ -18,10 +18,25 @@
  *
  ******************************************************************************/
 
-const { fetchEndpoint } = require('./fetchEndpoint')
+const { API_ROOT, fetchEndpoint } = require('./fetchEndpoint')
 
 // The flag active user tracking is behind.
 const ACTIVITY_TRACKING_FEATURE = 'feat-292-mau-tracking'
+
+// The hosts that are this machine, as in setup.js.
+const LOCAL_HOSTS = [ 'localhost', '127.0.0.1', '[::1]' ]
+
+/**
+ * Whether the tests are running against a shared server, such as staging,
+ * where real users are active too.  The active user counts can move there
+ * between two reads, so the tests can only check that they went up, not by
+ * exactly how much.
+ *
+ * @returns {boolean} False when API_ROOT is on this machine.
+ */
+const isSharedServer = function() {
+    return ! LOCAL_HOSTS.includes(new URL(API_ROOT).hostname)
+}
 
 /**
  * GET /admin/stats, the admin dashboard's stats.  Doesn't throw on a
@@ -36,19 +51,18 @@ const getStats = async function(session) {
 }
 
 /**
- * Today's count of active users on the `test` platform, the integration
- * tests' platform, and this month's.  Real users are never on `test`, so
- * these move only when the tests' sockets do, even on staging.
+ * Today's active user count, this month's, and how many are active right
+ * now.
  *
  * @param {Object} session An admin's session.
  *
- * @returns {Promise<Object>} `{ today, thisMonth, currentlyActive }`: the
- * `test` platform's DAU for today and MAU for this month (0 when there's no
- * row), and the site-wide currently active count.
+ * @returns {Promise<Object>} `{ today, thisMonth, currentlyActive }`: today's
+ * DAU and this month's MAU (0 when there's no row), and the currently active
+ * count.
  *
  * @throws {Error} When the stats can't be read.
  */
-const getTestPlatformActivity = async function(session) {
+const getActivity = async function(session) {
     const response = await getStats(session)
     if ( ! response.ok ) {
         throw new Error(`Failed to get stats: ${response.status} ${JSON.stringify(response.content)}`)
@@ -58,12 +72,9 @@ const getTestPlatformActivity = async function(session) {
     const today = new Date().toISOString().substring(0, 10)
     const thisMonth = `${today.substring(0, 7)}-01`
 
-    const day = stats.dau.find((row) => row.day === today)
-    const month = stats.mau.find((row) => row.month === thisMonth)
-
     return {
-        today: day?.platforms?.test ?? 0,
-        thisMonth: month?.platforms?.test ?? 0,
+        today: stats.dau.find((row) => row.day === today)?.stat ?? 0,
+        thisMonth: stats.mau.find((row) => row.month === thisMonth)?.stat ?? 0,
         currentlyActive: stats.currentlyActive
     }
 }
@@ -91,7 +102,8 @@ const waitFor = async function(check, timeout = 5000) {
 
 module.exports = {
     ACTIVITY_TRACKING_FEATURE: ACTIVITY_TRACKING_FEATURE,
+    isSharedServer: isSharedServer,
     getStats: getStats,
-    getTestPlatformActivity: getTestPlatformActivity,
+    getActivity: getActivity,
     waitFor: waitFor
 }

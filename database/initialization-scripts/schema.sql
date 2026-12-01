@@ -146,21 +146,16 @@ CREATE TABLE user_recovery_codes (
 );
 CREATE INDEX user_recovery_codes__user_id ON user_recovery_codes (user_id);
 
-/* The session's platforms.  'test' is the integration tests' platform, which
- * only development and staging accept. */
-CREATE TYPE user_activity_platform AS ENUM('web', 'ios', 'android', 'test');
-
-/* One row per user, per UTC day, per platform they were active on: what the
- * admin stats count for Daily and Monthly Active Users. */
+/* One row per user per UTC day they were active: what the admin stats count
+ * for Daily and Monthly Active Users. */
 CREATE TABLE user_activity_history (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id uuid REFERENCES users (id) ON DELETE CASCADE NOT NULL,
-    platform user_activity_platform NOT NULL,
     active_date date NOT NULL,
 
-    CONSTRAINT user_activity_history__user_id_active_date_platform_unique UNIQUE (user_id, active_date, platform)
+    CONSTRAINT user_activity_history__user_id_active_date_unique UNIQUE (user_id, active_date)
 );
-CREATE INDEX user_activity_history__active_date_user_id_platform ON user_activity_history (active_date, user_id, platform);
+CREATE INDEX user_activity_history__active_date_user_id ON user_activity_history (active_date, user_id);
 
 CREATE TYPE user_relationship_status AS ENUM('pending', 'confirmed', 'blocked');
 CREATE TABLE user_relationships (

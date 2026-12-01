@@ -117,7 +117,7 @@ const createWebSocketServer = function(core, sessionParser, httpServer) {
 
     logger.info(`Socket connection established.`)
 
-    const activityTracker = new UserActivityTracker(core, currentUser.id, request.session.platform)
+    const activityTracker = new UserActivityTracker(core, currentUser.id)
     if ( isTrackingActivity(core) ) {
       recordActivity(logger, () => activityTracker.connect())
     }

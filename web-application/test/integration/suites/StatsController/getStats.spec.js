@@ -26,15 +26,16 @@ const { getUser, getUsers } = require('../../../lib/users')
 const { openSocket, ping, closeSocket } = require('../../../lib/socket')
 const {
     ACTIVITY_TRACKING_FEATURE,
+    isSharedServer,
     getStats,
-    getTestPlatformActivity,
+    getActivity,
     waitFor
 } = require('../../../lib/stats')
 
-// The active user counts are checked on the `test` platform, which only the
-// tests' sockets use, so they're exact even on staging, where real users are
-// active too.  user9 is the active user: fresh each run, so it hasn't been
-// active today until these tests open its sockets.
+// user9 is the active user: fresh each run, so it hasn't been active today
+// until these tests open its sockets.  Locally the counts are checked
+// exactly.  On a shared server like staging, real users can become active
+// between two reads, so the tests only check that the counts went up.
 describe('GET /admin/stats', function() {
 
     let enabled = false
@@ -124,7 +125,6 @@ describe('GET /admin/stats', function() {
                 const expected = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - index))
                 assert.equal(row.day, expected.toISOString().substring(0, 10))
                 assert.equal(typeof row.stat, 'number')
-                assert.equal(typeof row.platforms, 'object')
             }
 
             // Months with activity, newest first, each its first day.
@@ -132,7 +132,6 @@ describe('GET /admin/stats', function() {
             for(const [ index, row ] of stats.mau.entries()) {
                 assert.match(row.month, /^\d{4}-\d{2}-01$/)
                 assert.equal(typeof row.stat, 'number')
-                assert.equal(typeof row.platforms, 'object')
                 if ( index > 0 ) {
                     assert.ok(row.month < stats.mau[index-1].month, 'Months should be newest first.')
                 }
@@ -142,17 +141,16 @@ describe('GET /admin/stats', function() {
         it(`Should count a user once a day and once a month, however many sockets they open`, async function(t) {
             if ( ! enabled ) { t.skip(`${ACTIVITY_TRACKING_FEATURE} feature is not enabled`); return }
 
-            const before = await getTestPlatformActivity(admin.session)
+            const before = await getActivity(admin.session)
 
             sockets.push(await openSocket(activeUser.session))
 
             // The server records activity without waiting for it.
-            const counted = await waitFor(async () => (await getTestPlatformActivity(admin.session)).today === before.today + 1)
-            assert.ok(counted, `Today's test platform count should go up by one when the socket opens.`)
+            const counted = await waitFor(async () => (await getActivity(admin.session)).today >= before.today + 1)
+            assert.ok(counted, `Today's count should go up when the socket opens.`)
 
-            const afterFirst = await getTestPlatformActivity(admin.session)
-            assert.equal(afterFirst.today, before.today + 1)
-            assert.equal(afterFirst.thisMonth, before.thisMonth + 1)
+            const afterFirst = await getActivity(admin.session)
+            assert.ok(afterFirst.thisMonth >= before.thisMonth + 1, `This month's count should go up too.`)
             assert.ok(afterFirst.currentlyActive >= 1, 'The user should be currently active.')
 
             // A second socket on the same session, and another from a second
@@ -164,8 +162,15 @@ describe('GET /admin/stats', function() {
 
             // Give the server time to record them, if it was going to.
             await new Promise((resolve) => setTimeout(resolve, 1000))
+            const afterMore = await getActivity(admin.session)
 
-            const afterMore = await getTestPlatformActivity(admin.session)
+            if ( isSharedServer() ) {
+                t.diagnostic(`On a shared server, so not checking the counts exactly.`)
+                return
+            }
+
+            assert.equal(afterFirst.today, before.today + 1)
+            assert.equal(afterFirst.thisMonth, before.thisMonth + 1)
             assert.equal(afterMore.today, afterFirst.today)
             assert.equal(afterMore.thisMonth, afterFirst.thisMonth)
         })

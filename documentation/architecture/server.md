@@ -105,10 +105,10 @@ which the admin dashboard counts: when it connects, and on the client's
 pings (every 30 seconds), through `UserActivityTracker`
 (`packages/backend`). It keeps `users.active_date` (Currently Active, and
 the admin user list's Last Active) at most a few minutes behind, and adds a
-row to `user_activity_history` for each UTC day a user is active on each
-platform (Daily and Monthly Active Users). To keep the writes down, a
-connection only goes to the database every two and a half minutes, and
-then only one of a user's connections updates `active_date`.
+row to `user_activity_history` for each UTC day a user is active (Daily
+and Monthly Active Users). To keep the writes down, a connection only goes
+to the database every two and a half minutes, and then only one of a user's
+connections updates `active_date`.
 
 The socket never writes the session: its copy is from the moment it
 connected, and saving it would undo whatever has happened to the session

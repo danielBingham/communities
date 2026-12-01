@@ -19,10 +19,6 @@
  ******************************************************************************/
 const UserActivityDAO = require('../daos/UserActivityDAO')
 
-// The session platforms the activity history records.  Anything else is
-// recorded as 'web', which is what the session defaults to.
-const PLATFORMS = [ 'web', 'ios', 'android', 'test' ]
-
 /**
  * Tracks one socket connection's activity, for active user counts and each
  * user's `activeDate`.  The socket server makes one for each connection,
@@ -53,16 +49,14 @@ module.exports = class UserActivityTracker {
     /**
      * @param {Object} core The core, for the database.
      * @param {string} userId The connection's user.
-     * @param {string} platform The connection's session platform.
      * @param {Object} [options]
      * @param {UserActivityDAO} [options.dao] The DAO to use; defaults to a new one.
      * @param {Function} [options.now] Returns the current time in
      * milliseconds; defaults to Date.now.  For tests.
      */
-    constructor(core, userId, platform, options) {
+    constructor(core, userId, options) {
         this.core = core
         this.userId = userId
-        this.platform = PLATFORMS.includes(platform) ? platform : 'web'
 
         this.dao = options?.dao ?? new UserActivityDAO(core)
         this.now = options?.now ?? Date.now
@@ -77,14 +71,13 @@ module.exports = class UserActivityTracker {
     }
 
     /**
-     * Record the connection: the user is active now, and today, on this
-     * platform.
+     * Record the connection: the user is active now, and today.
      *
      * @returns {Promise<void>}
      */
     async connect() {
         this.lastAttempt = this.now()
-        this.lastDay = await this.dao.recordConnection(this.userId, this.platform, UserActivityTracker.THROTTLE_SECONDS)
+        this.lastDay = await this.dao.recordConnection(this.userId, UserActivityTracker.THROTTLE_SECONDS)
     }
 
     /**
@@ -109,10 +102,10 @@ module.exports = class UserActivityTracker {
 
         const { day } = await this.dao.touchUser(this.userId, UserActivityTracker.THROTTLE_SECONDS)
 
-        // Another of the user's connections may have won the update, but
-        // this one still records the day for its own platform.
+        // Record the new day whether or not this connection won the update:
+        // the insert does nothing if another connection already recorded it.
         if ( day !== this.lastDay ) {
-            await this.dao.recordActiveDay(this.userId, this.platform, day)
+            await this.dao.recordActiveDay(this.userId, day)
             this.lastDay = day
         }
 

@@ -20,9 +20,9 @@ user and returns `{ session, user, fixture }`; pass `session` to any helper.
 Node's built-in WebSocket client: `openSocket(session)`, `ping(socket)` and
 `closeSocket(socket)`. Its URL is `/socket` on `API_ROOT`'s host; set
 `WS_HOST` if the socket is somewhere else. Opening a socket records its
-user as active, which the stats tests (`stats.js`) count on the `test`
-platform: real users never use it, so those counts only move with the
-tests, even on staging.
+user as active, which the stats tests read through `stats.js`. Locally they
+check the counts exactly; on a shared server like staging, where real users
+are active too, only that they went up (`isSharedServer()`).
 
 ## The Fixture Users
 

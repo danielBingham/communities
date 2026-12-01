@@ -9,15 +9,12 @@ describe('UserActivityTracker', function() {
     let clock = null
 
     /**
-     * Make a tracker for User(user-1) on `platform`, using the test's DAO and
-     * clock.
-     *
-     * @param {string} [platform='ios'] The session's platform.
+     * Make a tracker for User(user-1), using the test's DAO and clock.
      *
      * @returns {UserActivityTracker}
      */
-    const makeTracker = function(platform = 'ios') {
-        return new UserActivityTracker({}, 'user-1', platform, { dao: dao, now: () => clock })
+    const makeTracker = function() {
+        return new UserActivityTracker({}, 'user-1', { dao: dao, now: () => clock })
     }
 
     beforeEach(function() {
@@ -29,27 +26,14 @@ describe('UserActivityTracker', function() {
         }
     })
 
-    describe('constructor()', function() {
-        it('Should keep the session platforms', function() {
-            for(const platform of [ 'web', 'ios', 'android', 'test' ]) {
-                expect(makeTracker(platform).platform).toBe(platform)
-            }
-        })
-
-        it('Should record anything else as web, the session default', function() {
-            expect(makeTracker(null).platform).toBe('web')
-            expect(makeTracker('windows').platform).toBe('web')
-        })
-    })
-
     describe('connect()', function() {
-        it('Should record the connection, with the platform and the throttle', async function() {
+        it('Should record the connection, with the throttle', async function() {
             const tracker = makeTracker()
 
             await tracker.connect()
 
             expect(dao.recordConnection).toHaveBeenCalledTimes(1)
-            expect(dao.recordConnection).toHaveBeenCalledWith('user-1', 'ios', UserActivityTracker.THROTTLE_SECONDS)
+            expect(dao.recordConnection).toHaveBeenCalledWith('user-1', UserActivityTracker.THROTTLE_SECONDS)
             expect(tracker.lastDay).toBe('2026-12-01')
         })
     })
@@ -106,7 +90,7 @@ describe('UserActivityTracker', function() {
             await tracker.ping()
 
             expect(dao.recordActiveDay).toHaveBeenCalledTimes(1)
-            expect(dao.recordActiveDay).toHaveBeenCalledWith('user-1', 'ios', '2026-12-02')
+            expect(dao.recordActiveDay).toHaveBeenCalledWith('user-1', '2026-12-02')
             expect(tracker.lastDay).toBe('2026-12-02')
 
             clock = 1000000 + 2 * THROTTLE_MS
@@ -115,8 +99,8 @@ describe('UserActivityTracker', function() {
             expect(dao.recordActiveDay).toHaveBeenCalledTimes(1)
         })
 
-        it(`Should record the new day for its own platform when another connection won the update`, async function() {
-            const tracker = makeTracker('android')
+        it(`Should record the new day even when another connection won the update`, async function() {
+            const tracker = makeTracker()
             await tracker.connect()
 
             dao.touchUser.mockResolvedValue({ day: '2026-12-02', touched: false })
@@ -124,7 +108,7 @@ describe('UserActivityTracker', function() {
             clock = 1000000 + THROTTLE_MS
             await tracker.ping()
 
-            expect(dao.recordActiveDay).toHaveBeenCalledWith('user-1', 'android', '2026-12-02')
+            expect(dao.recordActiveDay).toHaveBeenCalledWith('user-1', '2026-12-02')
         })
 
         it('Should record the day on the first ping when it never connected, as when the flag is turned on mid-connection', async function() {
@@ -133,7 +117,7 @@ describe('UserActivityTracker', function() {
             expect(await tracker.ping()).toBe(true)
 
             expect(dao.touchUser).toHaveBeenCalledTimes(1)
-            expect(dao.recordActiveDay).toHaveBeenCalledWith('user-1', 'ios', '2026-12-01')
+            expect(dao.recordActiveDay).toHaveBeenCalledWith('user-1', '2026-12-01')
         })
 
         it('Should wait out the window after a failed write before trying again', async function() {
@@ -180,7 +164,7 @@ describe('UserActivityTracker', function() {
             clock = 1000000 + THROTTLE_MS
             await tracker.ping()
 
-            expect(dao.recordActiveDay).toHaveBeenCalledWith('user-1', 'ios', '2026-12-01')
+            expect(dao.recordActiveDay).toHaveBeenCalledWith('user-1', '2026-12-01')
         })
     })
 })

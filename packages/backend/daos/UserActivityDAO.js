@@ -32,7 +32,7 @@ const DAOError = require('../errors/DAOError')
  * Days are UTC days by the database's clock, as `YYYY-MM-DD` strings.  Each
  * write is conditional, so concurrent sockets for the same user are safe:
  * at most one of them updates `active_date` per throttle window, and a day is
- * recorded once per user and platform however many try.
+ * recorded once per user however many try.
  */
 module.exports = class UserActivityDAO {
 
@@ -66,16 +66,15 @@ module.exports = class UserActivityDAO {
     /**
      * Record that a user's socket just connected: set their `active_date` to
      * now, unless it was set less than `throttleSeconds` ago, and record
-     * today for `platform`.  One statement, so a connection costs one round
-     * trip, and usually no writes at all when the user is already active.
+     * today.  One statement, so a connection costs one round trip, and
+     * usually no writes at all when the user is already active.
      *
      * @param {string} userId The user who connected.
-     * @param {string} platform The session's platform: 'web', 'ios', 'android' or 'test'.
      * @param {number} throttleSeconds How recent an `active_date` is left alone.
      *
      * @returns {Promise<string>} Today, the UTC day by the database's clock, as `YYYY-MM-DD`.
      */
-    async recordConnection(userId, platform, throttleSeconds) {
+    async recordConnection(userId, throttleSeconds) {
         // Data-modifying CTEs run whether or not the main query reads them.
         // The history row comes from the users table, so a user deleted
         // while their socket stayed open records nothing rather than
@@ -84,14 +83,14 @@ module.exports = class UserActivityDAO {
             WITH touched AS (
                 UPDATE users SET active_date = now()
                     WHERE id = $1
-                        AND ( active_date IS NULL OR active_date < now() - $3::int * interval '1 second' )
+                        AND ( active_date IS NULL OR active_date < now() - $2::int * interval '1 second' )
             ), recorded AS (
-                INSERT INTO user_activity_history (user_id, platform, active_date)
-                    SELECT id, $2::user_activity_platform, (now() AT TIME ZONE 'UTC')::date FROM users WHERE id = $1
-                    ON CONFLICT (user_id, active_date, platform) DO NOTHING
+                INSERT INTO user_activity_history (user_id, active_date)
+                    SELECT id, (now() AT TIME ZONE 'UTC')::date FROM users WHERE id = $1
+                    ON CONFLICT (user_id, active_date) DO NOTHING
             )
             SELECT (now() AT TIME ZONE 'UTC')::date::text AS day
-        `, [ userId, platform, throttleSeconds ])
+        `, [ userId, throttleSeconds ])
 
         return results.rows[0].day
     }
@@ -125,20 +124,19 @@ module.exports = class UserActivityDAO {
     }
 
     /**
-     * Record that a user was active on `platform` on `day`.  Does nothing if
-     * that's already recorded, or if the user no longer exists.
+     * Record that a user was active on `day`.  Does nothing if that's
+     * already recorded, or if the user no longer exists.
      *
      * @param {string} userId The active user.
-     * @param {string} platform The session's platform: 'web', 'ios', 'android' or 'test'.
      * @param {string} day The UTC day, as `YYYY-MM-DD`, from recordConnection() or touchUser().
      *
      * @returns {Promise<void>}
      */
-    async recordActiveDay(userId, platform, day) {
+    async recordActiveDay(userId, day) {
         await this.query('recordActiveDay', `
-            INSERT INTO user_activity_history (user_id, platform, active_date)
-                SELECT id, $2::user_activity_platform, $3::date FROM users WHERE id = $1
-                ON CONFLICT (user_id, active_date, platform) DO NOTHING
-        `, [ userId, platform, day ])
+            INSERT INTO user_activity_history (user_id, active_date)
+                SELECT id, $2::date FROM users WHERE id = $1
+                ON CONFLICT (user_id, active_date) DO NOTHING
+        `, [ userId, day ])
     }
 }
