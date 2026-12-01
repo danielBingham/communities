@@ -1,9 +1,8 @@
 # Server
 
 Orientation for the Express API server in `web-application/server/`: where
-things are, the conventions every endpoint follows, how sessions work, and
-how the WebSocket records active users. For anything more, read the code it
-points to.
+things are, the conventions every endpoint follows, how sessions work. For
+anything more, read the code it points to.
 
 ## Where Things Are
 
@@ -97,22 +96,6 @@ branches, and run `npm test -w packages/session`.
 The WebSocket can't send headers, so the client packs the platform and auth
 headers into `Sec-WebSocket-Protocol`, and `wsServer.js` unpacks them
 before checking the session.
-
-## Active Users
-
-With `feat-292-mau-tracking` on, each socket records its user's activity,
-which the admin dashboard counts: when it connects, and on the client's
-pings (every 30 seconds), through `UserActivityTracker`
-(`packages/backend`). It keeps `users.active_date` (Currently Active, and
-the admin user list's Last Active) at most a few minutes behind, and adds a
-row to `user_activity_history` for each UTC day a user is active (Daily
-and Monthly Active Users). To keep the writes down, a connection only goes
-to the database every two and a half minutes, and then only one of a user's
-connections updates `active_date`.
-
-The socket never writes the session: its copy is from the moment it
-connected, and saving it would undo whatever has happened to the session
-since. See [Known Issues](../known-issues.md#the-sockets-session-goes-stale).
 
 ## CSRF
 
