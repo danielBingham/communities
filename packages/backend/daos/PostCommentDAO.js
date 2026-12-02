@@ -146,7 +146,7 @@ module.exports = class PostCommentDAO extends DAO {
      * empty.
      */
     hasCommentReactions() {
-        return this.core.features?.has('feat-268-comment-reactions') === true
+        return this.core.features.has('feat-268-comment-reactions')
     }
 
     hydratePostComment(row) {

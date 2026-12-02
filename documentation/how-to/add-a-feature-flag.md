@@ -29,7 +29,7 @@ database starts with it on.
 | ----- | --- |
 | Controllers and services | `this.core.features.has('feat-123-short-name')`, inside the request, never in a constructor. An endpoint that's entirely behind the flag answers 503 `unsupported` while it's off. |
 | DAOs | `needsFeature: 'feat-123-short-name'` on columns the flag's migration adds. |
-| Worker jobs | `core.features.has(...)`. The worker only reads flags when it starts. |
+| Worker jobs and the WebSocket | `core.features.has(...)`, when you need it. Every web and worker instance loads the flags when it starts, and reloads them when one is enabled or disabled. |
 | Client | `useFeature('feat-123-short-name')`. |
 | Integration tests | `isFeatureEnabled()` in `before()`, and `t.skip()` when it's off. |
 

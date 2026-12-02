@@ -20,11 +20,9 @@ anything more, read the code it points to.
 
 Controllers, services and DAOs are created once at startup and shared by
 every request, so they keep no per-request state. Feature flags are loaded
-per request onto the shared `core`, so read them inside a request
-(`this.core.features.has(name)`), never in a constructor. WebSocket messages
-don't pass through that middleware, so `core.features` is null until the
-instance has served an API request: check it with
-`core.features?.has(name) === true` there.
+onto the shared `core` at startup, and every instance reloads them when one
+is enabled or disabled (`FeatureEvents`), so read them when you need them
+(`this.core.features.has(name)`), never in a constructor.
 
 ## Endpoints
 

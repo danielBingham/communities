@@ -32,19 +32,6 @@ const { Logger, UserActivityTracker } = require('@communities/backend')
 // to the session since: a logout, a ban, a password change.
 
 /**
- * Whether activity tracking is on.  Socket messages don't pass through the
- * API's middleware, which loads the flags, so `core.features` is null until
- * this instance has served an API request.
- *
- * @param {Object} core The core.
- *
- * @returns {boolean} True when `feat-292-mau-tracking` is enabled.
- */
-const isTrackingActivity = function(core) {
-  return core.features?.has('feat-292-mau-tracking') === true
-}
-
-/**
  * Start an activity write without waiting for it, and log it if it fails.
  * The socket never waits on the database: the Pong goes out first, so a slow
  * write can't trip the client's keep-alive timeout, and a failed one can't
@@ -118,7 +105,7 @@ const createWebSocketServer = function(core, sessionParser, httpServer) {
     logger.info(`Socket connection established.`)
 
     const activityTracker = new UserActivityTracker(core, currentUser.id)
-    if ( isTrackingActivity(core) ) {
+    if ( core.features.has('feat-292-mau-tracking') ) {
       recordActivity(logger, () => activityTracker.connect())
     }
 
@@ -132,7 +119,7 @@ const createWebSocketServer = function(core, sessionParser, httpServer) {
       if ( event.entity === 'Ping' ) {
         socket.send(JSON.stringify({ entity: 'Pong' }))
 
-        if ( isTrackingActivity(core) ) {
+        if ( core.features.has('feat-292-mau-tracking') ) {
           recordActivity(logger, () => activityTracker.ping())
         }
       } else if ( event.action === 'subscribe' ) {

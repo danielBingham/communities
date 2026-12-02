@@ -1,12 +1,8 @@
-const Logger = require('../../logger')
-
-const DAOError = require('../../errors/DAOError')
 const UserActivityDAO = require('../../daos/UserActivityDAO')
 
 describe('UserActivityDAO', function() {
 
     const core = {
-        logger: new Logger(),
         database: {
             query: jest.fn()
         }
@@ -14,7 +10,39 @@ describe('UserActivityDAO', function() {
 
     beforeEach(function() {
         core.database.query.mockReset()
-        core.logger.level = -1
+    })
+
+    describe('selectUserActivities()', function() {
+        it('Should select and hydrate the rows, newest day first by default', async function() {
+            core.database.query.mockResolvedValue({ rowCount: 2, rows: [
+                { UserActivity_id: 'activity-2', UserActivity_userId: 'user-1', UserActivity_activeDate: '2026-12-02' },
+                { UserActivity_id: 'activity-1', UserActivity_userId: 'user-1', UserActivity_activeDate: '2026-12-01' }
+            ] })
+
+            const dao = new UserActivityDAO(core)
+            const results = await dao.selectUserActivities({ where: 'user_activity_history.user_id = $1', params: [ 'user-1' ] })
+
+            expect(results.list).toEqual([ 'activity-2', 'activity-1' ])
+            expect(results.dictionary['activity-1']).toEqual({ id: 'activity-1', userId: 'user-1', activeDate: '2026-12-01' })
+
+            const [ sql, params ] = core.database.query.mock.calls[0]
+            expect(params).toEqual([ 'user-1' ])
+            expect(sql).toMatch(/user_activity_history\.active_date as "UserActivity_activeDate"/)
+            expect(sql).toMatch(/WHERE user_activity_history\.user_id = \$1/)
+            expect(sql).toMatch(/ORDER BY user_activity_history\.active_date DESC/)
+        })
+
+        it('Should select every row without a query', async function() {
+            core.database.query.mockResolvedValue({ rowCount: 0, rows: [] })
+
+            const dao = new UserActivityDAO(core)
+            const results = await dao.selectUserActivities()
+
+            expect(results).toEqual({ dictionary: {}, list: [] })
+            const [ sql, params ] = core.database.query.mock.calls[0]
+            expect(params).toEqual([])
+            expect(sql).not.toMatch(/WHERE/)
+        })
     })
 
     describe('recordConnection()', function() {
@@ -35,12 +63,12 @@ describe('UserActivityDAO', function() {
             expect(sql).toMatch(/AT TIME ZONE 'UTC'/)
         })
 
-        it('Should throw a DAOError when the query fails', async function() {
+        it('Should let a database error through', async function() {
             core.database.query.mockRejectedValue(new Error('Database down.'))
 
             const dao = new UserActivityDAO(core)
 
-            await expect(dao.recordConnection('user-1', 150)).rejects.toThrow(DAOError)
+            await expect(dao.recordConnection('user-1', 150)).rejects.toThrow('Database down.')
         })
     })
 
@@ -66,12 +94,12 @@ describe('UserActivityDAO', function() {
             expect(await dao.touchUser('user-1', 150)).toEqual({ day: '2026-12-01', touched: false })
         })
 
-        it('Should throw a DAOError when the query fails', async function() {
+        it('Should let a database error through', async function() {
             core.database.query.mockRejectedValue(new Error('Database down.'))
 
             const dao = new UserActivityDAO(core)
 
-            await expect(dao.touchUser('user-1', 150)).rejects.toThrow(DAOError)
+            await expect(dao.touchUser('user-1', 150)).rejects.toThrow('Database down.')
         })
     })
 
@@ -88,12 +116,12 @@ describe('UserActivityDAO', function() {
             expect(sql).toMatch(/ON CONFLICT \(user_id, active_date\) DO NOTHING/)
         })
 
-        it('Should throw a DAOError when the query fails', async function() {
+        it('Should let a database error through', async function() {
             core.database.query.mockRejectedValue(new Error('Database down.'))
 
             const dao = new UserActivityDAO(core)
 
-            await expect(dao.recordActiveDay('user-1', '2026-12-02')).rejects.toThrow(DAOError)
+            await expect(dao.recordActiveDay('user-1', '2026-12-02')).rejects.toThrow('Database down.')
         })
     })
 })

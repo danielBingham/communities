@@ -17,50 +17,105 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  ******************************************************************************/
-const DAOError = require('../errors/DAOError')
+const DAO = require('./DAO')
 
 /**
- * Records user activity: `users.active_date`, and the days in
- * `user_activity_history`.  The socket server calls it, through
- * UserActivityTracker, every time a socket connects and every few minutes
+ * User activity: the days in `user_activity_history`, one row per user per
+ * UTC day they were active, and the writes that keep it and
+ * `users.active_date` up to date.  The socket server writes through it, by
+ * way of UserActivityTracker, when a socket connects and every few minutes
  * while it stays open.
  *
- * It's plain SQL rather than an entity map, because it runs in the socket
- * server, where `core.features` can be null and the base DAO's
- * `needsFeature` checks would throw.
- *
- * Days are UTC days by the database's clock, as `YYYY-MM-DD` strings.  Each
- * write is conditional, so concurrent sockets for the same user are safe:
- * at most one of them updates `active_date` per throttle window, and a day is
- * recorded once per user however many try.
+ * The writes are conditional, so concurrent sockets for the same user are
+ * safe: at most one of them updates `active_date` per throttle window, and a
+ * day is recorded once per user however many try.  Days are UTC days by the
+ * database's clock, as `YYYY-MM-DD` strings.
  */
-module.exports = class UserActivityDAO {
+module.exports = class UserActivityDAO extends DAO {
 
     constructor(core) {
+        super(core)
+
         this.core = core
+
+        this.entityMaps = {
+            'UserActivity': {
+                table: 'user_activity_history',
+                fields: {
+                    'id': {
+                        insert: DAO.INSERT.PRIMARY,
+                        update: DAO.UPDATE.PRIMARY,
+                        select: DAO.SELECT.ALWAYS,
+                        key: 'id'
+                    },
+                    'user_id': {
+                        insert: DAO.INSERT.REQUIRE,
+                        update: DAO.UPDATE.DENY,
+                        select: DAO.SELECT.ALWAYS,
+                        key: 'userId'
+                    },
+                    // A UTC day.  node-postgres reads a `date` as a Date at
+                    // the server's local midnight, which is UTC midnight on
+                    // our servers; cast it to text in SQL where that matters.
+                    'active_date': {
+                        insert: DAO.INSERT.REQUIRE,
+                        update: DAO.UPDATE.DENY,
+                        select: DAO.SELECT.ALWAYS,
+                        key: 'activeDate'
+                    }
+                }
+            }
+        }
+    }
+
+    getUserActivitySelectionString() {
+        return this.getSelectionString('UserActivity')
+    }
+
+    hydrateUserActivity(row) {
+        return this.hydrate('UserActivity', row)
+    }
+
+    hydrateUserActivities(rows) {
+        const dictionary = {}
+        const list = []
+
+        for(const row of rows) {
+            if ( ! ( row.UserActivity_id in dictionary ) ) {
+                dictionary[row.UserActivity_id] = this.hydrateUserActivity(row)
+                list.push(row.UserActivity_id)
+            }
+        }
+
+        return { dictionary: dictionary, list: list }
     }
 
     /**
-     * Run a query, logging the SQL and turning any database error into a
-     * DAOError.
+     * Select rows of `user_activity_history`, newest day first unless
+     * `query.order` says otherwise.
      *
-     * @param {string} method The calling method's name, for the log.
-     * @param {string} sql The query.
-     * @param {any[]} params Its parameters.
+     * @param {Object} [query]
+     * @param {string} [query.where] A WHERE clause, without the `WHERE`.
+     * @param {any[]} [query.params] Its parameters.
+     * @param {string} [query.order] An ORDER BY clause, without the `ORDER BY`.
      *
-     * @returns {Promise<Object>} The node-postgres result.
-     *
-     * @throws {DAOError} 'query-error' when the query fails.
+     * @returns {Promise<Object>} `{ dictionary, list }` of UserActivity, by id.
      */
-    async query(method, sql, params) {
-        try {
-            return await this.core.database.query(sql, params)
-        } catch (error) {
-            this.core.logger.debug(`Failed to ${method}() with: `,
-                `\n\tsql: `, sql)
-            this.core.logger.error(error)
-            throw new DAOError('query-error', `Failed to ${method}() with database error.`)
-        }
+    async selectUserActivities(query) {
+        const where = query?.where ? `WHERE ${query.where}` : ''
+        const params = query?.params ? [ ...query.params ] : []
+        const order = query?.order ? `ORDER BY ${query.order}` : `ORDER BY user_activity_history.active_date DESC`
+
+        const sql = `
+            SELECT
+                ${this.getUserActivitySelectionString()}
+            FROM user_activity_history
+            ${where}
+            ${order}
+        `
+
+        const results = await this.core.database.query(sql, params)
+        return this.hydrateUserActivities(results.rows)
     }
 
     /**
@@ -79,7 +134,7 @@ module.exports = class UserActivityDAO {
         // The history row comes from the users table, so a user deleted
         // while their socket stayed open records nothing rather than
         // breaking the foreign key.
-        const results = await this.query('recordConnection', `
+        const results = await this.core.database.query(`
             WITH touched AS (
                 UPDATE users SET active_date = now()
                     WHERE id = $1
@@ -109,7 +164,7 @@ module.exports = class UserActivityDAO {
      * this call wrote `active_date`.
      */
     async touchUser(userId, throttleSeconds) {
-        const results = await this.query('touchUser', `
+        const results = await this.core.database.query(`
             WITH touched AS (
                 UPDATE users SET active_date = now()
                     WHERE id = $1
@@ -125,7 +180,9 @@ module.exports = class UserActivityDAO {
 
     /**
      * Record that a user was active on `day`.  Does nothing if that's
-     * already recorded, or if the user no longer exists.
+     * already recorded, or if the user no longer exists.  (DAO.insert()
+     * can't skip a duplicate, which a user with several sockets will often
+     * send.)
      *
      * @param {string} userId The active user.
      * @param {string} day The UTC day, as `YYYY-MM-DD`, from recordConnection() or touchUser().
@@ -133,7 +190,7 @@ module.exports = class UserActivityDAO {
      * @returns {Promise<void>}
      */
     async recordActiveDay(userId, day) {
-        await this.query('recordActiveDay', `
+        await this.core.database.query(`
             INSERT INTO user_activity_history (user_id, active_date)
                 SELECT id, $2::date FROM users WHERE id = $1
                 ON CONFLICT (user_id, active_date) DO NOTHING
