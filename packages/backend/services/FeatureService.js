@@ -248,6 +248,9 @@ module.exports = class FeatureService {
         }
 
         await this.updateFeatureStatus(name, 'enabled')
+
+        // Notify all the other instances to update their features.
+        await this.core.events.trigger(null, 'Feature', 'enable')
     }
 
     async disable(name) {
@@ -257,6 +260,9 @@ module.exports = class FeatureService {
         }
 
         await this.updateFeatureStatus(name, 'disabled')
+
+        // Notify all the other instances to update their features.
+        await this.core.events.trigger(null, 'Feature', 'disable')
     }
 
     async rollback(name) {

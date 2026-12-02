@@ -1,7 +1,7 @@
 /******************************************************************************
  *
- *  Communities -- Non-profit, cooperative social media 
- *  Copyright (C) 2022 - 2024 Daniel Bingham 
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Affero General Public License as published
@@ -20,7 +20,7 @@
 
 exports.BlocklistDAO = require('./daos/BlocklistDAO')
 exports.CommentReactionDAO = require('./daos/CommentReactionDAO')
-exports.FeatureDAO = require('./daos/FeatureDAO') 
+exports.FeatureDAO = require('./daos/FeatureDAO')
 exports.FileDAO = require('./daos/FileDAO')
 exports.GroupDAO = require('./daos/GroupDAO')
 exports.GroupMemberDAO = require('./daos/GroupMemberDAO')
@@ -48,6 +48,7 @@ exports.UserErrors = require('./errors/UserErrors')
 
 exports.JobEvents = require('./events/JobEvents')
 exports.NotificationEvents = require('./events/NotificationEvents')
+exports.FeatureEvents = require('./events/FeatureEvents')
 
 exports.AuthenticationService = require('./services/AuthenticationService')
 exports.EmailService = require('./services/EmailService')

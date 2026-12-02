@@ -1,7 +1,7 @@
 /******************************************************************************
  *
- *  Communities -- Non-profit, cooperative social media 
- *  Copyright (C) 2022 - 2024 Daniel Bingham 
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Affero General Public License as published
@@ -18,12 +18,13 @@
  *
  ******************************************************************************/
 
-const { NotificationEvents, JobEvents } = require('@communities/backend')
+const { NotificationEvents, JobEvents, FeatureEvents } = require('@communities/backend')
 
 const createEventHandlers = function(core) {
     return {
         notificationEvents: new NotificationEvents(core),
-        jobEvents: new JobEvents(core)
+        jobEvents: new JobEvents(core),
+        featureEvents: new FeatureEvents(core)
     }
 }
 

@@ -114,13 +114,13 @@ const createExpressApp = function(core, sessionParser) {
     // instance created at startup?  Is it enough that we care?
     //
     // Feature flags only matter for API requests.
-    app.use('/api', function(request, response, next) {
+    /*app.use('/api', function(request, response, next) {
         const featureService = new FeatureService(core)
         featureService.getEnabledFeatures().then(function(features) {
             core.features = new FeatureFlags(features)
             next()
         })
-    })
+    })*/
 
     // Perform the CSRF check, checking the token provided in the header
     // against the one stored in the session.

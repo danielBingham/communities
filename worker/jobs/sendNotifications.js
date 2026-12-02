@@ -24,6 +24,7 @@ const getSendNotificationsJob = function(core) {
         try {
             const logger = new Logger(core.logger.level, `send-notifications: ${job.id}`)
             logger.info(`Beginning job 'send-notifications' of '${job.data.type}' for User(${job.data.session.user.id}).`)
+            logger.info(`features: `, core.features)
 
             job.progress({ step: 'initializing', stepDescription: `Initializing...`, progress: 0 })
 
