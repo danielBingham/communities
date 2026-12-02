@@ -18,7 +18,7 @@
  *
  ******************************************************************************/
 
-const { Core, Config, FeatureService, FeatureFlags } = require('@communities/backend')
+const { Core, Config } = require('@communities/backend')
 
 /**********************************************************************
  * Load Configuration
@@ -40,12 +40,9 @@ const createCore = async function(name) {
 
     console.log('Configuration successfully loaded...')
 
+    // Loads the feature flags, and keeps them current (see FeatureEvents).
     const core = new Core(name, config)
     await core.initialize()
-
-    const featureService = new FeatureService(core)
-    const features = await featureService.getEnabledFeatures()
-    core.features = new FeatureFlags(features)
 
     return core
 }

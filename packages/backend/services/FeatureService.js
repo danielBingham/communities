@@ -122,15 +122,15 @@ module.exports = class FeatureService {
     }
 
     /**
-     * Get feature flags for a user.  These are flags that the user has
-     * permission to see and which can be shared with the frontend.
+     * Get the enabled feature flags: the ones the code should treat as on,
+     * and which can be shared with the frontend. FeatureEvents loads them
+     * into `core.features`.
      *
      * NOTE: We're skipping the DAO here because we only need the name and the
-     * status and none of the rest of the metadata.  We want to keep this
-     * pretty efficient, since it's called on every request, so we're going
-     * straight to the database and just getting exactly what we need.
+     * status and none of the rest of the metadata, so we're going straight
+     * to the database and just getting exactly what we need.
      *
-     * @param {User}    user    An instance of a populated `User` object.
+     * @return {Promise<Object>} The enabled features, by name: `{ name, status }`.
      */
     async getEnabledFeatures() {
         const results = await this.database.query(`
@@ -262,14 +262,12 @@ module.exports = class FeatureService {
         }
 
         const feature = await this.getFeature(name)
-        if ( feature.status !== 'migrated' ) {
+        if ( feature.status !== 'migrated' && feature.status !== 'disabled' ) {
             throw new ServiceError('wrong-state', 'Attempt to enable a feature that is not ready to be enabled.')
         }
 
         await this.updateFeatureStatus(name, 'enabled')
-
-        // Notify all the other instances to update their features.
-        await this.core.events.trigger(null, 'Feature', 'enable')
+        await this.announceChange(name, 'enable')
     }
 
     async disable(name) {
@@ -284,9 +282,34 @@ module.exports = class FeatureService {
         }
 
         await this.updateFeatureStatus(name, 'disabled')
+        await this.announceChange(name, 'disable')
+    }
 
-        // Notify all the other instances to update their features.
-        await this.core.events.trigger(null, 'Feature', 'disable')
+    /**
+     * Tell every instance that a feature was enabled or disabled, so they
+     * reload their feature flags. Its new status is already saved, so the
+     * change has happened whatever happens here: this logs failures rather
+     * than throwing them.
+     *
+     * - The other instances reload when the Feature event reaches them. If
+     *   it can't be published, they keep the flags they have until they next
+     *   reload: when another feature changes, when their events subscriber
+     *   reconnects to Redis, or when they restart.
+     * - This instance reloads before returning, so the request that made the
+     *   change returns once this instance sees it.
+     *
+     * @param {string} name     The feature that changed.
+     * @param {string} action   'enable' or 'disable'.
+     */
+    async announceChange(name, action) {
+        try {
+            await this.core.events.trigger(null, 'Feature', action, { name: name })
+        } catch (error) {
+            this.logger.error(`Failed to publish Feature(${name}):${action}. Other instances won't `
+                + `see the change until they next reload their feature flags. Restart them to be sure.`, error)
+        }
+
+        await this.core.featureEvents.refresh(`${name} was ${action}d here`)
     }
 
     async rollback(name) {
@@ -297,7 +320,7 @@ module.exports = class FeatureService {
 
         const feature = await this.getFeature(name)
         if ( feature.status !== 'disabled' && feature.status !== 'migrated' ) {
-            throw new ServiceError('wrong-state', 'Attempt to roll back a feature that is not disabled.')
+            throw new ServiceError('wrong-state', 'Attempt to roll back a feature that is not disabled or migrated.')
         }
 
         await this.updateFeatureStatus(name, 'rolling-back')
@@ -325,7 +348,7 @@ module.exports = class FeatureService {
 
         const feature = await this.getFeature(name)
         if ( feature.status !== 'rolled-back' && feature.status !== 'initialized' ) {
-            throw new ServiceError('wrong-state', 'Attempt to roll back a feature that is not disabled.')
+            throw new ServiceError('wrong-state', 'Attempt to uninitialize a feature that is not rolled back or initialized.')
         }
 
         await this.updateFeatureStatus(name, 'uninitializing')

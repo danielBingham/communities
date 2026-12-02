@@ -32,11 +32,6 @@ const cors = require('cors')
 const path = require('path')
 const fs = require('fs')
 
-const {
-    FeatureFlags,
-    FeatureService,
-} = require('@communities/backend')
-
 const { createLogMiddleware } = require('./log')
 const { createCSRFMiddleware } = require('./csrf')
 const { createSecurityHeadersMiddleware } = require('./middleware/security-headers')
@@ -100,27 +95,6 @@ const createExpressApp = function(core, sessionParser) {
 
     // Request and log initialization middleware
     app.use(createLogMiddleware(core))
-
-
-    // Set the feature flags on each request, so that they are always up to date.
-    // This means we can't use feature flags in Controller, Service, and DAO
-    // constructors, since those are called at startup time.
-    //
-    // TECHDEBT This is pretty awkward, and it's worth considering if we want to
-    // change something here. Should we be creating Controllers, Services, and DAOs
-    // just in time so that we can use Feature Flags in constructors?
-    //
-    // Or is it better to retain this pattern? Does it save memory to use a single
-    // instance created at startup?  Is it enough that we care?
-    //
-    // Feature flags only matter for API requests.
-    /*app.use('/api', function(request, response, next) {
-        const featureService = new FeatureService(core)
-        featureService.getEnabledFeatures().then(function(features) {
-            core.features = new FeatureFlags(features)
-            next()
-        })
-    })*/
 
     // Perform the CSRF check, checking the token provided in the header
     // against the one stored in the session.

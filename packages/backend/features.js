@@ -18,15 +18,17 @@
  *
  ******************************************************************************/
 /******************************************************************************
- * A light wrapper around our feature flag information that can live on `Core`
- * and be populated by `FeatureService` for each request.
+ * A light wrapper around the enabled feature flags, which lives on
+ * `core.features`. FeatureEvents loads it from `FeatureService` when the
+ * app starts, and replaces it whenever the flags change.
  ******************************************************************************/
 module.exports = class FeatureFlags {
 
 
     constructor(features) {
         /**
-         * This will be populated by `FeatureService`.
+         * The enabled features by name, from
+         * `FeatureService.getEnabledFeatures()`.
          */
         if ( features ) { 
             this.features = features 

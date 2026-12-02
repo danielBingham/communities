@@ -8,7 +8,7 @@ code it points to.
 
 | Path | What's there |
 | ---- | ------------ |
-| `core.js` | `Core`: the logger, database pool, Redis, Bull queues (`QUEUES`), events, drivers and configuration that every controller, service, DAO and job is constructed with. |
+| `core.js` | `Core`: the logger, database pool, Redis, Bull queues (`QUEUES`), events, drivers, feature flags and configuration that every controller, service, DAO and job is constructed with. |
 | `config.js`, `lib/aws-credentials.js` | Loading and checking configuration. See [Configuration](configuration.md). |
 | `daos/` | One DAO per entity, owning its SQL. |
 | `services/` | Logic beyond one entity's reads and writes: authentication, files, email, sessions, notifications. |
@@ -16,7 +16,7 @@ code it points to.
 | `services/permission/` | Per-entity permission classes, behind `PermissionService`. |
 | `services/notification/` | Notification types, templates and delivery. See [Worker](worker.md#notifications). |
 | `services/email/`, `services/storage/`, `services/push/` | The drivers. |
-| `events.js`, `events/` | Publishing events on Redis, and the per-entity handlers that send them to WebSocket connections. |
+| `events.js`, `events/` | Publishing events on Redis, and the per-entity handlers that send them to WebSocket connections. `FeatureEvents` keeps `core.features` current instead. |
 | `services/FeatureService.js`, `migrations/` | The feature flag registry and the migrations that go with flags. See [Add a Feature Flag](../how-to/add-a-feature-flag.md). |
 | `lib/` | Connection helpers (TLS for the database and Redis), and `ssrf-safe-fetch.js` for fetching user-supplied URLs. |
 | `index.js` | Everything the package exports. |

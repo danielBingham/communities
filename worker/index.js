@@ -20,11 +20,7 @@
 
 const {
     Core,
-    Config,
-
-    FeatureFlags,
-    FeatureService,
-    FeatureEvents
+    Config
 } = require('@communities/backend')
 
 const getResizeImageJob = require('./jobs/resizeImage')
@@ -55,15 +51,8 @@ async function initialize() {
 
     const core = new Core('worker', config)
 
+    // Loads the feature flags, and keeps them current (see FeatureEvents).
     await core.initialize()
-
-    const featureService = new FeatureService(core)
-    const features = await featureService.getEnabledFeatures()
-    core.features = new FeatureFlags(features)
-
-    // Wires up the feature event listener that will update the feature flags
-    // when new flags are enabled or disabled.
-    const featureEvents = new FeatureEvents(core)
 
     // You can't control parallelism by the job in a single queue.  The only
     // way to control parallelism is by creating a queue per job type. The

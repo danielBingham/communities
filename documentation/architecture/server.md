@@ -21,7 +21,8 @@ anything more, read the code it points to.
 Controllers, services and DAOs are created once at startup and shared by
 every request, so they keep no per-request state. Feature flags are loaded
 onto the shared `core` at startup, and every instance reloads them when one
-is enabled or disabled (`FeatureEvents`), so read them when you need them
+is enabled or disabled, and when its events subscriber reconnects to Redis
+(`FeatureEvents`), so read them when you need them
 (`this.core.features.has(name)`), never in a constructor.
 
 ## Endpoints

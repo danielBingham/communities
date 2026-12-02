@@ -29,7 +29,7 @@ database starts with it on.
 | ----- | --- |
 | Controllers and services | `this.core.features.has('feat-123-short-name')`, inside the request, never in a constructor. An endpoint that's entirely behind the flag answers 503 `unsupported` while it's off. |
 | DAOs | `needsFeature: 'feat-123-short-name'` on columns the flag's migration adds. |
-| Worker jobs and the WebSocket | `core.features.has(...)`, when you need it. Every web and worker instance loads the flags when it starts, and reloads them when one is enabled or disabled. |
+| Worker jobs and the WebSocket | `core.features.has(...)`, when you need it. Every web and worker instance loads the flags when it starts, and reloads them when one is enabled or disabled, and when it reconnects to Redis. |
 | Client | `useFeature('feat-123-short-name')`. |
 | Integration tests | `isFeatureEnabled()` in `before()`, and `t.skip()` when it's off. |
 
@@ -46,8 +46,8 @@ A flag moves through its lifecycle from `/admin/features` (see
 | Insert | `created` | Adds the flag's row. |
 | Initialize | `initialized` | The migration's `initForward()`. |
 | Migrate | `migrated` | The migration's `migrateForward()`. |
-| Enable | `enabled` | Nothing: the code now sees the flag. |
-| Disable | `disabled` | Nothing. |
+| Enable | `enabled` | Nothing: every instance reloads its flags and now sees it. |
+| Disable | `disabled` | Nothing: every instance reloads its flags. |
 | Rollback | `rolled-back` | The migration's `migrateBack()`. |
 | Uninitialize | `uninitialized` | The migration's `initBack()`. |
 
@@ -55,6 +55,13 @@ Locally, run your flag forward to `enabled` and check the feature, then
 disable it and check the app works without it. While a step runs, the
 status is its `-ing` form (`migrating`); a step that fails and can't undo
 itself leaves the flag there, and the database needs fixing by hand.
+
+Change a flag's status through `/admin/features` (or `PATCH
+/feature/:name`), not in the database. Enabling or disabling one there
+publishes a `Feature` event that tells every instance to reload its flags.
+A status changed by hand isn't announced, so instances keep the flags they
+had until they next reload; after fixing one by hand, restart the web
+application and worker deployments.
 
 ## 4. Roll It Out
 

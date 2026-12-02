@@ -52,6 +52,12 @@ it's safe to move through its lifecycle on a local or staging environment.
         - Request to change its status to "enabled".
             - **Confirm its status becomes "enabled".**
 
+- [ ] As a site admin, I can roll back an enabled flag in one step.
+    - As the site admin:
+        - Take the `example` flag to "enabled" from the Features page.
+        - Request to change its status to "rolled-back".
+            - **Confirm its status becomes "rolled-back".**
+
 - [ ] As a site admin, a flag in the middle of a step can't be changed.
     - In the database:
         - Set the `example` flag's status to "migrating".

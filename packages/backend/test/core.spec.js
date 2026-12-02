@@ -72,6 +72,16 @@ describe('Core', function() {
             expect(core.logger.error).toHaveBeenCalledWith(`Couldn't close the events subscriber: The client is closed`)
         })
 
+        it('Should stop reloading the feature flags before closing anything', async function() {
+            const calls = []
+            const core = coreWithFakes(calls)
+            core.featureEvents = { shutdown: jest.fn(() => { calls.push('featureEvents') }) }
+
+            await core.shutdown()
+
+            expect(calls[0]).toBe('featureEvents')
+        })
+
         it('Should only shut down once', async function() {
             const calls = []
             const core = coreWithFakes(calls)
