@@ -179,6 +179,11 @@ module.exports = class FeatureService {
                 `Attempt to initialize Feature(${name}) which doesn't exist.`)
         }
 
+        const feature = await this.getFeature(name)
+        if ( feature.status !== 'uncreated' ) {
+            throw new ServiceError('wrong-state', 'Attempt to insert a feature that has already been created.')
+        }
+
         await this.featureDAO.insertFeature({ name: name })
     }
 
@@ -186,6 +191,10 @@ module.exports = class FeatureService {
         if ( ! this.features[name] ) {
             return new ServiceError('missing-feature',
                 `Attempt to initialize Feature(${name}) which doesn't exist.`)
+        }
+        const feature = await this.getFeature(name)
+        if ( feature.status !== 'created' && feature.status !== 'uninitialized') {
+            throw new ServiceError('wrong-state', 'Attempt to initialize a feature that is not ready for initialization.')
         }
 
         await this.updateFeatureStatus(name, 'initializing')
@@ -224,6 +233,11 @@ module.exports = class FeatureService {
                 `Attempt to initialize Feature(${name}) which doesn't exist.`)
         }
 
+        const feature = await this.getFeature(name)
+        if ( feature.status !== 'initialized' && feature.status !== 'rolled-back') {
+            throw new ServiceError('wrong-state', 'Attempt to migrate a feature that is not ready for migration.')
+        }
+
         await this.updateFeatureStatus(name, 'migrating')
 
         try {
@@ -247,6 +261,11 @@ module.exports = class FeatureService {
                 `Attempt to initialize Feature(${name}) which doesn't exist.`)
         }
 
+        const feature = await this.getFeature(name)
+        if ( feature.status !== 'migrated' ) {
+            throw new ServiceError('wrong-state', 'Attempt to enable a feature that is not ready to be enabled.')
+        }
+
         await this.updateFeatureStatus(name, 'enabled')
 
         // Notify all the other instances to update their features.
@@ -259,6 +278,11 @@ module.exports = class FeatureService {
                 `Attempt to initialize Feature(${name}) which doesn't exist.`)
         }
 
+        const feature = await this.getFeature(name)
+        if ( feature.status !== 'enabled' ) {
+            throw new ServiceError('wrong-state', 'Attempt to disable a feature that is not enabled.')
+        }
+
         await this.updateFeatureStatus(name, 'disabled')
 
         // Notify all the other instances to update their features.
@@ -269,6 +293,11 @@ module.exports = class FeatureService {
         if ( ! this.features[name] ) {
             return new ServiceError('missing-feature',
                 `Attempt to initialize Feature(${name}) which doesn't exist.`)
+        }
+
+        const feature = await this.getFeature(name)
+        if ( feature.status !== 'disabled' && feature.status !== 'migrated' ) {
+            throw new ServiceError('wrong-state', 'Attempt to roll back a feature that is not disabled.')
         }
 
         await this.updateFeatureStatus(name, 'rolling-back')
@@ -292,6 +321,11 @@ module.exports = class FeatureService {
         if ( ! this.features[name] ) {
             return new ServiceError('missing-feature',
                 `Attempt to initialize Feature(${name}) which doesn't exist.`)
+        }
+
+        const feature = await this.getFeature(name)
+        if ( feature.status !== 'rolled-back' && feature.status !== 'initialized' ) {
+            throw new ServiceError('wrong-state', 'Attempt to roll back a feature that is not disabled.')
         }
 
         await this.updateFeatureStatus(name, 'uninitializing')
