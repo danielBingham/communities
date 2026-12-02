@@ -36,6 +36,8 @@ module.exports = class FeatureEvents {
             const featureService = new FeatureService(this.core)
             featureService.getEnabledFeatures().then((features) => {
                 this.core.features = new FeatureFlags(features)
+            }).catch((error) => {
+                this.core.logger.error(`Failed to retrieve feature flags on flag update: `, error)
             })
             return true
         }
