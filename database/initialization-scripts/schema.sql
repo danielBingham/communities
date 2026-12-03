@@ -76,7 +76,8 @@ INSERT INTO features (name, status, created_date, updated_date)
         ('fix-563-video-poster-fails-on-mobile', 'enabled', now(), now()),
         ('video-uploads', 'enabled', now(), now()),
         ('feat-268-comment-reactions', 'enabled', now(), now()),
-        ('recovery-codes-primary-key', 'enabled', now(), now());
+        ('recovery-codes-primary-key', 'enabled', now(), now()),
+        ('feat-292-mau-tracking', 'enabled', now(), now());
 
 
 
@@ -128,7 +129,11 @@ CREATE TABLE users (
     authentication__multifactor_last_attempt_date timestamptz,
 
     created_date timestamptz,
-    updated_date timestamptz
+    updated_date timestamptz,
+
+    /* The last time the user's socket checked in.  Deliberately not indexed,
+     * so the frequent updates stay HOT. */
+    active_date timestamptz
 );
 CREATE INDEX users__name ON users (name);
 CREATE INDEX users_username ON users (username);
@@ -140,6 +145,17 @@ CREATE TABLE user_recovery_codes (
     user_id uuid REFERENCES users(id) ON DELETE CASCADE NOT NULL
 );
 CREATE INDEX user_recovery_codes__user_id ON user_recovery_codes (user_id);
+
+/* One row per user per UTC day they were active: what the admin stats count
+ * for Daily and Monthly Active Users. */
+CREATE TABLE user_activity_history (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id uuid REFERENCES users (id) ON DELETE CASCADE NOT NULL,
+    active_date date NOT NULL,
+
+    CONSTRAINT user_activity_history__user_id_active_date_unique UNIQUE (user_id, active_date)
+);
+CREATE INDEX user_activity_history__active_date_user_id ON user_activity_history (active_date, user_id);
 
 CREATE TYPE user_relationship_status AS ENUM('pending', 'confirmed', 'blocked');
 CREATE TABLE user_relationships (

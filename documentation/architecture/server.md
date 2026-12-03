@@ -1,8 +1,8 @@
 # Server
 
 Orientation for the Express API server in `web-application/server/`: where
-things are, the conventions every endpoint follows, and how sessions work.
-For anything more, read the code it points to.
+things are, the conventions every endpoint follows, how sessions work. For
+anything more, read the code it points to.
 
 ## Where Things Are
 
@@ -20,7 +20,9 @@ For anything more, read the code it points to.
 
 Controllers, services and DAOs are created once at startup and shared by
 every request, so they keep no per-request state. Feature flags are loaded
-per request onto the shared `core`, so read them inside a request
+onto the shared `core` at startup, and every instance reloads them when one
+is enabled or disabled, and when its events subscriber reconnects to Redis
+(`FeatureEvents`), so read them when you need them
 (`this.core.features.has(name)`), never in a constructor.
 
 ## Endpoints

@@ -28,38 +28,47 @@ import Card from '/components/ui/Card'
 import Spinner from '/components/Spinner'
 import ComponentErrorBoundary from '/components/errors/ComponentErrorBoundary'
 
+import StatChart from './StatChart'
+
 import './AdminDashboard.css'
 
-const AdminDashboardElementData = function({ stats }) {
-    const views = []
-    if ( stats !== undefined && stats !== null && stats.length > 0 ) {
-        for(const row of stats ) {
-            views.push(
-                <div key={row.month} className="admin-dashboard-element__row">
-                    <div>
-                        { new Date(row.month).toLocaleString('default', { timeZone: "UTC", month: 'long', year: 'numeric' }) }
-                    </div>
-                    <div>{ row.stat}</div>
-                </div>
-            )
-        }
-    }
-
+/**
+ * One card on the dashboard: a title over a chart of the stat.
+ *
+ * @param {Object} props
+ * @param {string} props.title The card's title, which also names the chart.
+ * @param {Object[]|null} [props.stats] The stat's rows from the server.
+ * @param {string} [props.granularity='month'] 'day' or 'month'.
+ *
+ * @returns {JSX.Element}
+ */
+const AdminDashboardElement = function({ title, stats, granularity }) {
     return (
-        <div className="admin-dashboard-element__data">
-            { views }
-        </div>
-
+        <Card className="admin-dashboard-element">
+            <ComponentErrorBoundary fallback={<span>Failed to load { title }</span>}>
+                <div className="admin-dashboard-element__header">{ title }</div>
+                <StatChart title={title} rows={stats} granularity={granularity} />
+            </ComponentErrorBoundary>
+        </Card>
     )
 }
 
-const AdminDashboardElement = function({ className, title, stats }) {
+/**
+ * The row across the top of the dashboard: how many users have the app open
+ * right now, for timing releases.
+ *
+ * @param {Object} props
+ * @param {number} props.count Users whose socket checked in during the last
+ * five minutes.
+ *
+ * @returns {JSX.Element}
+ */
+const AdminDashboardCurrentlyActive = function({ count }) {
     return (
-        <Card className={className}>
-            <ComponentErrorBoundary fallback={<span>Failed to load { title }</span>}>
-                <div className="admin-dashboard-element__header">{ title }</div>
-                <AdminDashboardElementData stats={stats} />
-            </ComponentErrorBoundary>
+        <Card className="admin-dashboard-currently-active">
+            <div className="admin-dashboard-element__header">Currently Active Users</div>
+            <div className="admin-dashboard-currently-active__count">{ count }</div>
+            <div className="admin-dashboard-currently-active__explanation">Users with the app open in the last 5 minutes.</div>
         </Card>
     )
 }
@@ -88,9 +97,10 @@ const AdminDashboardData = function() {
 
     return (
         <div className="admin-dashboard-data admin-dashboard-data__grid">
+            { stats.currentlyActive !== null && stats.currentlyActive !== undefined && <AdminDashboardCurrentlyActive count={stats.currentlyActive} /> }
             <AdminDashboardElement title="Users per Month" stats={stats.usersPerMonth} />
-            <AdminDashboardElement title="Daily Active Users" />
-            <AdminDashboardElement title="Monthly Active Users" />
+            <AdminDashboardElement title="Daily Active Users" stats={stats.dau} granularity="day" />
+            <AdminDashboardElement title="Monthly Active Users" stats={stats.mau} />
             <AdminDashboardElement title="Posts Per Month" stats={stats.postsPerMonth} />
             <AdminDashboardElement title="Moderation Requests per Month" stats={stats.moderationsPerMonth} />
         </div>

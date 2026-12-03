@@ -1,7 +1,7 @@
 /******************************************************************************
  *
- *  Communities -- Non-profit, cooperative social media 
- *  Copyright (C) 2022 - 2024 Daniel Bingham 
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Affero General Public License as published
@@ -18,12 +18,9 @@
  *
  ******************************************************************************/
 
-const { 
-    Core, 
-    Config,
-    FeatureFlags,
-
-    FeatureService,
+const {
+    Core,
+    Config
 } = require('@communities/backend')
 
 const getResizeImageJob = require('./jobs/resizeImage')
@@ -54,11 +51,8 @@ async function initialize() {
 
     const core = new Core('worker', config)
 
+    // Loads the feature flags, and keeps them current (see FeatureEvents).
     await core.initialize()
-
-    const featureService = new FeatureService(core)
-    const features = await featureService.getEnabledFeatures()
-    core.features = new FeatureFlags(features)
 
     // You can't control parallelism by the job in a single queue.  The only
     // way to control parallelism is by creating a queue per job type. The
@@ -94,7 +88,7 @@ async function initialize() {
 initialize().then(function(core) {
     const shutdown = async function() {
         core.logger.info('Attempting a graceful shutdown...')
-        await core.shutdown() 
+        await core.shutdown()
         process.exit(0)
     }
 

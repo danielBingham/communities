@@ -1,7 +1,7 @@
 /******************************************************************************
  *
- *  Communities -- Non-profit, cooperative social media 
- *  Copyright (C) 2022 - 2024 Daniel Bingham 
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Affero General Public License as published
@@ -23,7 +23,7 @@ const { Core, Config } = require('@communities/backend')
 /**********************************************************************
  * Load Configuration
  **********************************************************************/
-const configDefinition = require('./config') 
+const configDefinition = require('./config')
 
 
 const createCore = async function(name) {
@@ -40,6 +40,7 @@ const createCore = async function(name) {
 
     console.log('Configuration successfully loaded...')
 
+    // Loads the feature flags, and keeps them current (see FeatureEvents).
     const core = new Core(name, config)
     await core.initialize()
 
@@ -47,5 +48,5 @@ const createCore = async function(name) {
 }
 
 module.exports = {
-    createCore: createCore 
+    createCore: createCore
 }

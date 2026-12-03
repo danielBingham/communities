@@ -161,6 +161,16 @@ const SCHEMA = {
                 select: DAO.SELECT.REQUEST, // Only used for AdminUser requests.
                 key: 'lastAuthenticationAttemptDate'
             },
+            // When the user's socket last checked in.  Only the user's own
+            // session and the admin user list select it: we don't share when
+            // someone was last online.
+            'active_date': {
+                insert: DAO.INSERT.DENY, // Manually updated through UserActivityDAO.
+                update: DAO.UPDATE.DENY, // Manually updated through UserActivityDAO.
+                select: DAO.SELECT.REQUEST,
+                key: 'activeDate',
+                needsFeature: 'feat-292-mau-tracking'
+            },
             'authentication__multifactor_state': {
                 insert: DAO.INSERT.ALLOW,
                 insertDefault: function() {

@@ -57,11 +57,32 @@ module.exports = class Events {
          * [Entity]: handler()
          */
         this.handlers = {}
+
+        /**
+         * Functions to call each time the subscriber reconnects to Redis.
+         * See registerReconnectHandler().
+         */
+        this.reconnectHandlers = []
+
+        /**
+         * Whether the subscriber has subscribed to the events channel. Each
+         * time it's ready after that, it has reconnected.
+         */
+        this.subscribed = false
     }
 
     async initialize() {
         this.subscriber.on('error', (error) => {
             this.logger.error(error)
+        })
+
+        // node-redis emits 'ready' each time the subscriber connects: when
+        // it first connects, and each time it reconnects, once it has
+        // subscribed again to the channels it was subscribed to.
+        this.subscriber.on('ready', () => {
+            if ( this.subscribed ) {
+                this.handleReconnect()
+            }
         })
 
         await this.subscriber.connect()
@@ -70,6 +91,7 @@ module.exports = class Events {
             const event = JSON.parse(message)
             this.handleEvent(event)
         })
+        this.subscribed = true
     }
 
     /**
@@ -129,6 +151,47 @@ module.exports = class Events {
         this.subscriptions[entity] = {}
         for(const action of actions) {
             this.subscriptions[entity][action] = {}
+        }
+    }
+
+    /**
+     * Register a function to call each time the subscriber reconnects to
+     * Redis.
+     *
+     * Redis doesn't keep pub/sub messages: each event reaches only the
+     * subscribers connected when it's published. So when the subscriber
+     * loses its connection, any event published before it reconnects never
+     * reaches this instance. A handler that keeps something in step with
+     * events can register here to catch up on what it missed, by reloading
+     * it from the database, say.
+     *
+     * Handlers are called once the subscriber is listening again, so any
+     * event published after a handler is called still arrives.
+     *
+     * @param {function} handler Called with no arguments. What it returns is
+     *  ignored, so it should handle its own errors, including asynchronous
+     *  ones.
+     */
+    registerReconnectHandler(handler) {
+        this.reconnectHandlers.push(handler)
+    }
+
+    /**
+     * Call the reconnect handlers. Linked to the subscriber's 'ready' event
+     * in initialize().
+     */
+    handleReconnect() {
+        this.logger.warn(`The events subscriber reconnected to Redis. Events published `
+            + `while it was disconnected didn't reach this instance.`)
+
+        for (const handler of this.reconnectHandlers) {
+            // Called from node-redis's 'ready' event, so a handler that
+            // throws mustn't stop the others or reach node-redis.
+            try {
+                handler()
+            } catch (error) {
+                this.logger.error(`A reconnect handler failed: `, error)
+            }
         }
     }
 

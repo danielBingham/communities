@@ -164,6 +164,16 @@
     --button-warn-highlight-color: var(--danger-color-main-light);
     --button-warn-text-color: white;
 
+    /* Charts: one hue, a step darker on hover, on hairline gridlines.  The
+     * marks clear 3:1 against the card. */
+    --chart-mark-color: var(--primary-color-main);
+    --chart-mark-highlight-color: var(--primary-color-main-dark);
+    --chart-grid-color: var(--primary-color-light);
+    --chart-text-color: var(--main-text-color-dim);
+    --chart-hover-band-color: var(--primary-color-lighter);
+    --chart-tooltip-background-color: white;
+    --chart-tooltip-border-color: var(--primary-color-light);
+
     .dark {
         --primary-highlight-color: var(--primary-color-main);
         --success-highlight-color: var(--success-color-main);
@@ -264,6 +274,15 @@
         --button-warn-highlight-color: var(--danger-color-main-light);
         --button-warn-text-color: white;
 
+        /* The main blue is too dark against the dark card, so the marks
+         * step lighter. */
+        --chart-mark-color: var(--primary-color-main-light);
+        --chart-mark-highlight-color: var(--primary-color-light);
+        --chart-grid-color: var(--primary-color-darker);
+        --chart-text-color: var(--main-text-color-dim);
+        --chart-hover-band-color: var(--primary-color-darker);
+        --chart-tooltip-background-color: var(--primary-color-darkest);
+        --chart-tooltip-border-color: var(--primary-color-darker);
     }
 }
 

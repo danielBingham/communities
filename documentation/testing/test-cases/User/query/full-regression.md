@@ -64,7 +64,8 @@ Cases covering searching for and browsing lists of users.
 - [ ] As a site admin, I can see every user with their account status.
     - As the site admin:
         - Go to Admin and click "Users".
-            - **Confirm the list shows each user's ID, name, username, email, status, role, last login attempt and join date.**
+            - **Confirm the list shows each user's ID, name, username, email, status, role, when they were last active, last login attempt and join date.**
+            - **Confirm the list starts with the users who were active most recently, you among them, and ends with any users who have never been active.**
             - **Confirm User4 shows as unconfirmed, User5 as banned, and the invited user as invited.**
             - **Confirm User6, whose profile was rejected, is listed.**
         - Search for User1 by name, then by their exact username, then by email.

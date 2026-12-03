@@ -7,6 +7,9 @@
     grid-template-columns: repeat(auto-fill, 360px);
     column-gap: 10px;
     row-gap: 10px;
+    /* Each card is as tall as its contents, so opening one chart's table
+     * doesn't stretch the cards beside it. */
+    align-items: start;
 }
 .admin-dashboard-element__header {
     padding: 7px;
@@ -14,10 +17,15 @@
     font-weight: bold;
 }
 
-.admin-dashboard-element__row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    justify-items: center;
-    padding: 3px;
+/* Currently Active runs across the top of the grid. */
+.admin-dashboard-currently-active {
+    grid-column: 1 / -1;
+    text-align: center;
+}
+.admin-dashboard-currently-active__count {
+    font-size: 2em;
+    font-weight: bold;
+}
+.admin-dashboard-currently-active__explanation {
+    padding-bottom: 7px;
 }

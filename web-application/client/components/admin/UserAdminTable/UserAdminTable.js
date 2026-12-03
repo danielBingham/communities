@@ -1,6 +1,7 @@
 import { useSelector } from 'react-redux'
 
 import { useUserQuery } from '/lib/hooks/User'
+import { useFeature } from '/lib/hooks/feature'
 
 import PaginationControls from '/components/PaginationControls'
 import { Table, TableHeader, TableCell } from '/components/ui/Table'
@@ -15,13 +16,16 @@ import './UserAdminTable.css'
 const UserAdminTable = function() {
 
     const dictionary = useSelector((state) => state.User.dictionary)
-    const [ query, request ] = useUserQuery({ admin: true })
+    // With activity tracking, the most recently active users come first: they're
+    // the ones moderation is most likely to be about.
+    const hasActivityTracking = useFeature('feat-292-mau-tracking')
+    const [ query, request ] = useUserQuery({ admin: true, sort: hasActivityTracking ? 'active' : 'newest' })
 
     const userRows = []
     if ( query !== null ) {
         for(const userId of query.list ) {
             const user = dictionary[userId]
-            userRows.push(<UserAdminTableRow key={user.id} user={user} />)
+            userRows.push(<UserAdminTableRow key={user.id} user={user} showActiveDate={hasActivityTracking} />)
         }
     }
 
@@ -51,6 +55,7 @@ const UserAdminTable = function() {
                     <TableCell>Email</TableCell>
                     <TableCell>Status</TableCell>
                     <TableCell>Role</TableCell>
+                    { hasActivityTracking && <TableCell>Last Active</TableCell> }
                     <TableCell>Last Login Attempt</TableCell>
                     <TableCell>Joined</TableCell>
                     <TableCell></TableCell>

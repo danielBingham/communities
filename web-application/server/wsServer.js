@@ -21,7 +21,33 @@
 const { WebSocketServer } = require('ws')
 const Uuid = require('uuid')
 
-const { Logger } = require('@communities/backend') 
+const { Logger, UserActivityTracker } = require('@communities/backend')
+
+// ============ Activity Tracking =============================================
+// Each connection records its user's activity (feat-292-mau-tracking): when
+// it opens, and on the client's pings, throttled by UserActivityTracker.
+//
+// The tracking never writes the session.  `request.session` is a snapshot
+// taken at the upgrade, and saving it would overwrite whatever has happened
+// to the session since: a logout, a ban, a password change.
+
+/**
+ * Start an activity write without waiting for it, and log it if it fails.
+ * The socket never waits on the database: the Pong goes out first, so a slow
+ * write can't trip the client's keep-alive timeout, and a failed one can't
+ * take down the process.
+ *
+ * @param {Logger} logger The connection's logger.
+ * @param {Function} write Starts the write and returns its Promise.
+ *
+ * @returns {void}
+ */
+const recordActivity = function(logger, write) {
+  write().catch((error) => {
+    logger.error(`Failed to record user activity.`)
+    logger.error(error)
+  })
+}
 
 // ============ Header Smuggling ==============================================
 // We have to smuggle our custom headers in through the Sec-WebSocket-Protocol
@@ -78,6 +104,10 @@ const createWebSocketServer = function(core, sessionParser, httpServer) {
 
     logger.info(`Socket connection established.`)
 
+    const activityTracker = new UserActivityTracker(core, currentUser.id)
+    if ( core.features.has('feat-292-mau-tracking') ) {
+      recordActivity(logger, () => activityTracker.connect())
+    }
 
     socket.on('error', (error) => {
       logger.error(error)
@@ -88,6 +118,10 @@ const createWebSocketServer = function(core, sessionParser, httpServer) {
 
       if ( event.entity === 'Ping' ) {
         socket.send(JSON.stringify({ entity: 'Pong' }))
+
+        if ( core.features.has('feat-292-mau-tracking') ) {
+          recordActivity(logger, () => activityTracker.ping())
+        }
       } else if ( event.action === 'subscribe' ) {
         core.events.subscribe(currentUser.id, connectionId, event)
       } else if ( event.action === 'unsubscribe' ) {

@@ -373,7 +373,10 @@ module.exports = class FeatureController {
                 await this.featureService.disable(feature.name)
             }
 
+            // A feature has to be disabled before it's rolled back, so that
+            // every instance is told to stop using what the rollback removes.
             else if ( status == 'rolled-back' ) {
+                await this.featureService.disable(feature.name)
                 await this.featureService.rollback(feature.name)
             }
 

@@ -28,7 +28,18 @@ import UserAdminDelete from './UserAdminDelete'
 
 import './UserAdminTableRow.css'
 
-const UserAdminTableRow = function({ user }) {
+/**
+ * One user in the admin user list: their account details, and a menu to
+ * confirm, ban, unban or delete them.
+ *
+ * @param {Object} props
+ * @param {User} props.user The user, with the admin-only fields.
+ * @param {boolean} [props.showActiveDate=false] Whether to show when they were
+ * last active (feat-292-mau-tracking).
+ *
+ * @returns {JSX.Element}
+ */
+const UserAdminTableRow = function({ user, showActiveDate }) {
     return (
         <TableRow className="user-admin-table__row">
             <TableCell><Link to={`/admin/user/${user.id}`}>{ user.id }</Link></TableCell>
@@ -37,6 +48,7 @@ const UserAdminTableRow = function({ user }) {
             <TableCell>{ user.email }</TableCell> 
             <TableCell>{ user.status }</TableCell> 
             <TableCell>{ user.siteRole}</TableCell>
+            { showActiveDate && <TableCell><DateTag timestamp={user.activeDate} /></TableCell> }
             <TableCell><DateTag timestamp={user.lastAuthenticationAttemptDate} /></TableCell>
             <TableCell><DateTag timestamp={user.createdDate} /></TableCell>
             <TableCell>

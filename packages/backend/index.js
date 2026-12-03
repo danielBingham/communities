@@ -1,7 +1,7 @@
 /******************************************************************************
  *
- *  Communities -- Non-profit, cooperative social media 
- *  Copyright (C) 2022 - 2024 Daniel Bingham 
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Affero General Public License as published
@@ -20,7 +20,7 @@
 
 exports.BlocklistDAO = require('./daos/BlocklistDAO')
 exports.CommentReactionDAO = require('./daos/CommentReactionDAO')
-exports.FeatureDAO = require('./daos/FeatureDAO') 
+exports.FeatureDAO = require('./daos/FeatureDAO')
 exports.FileDAO = require('./daos/FileDAO')
 exports.GroupDAO = require('./daos/GroupDAO')
 exports.GroupMemberDAO = require('./daos/GroupMemberDAO')
@@ -37,6 +37,7 @@ exports.PostSubscriptionDAO = require('./daos/PostSubscriptionDAO')
 exports.SiteModerationDAO = require('./daos/SiteModerationDAO')
 exports.SiteModerationEventDAO = require('./daos/SiteModerationEventDAO')
 exports.TokenDAO = require('./daos/TokenDAO')
+exports.UserActivityDAO = require('./daos/UserActivityDAO')
 exports.UserDAO = require('./daos/UserDAO')
 exports.UserRelationshipDAO = require('./daos/UserRelationshipDAO')
 
@@ -47,6 +48,7 @@ exports.UserErrors = require('./errors/UserErrors')
 
 exports.JobEvents = require('./events/JobEvents')
 exports.NotificationEvents = require('./events/NotificationEvents')
+exports.FeatureEvents = require('./events/FeatureEvents')
 
 exports.AuthenticationService = require('./services/AuthenticationService')
 exports.EmailService = require('./services/EmailService')
@@ -66,6 +68,7 @@ exports.PageMetadataService = require('./services/PageMetadataService')
 exports.PermissionService = require('./services/PermissionService')
 exports.SessionService = require('./services/SessionService')
 exports.TokenService = require('./services/TokenService')
+exports.UserActivityTracker = require('./services/UserActivityTracker')
 exports.UserService = require('./services/UserService')
 exports.ValidationService = require('./services/ValidationService')
 exports.UserRelationshipService = require('./services/UserRelationshipService')

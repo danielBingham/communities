@@ -26,7 +26,8 @@ start here, go to the directory you need, and read only the file you need.
 | [api/](api/README.md) | The API reference (to be rewritten). |
 
 And [releases.md](releases.md): how a change gets to production, and what
-your change needs for a release.
+your change needs for a release. [known-issues.md](known-issues.md): problems
+we know about and haven't fixed yet.
 
 ## Find It by Task
 

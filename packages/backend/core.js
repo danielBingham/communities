@@ -22,6 +22,7 @@ const BullQueue = require('bull')
 const { createClient } = require('redis')
 
 const Events = require('./events')
+const FeatureEvents = require('./events/FeatureEvents')
 const Logger = require('./logger')
 const { sslMode, sslOptions, describeCertificateAuthorities } = require('./lib/database-tls')
 const { nodeRedisOptions, bullRedisOptions, describeRedisConnection } = require('./lib/redis-connection')
@@ -107,12 +108,19 @@ module.exports = class Core {
         this.config = config
 
         /**
-         * An instance of FeatureFlags, initialized with information on what
-         * feature flags are set for the current user.
+         * An instance of FeatureFlags: the feature flags that are enabled.
          *
-         * This is initialized separately from the other core dependencies.
+         * Loaded at the end of initialize(), and kept current by
+         * `featureEvents`.
          */
         this.features = null
+
+        /**
+         * An instance of FeatureEvents, which reloads `features` when a
+         * feature is enabled or disabled on any instance, and when `events`
+         * reconnects to Redis.
+         */
+        this.featureEvents = null
 
         this.shutdownInProgress = false
 
@@ -286,6 +294,14 @@ module.exports = class Core {
         this.logger.info(pushDriverNames.length > 0
             ? `Sending push notifications with: ${pushDriverNames.join(', ')}.`
             : `Push notifications are off.`)
+
+        /**********************************************************************
+         * Feature Flags
+         **********************************************************************/
+        // Last, since it needs the database and the events subscriber. If
+        // the flags can't be loaded, the app doesn't start.
+        this.featureEvents = new FeatureEvents(this)
+        await this.featureEvents.initialize()
     }
 
     async shutdown() {
@@ -296,6 +312,10 @@ module.exports = class Core {
         }
         this.logger.info('Beginning shutdown of core dependencies...')
         this.shutdownInProgress = true
+
+        // Stop reloading the feature flags, so a retry doesn't run while
+        // the connections it needs are closing.
+        this.featureEvents?.shutdown()
 
         // The queues go first. Closing a queue a worker is processing waits
         // for the jobs it's running to finish, and they need Redis and the
