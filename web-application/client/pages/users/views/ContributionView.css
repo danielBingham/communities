@@ -31,3 +31,32 @@
 .contribution-view__one-time__button {
     text-align: center;
 }
+.contribution-view__loading {
+    margin: 50px auto;
+    font-size: 24px;
+}
+.contribution-view__current {
+    margin: 20px auto 0 auto;
+}
+.contribution-view__message {
+    max-width: 650px;
+    margin: 20px auto 0 auto;
+    padding: 10px 20px;
+    font-size: 16px;
+    line-height: 1.5em;
+    border-radius: 7px;
+}
+.contribution-view__message--error {
+    color: var(--danger-color-main);
+    border: thin solid var(--danger-color-main);
+}
+.contribution-view__portal {
+    max-width: 650px;
+    margin: 0 auto 50px auto;
+    padding: 10px;
+    font-size: 16px;
+    line-height: 1.7em;
+}
+.contribution-view__portal__button {
+    text-align: center;
+}

@@ -36,6 +36,7 @@ const Fix563VideoPosterFailsOnMobileMigration = require('../migrations/Fix563Vid
 const Feat268CommentReactionsMigration = require('../migrations/Feat268CommentReactionsMigration')
 const RecoveryCodesPrimaryKeyMigration = require('../migrations/RecoveryCodesPrimaryKeyMigration')
 const Feat292MauTrackingMigration = require('../migrations/Feat292MauTrackingMigration')
+const Feat627V1ContributionPageMigration = require('../migrations/Feat627V1ContributionPageMigration')
 
 const ServiceError = require('../errors/ServiceError')
 const MigrationError = require('../errors/MigrationError')
@@ -116,6 +117,9 @@ module.exports = class FeatureService {
             },
             'feat-292-mau-tracking': {
                 migration: new Feat292MauTrackingMigration(core)
+            },
+            'feat-627-v1-contribution-page': {
+                migration: new Feat627V1ContributionPageMigration(core)
             }
 
         }

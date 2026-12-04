@@ -19,22 +19,46 @@
  ******************************************************************************/
 import { useSelector } from 'react-redux'
 
+import { useFeature } from '/lib/hooks/feature'
+
 import Card from '/components/ui/Card'
 import Button from '/components/ui/Button'
 
 import './ContributionCard.css'
 
+/**
+ * A card offering a monthly contribution of `amount`, through that amount's
+ * Stripe Payment Link from the configuration.
+ *
+ * For logged in users, the link is prefilled with their email and, with
+ * `feat-627-v1-contribution-page`, carries their id as the checkout's
+ * `client_reference_id`, so we can link the contribution to their account
+ * when Stripe sends them back to /account/contribute.
+ *
+ * @param {object} props
+ * @param {number} props.amount The monthly amount, in dollars.  Must have a
+ * link in `stripe.links`.
+ * @param {string} props.explanation A line about the amount.
+ * @param {function} props.onClick Optional.  Called when they click
+ * Contribute.
+ */
 const ContributionCard = function({ amount, explanation, onClick }) {
 
     const currentUser = useSelector((state) => state.authentication.currentUser)
     const links = useSelector((state) => state.system.configuration.stripe.links)
 
+    const hasContributionLinking = useFeature('feat-627-v1-contribution-page')
+
     const contribution = `$${amount}`
 
-    let postFix = ''
-    if ( currentUser ) {
-        const encodedEmail = encodeURIComponent(currentUser.email)
-        postFix = `?prefilled_email=${encodedEmail}`
+    let link = links[amount]
+    if ( currentUser && link ) {
+        const url = new URL(link)
+        url.searchParams.set('prefilled_email', currentUser.email)
+        if ( hasContributionLinking ) {
+            url.searchParams.set('client_reference_id', currentUser.id)
+        }
+        link = url.href
     }
 
     return (
@@ -42,7 +66,7 @@ const ContributionCard = function({ amount, explanation, onClick }) {
             <Card>
                 <h2>Contribute { contribution } / month</h2>
                 <div className="explanation">{ explanation }</div>
-                <Button type="primary" href={`${links[amount]}${postFix}`} external={true} onClick={onClick}>Contribute</Button>
+                <Button type="primary" href={link} external={true} onClick={onClick}>Contribute</Button>
             </Card>
         </div>
     )

@@ -7,6 +7,7 @@ import adminReducer from './admin'
 import authenticationReducer from './authentication'
 import BlocklistReducer from './Blocklist'
 import CommentReactionReducer from './CommentReaction'
+import ContributionReducer from './Contribution'
 import eventsSliceReducer, { subscribe, unsubscribe, confirmSubscription, confirmUnsubscription, clearSubscriptions } from './events'
 import featuresReducer from './features'
 import FileReducer from './File'
@@ -39,6 +40,7 @@ const reducers = combineReducers({
     authentication: authenticationReducer,
     Blocklist: BlocklistReducer,
     CommentReaction: CommentReactionReducer,
+    Contribution: ContributionReducer,
     events: eventsSliceReducer,
     features: featuresReducer,
     File: FileReducer,

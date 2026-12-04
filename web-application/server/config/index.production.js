@@ -96,6 +96,11 @@ module.exports = {
         }
     },
     stripe: {
+        // The secret key for the Stripe account the links below belong to.
+        // The server uses it to find users' contributions, and to cancel
+        // them or open the customer portal to change them (see
+        // packages/backend/services/ContributionService.js).
+        secretKey: 'aws-ssm-parameter:/stripe/secret-key',
         portal: "https://billing.stripe.com/p/login/28o8xf0LV92h0uc8ww",
         links: {
             5: "https://donate.stripe.com/fZecQm48n09F7racMU",

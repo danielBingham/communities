@@ -106,6 +106,17 @@ module.exports = {
         log: {}
     },
     stripe: {
+        // The secret key for the Stripe account the links below belong to.
+        // The server uses it to find users' contributions, and to cancel
+        // them or open the customer portal to change them (see
+        // packages/backend/services/ContributionService.js).
+        //
+        // Outside production, use a sandbox key, and the sandbox's own copies
+        // of the portal login and Payment Links: a key can only see objects
+        // in its own sandbox or mode. The sandbox's links redirect back to
+        // https://localhost:3000/account/contribute, so staging checkouts
+        // return to local development.
+        secretKey: 'env:COMMUNITIES_STRIPE_SECRET_KEY',
         portal: "https://billing.stripe.com/p/login/28o8xf0LV92h0uc8ww",
         links: {
             5: "https://donate.stripe.com/fZecQm48n09F7racMU",
