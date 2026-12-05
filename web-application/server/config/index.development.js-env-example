@@ -117,18 +117,18 @@ module.exports = {
         // https://localhost:3000/account/contribute, so staging checkouts
         // return to local development.
         secretKey: 'env:COMMUNITIES_STRIPE_SECRET_KEY',
-        portal: "https://billing.stripe.com/p/login/28o8xf0LV92h0uc8ww",
+        portal: "https://billing.stripe.com/p/login/test_4gM28s3mo3txdvl7xr9Zm00",
         links: {
-            5: "https://donate.stripe.com/fZecQm48n09F7racMU",
-            10: "https://donate.stripe.com/eVa7w234j1dJaDm3cl",
-            15: "https://donate.stripe.com/aEUaIe20f09Fh1KdQW",
-            20: "https://donate.stripe.com/bIY4jQ7kz2hNfXG28f",
-            40: "https://donate.stripe.com/3csaIegV9aOj3aUeUV",
-            50: "https://donate.stripe.com/aEUdUqbAPcWraDm5kp",
-            60: "https://donate.stripe.com/00gbMi5crg8D3aUfYY",
-            100: "https://donate.stripe.com/5kA4jQ9sH9KfeTC3cg",
-            200: "https://donate.stripe.com/fZe9Ea9sH4pVbHq003",
-            500: "https://donate.stripe.com/8wM17E6gv8GbaDm4gi"
+            5: "https://donate.stripe.com/test_00w3cwbSUggj8b1eZT9Zm03",
+            10: "https://donate.stripe.com/test_4gM28s3mo3txdvl7xr9Zm00",
+            15: "https://donate.stripe.com/test_14AcN65uwaVZfDt1939Zm04",
+            20: "https://donate.stripe.com/test_14A6oI5uw8NRcrh5pj9Zm02",
+            40: "https://donate.stripe.com/test_dRmcN63mo0hl76XaJD9Zm09",
+            50: "https://donate.stripe.com/test_bJefZibSUd478b104Z9Zm06",
+            60: "https://donate.stripe.com/test_00w00k5uw5BF4YPg3X9Zm0a",
+            100: "https://donate.stripe.com/test_bJe14o4qse8bezpeZT9Zm05",
+            200: "https://donate.stripe.com/test_eVq3cw7CE2pt2QH7xr9Zm08",
+            500: "https://donate.stripe.com/test_28EaEY1egc03aj97xr9Zm07"
         }
     }
 }

@@ -158,7 +158,7 @@ const ContributionView = function() {
 
     return (
         <div className="contribution-view">
-            <div className="intro">
+            { showCards && <div className="intro">
                 <p>
                     Developing, maintaining, and moderating this platform all cost money.
                 </p>
@@ -174,10 +174,7 @@ const ContributionView = function() {
                 { ! hasContributionLookup && <p>
                     <strong>Beta:</strong> If you've already set up a contribution, <a href={portalURI}>click here</a> to manage it. If you have any issues, please reach out to <a href="mailto:contact@communities.social">contact@communities.social</a>.
                 </p> }
-                { hasContributionLookup && <p>
-                    If you have any issues with your contribution, please reach out to <a href="mailto:contact@communities.social">contact@communities.social</a>.
-                </p> }
-            </div>
+            </div> }
 
             { linkRequest?.state === 'failed' && <div className="contribution-view__message contribution-view__message--error" role="alert">
                 <p>We couldn't link that contribution to your account. { linkRequest.error?.message }</p>
@@ -187,6 +184,8 @@ const ContributionView = function() {
             </div> }
 
             { contributionsView }
+
+            { ! showCards && <div className="contribution-view__support-message">If you have any issues with your contribution, please reach out to <a href="mailto:contact@communities.social">contact@communities.social</a></div> }
 
             { showCards && <>
                 <div className="contribution-grid">
@@ -205,21 +204,23 @@ const ContributionView = function() {
                 </div>
             </> }
 
-            <div className="contribution-view__one-time">
-                <p>If you can't make a monthly commitment, but would still like to contribute, you can make a one time contribution here.</p>
-                <div className="contribution-view__one-time__button">
-                    <Button href="https://donate.stripe.com/3cIfZ8cvIeDo8hwakogUM0a" external={true}>Make a One Time Contribution</Button>
+            <div className="contribution-view__additional-options">
+                <div className="contribution-view__one-time">
+                    { hasContributions ? <p>If you would like to make an additional one time contribution, you can do so here.</p> : <p>If you can't make a monthly commitment, but would still like to contribute, you can make a one time contribution here.</p> }
+                    <div className="contribution-view__one-time__button">
+                        <Button href="https://donate.stripe.com/3cIfZ8cvIeDo8hwakogUM0a" external={true}>Make a One Time Contribution</Button>
+                    </div>
                 </div>
-            </div>
 
-            { hasContributionLookup && <div className="contribution-view__portal">
-                { hasContributions
-                    ? <p>Have another contribution, made with a different email address?  You can manage it on Stripe by logging in with that email.</p>
-                    : <p>Already contributing, but don't see it here?  If you contributed with a different email address, you can manage your contribution on Stripe by logging in with that email.</p>
-                }
-                <div className="contribution-view__portal__button">
-                    <Button href={portalURI} external={true}>Manage Contributions on Stripe</Button>
-                </div>
+                { hasContributionLookup && <div className="contribution-view__portal">
+                     <p>If you contributed with another email address, you can manage your contribution on Stripe.</p>
+                    <div className="contribution-view__portal__button">
+                        <Button href={portalURI} external={true}>Manage Contributions on Stripe</Button>
+                    </div>
+                </div> }
+            </div>
+            { hasContributionLookup && <div className="contribution-view__support-message">
+                If you have any issues with your contribution, please reach out to <a href="mailto:contact@communities.social">contact@communities.social</a>.
             </div> }
 
             { linkRequest?.state === 'fulfilled' && <Alert type="success" timeout={5000}>Thank you for contributing!  Your contribution is linked to your account.</Alert> }
