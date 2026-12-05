@@ -21,7 +21,7 @@
  **************************************************************************************************/
 
 module.exports = {
-    host: 'aws-ssm-parameter:/host', 
+    host: 'aws-ssm-parameter:/host',
     wsHost: 'aws-ssm-parameter:/ws-host',
     environment: 'development',
     environmentName: 'env:COMMUNITIES_ENVIRONMENT_NAME',
@@ -68,7 +68,7 @@ module.exports = {
         cookieName: 'aws-ssm-parameter:/session/cookie-name',
         headerName: 'aws-ssm-parameter:/session/header-name',
         platformHeader: 'aws-ssm-parameter:/session/platform-header',
-        secret: 'aws-ssm-parameter:/session/secret' 
+        secret: 'aws-ssm-parameter:/session/secret'
     },
     // The secret the integration tests send to create and delete their users
     // (see controllers/TestController.js). Without a `test` block, those
@@ -101,27 +101,38 @@ module.exports = {
     notifications: {
         ios: {
             privateCert: 'aws-ssm-parameter:/notifications/ios/apns-private-key-pem',
-            publicCert: 'aws-ssm-parameter:/notifications/ios/apns-public-cert-pem', 
+            publicCert: 'aws-ssm-parameter:/notifications/ios/apns-public-cert-pem',
             applicationBundleID: 'aws-ssm-parameter:/notifications/ios/application-bundle-id',
-            endpoint: 'aws-ssm-parameter:/notifications/ios/endpoint' 
+            endpoint: 'aws-ssm-parameter:/notifications/ios/endpoint'
         },
         android: {
-            firebaseServiceAccount: 'aws-ssm-parameter:/notifications/android/firebase-service-account-json' 
+            firebaseServiceAccount: 'aws-ssm-parameter:/notifications/android/firebase-service-account-json'
         }
     },
     stripe: {
-        portal: "https://billing.stripe.com/p/login/28o8xf0LV92h0uc8ww",
+        // The secret key for the Stripe account the links below belong to.
+        // The server uses it to find users' contributions, and to cancel
+        // them or open the customer portal to change them (see
+        // packages/backend/services/ContributionService.js).
+        //
+        // Outside production, use a sandbox key, and the sandbox's own copies
+        // of the portal login and Payment Links: a key can only see objects
+        // in its own sandbox or mode. The sandbox's links redirect back to
+        // https://localhost:3000/account/contribute, so staging checkouts
+        // return to local development.
+        secretKey: 'aws-ssm-parameter:/stripe/secret-key',
+        portal: "https://billing.stripe.com/p/login/test_4gM28s3mo3txdvl7xr9Zm00",
         links: {
-            5: "https://donate.stripe.com/fZecQm48n09F7racMU",
-            10: "https://donate.stripe.com/eVa7w234j1dJaDm3cl",
-            15: "https://donate.stripe.com/aEUaIe20f09Fh1KdQW",
-            20: "https://donate.stripe.com/bIY4jQ7kz2hNfXG28f",
-            40: "https://donate.stripe.com/3csaIegV9aOj3aUeUV",
-            50: "https://donate.stripe.com/aEUdUqbAPcWraDm5kp",
-            60: "https://donate.stripe.com/00gbMi5crg8D3aUfYY",
-            100: "https://donate.stripe.com/5kA4jQ9sH9KfeTC3cg",
-            200: "https://donate.stripe.com/fZe9Ea9sH4pVbHq003",
-            500: "https://donate.stripe.com/8wM17E6gv8GbaDm4gi"
+            5: "https://donate.stripe.com/test_00w3cwbSUggj8b1eZT9Zm03",
+            10: "https://donate.stripe.com/test_4gM28s3mo3txdvl7xr9Zm00",
+            15: "https://donate.stripe.com/test_14AcN65uwaVZfDt1939Zm04",
+            20: "https://donate.stripe.com/test_14A6oI5uw8NRcrh5pj9Zm02",
+            40: "https://donate.stripe.com/test_dRmcN63mo0hl76XaJD9Zm09",
+            50: "https://donate.stripe.com/test_bJefZibSUd478b104Z9Zm06",
+            60: "https://donate.stripe.com/test_00w00k5uw5BF4YPg3X9Zm0a",
+            100: "https://donate.stripe.com/test_bJe14o4qse8bezpeZT9Zm05",
+            200: "https://donate.stripe.com/test_eVq3cw7CE2pt2QH7xr9Zm08",
+            500: "https://donate.stripe.com/test_28EaEY1egc03aj97xr9Zm07"
         }
     }
 }

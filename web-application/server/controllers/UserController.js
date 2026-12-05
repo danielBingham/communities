@@ -25,6 +25,7 @@
  ******************************************************************************/
 const {
     AuthenticationService,
+    ContributionService,
     EmailService,
     FileService,
     NotificationService,
@@ -64,6 +65,7 @@ module.exports = class UserController extends BaseController{
         this.config = core.config
 
         this.auth = new AuthenticationService(core)
+        this.contributionService = new ContributionService(core)
         this.emailService = new EmailService(core)
         this.fileService = new FileService(core)
         this.notificationService = new NotificationService(core)
@@ -1240,6 +1242,22 @@ module.exports = class UserController extends BaseController{
                 `You are banned, you may not delete yourself.`)
         }
 
+        // Cancel the user's monthly contributions before deleting anything.
+        // If Stripe fails, keep the account, so nobody is left deleted but
+        // still being charged: they (or the admin) can try again.
+        if ( this.core.features.has(ContributionService.FEATURE) ) {
+            const user = await this.userDAO.getUserById(userId, [ 'status', 'email' ])
+            if ( user !== null ) {
+                try {
+                    await this.contributionService.cancelAllForUser(user)
+                } catch (error) {
+                    this.core.logger.error(error)
+                    throw new ControllerError(503, 'contribution-cancellation-failed',
+                        `User(${currentUser.id}) attempting to delete User(${userId}), but we couldn't cancel their contributions: ${error.type ?? ''} ${error.message}`,
+                        `We couldn't cancel the account's monthly contribution, so we haven't deleted the account.  Please try again later.`)
+                }
+            }
+        }
 
         // If this is the current user deleting themselves, then we'll keep
         // their current session and destroy it below.  Otherwise, delete all

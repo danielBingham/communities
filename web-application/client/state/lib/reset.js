@@ -1,5 +1,6 @@
 import { resetBlocklistSlice } from '/state/Blocklist'
 import { resetCommentReactionSlice } from '/state/CommentReaction'
+import { resetContributionSlice } from '/state/Contribution'
 import { resetFileSlice } from '/state/File'
 import { resetGroupSlice } from '/state/Group'
 import { resetGroupMemberSlice } from '/state/GroupMember'
@@ -20,6 +21,7 @@ export const resetEntities = function() {
     return function(dispatch, getState) {
         dispatch(resetBlocklistSlice())
         dispatch(resetCommentReactionSlice())
+        dispatch(resetContributionSlice())
         dispatch(resetFileSlice())
         dispatch(resetGroupSlice())
         dispatch(resetGroupMemberSlice())

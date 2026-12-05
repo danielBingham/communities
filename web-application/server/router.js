@@ -275,6 +275,38 @@ module.exports = function(core) {
         })
     })
 
+    /******************************************************************************
+     *          Contribution REST Routes
+     *
+     * Every request goes to Stripe, so the limits are lower than usual.
+     ******************************************************************************/
+    const ContributionController = require('./controllers/ContributionController')
+    const contributionController = new ContributionController(core)
+
+    router.get('/user/:userId/contributions', rateLimit(core, 60), function(request, response, next) {
+        contributionController.getContributions(request, response).catch(function(error) {
+            next(error)
+        })
+    })
+
+    router.post('/user/:userId/contribution_links', rateLimit(core, 10), function(request, response, next) {
+        contributionController.postContributionLinks(request, response).catch(function(error) {
+            next(error)
+        })
+    })
+
+    router.delete('/user/:userId/contribution/:id', rateLimit(core, 10), function(request, response, next) {
+        contributionController.deleteContribution(request, response).catch(function(error) {
+            next(error)
+        })
+    })
+
+    router.post('/user/:userId/contribution/:id/portal_sessions', rateLimit(core, 10), function(request, response, next) {
+        contributionController.postContributionPortalSessions(request, response).catch(function(error) {
+            next(error)
+        })
+    })
+
     /**************************************************************************
      * Groups REST routes
      * ************************************************************************/

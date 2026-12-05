@@ -24,11 +24,14 @@ import logger from '/logger'
 
 import { isLocalStorageAvailable } from '/lib/localStorage'
 
+import { useFeature } from '/lib/hooks/feature'
 import { useRequest } from '/lib/hooks/useRequest'
+import { getContributions } from '/state/Contribution'
 import { deleteUser } from '/state/User'
 import { reset } from '/state/system'
 
 import AreYouSure from '/components/AreYouSure'
+import { formatContributionAmount } from '/components/contribution/CurrentContribution'
 import Button from '/components/ui/Button'
 import { RequestErrorModal } from '/components/errors/RequestError'
 
@@ -39,15 +42,48 @@ const UserAccountDangerZoneView = function() {
     const [ areYouSure, setAreYouSure ] = useState(false)
 
     const [ request, makeRequest ] = useRequest()
+    const [ contributionsRequest, makeContributionsRequest ] = useRequest()
+
+    const hasContributionLookup = useFeature('feat-627-v1-contribution-page')
 
     const currentUser = useSelector((state) => state.authentication.currentUser)
-
+    const contributionIds = useSelector((state) => currentUser ? state.Contribution.byUserId[currentUser.id] : undefined)
+    const contributionDictionary = useSelector((state) => state.Contribution.dictionary)
 
     const dispatch = useDispatch()
+
+    // Deleting their account cancels their monthly contributions, so check
+    // for them before asking whether they're sure.
+    const confirmDelete = function() {
+        if ( hasContributionLookup ) {
+            makeContributionsRequest(getContributions(currentUser.id))
+        }
+        setAreYouSure(true)
+    }
 
     const deleteCurrentUser = function() {
         setAreYouSure(false)
         makeRequest(deleteUser(currentUser))
+    }
+
+    let contributionNotice = null
+    if ( hasContributionLookup ) {
+        if ( contributionsRequest?.state === 'pending' ) {
+            contributionNotice = ( <p>Checking for a monthly contribution...</p> )
+        } else if ( contributionsRequest?.state === 'failed' ) {
+            contributionNotice = ( <p>If you have a monthly contribution, it will be cancelled when your account is deleted.</p> )
+        } else if ( contributionsRequest?.state === 'fulfilled' && contributionIds !== undefined ) {
+            const contributions = contributionIds
+                .map((id) => contributionDictionary[id])
+                .filter((contribution) => contribution !== undefined)
+
+            if ( contributions.length > 0 ) {
+                const amounts = contributions.map((contribution) => `${formatContributionAmount(contribution)} / month`).join(', ')
+                contributionNotice = contributions.length === 1
+                    ? ( <p>You have a monthly contribution ({ amounts }).  It will be cancelled when your account is deleted.</p> )
+                    : ( <p>You have monthly contributions ({ amounts }).  They will be cancelled when your account is deleted.</p> )
+            }
+        }
     }
 
     useEffect(function() {
@@ -81,10 +117,11 @@ const UserAccountDangerZoneView = function() {
                     all of your posts and images, as well as your profile. This cannot
                     be undone. Please be certain.</div>
                     <div className="danger-zone-view__button-wrapper">
-                        <Button type="warn" onClick={(e) => setAreYouSure(true)}>Delete My Account</Button>
+                        <Button type="warn" onClick={(e) => confirmDelete()}>Delete My Account</Button>
                     </div>
                     <AreYouSure isVisible={areYouSure} execute={deleteCurrentUser} cancel={() => setAreYouSure(false)} >
                         <p>Are you sure you want to delete your account?</p>
+                        { contributionNotice }
                     </AreYouSure>
                 </div>
                 <RequestErrorModal message="Attempt to delete account" request={request} />
