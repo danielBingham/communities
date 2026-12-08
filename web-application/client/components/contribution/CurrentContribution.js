@@ -17,7 +17,7 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  ******************************************************************************/
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useSelector } from 'react-redux'
 
 import { useRequest } from '/lib/hooks/useRequest'
@@ -32,6 +32,13 @@ import Card from '/components/ui/Card'
 import { RequestErrorModal } from '/components/errors/RequestError'
 
 import './CurrentContribution.css'
+
+/**
+ * How long the apps keep a portal session's link before going back to
+ * "Change Amount".  Stripe expires sessions that aren't opened within 5
+ * minutes, so this leaves a minute to spare.
+ */
+export const PORTAL_LINK_LIFETIME = 4 * 60 * 1000
 
 /**
  * Format a Contribution's monthly amount as currency: "$10", or "$12.50"
@@ -85,9 +92,13 @@ const formatDate = function(date) {
 const CurrentContribution = function({ contribution, onCancel, isCancelling }) {
     const [ areYouSure, setAreYouSure ] = useState(false)
 
-    const [ portalRequest, makePortalRequest ] = useRequest()
+    const [ portalRequest, makePortalRequest, resetPortalRequest ] = useRequest()
 
     const portalURI = useSelector((state) => state.system.configuration.stripe.portal)
+    const isActive = useSelector((state) => state.system.isActive)
+
+    // When the apps' link to Stripe stops being safe to offer.
+    const portalLinkExpiresAt = useRef(null)
 
     const amount = formatContributionAmount(contribution)
     const nextPaymentDate = formatDate(contribution.nextPaymentDate)
@@ -107,10 +118,51 @@ const CurrentContribution = function({ contribution, onCancel, isCancelling }) {
     // back here when they're done.  The apps have to open Stripe in the
     // system browser, which takes a tap, so they get a link instead (below).
     useEffect(function() {
-        if ( portalRequest?.state === 'fulfilled' && ! isNativePlatform() ) {
+        if ( portalRequest?.state !== 'fulfilled' ) {
+            return
+        }
+
+        if ( ! isNativePlatform() ) {
             window.location.assign(portalRequest.response.body.url)
+            return
+        }
+
+        // Take the link away before the session expires, so we never offer
+        // a dead one.  They can ask for a new one.  The timer may not run
+        // while the app is in the background, so check again when it comes
+        // back (below).
+        portalLinkExpiresAt.current = Date.now() + PORTAL_LINK_LIFETIME
+        const timeout = setTimeout(function() {
+            resetPortalRequest()
+        }, PORTAL_LINK_LIFETIME)
+
+        return () => {
+            clearTimeout(timeout)
+            portalLinkExpiresAt.current = null
         }
     }, [ portalRequest ])
+
+    useEffect(function() {
+        if ( isActive && portalLinkExpiresAt.current !== null && Date.now() >= portalLinkExpiresAt.current ) {
+            resetPortalRequest()
+        }
+    }, [ isActive ])
+
+    // On the web, if they come back to this page from Stripe with the
+    // browser's back button, it may be restored just as they left it: still
+    // waiting for Stripe.  Start over.
+    useEffect(function() {
+        const onPageShow = function(event) {
+            if ( event.persisted ) {
+                resetPortalRequest()
+            }
+        }
+
+        window.addEventListener('pageshow', onPageShow)
+        return () => {
+            window.removeEventListener('pageshow', onPageShow)
+        }
+    }, [])
 
     const portalURL = portalRequest?.state === 'fulfilled' ? portalRequest.response.body.url : null
     const isOpeningPortal = portalRequest?.state === 'pending' || ( portalURL !== null && ! isNativePlatform() )
@@ -121,8 +173,12 @@ const CurrentContribution = function({ contribution, onCancel, isCancelling }) {
         </Button>
     )
     if ( portalURL !== null && isNativePlatform() ) {
+        // Take the link away as they follow it, so when they come back to
+        // the app they get "Change Amount", not a link that may have expired
+        // while they were gone.  The Button follows `href` after calling
+        // onClick, in the same event, so the link still opens.
         changeAmountButton = (
-            <Button type="primary" href={portalURL} external={true}>Continue to Stripe</Button>
+            <Button type="primary" href={portalURL} external={true} onClick={() => resetPortalRequest()}>Continue to Stripe</Button>
         )
     }
 
