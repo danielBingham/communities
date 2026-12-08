@@ -13,8 +13,10 @@
  * those two out. And the s3 driver's own access keys, `storage.s3.access_id`
  * and `access_key`, an override of the credentials Parameter Store is read
  * with: staging and production have them until feat-15 moves them to their
- * pods' roles, and the examples have none. Covers the web application and the
- * worker.
+ * pods' roles, and the examples have none. And the Stripe Payment Links and
+ * portal login, which belong to the Stripe account and mode of
+ * `stripe.secretKey`: production's are live, and the examples' are the
+ * sandbox's. Covers the web application and the worker.
  ******************************************************************************/
 
 const path = require('path')
@@ -60,6 +62,17 @@ const s3Keys = [ 'storage.s3.access_id', 'storage.s3.access_key' ]
 const withoutS3Keys = (definition) => Object.fromEntries(
     Object.entries(definition).filter(([key]) => ! s3Keys.includes(key)))
 
+// The Stripe Payment Links and portal login. They only work with a key from
+// the same Stripe account and mode, so production has the live ones and the
+// development examples have the sandbox's. Sandbox and test mode links have
+// `test_` in their path.
+const stripeAccount = (key) => key === 'stripe.portal' || key.startsWith('stripe.links.')
+const withoutStripeAccount = (definition) => Object.fromEntries(
+    Object.entries(definition).filter(([key]) => ! stripeAccount(key)))
+const stripeAccountValues = (definition) => Object.fromEntries(
+    Object.entries(definition).filter(([key]) => stripeAccount(key)))
+const isSandbox = (url) => /\/test_/.test(url)
+
 const variableFor = (parameter) => 'COMMUNITIES_' + parameter.replace(/^\/+/, '').replace(/[/-]/g, '_').toUpperCase()
 
 describe.each(Object.entries(apps))('Configuration definitions: %s', function(app, directory) {
@@ -85,9 +98,33 @@ describe.each(Object.entries(apps))('Configuration definitions: %s', function(ap
     })
 
     it('Should define the same values, from the same sources, in staging and the Parameter Store example', function() {
-        const withoutEnvironment = ({ environment, ...rest }) => withoutS3Keys(rest)
+        const withoutEnvironment = ({ environment, ...rest }) => withoutStripeAccount(withoutS3Keys(rest))
         expect(withoutEnvironment(withoutTestBlock(staging))).toEqual(withoutEnvironment(production))
         expect(withoutEnvironment(withoutTestBlock(ssmExample))).toEqual(withoutEnvironment(production))
+    })
+
+    it("Should use production's live Stripe links, and the sandbox's everywhere else", function() {
+        // The same amounts, and a portal login, everywhere.
+        const keys = (definition) => Object.keys(stripeAccountValues(definition)).sort()
+        for (const definition of [ staging, ssmExample, envExample ]) {
+            expect(keys(definition)).toEqual(keys(production))
+        }
+
+        for (const [key, value] of Object.entries(stripeAccountValues(production))) {
+            expect([ key, isSandbox(value) ]).toEqual([ key, false ])
+        }
+
+        for (const definition of [ ssmExample, envExample ]) {
+            for (const [key, value] of Object.entries(stripeAccountValues(definition))) {
+                expect([ key, isSandbox(value) ]).toEqual([ key, true ])
+            }
+        }
+        expect(stripeAccountValues(envExample)).toEqual(stripeAccountValues(ssmExample))
+
+        // Staging still has production's links (see feat-627). Whichever it
+        // has, it has all of them, not a mix.
+        expect([ stripeAccountValues(production), stripeAccountValues(ssmExample) ])
+            .toContainEqual(stripeAccountValues(staging))
     })
 
     it('Should never give production a test block', function() {
@@ -164,7 +201,7 @@ describe.each(Object.entries(apps))('Configuration definitions: %s', function(ap
         expect(outsideDriverBlocks(envExample)).toEqual(outsideDriverBlocks(production))
 
         for (const [key, value] of Object.entries(production)) {
-            if ( key === 'environment' || driverBlock(key) || unusedLocally(key) ) {
+            if ( key === 'environment' || driverBlock(key) || unusedLocally(key) || stripeAccount(key) ) {
                 continue
             }
             const expected = value.startsWith('aws-ssm-parameter:')
