@@ -69,7 +69,7 @@ const WelcomeSplash = function() {
                                 <span className="welcome-splash__icon"><HeartIcon /></span><span><strong>Funded by user donations</strong>. You control it because you help fund it.</span>
                             </div>
                             <div className="welcome-splash__section-bullet">
-                                <span className="welcome-splash__icon"><XCircleIcon /></span><span><strong>No ads and No tracking</strong>. No incentive to addict you.</span>
+                                <span className="welcome-splash__icon"><XCircleIcon /></span><span><strong>No ads and no tracking</strong>. No incentive to addict you.</span>
                             </div>
                             <div className="welcome-splash__section-bullet">
                                 <span className="welcome-splash__icon"><CurrencyDollarIcon /></span><span><strong>No billionaire control</strong>. Never will be.</span>
