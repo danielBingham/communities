@@ -48,6 +48,13 @@ on your machine, set `COMMUNITIES_DATABASE_HOST` and
 This configuration uses local stand-ins for email, storage and push
 notifications; see [Local Services](local-services.md).
 
+`COMMUNITIES_STRIPE_SECRET_KEY` comes set to `disabled`, which turns Stripe
+off so the apps run without a Stripe account: the contribution page can't
+find anyone's contribution, and deleting an account doesn't try to cancel
+one. To work on contributions, set it to a key from a Stripe sandbox, and
+put that sandbox's Payment Links and portal login in `stripe` in your
+`index.development.js`. Never use a live key locally.
+
 ## Using Parameter Store
 
 Create both apps' development configuration from the Parameter Store

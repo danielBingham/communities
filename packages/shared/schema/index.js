@@ -19,6 +19,7 @@
  ******************************************************************************/
 
 const CommentReactionSchema = require('./CommentReaction')
+const ContributionSchema = require('./Contribution')
 const DeviceSchema = require('./Device')
 const FileSchema = require('./File')
 const GroupSchema = require('./Group')
@@ -30,6 +31,7 @@ const SiteModerationSchema = require('./SiteModeration')
 
 module.exports = {
     CommentReactionSchema: CommentReactionSchema,
+    ContributionSchema: ContributionSchema,
     DeviceSchema: DeviceSchema,
     FileSchema: FileSchema,
     GroupSchema: GroupSchema,

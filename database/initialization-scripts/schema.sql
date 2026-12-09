@@ -77,7 +77,8 @@ INSERT INTO features (name, status, created_date, updated_date)
         ('video-uploads', 'enabled', now(), now()),
         ('feat-268-comment-reactions', 'enabled', now(), now()),
         ('recovery-codes-primary-key', 'enabled', now(), now()),
-        ('feat-292-mau-tracking', 'enabled', now(), now());
+        ('feat-292-mau-tracking', 'enabled', now(), now()),
+        ('feat-627-v1-contribution-page', 'enabled', now(), now());
 
 
 
@@ -180,6 +181,27 @@ CREATE TABLE mutual_relationships (
 CREATE INDEX mutual_relationships__current_id ON mutual_relationships (current_id);
 CREATE INDEX mutual_relationships__target_id ON mutual_relationships (target_id);
 CREATE INDEX mutual_relationships__mutual_id ON mutual_relationships (mutual_id);
+
+/******************************************************************************
+ * Contributions
+ *****************************************************************************/
+
+/* The Stripe Customers linked to each user. Stripe owns the contributions
+ * themselves; `amount` keeps each Customer's current monthly contribution, in
+ * cents, so contributions can be totaled from here. Payment Links create a
+ * new Customer for every checkout, so a user can have several. */
+CREATE TYPE stripe_customer_link_type AS ENUM('checkout-session', 'email');
+CREATE TABLE stripe_customers (
+    stripe_customer_id text PRIMARY KEY,
+    user_id uuid REFERENCES users (id) ON DELETE CASCADE NOT NULL,
+    linked_by stripe_customer_link_type NOT NULL,
+
+    amount integer NOT NULL DEFAULT 0,
+
+    created_date timestamptz,
+    updated_date timestamptz
+);
+CREATE INDEX stripe_customers__user_id ON stripe_customers (user_id);
 
 /******************************************************************************
  * Notifications

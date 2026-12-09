@@ -18,6 +18,7 @@ flowchart LR
     web -- files --> storage[(File storage)]
     worker -- files --> storage
     web -- email --> postmark[Postmark]
+    web -- contributions --> stripe[Stripe]
     worker -- email, push --> outside[Postmark, APNs, FCM]
 ```
 
@@ -42,6 +43,7 @@ flowchart LR
 | Apple Push Notification service, Firebase Cloud Messaging | Push notifications to the iOS and Android apps. | Logged instead. |
 | Amazon S3 | File storage. | A local folder. |
 | AWS Systems Manager Parameter Store | Configuration values and secrets on staging and production. | Environment variables. |
+| Stripe | Monthly contributions: Payment Links take payment, and the API finds users' contributions so they can change or cancel them. | A Stripe sandbox, or turned off. |
 | Sentry | Client error reporting, in production only. | Off. |
 
 ## How They Talk

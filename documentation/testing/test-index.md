@@ -12,6 +12,11 @@ file under a heading, copy that file's content under that heading the same way.
 ## [Query User](documentation/testing/test-cases/User/query/)
 ## [Delete User](documentation/testing/test-cases/User/delete/)
 
+## [Query Contribution](documentation/testing/test-cases/Contribution/query/)
+## [Create Contribution: Contribute](documentation/testing/test-cases/Contribution/create/)
+## [Update Contribution: Change Amount](documentation/testing/test-cases/Contribution/update/)
+## [Delete Contribution: Cancel](documentation/testing/test-cases/Contribution/delete/)
+
 ## [Create UserRelationship](documentation/testing/test-cases/UserRelationship/create/)
 ## [Read UserRelationship](documentation/testing/test-cases/UserRelationship/read/)
 ## [Query UserRelationship](documentation/testing/test-cases/UserRelationship/query/)
