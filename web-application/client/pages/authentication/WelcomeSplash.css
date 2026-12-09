@@ -12,15 +12,71 @@ div.welcome-splash header {
     left: 0;
 }
 
-.welcome-splash__intro {
+.welcome-splash__section {
     box-sizing: border-box;
     padding: 200px 5px 0px 5px;
     min-height: 600px;
 
-    background: linear-gradient(315deg, #d2f9fc, #ffffff);
-
     display: grid;
     grid-template-columns: 1fr 1fr;
+}
+.welcome-splash__frame {
+    margin: 0;
+    padding: 0;
+    align-self: end;
+    justify-self: center;
+}
+.welcome-splash__frame img {
+    width: 100%;
+    max-width: 700px;
+    margin-bottom: -3px;
+}
+.welcome-splash__section-heading {
+    text-align: center;
+    font-family: Roboto, sans-serif;
+    font-weight: 800;
+    font-size: min(75px, 25vw);
+    color: #0f0f7a;
+}
+.welcome-splash__section-subheading {
+    text-align: center;
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: min(50px, 20vw);
+    color: #0f0f7a;
+}
+.welcome-splash__section-bullets {
+    box-sizing: border-box;
+    padding: 0;
+    margin: 70px auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+    row-gap: 40px;
+    max-width: 800px;
+    align-items: center;
+    justify-items: center;
+}
+.welcome-splash__section-bullet {
+    box-sizing: border-box;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 50px auto;
+    column-gap: 10px;
+    align-items: center;
+
+    font-family: Roboto, sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: #0f0f7a;
+}
+.welcome-splash__section-bullet strong {
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.welcome-splash__intro {
+    background: linear-gradient(315deg, #d2f9fc, #ffffff);
 }
 .welcome-splash__intro-heading {
     text-align: center;
@@ -36,54 +92,16 @@ div.welcome-splash header {
     font-size: min(75px, 20vw);
     color: #0f0f7a;
 }
-.welcome-splash__intro-bullets {
-    box-sizing: border-box;
-    padding: 0;
-    margin: 70px auto;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 20px;
-    row-gap: 40px;
-    max-width: 500px;
-}
-.welcome-splash__intro-bullet {
-    box-sizing: border-box;
-    padding: 0;
-    display: grid;
-    grid-template-columns: 50px auto;
-    column-gap: 7px;
-
-    font-family: Roboto, sans-serif;
-    font-size: 20px;
-    font-weight: 700;
-    color: #0f0f7a;
-}
-
-.welcome-splash__intro-left {
-    margin: 0;
-    padding: 0;
-    align-self: end;
-    justify-self: center;
-}
-.welcome-splash__intro-left img {
-    margin-bottom: -3px;
-}
 
 
 .welcome-splash__login {
     padding: 100px 0;
     width: 100vw;
+    background: linear-gradient(135deg, #d2f9fc, #ffffff);
 }
 .welcome-splash__login-wrapper {
     margin: 0 auto;
     max-width: 500px;
-}
-.welcome-splash__beta-note {
-    font-family: Roboto, sans-serif;
-    font-size: 14px;
-    font-style: italic;
-    text-align: center;
-    padding: 10px 0;
 }
 
 .welcome-splash__store-badges {
@@ -122,19 +140,49 @@ div.welcome-splash header {
     .welcome-splash__intro {
         grid-template-columns: 1fr;
     }
+    .welcome-splash__section {
+        grid-template-columns: 1fr;
+    }
+    .welcome-splash__frame__image {
+        grid-row: 1/2;
+    }
 
 }
 @media (width <= 1000px) {
     .welcome-splash__intro {
         grid-template-columns: 1fr;
     }
+    .welcome-splash__section {
+        grid-template-columns: 1fr;
+    }
+    .welcome-splash__frame__image {
+        grid-row: 1/2;
+    }
+    .welcome-splash__section-bullets {
+        grid-template-columns: 1fr;
+    }
+    .welcome-splash__section-bullet {
+        max-width: 400px;
+    }
 }
 @media (width <= 600px) {
     .welcome-splash__intro {
         grid-template-columns: 1fr;
     }
+    .welcome-splash__section {
+        grid-template-columns: 1fr;
+    }
     .welcome-splash__phone-app {
         max-width: 100%;
+    }
+    .welcome-splash__frame__image {
+        grid-row: 1/2;
+    }
+    .welcome-splash__section-bullets {
+        grid-template-columns: 1fr;
+    }
+    .welcome-splash__section-bullet {
+        max-width: 400px;
     }
 }
 

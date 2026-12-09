@@ -2,6 +2,17 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 
+import {
+    CurrencyDollarIcon,
+    DocumentTextIcon,
+    HeartIcon,
+    XCircleIcon,
+    UserGroupIcon,
+    UsersIcon,
+    QueueListIcon,
+    CalendarIcon
+} from '@heroicons/react/24/solid'
+
 import logger from '/logger'
 
 import Header from '/components/header/Header'
@@ -18,6 +29,7 @@ const WelcomeSplash = function() {
     const host = useSelector((state) => state.system.host)
 
     let phoneAppImage = null
+    let phoneAppGroupImage = null
     let noGroupIcon = null
     let cancelIcon = null
     let noBillionaires = null
@@ -25,6 +37,7 @@ const WelcomeSplash = function() {
     let donationFunded = null
     try {
         phoneAppImage = new URL('./phone-app-image.png', host)
+        phoneAppGroupImage = new URL('./phone-app-group-image.png', host)
         noGroupIcon = new URL('./no-group-icon.png', host)
         cancelIcon = new URL('./cancel-icon.svg', host)
         noBillionaires = new URL('./no-billionaires.svg', host)
@@ -40,38 +53,62 @@ const WelcomeSplash = function() {
         <div id="welcome" className="welcome-splash">
             <Header transparent />
             <main className="welcome-splash__body">
-                <div className="welcome-splash__intro">
-                    <div className="welcome-splash__intro-right">
+                <div className="welcome-splash__intro welcome-splash__section">
+                    <div className="welcome-splash__frame">
                         <div className="welcome-splash__intro-heading">
                             A social network
                         </div>
                         <div className="welcome-splash__intro-subheading">
                             you can trust
                         </div>
-                        <div className="welcome-splash__intro-bullets">
-                            <div className="welcome-splash__intro-bullet">
-                                <img src={workersAndUsers?.href} /><span>Governed by users and workers</span>
+                        <div className="welcome-splash__section-bullets">
+                            <div className="welcome-splash__section-bullet">
+                                <span className="welcome-splash__icon"><DocumentTextIcon /></span><span><strong>Governed by users and workers</strong>. You can trust it because you control it.</span>
                             </div>
-                            <div className="welcome-splash__intro-bullet">
-                                <img src={donationFunded?.href} /><span>Funded by user donations</span>
+                            <div className="welcome-splash__section-bullet">
+                                <span className="welcome-splash__icon"><HeartIcon /></span><span><strong>Funded by user donations</strong>. You control it because you help fund it.</span>
                             </div>
-                            <div className="welcome-splash__intro-bullet">
-                                <img src={noBillionaires?.href} /><span>No billionaire control</span>
+                            <div className="welcome-splash__section-bullet">
+                                <span className="welcome-splash__icon"><XCircleIcon /></span><span><strong>No ads and no tracking</strong>. No incentive to addict you.</span>
                             </div>
-                            <div className="welcome-splash__intro-bullet">
-                                <img src={cancelIcon?.href} /><span>No ads and No tracking</span>
+                            <div className="welcome-splash__section-bullet">
+                                <span className="welcome-splash__icon"><CurrencyDollarIcon /></span><span><strong>No billionaire control</strong>. Never will be.</span>
                             </div>
                         </div>
                     </div>
-                    <div className="welcome-splash__intro-left">
+                    <div className="welcome-splash__frame welcome-splash__frame__image">
                         <img className="welcome-splash__phone-app" src={phoneAppImage?.href} />
+                    </div>
+                </div>
+                <div className="welcome-splash__section">
+                    <div className="welcome-splash__frame welcome-splash__frame__image">
+                        <img className="welcome-splash__phone-app-group" src={phoneAppGroupImage?.href} />
+                    </div>
+                    <div className="welcome-splash__frame">
+                        <div className="welcome-splash__section-heading">
+                            Built for Connection
+                        </div>
+                        <div className="welcome-splash__section-subheading">
+                            not distraction
+                        </div>
+                        <div className="welcome-splash__section-bullets">
+                            <div className="welcome-splash__section-bullet">
+                                <span className="welcome-splash__icon"><UsersIcon /></span><span><strong>Friends not followers</strong> to connect you with people you actually know.</span>
+                            </div>
+                            <div className="welcome-splash__section-bullet">
+                                <span className="welcome-splash__icon"><QueueListIcon/></span><span><strong>Long form posts</strong> let you fully express yourself.</span>
+                            </div>
+                            <div className="welcome-splash__section-bullet">
+                                <span className="welcome-splash__icon"><UserGroupIcon /></span><span><strong>Groups</strong> let you build community and organize.</span>
+                            </div>
+                            <div className="welcome-splash__section-bullet">
+                                <span className="welcome-splash__icon"><CalendarIcon /></span><span><strong>Events</strong> to help you gather in the real world. (<em>Coming soon!</em>)</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div className="welcome-splash__login">
                     <div className="welcome-splash__login-wrapper">
-                        <div className="welcome-splash__beta-note">
-                             We're currently in Open Beta.  Read our <Link to="/about/faq#beta">FAQ</Link> to learn about the beta.
-                        </div>
                         <Card className="welcome-splash__login-card">
                             <LoginForm />
                         </Card>
