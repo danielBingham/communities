@@ -3,6 +3,10 @@ import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 
 import {
+    CurrencyDollarIcon,
+    DocumentTextIcon,
+    HeartIcon,
+    XCircleIcon,
     UserGroupIcon,
     UsersIcon,
     QueueListIcon,
@@ -57,18 +61,18 @@ const WelcomeSplash = function() {
                         <div className="welcome-splash__intro-subheading">
                             you can trust
                         </div>
-                        <div className="welcome-splash__intro-bullets">
-                            <div className="welcome-splash__intro-bullet">
-                                <img src={workersAndUsers?.href} /><span><strong>Governed by users and workers</strong>. You can trust it because you control it.</span>
+                        <div className="welcome-splash__section-bullets">
+                            <div className="welcome-splash__section-bullet">
+                                <span className="welcome-splash__icon"><DocumentTextIcon /></span><span><strong>Governed by users and workers</strong>. You can trust it because you control it.</span>
                             </div>
-                            <div className="welcome-splash__intro-bullet">
-                                <img src={donationFunded?.href} /><span><strong>Funded by user donations</strong>. You control it because you help fund it.</span>
+                            <div className="welcome-splash__section-bullet">
+                                <span className="welcome-splash__icon"><HeartIcon /></span><span><strong>Funded by user donations</strong>. You control it because you help fund it.</span>
                             </div>
-                            <div className="welcome-splash__intro-bullet">
-                                <img src={cancelIcon?.href} /><span><strong>No ads and No tracking</strong>. No incentive to addict you.</span>
+                            <div className="welcome-splash__section-bullet">
+                                <span className="welcome-splash__icon"><XCircleIcon /></span><span><strong>No ads and No tracking</strong>. No incentive to addict you.</span>
                             </div>
-                            <div className="welcome-splash__intro-bullet">
-                                <img src={noBillionaires?.href} /><span><strong>No billionaire control</strong>. Never will be.</span>
+                            <div className="welcome-splash__section-bullet">
+                                <span className="welcome-splash__icon"><CurrencyDollarIcon /></span><span><strong>No billionaire control</strong>. Never will be.</span>
                             </div>
                         </div>
                     </div>
@@ -89,7 +93,7 @@ const WelcomeSplash = function() {
                         </div>
                         <div className="welcome-splash__section-bullets">
                             <div className="welcome-splash__section-bullet">
-                                <span className="welcome-splash__icon"><UsersIcon /></span><span><strong>Friends</strong> connects you with people you actually know.</span>
+                                <span className="welcome-splash__icon"><UsersIcon /></span><span><strong>Friends not followers</strong> to connect you with people you actually know.</span>
                             </div>
                             <div className="welcome-splash__section-bullet">
                                 <span className="welcome-splash__icon"><QueueListIcon/></span><span><strong>Long form posts</strong> let you fully express yourself.</span>
