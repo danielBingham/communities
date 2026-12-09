@@ -219,7 +219,7 @@ const ContributionView = function() {
                     </div>
                 </div> }
             </div>
-            { hasContributionLookup && <div className="contribution-view__support-message">
+            { hasContributionLookup && showCards && <div className="contribution-view__support-message">
                 If you have any issues with your contribution, please reach out to <a href="mailto:contact@communities.social">contact@communities.social</a>.
             </div> }
 
