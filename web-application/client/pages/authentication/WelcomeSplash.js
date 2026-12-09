@@ -30,19 +30,9 @@ const WelcomeSplash = function() {
 
     let phoneAppImage = null
     let phoneAppGroupImage = null
-    let noGroupIcon = null
-    let cancelIcon = null
-    let noBillionaires = null
-    let workersAndUsers = null
-    let donationFunded = null
     try {
         phoneAppImage = new URL('./phone-app-image.png', host)
         phoneAppGroupImage = new URL('./phone-app-group-image.png', host)
-        noGroupIcon = new URL('./no-group-icon.png', host)
-        cancelIcon = new URL('./cancel-icon.svg', host)
-        noBillionaires = new URL('./no-billionaires.svg', host)
-        workersAndUsers = new URL('./governed.svg', host)
-        donationFunded = new URL('./donation-funded.svg', host)
     } catch (error) {
         logger.error(error)
     }
