@@ -8,9 +8,6 @@
     line-height: 1.7em;
     margin: 0 auto;
 }
-.team-view section {
-    margin-bottom: 50px;
-}
 .team-view h1 {
     text-align: center;
 }
@@ -27,11 +24,6 @@
     padding: 0.25em 0;
 }
 
-.team-view .beta {
-    font-size: 14px;
-    font-style: italic;
-}
-
 .team-view h2 a:link, .team-view h2 a:active, .team-view h2 a:visited {
     color: #333;
     text-decoration: none;
@@ -40,8 +32,8 @@
     color: #666;
     text-decoration: none;
 }
-.team-view__team-member {
-    margin-top: 2em;
+.team-view__team__member, .team-view__advisory-board__member {
+    margin: 40px auto;
     clear: both;
 }
 .team-view__team-member__profile {
@@ -61,11 +53,4 @@ h2.team-view__team-member__name {
     color: var(--primary-color-dark);
     padding: 0 0 0 10px;
     margin: 0;
-}
-.team-view__team-member__socials span {
-    display: inline-block;
-    padding-right: 7px;
-}
-.team-view__team-member__socials__logo {
-    height: 20px;
 }

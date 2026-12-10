@@ -27,19 +27,21 @@ const Team = function({}) {
 
     let danielBingham = null
     let nathalieMarechal = null
+    let nateJohnson = null
     try {
         danielBingham = new URL('/team/daniel-bingham-profile.jpg', host)
         nathalieMarechal = new URL('/team/nathalie-marechal.jpg', host)
+        nateJohnson = new URL('/team/nate-johnson.jpg', host)
     } catch (error) {
         logger.error(error)
     }
 
     return (
-        <article className="team-view">
-            <section id="team-view__team">
+        <div className="team-view">
+            <article id="team-view__team">
                 <h1>Team</h1>
-                <p>Our team is currently composed of one full time developer (our founder) and a handful of very part time freelancers and volunteers.</p>
-                <section id="team-view__team-member__daniel-bingham" className="team-view__team-member">
+
+                <section id="team-view__team-member__daniel-bingham" className="team-view__team__member">
                     <img src={danielBingham.href} className="team-view__team-member__profile" />
                     <h2 className="team-view__team-member__name">Daniel Bingham</h2>
                     <div className="team-view__team-member__title">Founder, Lead Developer</div>
@@ -71,46 +73,93 @@ const Team = function({}) {
                             Hamilton, acting as Co-chair of Bloomington's Task
                             Force on Government Innovation, and running for <a href="https://bsquarebulletin.com/2019-bloomington-primary-council-candidate-district-2-daniel-bingham/" target="_blank">Bloomington City Council</a>.
                         </p>
-                        <p>He has a firm belief in democracy and is committed to building a democratic economy.</p>
                     </div>
+
                 </section>
-            </section>
-            <section id="team-view__advisory-board">
+            </article>
+
+            <article id="team-view__advisory-board">
                 <h1>Advisory Board</h1>
-                <div className="team-view__advisory-board__member">
+
+                <section id="team-view__advisory-board__nathalie-marechal" className="team-view__advisory-board__member">
                     <img src={nathalieMarechal.href} className="team-view__team-member__profile" />
                     <h2 className="team-view__team-member__name">Nathalie Maréchal</h2>
                     <div className="team-view__advisory-board__member-biography">
-                        <p>Dr. Nathalie Maréchal studies technofascism and how we fight back, the subject of her newsletter, We Could Have Nice Things. She is a Technology & Human Rights Fellow at the Harvard Kennedy School’s Carr-Ryan Center for Human Rights for the 2026-2027 academic year, and serves on the Board of Directors of Check My Ads and the Advisory Councils of the Coalition for Independent Technology Research and of Open Media, in addition to the Communities Advisory Board. She is also a regular contributor to Tech Policy Press.</p>
-
-                        <p>Dr. Maréchal holds a PhD in Communication from the University of Southern California, and has held senior leadership positions at Ranking Digital Rights, the Center for Democracy & Technology, and the Institute for Information, the Internet & Democracy at Northeastern University. Dr. Maréchal lives in Washington, DC with her family.</p>
+                        <p>
+                            Dr. Nathalie Maréchal studies technofascism and how
+                            we fight back, the subject of her newsletter, We
+                            Could Have Nice Things. She is a Technology & Human
+                            Rights Fellow at the Harvard Kennedy School’s Carr-Ryan
+                            Center for Human Rights for the 2026-2027 academic
+                            year, and serves on the Board of Directors of Check My Ads
+                            and the Advisory Councils of the Coalition for Independent
+                            Technology Research and of Open Media, in addition to the
+                            Communities Advisory Board. She is also a regular
+                            contributor to Tech Policy Press.
+                        </p>
+                        <p>
+                            Dr. Maréchal holds a PhD in Communication from the
+                            University of Southern California, and has held
+                            senior leadership positions at Ranking Digital Rights,
+                            the Center for Democracy & Technology, and the Institute
+                            for Information, the Internet & Democracy at Northeastern
+                            University. Dr. Maréchal lives in Washington, DC with her
+                            family.
+                        </p>
                     </div>
-                </div>
-                <h2>Join our Advisory Board</h2>
-                <p>
-                    We are recruiting a volunteer Advisory Board to help
-                    develop the cooperative.
-                </p>
-                <p>
-                    We're looking for people with knowledge of and experience in tech, nonprofits, cooperatives, software and social media ethics, social media health, dialog and deliberation, and more.  We're also interested in chatting with anyone who's down to help!
-                </p>
-                <p>
-                    The Advisory Board will:
-                    <ul>
-                        <li>Help form the nonprofit to house the democracy.</li>
-                        <li>Help write the bylaws that will form the cooperative's constitution.</li>
-                        <li>Help fundraise to further develop the platform.</li>
-                        <li>Help spread the word and market the platform.</li>
-                    </ul>
-                </p>
-                <p>
-                    The time commitment is flexible beyond a minimum of a single two-hour meeting per month.
-                </p>
-                <p>
-                    If you're interested, reach out to <a href="mailto:contact@communities.social">contact@communities.social</a>. Share your background and why you're interested in helping!
-                </p>
-            </section>
-        </article>
+                </section>
+
+                <section id="team-view__advisory-board__nate-johnson" className="team-view__advisory-board__member">
+                    <img src={nateJohnson.href} className="team-view__team-member__profile" />
+                    <h2 className="team-view__team-member__name">Nate Johnson</h2>
+                    <div className="team-view__advisory-board__member-biography">
+                        <p>
+                            Nate Johnson is a systems and cybersecurity engineer and consultant
+                            based in Bloomington, Indiana. For over 25 years he has worked across
+                            higher education, software delivery and fintech. He has also served on
+                            the boards of directors of several local not-for-profit organizations,
+                            with a focus on governance and communications.
+                        </p>
+                        <p>
+                            Nate joined the Communities Advisory Board because he believes that
+                            collaborating and organizing effectively requires control over our own
+                            comms channels. When groups depend on platforms owned by others, the
+                            tools they rely on most can be changed or taken away just as they
+                            begin to make a difference. He wants to help Communities succeed and
+                            prosper by bringing his domain expertise in security and privacy to
+                            the table, along with a commitment to good governance. When he's not
+                            working, Nate is a parent who enjoys Bloomington's live music scene.
+                        </p>
+                    </div>
+                </section>
+
+                <section className="team-view__advisory-board__recruitment">
+                    <h2>Join our Advisory Board</h2>
+                    <p>
+                        We are recruiting a volunteer Advisory Board to help
+                        develop the cooperative.
+                    </p>
+                    <p>
+                        We're looking for people with knowledge of and experience in tech, nonprofits, cooperatives, software and social media ethics, social media health, dialog and deliberation, and more.  We're also interested in chatting with anyone who's down to help!
+                    </p>
+                    <p>
+                        The Advisory Board will:
+                        <ul>
+                            <li>Help form the nonprofit to house the democracy.</li>
+                            <li>Help write the bylaws that will form the cooperative's constitution.</li>
+                            <li>Help fundraise to further develop the platform.</li>
+                            <li>Help spread the word and market the platform.</li>
+                        </ul>
+                    </p>
+                    <p>
+                        The time commitment is flexible beyond a minimum of a single two-hour meeting per month.
+                    </p>
+                    <p>
+                        If you're interested, reach out to <a href="mailto:contact@communities.social">contact@communities.social</a>. Share your background and why you're interested in helping!
+                    </p>
+                </section>
+            </article>
+        </div>
     )
 
 
