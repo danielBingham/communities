@@ -1,7 +1,7 @@
 /******************************************************************************
  *
- *  Communities -- Non-profit, cooperative social media 
- *  Copyright (C) 2022 - 2024 Daniel Bingham 
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Affero General Public License as published
@@ -117,7 +117,7 @@ import './app.css';
  * and all other components.
  */
 const App = function(props) {
- 
+
     const [getInitializationRequest, makeGetInitializationRequest] = useRequest()
     const [authenticationRequest, makeAuthenticationRequest] = useRequest()
 
@@ -144,7 +144,7 @@ const App = function(props) {
                         TextZoom.set({ value: 1.0 })
                     }).catch((error) => {
                         logger.error(`Failed to set textZoom: `, error)
-                        try { 
+                        try {
                             TextZoom.set({ value: 1.0 })
                         } catch (fallbackError) {
                             logger.error(`Failed to reset zoom on fallback: `, fallbackError)
@@ -167,7 +167,7 @@ const App = function(props) {
             migrateLocalStorage()
 
             makeAuthenticationRequest(getAuthentication())
-        } 
+        }
     }, [ getInitializationRequest ])
 
     const isSocketConnected = useSocket()
@@ -193,7 +193,7 @@ const App = function(props) {
         return (
             <Spinner />
         )
-    } 
+    }
 
     if ( configuration == null ) {
         return (<Spinner />)
@@ -228,7 +228,6 @@ const App = function(props) {
                                 <Route path="news/:url?" element={ <News /> } />
                                 <Route path="team" element={ <Team /> } />
                                 <Route path="faq" element={ <FrequentlyAskedQuestions /> } />
-                                <Route path="roadmap" element={ <Roadmap /> } />
                                 <Route path="contribute" element={ <Contribute /> } />
                                 <Route path="tos" element={ <TermsOfServiceView /> } />
                                 <Route path="privacy" element={ <Privacy /> } />
@@ -269,13 +268,13 @@ const App = function(props) {
                                 <Route path="create" element={ <CreateGroup />} />
                                 <Route path="find" element={ <FindGroups />} />
                                 <Route index element={<YourGroups />} />
-                            </Route> 
+                            </Route>
 
                             <Route path="/group/:slug/*" element={<GroupPage />} />
 
                             <Route path="/create" element={<CreatePostPage />} />
 
-                            <Route path="/" element={ <HomePage /> }> 
+                            <Route path="/" element={ <HomePage /> }>
                                 <Route path="/f/:slug" element={ <Feed type="feed" /> } />
                                 <Route path="/g/:slug" element={ <Feed type="group" /> } />
                                 <Route path="/p/:slug" element={ <Feed type="place" /> } />

@@ -18,17 +18,21 @@
  *
  ******************************************************************************/
 
-import { GlobeAltIcon } from '@heroicons/react/24/outline'
-
-import danielBinghamProfile from './daniel-bingham-profile.jpg'
-import linkedInLogo from './linkedin.png'
-import blueskyLogo from './bluesky.svg'
-import githubLogo from './github.svg'
-import mastodonLogo from './mastodon.svg'
+import { useSelector } from 'react-redux'
 
 import './Team.css'
 
 const Team = function({}) {
+    const host = useSelector((state) => state.system.host)
+
+    let danielBingham = null
+    let nathalieMarechal = null
+    try {
+        danielBingham = new URL('/team/daniel-bingham-profile.jpg', host)
+        nathalieMarechal = new URL('/team/nathalie-marechal.jpg', host)
+    } catch (error) {
+        logger.error(error)
+    }
 
     return (
         <article className="team-view">
@@ -36,29 +40,12 @@ const Team = function({}) {
                 <h1>Team</h1>
                 <p>Our team is currently composed of one full time developer (our founder) and a handful of very part time freelancers and volunteers.</p>
                 <section id="team-view__team-member__daniel-bingham" className="team-view__team-member">
-                    <img src={danielBinghamProfile} className="team-view__team-member__profile" />
+                    <img src={danielBingham.href} className="team-view__team-member__profile" />
                     <h2 className="team-view__team-member__name">Daniel Bingham</h2>
                     <div className="team-view__team-member__title">Founder, Lead Developer</div>
-                    <div className="team-view__team-member__socials">
-                        <span className="team-view__team-member__socials__linkedIn">
-                            <a href="https://www.linkedin.com/in/daniel-bingham-672043174/" target="_blank"><img src={linkedInLogo} className="team-view__team-member__socials__logo" /></a>
-                        </span>
-                        <span className="team-view__team-member__socials__bluesky">
-                            <a href="https://bsky.app/profile/danielbingham.bsky.social" target="_blank"><img src={blueskyLogo} className="team-view__team-member__socials__logo" /></a>
-                        </span>
-                        <span className="team-view__team-member__socials__mastodon">
-                            <a href="https://mastodon.social/@danielbingham" target="_blank"><img src={mastodonLogo} className="team-view__team-member__socials__logo" /></a>
-                        </span>
-                        <span className="team-view__team-member__socials__github">
-                            <a href="https://github.com/danielbingham" target="_blank"><img src={githubLogo} className="team-view__team-member__socials__logo" /></a>
-                        </span>
-                        <span className="team-view__team-member__socials__website">
-                            <a href="https://theroadgoeson.com" target="_blank"><GlobeAltIcon className="team-view__team-member__socials__logo" /></a>
-                        </span>
-                    </div>
                     <div className="team-view__team-member__biography">
                         <p>
-                            Daniel Bingham is an experienced software engineer,
+                            <a href="https://theroadgoeson.com" target="_blank">Daniel Bingham</a> is an experienced software engineer,
                             engineering leader, activist, and cooperator.  He
                             learned to code at age 13 and has been a full stack
                             software engineer for over 16 years.  He's worked at
@@ -90,6 +77,16 @@ const Team = function({}) {
             </section>
             <section id="team-view__advisory-board">
                 <h1>Advisory Board</h1>
+                <div className="team-view__advisory-board__member">
+                    <img src={nathalieMarechal.href} className="team-view__team-member__profile" />
+                    <h2 className="team-view__team-member__name">Nathalie Maréchal</h2>
+                    <div className="team-view__advisory-board__member-biography">
+                        <p>Dr. Nathalie Maréchal studies technofascism and how we fight back, the subject of her newsletter, We Could Have Nice Things. She is a Technology & Human Rights Fellow at the Harvard Kennedy School’s Carr-Ryan Center for Human Rights for the 2026-2027 academic year, and serves on the Board of Directors of Check My Ads and the Advisory Councils of the Coalition for Independent Technology Research and of Open Media, in addition to the Communities Advisory Board. She is also a regular contributor to Tech Policy Press.</p>
+
+                        <p>Dr. Maréchal holds a PhD in Communication from the University of Southern California, and has held senior leadership positions at Ranking Digital Rights, the Center for Democracy & Technology, and the Institute for Information, the Internet & Democracy at Northeastern University. Dr. Maréchal lives in Washington, DC with her family.</p>
+                    </div>
+                </div>
+                <h2>Join our Advisory Board</h2>
                 <p>
                     We are recruiting a volunteer Advisory Board to help
                     develop the cooperative.

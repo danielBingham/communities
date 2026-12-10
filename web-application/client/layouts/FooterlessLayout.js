@@ -7,12 +7,12 @@ import './FooterlessLayout.css'
 const FooterlessLayout = function() {
 
     return (
-        <>
-        <Header />
-        <main id="footerless">
-            <Outlet />
-        </main>
-        </>
+        <div className="footerless-layout">
+            <Header transparent />
+            <main id="footerless">
+                <Outlet />
+            </main>
+        </div>
     )
 }
 

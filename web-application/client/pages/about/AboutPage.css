@@ -1,6 +1,7 @@
-@media (width <= 700px) {
-    #about-page .content {
-        padding: 10px;
-        box-sizing: border-box;
-    }
+#about-page .content {
+    background: none;
+}
+.about-card {
+    box-sizing: border-box;
+    padding: 20px;
 }

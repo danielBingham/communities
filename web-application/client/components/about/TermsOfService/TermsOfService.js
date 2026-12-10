@@ -1,13 +1,6 @@
-import React, { useEffect } from 'react'
-import { useLocation } from 'react-router-dom'
-
-import logger from '/logger'
-
 import './TermsOfService.css'
 
 const TermsOfService = function({}) {
-    const location = useLocation()
-
     return (
         <article className="tos">
             <h1>Communities Terms of Service</h1>
@@ -27,14 +20,11 @@ const TermsOfService = function({}) {
                 <li>"User," "you," and "your" refer to the individual person, company, or organization that has visited or is using the Service.</li>
                 <li>“Website” refers to Communities’ website located at https://communities.social, and all content, services, and products provided by Communities at or through the Website.</li>
             </ul>
-            <h2>B. Open Beta</h2>
-            <p><strong>Short version:</strong> <em>Communities Social, LLC is a temporary structure formed during our bootstrapping phase while we design and assemble the planned cooperative structure. These terms will be transferred over to the cooperative once it is formed. The Communities platform is currently in Open Beta. The terms defined in Section G. Beta Features apply to the entire Service for the duration of the Open Beta period.</em></p>
+            <h2>B. Temporary Structure</h2>
+            <p><strong>Short version:</strong> <em>Communities Social, LLC is a temporary structure formed during our bootstrapping phase while we design and assemble the planned cooperative structure. These terms will be transferred over to the cooperative once it is formed.</em></p>
 
             <h3 id="llc">1. Temporary Structure</h3>
-            <p>Communities Social, LLC is a temporary structure formed during our bootstrapping phase while we develop the planned cooperative structure and form the non-profit.  Once the non-profit cooperative is formed, Communities Social, LLC will be dissolved and the Service and these terms will be transferred to the non-profit.</p>
-
-            <h3>2. Open Beta Period</h3>
-            <p>The Communities platform and Service are currently in an Open Beta period. The terms defined in Section G. Beta Features apply to the entire Service for the duration of the Open Beta period. The Service is available for public use, but is not complete yet.  The full range of security measures required for a 1.0 release are not in place and the Service has not been audited for security. Please use it at your own risk.</p>
+            <p>Communities Social, LLC is a temporary structure formed during our bootstrapping phase while we develop the planned cooperative structure and form the non-profit or cooperative structure.  Once the cooperative is formed, Communities Social, LLC will be dissolved and the Service and these terms will be transferred to it.</p>
             <h2>C. Account Terms</h2>
             <p><strong>Short version:</strong> <em>A human must create your account; you must be 18 or over; you must provide a valid email address; and you alone are responsible for your account and anything that happens while you are signed in to or using your account. You are responsible for keeping your Account secure.</em></p>
             <h3>1. Account Controls</h3>

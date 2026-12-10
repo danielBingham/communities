@@ -81,12 +81,12 @@ const FrequentlyAskedQuestions = function({}) {
                     That means we need to cover the infrastructure costs and
                     support a good living for those who dedicate themselves to
                     building and maintaining it full time.
-                </p> 
+                </p>
                 <p>
                     We also don't want to deal with equity shares. We don't
                     want people to have buy-in to vote. We don't want people to
                     be able to buy and sell shares.
-                </p>  
+                </p>
                 <p>
                     We want it to be an institution that we all govern together,
                     not property to be bought and sold.
@@ -96,10 +96,10 @@ const FrequentlyAskedQuestions = function({}) {
                 </p>
                 <p>
                     However, we'll have to see what is actually possible when
-                    dig into the legal research.  Our goal is to form one of
+                    we dig into the legal research.  Our goal is to form one of
                     the 501(c) nonprofits, but we may discover we need a
                     multi-entity structure or that there isn't actually an
-                    applicable 501(c) structure we can fit into. 
+                    applicable 501(c) structure we can fit into.
                 </p>
                 <p>
                     We'll work collaboratively and transparently with the
@@ -144,7 +144,7 @@ const FrequentlyAskedQuestions = function({}) {
                     By you.  We're asking everyone who uses the platform to <a
                         href="/about/contribute">contribute</a> to its upkeep,
                     if you can. Think of it less as a donation and more as a
-                    "pay what you can", sliding scale subscription. 
+                    "pay what you can", sliding scale subscription.
                 </p>
                 <p>
                     <strong>You don't have to contribute to use the
@@ -179,7 +179,7 @@ const FrequentlyAskedQuestions = function({}) {
             <section>
                 <h2>Is it federated or decentralized with an open protocol?</h2>
                 <p>
-                    It is not federated or decentralized. 
+                    It is not federated or decentralized.
                 </p>
                 <p>
                     You can't actually build a federated social platform that
@@ -195,29 +195,6 @@ const FrequentlyAskedQuestions = function({}) {
                 <p>
                     So we're trying a different approach to solving for
                     enshittification: cooperative governace.
-                </p>
-            </section>
-
-            <section id="beta">
-                <h2>What does it mean for it to be a "beta"?</h2>
-                <p>
-                    It means it's still very much under development. There are
-                    design imperfections.  There will be bugs.  There are
-                    features we want to build that we haven't gotten to build
-                    yet.
-                </p>
-                <p>
-                    It also means we haven't put all the proper security
-                    controls in place or been audited yet.
-                </p>
-                <p> 
-                    If you join now, you're getting in early and helping us get
-                    established. You're also agreeing that things may break on
-                    you and when it does you'll tell us about it!
-                </p>
-                <p>
-                    During the beta, <strong>you use the platform at your own
-                        risk.</strong>
                 </p>
             </section>
 
