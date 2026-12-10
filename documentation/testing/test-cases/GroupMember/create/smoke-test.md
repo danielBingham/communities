@@ -21,24 +21,24 @@ Accepting, rejecting and banning are status transitions and are covered in
 
 #### Cases
 
-- [ ] As a non-member, I can join a Public Group.
+- [ ] As a non-member, I can join a Public Group. (covered: e2e)
     - As User7:
         - Visit Public Group and click "Join".
             - **Confirm you become a confirmed member immediately.**
             - **Confirm the group's posts become visible.**
 
-- [ ] As a non-member, I can request membership of a Private Group.
+- [ ] As a non-member, I can request membership of a Private Group. (covered: e2e)
     - As User7:
-        - Visit Private Group and click "Request Membership".
+        - Visit Private Group and click "Request".
             - **Confirm the request is recorded as pending.**
             - **Confirm the group's posts remain *not* visible.**
     - As User2, a group moderator:
         - Open the group's pending requests.
             - **Confirm User7's request is listed.**
 
-- [ ] As a group moderator, I can invite a friend to join.
+- [ ] As a group moderator, I can invite a friend to join. (covered: e2e)
     - As User2:
-        - Visit Hidden Group -> Members -> Invite and invite a non-member friend.
+        - Visit Hidden Group -> Members -> Invite Friends and invite a non-member friend.
             - **Confirm the invitation is recorded as pending.**
     - As the invited user:
         - **Confirm an invitation notification is received.**

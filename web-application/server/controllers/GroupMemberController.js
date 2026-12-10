@@ -32,6 +32,7 @@ const {
     GroupMemberService,
     NotificationService,
     PermissionService,
+    UserRelationshipService,
     ValidationService
 }  = require('@communities/backend')
 
@@ -56,6 +57,7 @@ module.exports = class GroupMemberController extends BaseController {
         this.groupService = new GroupService(core)
         this.notificationService = new NotificationService(core)
         this.permissionService = new PermissionService(core)
+        this.userRelationshipService = new UserRelationshipService(core)
         this.validationService = new ValidationService(core)
     }
 
@@ -156,14 +158,11 @@ module.exports = class GroupMemberController extends BaseController {
                     group_members.group_id = ANY($${parentIdsParam}::uuid[]) AND group_members.user_id = $${currentUserParam}`
 
             } else {
-                const blockResults = await this.core.database.query(`
-                    SELECT user_id, friend_id
-                        FROM user_relationships
-                            WHERE (friend_id = $1) AND status = 'blocked'
-                `, [currentUser.id])
-                const blockIds = blockResults.rows.map((r) => r.user_id == currentUser.id ? r.friend_id : r.user_id)
+                // You can't see members who have blocked you, or members
+                // you've blocked. (Moderators, above, see everyone: you can't
+                // stay in a group by blocking its moderators.)
+                const blockIds = await this.userRelationshipService.getBlockIdsForUser(currentUser.id)
 
-                // You can't see users who have blocked you.
                 query.params.push(blockIds)
                 const blockParam = query.params.length
                 query.params.push(context.group.id)
@@ -174,8 +173,9 @@ module.exports = class GroupMemberController extends BaseController {
                 query.where = `group_members.group_id = $${groupParam}
                     AND (
                         group_members.status = 'member'
-                        OR (group_members.user_id = $${currentUserParam} AND group_members.user_id != ALL($${blockParam}::uuid[]))
-                    )`
+                        OR group_members.user_id = $${currentUserParam}
+                    )
+                    AND group_members.user_id != ALL($${blockParam}::uuid[])`
             }
 
         }
@@ -406,6 +406,21 @@ module.exports = class GroupMemberController extends BaseController {
             throw new ControllerError(404, 'not-found',
                 `User(${currentUser.id}) attempting to get member for Group(${groupId}) without permission to view members.`,
                 `Either that member doesn't exist or you don't have permission to view it.`)
+        }
+
+        // As in the member list (createQuery()): you can't see members who
+        // have blocked you, or members you've blocked, unless you moderate
+        // the group. You can't stay in a group by blocking its moderators.
+        if ( entity.userId !== currentUser.id ) {
+            const canModerateGroup = await this.permissionService.can(currentUser, 'moderate', 'Group', { group: existing, userMember: userMember })
+            if ( canModerateGroup !== true ) {
+                const blockIds = await this.userRelationshipService.getBlockIdsForUser(currentUser.id)
+                if ( blockIds.includes(entity.userId) ) {
+                    throw new ControllerError(404, 'not-found',
+                        `User(${currentUser.id}) attempting to get member User(${entity.userId}) of Group(${groupId}), with whom they have a block.`,
+                        `Either that member doesn't exist or you don't have permission to view it.`)
+                }
+            }
         }
 
         const relations = await this.getRelations(currentUser, results)

@@ -18,7 +18,7 @@ rejecting requests, banning and un-banning, and changing roles.
 
 #### Cases
 
-- [ ] As a group moderator, I can accept a membership request.
+- [ ] As a group moderator, I can accept a membership request. (covered: e2e)
     - As User7:
         - Request membership of Private Group.
     - As User2:
@@ -28,7 +28,7 @@ rejecting requests, banning and un-banning, and changing roles.
         - Visit Private Group.
             - **Confirm the group's posts are now visible.**
 
-- [ ] As a group moderator, I can ban a member.
+- [ ] As a group moderator, I can ban a member. (covered: e2e)
     - As User2:
         - Open Public Group -> Members and ban User3.
             - **Confirm User3's status changes to banned.**
@@ -36,14 +36,14 @@ rejecting requests, banning and un-banning, and changing roles.
         - Visit Public Group.
             - **Confirm the group is no longer visible.**
 
-- [ ] As a group admin, I can promote a member.
+- [ ] As a group admin, I can promote a member. (covered: e2e)
     - As User1:
         - Open Public Group -> Members and promote a member to 'moderator'.
             - **Confirm the role changes to moderator.**
-        - Promote a member to 'admin'.
+        - Promote the same member on to 'admin'.
             - **Confirm the role changes to admin.**
 
-- [ ] As an invited user, I can accept my invitation.
+- [ ] As an invited user, I can accept my invitation. (covered: e2e)
     - As User8:
         - Open the invitation to Public Group and accept it.
             - **Confirm you become a confirmed member.**

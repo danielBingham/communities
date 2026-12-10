@@ -178,6 +178,15 @@ const getGroupMember = async function(session, groupId, userId) {
     return await fetchEndpoint('GET', `/group/${encodeURIComponent(groupId)}/member/${encodeURIComponent(userId)}`, { session: session })
 }
 
+// Fetch one page of a group's member list.  `query` holds the list's query
+// parameters, as the client sends them: `{ status: 'member', 'user[name]':
+// 'Test User4', page: 2 }`.  Returns the raw response (without throwing on
+// non-2xx) so callers can assert on the status.
+const getGroupMembers = async function(session, groupId, query = {}) {
+    const search = new URLSearchParams(query).toString()
+    return await fetchEndpoint('GET', `/group/${encodeURIComponent(groupId)}/members${search ? `?${search}` : ''}`, { session: session })
+}
+
 // Request to join a group on behalf of the currently authenticated user.
 // Produces a 'pending-requested' membership (the counterpart to an invitation:
 // the user asks to join rather than being invited).  `session` must belong to
@@ -301,6 +310,7 @@ module.exports = {
     deleteGroup: deleteGroup,
     deleteGroupRequest: deleteGroupRequest,
     getGroupMember: getGroupMember,
+    getGroupMembers: getGroupMembers,
     joinOpenGroup: joinOpenGroup,
     joinGroupAsAdmin: joinGroupAsAdmin,
     requestToJoinGroup: requestToJoinGroup,
