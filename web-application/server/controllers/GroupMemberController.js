@@ -408,6 +408,21 @@ module.exports = class GroupMemberController extends BaseController {
                 `Either that member doesn't exist or you don't have permission to view it.`)
         }
 
+        // As in the member list (createQuery()): you can't see members who
+        // have blocked you, or members you've blocked, unless you moderate
+        // the group. You can't stay in a group by blocking its moderators.
+        if ( entity.userId !== currentUser.id ) {
+            const canModerateGroup = await this.permissionService.can(currentUser, 'moderate', 'Group', { group: existing, userMember: userMember })
+            if ( canModerateGroup !== true ) {
+                const blockIds = await this.userRelationshipService.getBlockIdsForUser(currentUser.id)
+                if ( blockIds.includes(entity.userId) ) {
+                    throw new ControllerError(404, 'not-found',
+                        `User(${currentUser.id}) attempting to get member User(${entity.userId}) of Group(${groupId}), with whom they have a block.`,
+                        `Either that member doesn't exist or you don't have permission to view it.`)
+                }
+            }
+        }
+
         const relations = await this.getRelations(currentUser, results)
 
         response.status(200).json({

@@ -25,6 +25,7 @@ const { logout, loginAs } = require('../../../../lib/authentication')
 const {
     createGroup,
     deleteGroup,
+    getGroupMember,
     getGroupMembers,
     addConfirmedMember,
     setGroupMemberRole
@@ -46,6 +47,10 @@ const { blockUser, clearRelationships } = require('../../../../lib/relationships
 //     User2 has blocked User5.
 //
 // User6 is in no block, so User3 sees them: the list isn't simply empty.
+//
+// GET /group/:groupId/member/:userId follows the same rule (its own tests are
+// in getGroupMember.spec.js); the last test here checks the two agree for
+// every viewer and member in the group.
 // ============================================================================
 
 describe('GET /group/:groupId/members', function() {
@@ -179,5 +184,20 @@ describe('GET /group/:groupId/members', function() {
             assert.deepEqual(userIds, idsOf([ admin, moderator, viewer, blocker, blocked, bystander ]))
             assert.equal(Number(meta.count), 6)
         })
+    })
+
+    it(`Should list a member exactly when GET /group/:groupId/member/:userId lets the viewer see them`, async function() {
+        const everyone = [ admin, moderator, viewer, blocker, blocked, bystander ]
+        for (const user of everyone) {
+            const { userIds } = await listMembers(user)
+            for (const member of everyone) {
+                const single = await getGroupMember(user.session, group.id, member.user.id)
+                assert.ok(single.status === 200 || single.status === 404,
+                    `GET /group/:groupId/member/:userId returned ${single.status} to ${user.fixture.name} for ${member.fixture.name}.`)
+                assert.equal(userIds.includes(member.user.id), single.status === 200,
+                    `${user.fixture.name}'s list ${userIds.includes(member.user.id) ? 'INCLUDES' : 'OMITS'} ${member.fixture.name}, `
+                    + `but GET /group/:groupId/member/:userId ${single.status === 200 ? 'ALLOWS' : 'DENIES'} them.`)
+            }
+        }
     })
 })

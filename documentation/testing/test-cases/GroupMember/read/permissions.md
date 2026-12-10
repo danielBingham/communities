@@ -212,3 +212,16 @@ Cases covering GroupMember reading.  Who can view the members of a group?
 - [ ] Non-members **cannot** view the confirmed members of a Hidden - Hidden Group. (covered: integration)
 - [ ] Site moderators **can** view the confirmed members of a Hidden - Hidden Group. (covered: integration)
 - [ ] Banned members **cannot** view the confirmed members of a Hidden - Hidden Group. (covered: integration)
+
+#### Blocks
+
+Members can't view a member they're in a block with, whichever of them
+blocked the other. Group Moderators and Group Admins can view every member:
+you can't stay in a group by blocking its moderators.
+
+- [ ] Members **cannot** view a member who has blocked them. (covered: integration)
+- [ ] Members **cannot** view a member they have blocked. (covered: integration)
+- [ ] Members in a block **can** view the members they're in no block with, and their own membership. (covered: integration)
+- [ ] Group Moderators **can** view a member who has blocked them. (covered: integration)
+- [ ] Group Moderators **can** view a member they have blocked. (covered: integration)
+- [ ] Group Admins **can** view a member who has blocked them. (covered: integration)
