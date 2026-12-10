@@ -50,19 +50,29 @@ Cases covering searching or browsing for GroupMembers.
 
 #### Blocks
 
+Members don't see members who have blocked them, or members they have
+blocked. Group moderators and admins see every member: you can't stay in a
+group by blocking its moderators.
+
 - [ ] As a member, I don't see members who have blocked me in the member list. (covered: e2e)
-    - NOTE: This case covers a current bug: the member list only applies
-      blocks to the user's own membership, so members who have blocked them
-      are still listed. The end-to-end test runs as a to-do, which reports
-      its result without failing the run, until the bug is fixed.
     - As User3:
         - Block User6.
     - As User6:
         - Open Public Group's member list.
             - **Confirm User3 isn't listed.**
+
+- [ ] As a member, I don't see members I have blocked in the member list. (covered: e2e)
+    - As User3:
+        - Block User6.
+        - Open Public Group's member list.
+            - **Confirm User6 isn't listed.**
+
+- [ ] As a group moderator, I still see members who have blocked me in the member list. (covered: e2e)
+    - As User3:
+        - Block User2.
     - As User2:
         - Open Public Group's member list.
-            - **Confirm User3 is listed, since group moderators see every member.**
+            - **Confirm User3 is listed.**
 
 #### Cases
 

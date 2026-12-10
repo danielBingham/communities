@@ -224,27 +224,47 @@ describe('Query GroupMember', function() {
 
     describe('Blocks', function() {
 
-        it(`As a member, I don't see members who have blocked me in the member list.`, {
-            tags: [ 'full-regression' ],
-            todo: `The member list only applies blocks to the user's own membership, so members who have blocked them are still listed.`
-        }, async function() {
-            const blocked = await openAs('user6')
-            const moderator = await openAs('user2')
+        /**
+         * Have `blocker` block `target`, through the API, then open the
+         * Public Group's members as `viewer`, and get who it lists. The block
+         * is lifted after, whatever happens.
+         *
+         * @param {Object} blocker As loginAs() returns them.
+         * @param {Object} target As loginAs() returns them.
+         * @param {string} viewer The fixture key of who opens the list.
+         *
+         * @returns {Promise<string[]>} The usernames listed, sorted.
+         */
+        const listWithBlock = async function(blocker, target, viewer) {
+            const { page } = await openAs(viewer)
 
-            await blockUser(user3.session, user3.user.id, user6.user.id)
+            await blockUser(blocker.session, blocker.user.id, target.user.id)
             try {
-                // User6 doesn't see User3, who has blocked them...
-                await groupLib.openGroup(blocked.page, publicGroup)
-                await groupMemberLib.openMemberList(blocked.page, 'Members')
-                assert.deepEqual(await getListed(blocked.page), usernamesOf([ user1, user2, user6, userPrivacy ]))
-
-                // ...and the group's moderator sees everyone.
-                await groupLib.openGroup(moderator.page, publicGroup)
-                await groupMemberLib.openMemberList(moderator.page, 'Members')
-                assert.deepEqual(await getListed(moderator.page), usernamesOf([ user1, user2, user3, user6, userPrivacy ]))
+                await groupLib.openGroup(page, publicGroup)
+                await groupMemberLib.openMemberList(page, 'Members')
+                return await getListed(page)
             } finally {
-                await clearRelationship(user3.session, user3.user.id, user6.session, user6.user.id)
+                await clearRelationship(blocker.session, blocker.user.id, target.session, target.user.id)
             }
+        }
+
+        it(`As a member, I don't see members who have blocked me in the member list.`, { tags: [ 'full-regression' ] }, async function() {
+            // User3 blocks User6: User6 doesn't see User3.
+            const listed = await listWithBlock(user3, user6, 'user6')
+            assert.deepEqual(listed, usernamesOf([ user1, user2, user6, userPrivacy ]))
+        })
+
+        it(`As a member, I don't see members I have blocked in the member list.`, { tags: [ 'full-regression' ] }, async function() {
+            // User3 blocks User6: User3 doesn't see User6.
+            const listed = await listWithBlock(user3, user6, 'user3')
+            assert.deepEqual(listed, usernamesOf([ user1, user2, user3, userPrivacy ]))
+        })
+
+        it(`As a group moderator, I still see members who have blocked me in the member list.`, { tags: [ 'full-regression' ] }, async function() {
+            // User3 blocks User2, the group's moderator: User2 still sees
+            // everyone, User3 included.
+            const listed = await listWithBlock(user3, user2, 'user2')
+            assert.deepEqual(listed, usernamesOf([ user1, user2, user3, user6, userPrivacy ]))
         })
     })
 })

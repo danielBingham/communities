@@ -275,5 +275,8 @@ role and group type.  The expected visibility for each role is defined in
 
 #### Blocks
 
-- [ ] Members **cannot** see members who have blocked them when they query Members.
-- [ ] Group Moderators **can** see members who have blocked them when they query Members.
+- [ ] Members **cannot** see members who have blocked them when they query Members. (covered: integration)
+- [ ] Members **cannot** see members they have blocked when they query Members. (covered: integration)
+- [ ] Group Moderators **can** see members who have blocked them when they query Members. (covered: integration)
+- [ ] Group Moderators **can** see members they have blocked when they query Members. (covered: integration)
+- [ ] Group Admins **can** see members who have blocked them when they query Members. (covered: integration)
