@@ -28,10 +28,12 @@ const Team = function({}) {
     let danielBingham = null
     let nathalieMarechal = null
     let nateJohnson = null
+    let hollieHirst = null
     try {
         danielBingham = new URL('/team/daniel-bingham-profile.jpg', host)
         nathalieMarechal = new URL('/team/nathalie-marechal.jpg', host)
         nateJohnson = new URL('/team/nate-johnson.jpg', host)
+        hollieHirst = new URL('/team/hollie-hirst.jpg', host)
     } catch (error) {
         logger.error(error)
     }
@@ -114,11 +116,15 @@ const Team = function({}) {
                     <h2 className="team-view__team-member__name">Nate Johnson</h2>
                     <div className="team-view__advisory-board__member-biography">
                         <p>
-                            Nate Johnson is a systems and cybersecurity engineer and consultant
-                            based in Bloomington, Indiana. For over 25 years he has worked across
-                            higher education, software delivery and fintech. He has also served on
-                            the boards of directors of several local not-for-profit organizations,
-                            with a focus on governance and communications.
+                            Nate Johnson is a systems and cybersecurity
+                            engineer and consultant based in Bloomington,
+                            Indiana. For over 25 years he has worked across
+                            higher education, software delivery and fintech,
+                            including many years as Lead Security Analyst at
+                            Thoughtworks. He has also served on the boards of
+                            directors of several local not-for-profit
+                            organizations, with a focus on governance and
+                            communications.
                         </p>
                         <p>
                             Nate joined the Communities Advisory Board because he believes that
@@ -129,6 +135,56 @@ const Team = function({}) {
                             prosper by bringing his domain expertise in security and privacy to
                             the table, along with a commitment to good governance. When he's not
                             working, Nate is a parent who enjoys Bloomington's live music scene.
+                        </p>
+                    </div>
+                </section>
+
+                <section id="team-view__advisory-board__hollie-hirst" className="team-view__advisory-board__member">
+                    <img src={hollieHirst.href} className="team-view__team-member__profile" />
+                    <h2 className="team-view__team-member__name">Hollie Hirst</h2>
+                    <div className="team-view__advisory-board__member-biography">
+                        <p>
+                            Hollie Hirst is the Founder and Executive Director
+                            of the AhHAH! Foundation and a lifelong champion of
+                            social and environmental justice. Hollie earned her
+                            undergraduate degree from Indiana University with a
+                            concentration in Human and Behavioral Sciences and
+                            then studied organizational management and
+                            development (OMD) at Fielding Graduate University.
+                            While at Fielding, her studies concentrated on
+                            Self-Organizing, Group processes, Systems Theory,
+                            Chaos Theory and the like. In 2007 she completed
+                            all academic requirements in order to earn her
+                        degree in OMD.
+                        </p>
+                        <p>
+                            Hollie's early years were spent roaming the woods and corn fields surrounding
+                            her home in Central Indiana, as well as working in
+                            the family business. By the time she was in her
+                            late teens she had worked at every level of the
+                            business, which informed much of what she would go on to
+                            study, value and contribute. In the early 2000's Hollie
+                            continued to self educate in, advocate for, and support:
+                            sustainability, residential and organizational
+                            cooperatives, intercultural communications, and a wide
+                            range of services and support around trauma and recovery.
+                            In 1991 she was a founding member of the Bloomington Peace
+                            and Justice Center. In 2009 Hollie earned her certification
+                            in trauma-informed yoga. In addition, she has served as a
+                            student mentor for Experience Educate (2006-8) and
+                            volunteer coordinator at the Tibetan Mongolian Buddhist
+                            Cultural Center (2011). From 2007-2011 Hollie was a legal
+                            advocate and trauma informed yoga instructor for
+                            Safehouse Progressive Alliance for Nonviolence (SPAN)
+                            and was a member of their Domestic Abuse Response
+                            Team (DART) in 2010. Hollie also served as a rape
+                            crisis counselor at Moving to End Sexual Assault
+                            (MESA).  Today, Hollie advocates for the
+                            regenerative societies as well as addresses the
+                            ever widening wealth gap through ecosystem building for
+                            worker-run co-ops and shared equity co-housing. Hollie
+                            lives and works in the rolling hills and forests of
+                            Southern Indiana.
                         </p>
                     </div>
                 </section>
