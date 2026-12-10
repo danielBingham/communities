@@ -2,7 +2,7 @@
 
 Cases covering GroupMember reading.  Who can view the members of a group?
 
-### [Manual Regression](documentation/testing/test-cases/GroupMember/read/manual-regression.md)
+### [Smoke Test](documentation/testing/test-cases/GroupMember/read/smoke-test.md)
 
 ### Full Regression
 
@@ -36,6 +36,20 @@ Cases covering GroupMember reading.  Who can view the members of a group?
 - [ ] User8 has been created, has a pending invitation to each group, and has not accepted.
 - [ ] User9 has been created and has been banned from each group.
 - [ ] A site moderator has been created.
+
+#### Cases
+
+- [ ] As a user, the member list shows each member's role. (covered: e2e)
+    - As User3:
+        - Visit Public Group and open the Members tab.
+            - **Confirm admins are labelled as Admin.**
+            - **Confirm moderators are labelled as Moderator.**
+            - **Confirm plain members carry no role label.**
+
+- [ ] As a user, clicking a member in the list takes me to their profile. (covered: e2e)
+    - As User3:
+        - Visit Public Group, open the Members tab and click User1.
+            - **Confirm User1's profile page loads.**
 
 #### Basics
 

@@ -35,6 +35,7 @@ const {
     setGroupMemberRole,
     removeGroupMember
 } = require('../../../lib/groups')
+const { blockUser, clearRelationships } = require('../../../lib/relationships')
 const { isFeatureEnabled } = require('../../../lib/system')
 
 // Subgroups (child groups) and their compound types ('private-open',
@@ -63,6 +64,11 @@ const SUBGROUPS_FEATURE = 'issue-165-subgroups'
 // non-member of a *hidden* group is rejected before the member is even looked
 // up.)  These tests are black-box: they assert only the final 200/404, so which
 // gate rejected a case doesn't matter to them.
+//
+// Blocks come after both gates, as in the member list: someone who doesn't
+// moderate the group can't view a member they're in a block with, whichever of
+// them blocked the other (404).  The group's moderators and admins can.  See
+// "viewing a member you're in a block with", at the end.
 //
 // GroupMember read is categorized as Group *content* and is intended to follow
 // the GroupPost read model (see documentation/testing/test-cases/GroupMember/
@@ -1907,6 +1913,104 @@ describe('GET /group/:groupId/member/:userId', function() {
                 await logout(owner.session)
                 await logout(banned.session)
             }
+        })
+    })
+
+    // ======================================================================
+    // Viewing a member you're in a block with.
+    //
+    // A member can't view a member who has blocked them, nor one they have
+    // blocked: the member list leaves them out too (see getGroupMembers/
+    // blocks.spec.js).  The group's moderators and admins can view every
+    // member, blocks or no: you can't stay in a group by blocking its
+    // moderators.
+    //
+    // One Open group, with User1 as its admin, User2 as its moderator, and
+    // User3, User4, User5 and User6 as its members.  The blocks:
+    //
+    //     User4 has blocked User3, User2 and User1.
+    //     User3 has blocked User5.
+    //     User2 has blocked User5.
+    // ======================================================================
+    describe("viewing a member you're in a block with", function() {
+
+        let admin = null
+        let moderator = null
+        let viewer = null
+        let blocker = null
+        let blocked = null
+        let bystander = null
+
+        let group = null
+
+        before(async function() {
+            admin = await loginAs('user1')
+            moderator = await loginAs('user2')
+            viewer = await loginAs('user3')
+            blocker = await loginAs('user4')
+            blocked = await loginAs('user5')
+            bystander = await loginAs('user6')
+
+            await clearRelationships([ admin, moderator, viewer, blocker, blocked, bystander ])
+
+            group = await createGroup(admin.session, { type: 'open', postPermissions: 'anyone' })
+            await addConfirmedMember(admin.session, moderator.session, group.id, moderator.user.id)
+            await setGroupMemberRole(admin.session, group.id, moderator.user.id, 'moderator')
+            for (const member of [ viewer, blocker, blocked, bystander ]) {
+                await addConfirmedMember(admin.session, member.session, group.id, member.user.id)
+            }
+
+            await blockUser(blocker.session, blocker.user.id, viewer.user.id)
+            await blockUser(blocker.session, blocker.user.id, moderator.user.id)
+            await blockUser(blocker.session, blocker.user.id, admin.user.id)
+            await blockUser(viewer.session, viewer.user.id, blocked.user.id)
+            await blockUser(moderator.session, moderator.user.id, blocked.user.id)
+        })
+
+        after(async function() {
+            if ( group ) await deleteGroup(admin.session, group.id)
+            await clearRelationships([ admin, moderator, viewer, blocker, blocked, bystander ])
+
+            for (const user of [ admin, moderator, viewer, blocker, blocked, bystander ]) {
+                if ( user ) await logout(user.session)
+            }
+        })
+
+        it(`Should NOT let a member view a member who has blocked them`, async function() {
+            await assertCannotViewMember(viewer.session, group.id, blocker.user.id)
+        })
+
+        it(`Should NOT let a member view a member they have blocked`, async function() {
+            await assertCannotViewMember(viewer.session, group.id, blocked.user.id)
+        })
+
+        it(`Should NOT let either side of a block view the other`, async function() {
+            // The other way round from the two above: User4, who blocked
+            // User3, can't view User3, and User5, whom User3 blocked, can't
+            // either.
+            await assertCannotViewMember(blocker.session, group.id, viewer.user.id)
+            await assertCannotViewMember(blocked.session, group.id, viewer.user.id)
+        })
+
+        it(`Should still let a member in a block view the members they're in no block with`, async function() {
+            await assertCanViewMember(viewer.session, group.id, bystander.user.id, 'member')
+            await assertCanViewMember(viewer.session, group.id, admin.user.id, 'member')
+        })
+
+        it(`Should still let a member in a block view their own membership`, async function() {
+            await assertCanViewMember(viewer.session, group.id, viewer.user.id, 'member')
+        })
+
+        it(`Should let a group moderator view a member who has blocked them`, async function() {
+            await assertCanViewMember(moderator.session, group.id, blocker.user.id, 'member')
+        })
+
+        it(`Should let a group moderator view a member they have blocked`, async function() {
+            await assertCanViewMember(moderator.session, group.id, blocked.user.id, 'member')
+        })
+
+        it(`Should let a group admin view a member who has blocked them`, async function() {
+            await assertCanViewMember(admin.session, group.id, blocker.user.id, 'member')
         })
     })
 })

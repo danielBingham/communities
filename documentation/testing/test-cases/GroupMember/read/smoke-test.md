@@ -18,7 +18,7 @@ Cases covering GroupMember reading.  Who can view the members of a group?
 
 #### Cases
 
-- [ ] As a non-member, I can see the members of a Public Group but not of a Private or Hidden Group.
+- [ ] As a non-member, I can see the members of a Public Group but not of a Private or Hidden Group. (covered: e2e)
     - As User7:
         - Visit Public Group and open the Members tab.
             - **Confirm the member list is visible.**
@@ -27,7 +27,7 @@ Cases covering GroupMember reading.  Who can view the members of a group?
         - Visit Hidden Group.
             - **Confirm the group is not visible at all.**
 
-- [ ] As a member, I can see the members of every group I belong to.
+- [ ] As a member, I can see the members of every group I belong to. (covered: e2e)
     - As User3:
         - Visit Public Group, Private Group and Hidden Group in turn and open the Members tab.
             - **Confirm the member list is visible in each.**
