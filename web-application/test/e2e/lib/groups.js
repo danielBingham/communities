@@ -19,7 +19,8 @@
  ******************************************************************************/
 
 /******************************************************************************
- * Groups in the browser: a group's page and its menu, the forms that create
+ * Groups in the browser: a group's page and its menu, with the buttons that
+ * join, leave, request, accept and reject a membership, the forms that create
  * a group and change its settings, and the lists of groups on the Groups
  * pages.
  *
@@ -27,7 +28,8 @@
  * read from the page) and do nothing to the page; the rest are actions.
  *
  * Posting in a group uses the post form, in posts.js, opened from the
- * group's menu with openGroupPostForm(). For creating groups, members and
+ * group's menu with openGroupPostForm(). A group's member lists, and inviting
+ * friends to it, are in groupMembers.js. For creating groups, members and
  * group posts as a test's starting point, without the UI, use
  * test/lib/groups.js and test/lib/posts.js.
  ******************************************************************************/
@@ -251,6 +253,22 @@ const getMembershipButton = function(page, name) {
 }
 
 /**
+ * Get the names of the membership buttons the group's menu offers: 'Join',
+ * 'Request', 'Accept', 'Reject', 'Cancel'. A member is offered none. A
+ * value, read from the page.
+ *
+ * @param {Page} page A window on the group's page, loaded.
+ *
+ * @returns {Promise<string[]>}
+ */
+const getMembershipButtonNames = async function(page) {
+    // By class: the buttons are together in a plain block of the menu, with
+    // no role or name of its own.
+    const buttons = await getGroupMenu(page).locator('.group-membership-button').getByRole('button').allInnerTexts()
+    return buttons.map((name) => name.trim())
+}
+
+/**
  * Get the button that opens and closes the group menu's "More" submenu.
  *
  * @param {Page} page
@@ -312,7 +330,9 @@ const chooseMoreAction = async function(page, action) {
  * with what the server said if it was refused.
  *
  * @param {Page} page
- * @param {string} method 'POST' to join, 'DELETE' to leave.
+ * @param {string} method 'POST' to join, ask to join or invite; 'PATCH' to
+ * change a membership (accept, ban, promote, ...); 'DELETE' to leave, or to
+ * remove one.
  *
  * @returns {Promise<Response>} A promise to await after the action that
  * sends the request.
@@ -345,9 +365,24 @@ const joinGroup = async function(page) {
 }
 
 /**
+ * Get the confirmation "Leave", in the group menu's "More" submenu, asks for
+ * before the user leaves the group.
+ *
+ * @param {Page} page
+ *
+ * @returns {Locator}
+ */
+const getLeaveGroupDialog = function(page) {
+    return page.getByRole('alertdialog').filter({ hasText: 'Are you sure you want to leave this group?' })
+}
+
+/**
  * Leave the group, from "Leave" in the group menu's "More" submenu,
  * confirming that's what the user wants, and wait for the membership to be
  * removed and the menu to stop offering it.
+ *
+ * Leaving a group the user can't see without being a member (a Hidden
+ * Group) takes the group's page with it: it shows its 404 instead.
  *
  * @param {Page} page A window on the group's page.
  *
@@ -356,10 +391,76 @@ const joinGroup = async function(page) {
 const leaveGroup = async function(page) {
     await chooseMoreAction(page, 'Leave')
     const left = waitForMembershipChange(page, 'DELETE')
-    await page.getByRole('alertdialog').filter({ hasText: 'Are you sure you want to leave this group?' })
-        .getByRole('button', { name: 'Yes', exact: true }).click()
+    await getLeaveGroupDialog(page).getByRole('button', { name: 'Yes', exact: true }).click()
     await left
     await getMoreMenuItems(page).getByRole('button', { name: 'Leave', exact: true }).waitFor({ state: 'detached' })
+}
+
+/**
+ * Ask to join the group, from the group menu's "Request" button, and wait for
+ * the request to be saved and the menu to offer to cancel it instead.
+ *
+ * @param {Page} page A window on the group's page.
+ *
+ * @returns {Promise<void>}
+ */
+const requestMembership = async function(page) {
+    const requested = waitForMembershipChange(page, 'POST')
+    await getMembershipButton(page, 'Request').click()
+    await requested
+    await getMembershipButton(page, 'Cancel').waitFor()
+}
+
+/**
+ * Take back a request to join the group, from the group menu's "Cancel"
+ * button, and wait for it to be removed and the button to go.
+ *
+ * @param {Page} page A window on the group's page.
+ *
+ * @returns {Promise<void>}
+ */
+const cancelMembershipRequest = async function(page) {
+    const buttonLocator = getMembershipButton(page, 'Cancel')
+    const cancelled = waitForMembershipChange(page, 'DELETE')
+    await buttonLocator.click()
+    await cancelled
+    await buttonLocator.waitFor({ state: 'detached' })
+}
+
+/**
+ * Accept an invitation to the group, from the group menu's "Accept" button,
+ * and wait for the membership to be saved and the button to go: a member
+ * isn't offered it.
+ *
+ * @param {Page} page A window on the group's page.
+ *
+ * @returns {Promise<void>}
+ */
+const acceptInvitation = async function(page) {
+    const buttonLocator = getMembershipButton(page, 'Accept')
+    const accepted = waitForMembershipChange(page, 'PATCH')
+    await buttonLocator.click()
+    await accepted
+    await buttonLocator.waitFor({ state: 'detached' })
+}
+
+/**
+ * Turn down an invitation to the group, from the group menu's "Reject"
+ * button, and wait for it to be removed and the button to go.
+ *
+ * Turning down an invitation to a group the user can't otherwise see (a
+ * Hidden Group) takes the group's page with it: it shows its 404 instead.
+ *
+ * @param {Page} page A window on the group's page.
+ *
+ * @returns {Promise<void>}
+ */
+const rejectInvitation = async function(page) {
+    const buttonLocator = getMembershipButton(page, 'Reject')
+    const rejected = waitForMembershipChange(page, 'DELETE')
+    await buttonLocator.click()
+    await rejected
+    await buttonLocator.waitFor({ state: 'detached' })
 }
 
 /**
@@ -405,73 +506,6 @@ const getPostModerationStatus = function(postLocator) {
  */
 const getGroupPostFormTextbox = function(page, group) {
     return page.getByRole('combobox', { name: `Write a post in ${group.title}...`, exact: true })
-}
-
-// ============================================================================
-// A group's members
-// ============================================================================
-
-/**
- * Open the group's list of 'Members' or 'Administrators', from the group's
- * menu, and wait for it to load: the list asks for them, its header counts
- * them ('1 to 2 of 2 Members') once it has them, and each one's badge shows
- * once their profile has loaded, after. Until the list has them, its header
- * says '0 Members', so this waits for the list's request first.
- *
- * @param {Page} page A window on the group's page.
- * @param {string} name 'Members' or 'Administrators'.
- *
- * @returns {Promise<void>}
- */
-const openMemberList = async function(page, name) {
-    const loaded = page.waitForResponse((response) => response.request().method() === 'GET'
-        && /\/group\/[^/]+\/members$/.test(new URL(response.url()).pathname))
-    await followGroupLink(page, name)
-
-    const response = await loaded
-    if ( ! response.ok() ) {
-        throw new Error(`Fetching the group's ${name.toLowerCase()} failed: ${response.status()} ${await response.text()}`)
-    }
-
-    const headerLocator = page.getByText(/^(0 (Members|Administrators)|\d+ to \d+\s*of \d+ (Members|Administrators))$/)
-    await headerLocator.waitFor()
-    const range = /^(\d+) to (\d+)/.exec(await headerLocator.innerText())
-    const expected = range === null ? 0 : Number(range[2]) - Number(range[1]) + 1
-    await eventually(async () => {
-        // By class, as getMemberBadge() finds them.
-        const shown = await page.locator('.group-member-badge').count()
-        if ( shown < expected ) {
-            throw new Error(`The list of ${name.toLowerCase()} shows ${shown} of the ${expected} its header counts.`)
-        }
-    })
-}
-
-/**
- * Get the badge `fixture` has in the group's list of members, found by the
- * link to their profile. Found by class: a badge is a plain block of the
- * list, with no role or name.
- *
- * @param {Page|Locator} scope
- * @param {Object} fixture The member, as getFixture() (or loginAs()'s
- * `fixture`) gives them.
- *
- * @returns {Locator}
- */
-const getMemberBadge = function(scope, fixture) {
-    const page = typeof scope.page === 'function' ? scope.page() : scope
-    return scope.locator('.group-member-badge').filter({ has: page.locator(`a[href="/${fixture.username}"]`) })
-}
-
-/**
- * Get the role a member's badge shows: 'Admin' or 'Moderator', or nothing,
- * for a plain member. Found by class: it's plain text.
- *
- * @param {Locator} memberBadgeLocator From getMemberBadge().
- *
- * @returns {Locator}
- */
-const getMemberRole = function(memberBadgeLocator) {
-    return memberBadgeLocator.locator('.group-member-badge__role')
 }
 
 // ============================================================================
@@ -1066,19 +1100,22 @@ module.exports = {
     getGroupMenu: getGroupMenu,
     followGroupLink: followGroupLink,
     getMembershipButton: getMembershipButton,
+    getMembershipButtonNames: getMembershipButtonNames,
     getMoreButton: getMoreButton,
     getMoreMenuItems: getMoreMenuItems,
     openMoreMenu: openMoreMenu,
     chooseMoreAction: chooseMoreAction,
+    waitForMembershipChange: waitForMembershipChange,
     joinGroup: joinGroup,
+    getLeaveGroupDialog: getLeaveGroupDialog,
     leaveGroup: leaveGroup,
+    requestMembership: requestMembership,
+    cancelMembershipRequest: cancelMembershipRequest,
+    acceptInvitation: acceptInvitation,
+    rejectInvitation: rejectInvitation,
     openGroupPostForm: openGroupPostForm,
     getGroupPostFormTextbox: getGroupPostFormTextbox,
     getPostModerationStatus: getPostModerationStatus,
-
-    openMemberList: openMemberList,
-    getMemberBadge: getMemberBadge,
-    getMemberRole: getMemberRole,
 
     openGroupForm: openGroupForm,
     openSubgroupForm: openSubgroupForm,

@@ -2,7 +2,7 @@
 
 Cases covering searching or browsing for GroupMembers.
 
-### [Manual Regression](documentation/testing/test-cases/GroupMember/query/manual-regression.md)
+### [Smoke Test](documentation/testing/test-cases/GroupMember/query/smoke-test.md)
 
 ### Full Regression
 
@@ -38,6 +38,31 @@ Cases covering searching or browsing for GroupMembers.
 - [ ] A site moderator has been created.
 
 - [ ] At least one group has more members than fit on a single page.
+
+#### Search
+
+- [ ] As a user, I can filter a member list using the Search control. (covered: e2e)
+    - As User3:
+        - Visit Public Group -> Members and enter part of a member's name.
+            - **Confirm the list filters down to matching members.**
+        - Clear the Search control.
+            - **Confirm the full list returns.**
+
+#### Blocks
+
+- [ ] As a member, I don't see members who have blocked me in the member list. (covered: e2e)
+    - NOTE: This case covers a current bug: the member list only applies
+      blocks to the user's own membership, so members who have blocked them
+      are still listed. The end-to-end test runs as a to-do, which reports
+      its result without failing the run, until the bug is fixed.
+    - As User3:
+        - Block User6.
+    - As User6:
+        - Open Public Group's member list.
+            - **Confirm User3 isn't listed.**
+    - As User2:
+        - Open Public Group's member list.
+            - **Confirm User3 is listed, since group moderators see every member.**
 
 #### Cases
 

@@ -16,7 +16,10 @@ Cases covering searching or browsing for GroupMembers.
 
 #### Cases
 
-- [ ] As a member, I can browse the member lists of a group.
+- [ ] As a member, I can browse the member lists of a group. (partially covered: e2e)
+    - NOTE: The end-to-end test checks the Members and Administrators lists,
+      but not paging: a page holds 20 members, and a test run has fewer
+      users than that who can join a group.
     - As User3:
         - Visit Public Group -> Members.
             - **Confirm the Members list loads.**
@@ -24,7 +27,7 @@ Cases covering searching or browsing for GroupMembers.
         - Page through a list longer than one page.
             - **Confirm paging works and no member appears twice.**
 
-- [ ] As a group moderator, I can browse the pending and banned lists.
+- [ ] As a group moderator, I can browse the pending and banned lists. (covered: e2e)
     - As User2:
         - Visit Private Group -> Members.
             - **Confirm the Invitations list loads.**

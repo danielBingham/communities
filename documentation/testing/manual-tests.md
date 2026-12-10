@@ -61,8 +61,9 @@ The Full Regression's targets are every browser and app we support.
 
 Some actions have no `manual-regression.md`, because their cases are
 automated (so far, Post's and PostComment's create, read, update and delete,
-and every action of Group's). For those, run `smoke-test.md`, and the cases
-in `full-regression.md` and `permissions.md` that aren't marked as covered.
+and every action of Group's and GroupMember's). For those, run
+`smoke-test.md`, and the cases in `full-regression.md` and `permissions.md`
+that aren't marked as covered.
 
 ## Full Regressions with Migrations
 

@@ -46,6 +46,7 @@ const { startBrowser, stopBrowser, openAs, cleanUp } = require('../../lib/browse
 const { checkSuite } = require('../../lib/suites')
 const { openPage } = require('../../lib/app')
 const groupLib = require('../../lib/groups')
+const groupMemberLib = require('../../lib/groupMembers')
 const postLib = require('../../lib/posts')
 const commentLib = require('../../lib/comments')
 const mediaLib = require('../../lib/media')
@@ -200,10 +201,10 @@ describe('Create Group', function() {
         const permalink = await postLib.getPermalink(postLocator)
         assert.equal(permalink, `/group/${group.slug}/${id}`)
 
-        await groupLib.openMemberList(page, 'Members')
-        const adminLocator = groupLib.getMemberBadge(page, user1.fixture)
+        await groupMemberLib.openMemberList(page, 'Members')
+        const adminLocator = groupMemberLib.getMemberBadge(page, user1.fixture)
         assert.equal(await adminLocator.count(), 1, `Expected User1 among the group's members.`)
-        assert.equal(await groupLib.getMemberRole(adminLocator).innerText(), 'Admin')
+        assert.equal(await groupMemberLib.getMemberRole(adminLocator).innerText(), 'Admin')
 
         // The permalink, from the post on the feed.
         await groupLib.followGroupLink(page, 'Feed')
