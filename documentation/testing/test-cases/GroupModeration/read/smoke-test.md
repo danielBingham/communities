@@ -40,21 +40,21 @@ Cases covering GroupModeration reading.  Who can see the moderation status of th
 
 ##### Public Groups
 
-- [ ] Non-members **can** see the moderation status of posts.
-- [ ] Members **can** see the moderation status of posts.
-- [ ] Group Moderators **can** see the moderation status of posts.
-- [ ] Group Admins **can** see the moderation status of posts.
+- [ ] Non-members **can** see the moderation status of posts. (covered: integration)
+- [ ] Members **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Moderators **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Admins **can** see the moderation status of posts. (covered: integration)
 
 ##### Private Groups
 
-- [ ] Non-members **cannot** see the moderation status of posts.
-- [ ] Members **can** see the moderation status of posts.
-- [ ] Group Moderators **can** see the moderation status of posts.
-- [ ] Group Admins **can** see the moderation status of posts.
+- [ ] Non-members **cannot** see the moderation status of posts. (covered: integration)
+- [ ] Members **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Moderators **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Admins **can** see the moderation status of posts. (covered: integration)
 
 ##### Hidden Groups
 
-- [ ] Non-members **cannot** see the moderation status of posts.
-- [ ] Members **can** see the moderation status of posts.
-- [ ] Group Moderators **can** see the moderation status of posts.
-- [ ] Group Admins **can** see the moderation status of posts.
+- [ ] Non-members **cannot** see the moderation status of posts. (covered: integration)
+- [ ] Members **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Moderators **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Admins **can** see the moderation status of posts. (covered: integration)

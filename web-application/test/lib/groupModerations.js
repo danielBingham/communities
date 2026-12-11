@@ -21,6 +21,118 @@
 const { fetchEndpoint } = require('./fetchEndpoint')
 
 /**
+ * The body that flags a post, or a comment on one, for its group's
+ * moderators, as `userId`. Tests that send something else start from it and
+ * change what they need.
+ *
+ * @param {string} userId The flagging user's id.
+ * @param {string} groupId The group the post is in.
+ * @param {string} postId The post, or the post the comment is on.
+ * @param {string|null} [postCommentId=null] The comment, to flag a comment
+ * rather than the post.
+ *
+ * @returns {Object}
+ */
+const flagBody = function(userId, groupId, postId, postCommentId = null) {
+    const body = {
+        userId: userId,
+        groupId: groupId,
+        postId: postId,
+        status: 'flagged'
+    }
+    if ( postCommentId !== null ) {
+        body.postCommentId = postCommentId
+    }
+    return body
+}
+
+/**
+ * The body that approves or rejects `moderation`, as `userId`, which the
+ * client sends: the moderation's id, group and post (and comment), with the
+ * new status and the reason.
+ *
+ * @param {string} userId The moderator's id.
+ * @param {GroupModeration} moderation The moderation to decide.
+ * @param {string} status 'approved' or 'rejected'.
+ * @param {string} [reason=''] Why, for the author.
+ *
+ * @returns {Object}
+ */
+const moderationBody = function(userId, moderation, status, reason = '') {
+    const body = {
+        id: moderation.id,
+        userId: userId,
+        groupId: moderation.groupId,
+        postId: moderation.postId,
+        status: status,
+        reason: reason
+    }
+    if ( moderation.postCommentId !== null && moderation.postCommentId !== undefined ) {
+        body.postCommentId = moderation.postCommentId
+    }
+    return body
+}
+
+/**
+ * POST `body` to a group's moderations, which flags a post or comment in it.
+ * Returns the raw response, without throwing on a refusal, so a test can
+ * assert on its status.
+ *
+ * @param {Object} session From loginAs(), or initialize() for none.
+ * @param {string} groupId The group in the route.
+ * @param {Object} body From flagBody(), or something else to test.
+ *
+ * @returns {Promise<Object>} fetchEndpoint()'s `{ status, ok, content, raw }`.
+ */
+const postGroupModerations = async function(session, groupId, body) {
+    return await fetchEndpoint('POST', `/group/${encodeURIComponent(groupId)}/moderations`, { session: session, body: body })
+}
+
+/**
+ * Fetch one of a group's moderations. Returns the raw response, without
+ * throwing on a refusal, so a test can assert on its status.
+ *
+ * @param {Object} session From loginAs(), or initialize() for none.
+ * @param {string} groupId The group in the route.
+ * @param {string} id The moderation's id.
+ *
+ * @returns {Promise<Object>} fetchEndpoint()'s `{ status, ok, content, raw }`.
+ */
+const getGroupModeration = async function(session, groupId, id) {
+    return await fetchEndpoint('GET', `/group/${encodeURIComponent(groupId)}/moderation/${encodeURIComponent(id)}`, { session: session })
+}
+
+/**
+ * PATCH one of a group's moderations with `body`, which approves or rejects
+ * it. Returns the raw response, without throwing on a refusal, so a test can
+ * assert on its status.
+ *
+ * @param {Object} session From loginAs(), or initialize() for none.
+ * @param {string} groupId The group in the route.
+ * @param {string} id The moderation's id, in the route.
+ * @param {Object} body From moderationBody(), or something else to test.
+ *
+ * @returns {Promise<Object>} fetchEndpoint()'s `{ status, ok, content, raw }`.
+ */
+const patchGroupModeration = async function(session, groupId, id, body) {
+    return await fetchEndpoint('PATCH', `/group/${encodeURIComponent(groupId)}/moderation/${encodeURIComponent(id)}`, { session: session, body: body })
+}
+
+/**
+ * DELETE one of a group's moderations, which the API doesn't allow. Returns
+ * the raw response.
+ *
+ * @param {Object} session From loginAs(), or initialize() for none.
+ * @param {string} groupId The group in the route.
+ * @param {string} id The moderation's id.
+ *
+ * @returns {Promise<Object>} fetchEndpoint()'s `{ status, ok, content, raw }`.
+ */
+const deleteGroupModeration = async function(session, groupId, id) {
+    return await fetchEndpoint('DELETE', `/group/${encodeURIComponent(groupId)}/moderation/${encodeURIComponent(id)}`, { session: session })
+}
+
+/**
  * Flag a post in a group, or a comment on one, for the group's moderators,
  * as the user `session` belongs to, and return the moderation. Throws if the
  * flag is refused: a post or comment can only be flagged once.
@@ -35,17 +147,7 @@ const { fetchEndpoint } = require('./fetchEndpoint')
  * @returns {Promise<GroupModeration>}
  */
 const flagForGroup = async function(session, userId, groupId, postId, postCommentId = null) {
-    const body = {
-        userId: userId,
-        groupId: groupId,
-        postId: postId,
-        status: 'flagged'
-    }
-    if ( postCommentId !== null ) {
-        body.postCommentId = postCommentId
-    }
-
-    const response = await fetchEndpoint('POST', `/group/${encodeURIComponent(groupId)}/moderations`, { session: session, body: body })
+    const response = await postGroupModerations(session, groupId, flagBody(userId, groupId, postId, postCommentId))
     if ( ! response.ok ) {
         throw new Error(`Failed to flag Post(${postId})${postCommentId ? `'s Comment(${postCommentId})` : ''} for `
             + `Group(${groupId}): ${response.status} ${JSON.stringify(response.content)}`)
@@ -68,20 +170,7 @@ const flagForGroup = async function(session, userId, groupId, postId, postCommen
  * @returns {Promise<GroupModeration>}
  */
 const moderateForGroup = async function(session, userId, moderation, status, reason = '') {
-    const body = {
-        id: moderation.id,
-        userId: userId,
-        groupId: moderation.groupId,
-        postId: moderation.postId,
-        status: status,
-        reason: reason
-    }
-    if ( moderation.postCommentId !== null && moderation.postCommentId !== undefined ) {
-        body.postCommentId = moderation.postCommentId
-    }
-
-    const response = await fetchEndpoint('PATCH', `/group/${encodeURIComponent(moderation.groupId)}/moderation/${encodeURIComponent(moderation.id)}`,
-        { session: session, body: body })
+    const response = await patchGroupModeration(session, moderation.groupId, moderation.id, moderationBody(userId, moderation, status, reason))
     if ( ! response.ok ) {
         throw new Error(`Failed to set GroupModeration(${moderation.id}) to '${status}': `
             + `${response.status} ${JSON.stringify(response.content)}`)
@@ -94,19 +183,33 @@ const moderateForGroup = async function(session, userId, moderation, status, rea
  * raw response, without throwing on a refusal, so a test can assert on its
  * status.
  *
- * @param {Object} session From loginAs().
+ * @param {Object} session From loginAs(), or initialize() for none.
  * @param {string} groupId
  * @param {Object} [query={}] The query parameters, as the client sends them:
- * `{ status: 'flagged', page: 2 }`.
+ * `{ status: 'flagged', page: 2 }`. An array sends the parameter once for
+ * each of its values, which the server reads as a list: `{ status: [
+ * 'flagged', 'pending' ] }`.
  *
  * @returns {Promise<Object>} fetchEndpoint()'s `{ status, ok, content, raw }`.
  */
 const getGroupModerations = async function(session, groupId, query = {}) {
-    const search = new URLSearchParams(query).toString()
-    return await fetchEndpoint('GET', `/group/${encodeURIComponent(groupId)}/moderations${search ? `?${search}` : ''}`, { session: session })
+    const search = new URLSearchParams()
+    for (const [ key, value ] of Object.entries(query)) {
+        for (const each of Array.isArray(value) ? value : [ value ]) {
+            search.append(key, each)
+        }
+    }
+    const queryString = search.toString()
+    return await fetchEndpoint('GET', `/group/${encodeURIComponent(groupId)}/moderations${queryString ? `?${queryString}` : ''}`, { session: session })
 }
 
 module.exports = {
+    flagBody: flagBody,
+    moderationBody: moderationBody,
+    postGroupModerations: postGroupModerations,
+    getGroupModeration: getGroupModeration,
+    patchGroupModeration: patchGroupModeration,
+    deleteGroupModeration: deleteGroupModeration,
     flagForGroup: flagForGroup,
     moderateForGroup: moderateForGroup,
     getGroupModerations: getGroupModerations

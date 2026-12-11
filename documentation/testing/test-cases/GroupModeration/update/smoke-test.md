@@ -39,21 +39,21 @@ Cases covering GroupModeration updating.  Who can moderate the posts in a group?
 
 ##### Public Groups
 
-- [ ] Non-members **cannot** moderate posts.
-- [ ] Members **cannot** moderate posts.
-- [ ] Group Moderators **can** moderate posts.
-- [ ] Group Admins **can** moderate posts.
+- [ ] Non-members **cannot** moderate posts. (covered: integration)
+- [ ] Members **cannot** moderate posts. (covered: integration)
+- [ ] Group Moderators **can** moderate posts. (covered: integration)
+- [ ] Group Admins **can** moderate posts. (covered: integration)
 
 ##### Private Groups
 
-- [ ] Non-members **cannot** moderate posts.
-- [ ] Members **cannot** moderate posts.
-- [ ] Group Moderators **can** moderate posts.
-- [ ] Group Admins **can** moderate posts.
+- [ ] Non-members **cannot** moderate posts. (covered: integration)
+- [ ] Members **cannot** moderate posts. (covered: integration)
+- [ ] Group Moderators **can** moderate posts. (covered: integration)
+- [ ] Group Admins **can** moderate posts. (covered: integration)
 
 ##### Hidden Groups
 
-- [ ] Non-members **cannot** moderate posts.
-- [ ] Members **cannot** moderate posts.
-- [ ] Group Moderators **can** moderate posts.
-- [ ] Group Admins **can** moderate posts.
+- [ ] Non-members **cannot** moderate posts. (covered: integration)
+- [ ] Members **cannot** moderate posts. (covered: integration)
+- [ ] Group Moderators **can** moderate posts. (covered: integration)
+- [ ] Group Admins **can** moderate posts. (covered: integration)

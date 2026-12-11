@@ -28,7 +28,7 @@ Cases covering GroupModeration creation.  Who can flag the posts in a group for 
         - Open Public Group -> Moderation.
             - **Confirm the flagged post is listed, marked "flagged".**
 
-- [ ] As a user, I cannot flag a post I cannot see. (covered: e2e)
+- [ ] As a user, I cannot flag a post I cannot see. (covered: e2e, integration)
     - As User7:
         - Visit Private Group.
             - **Confirm the group's posts are not visible and no flag control is offered.**
@@ -37,21 +37,21 @@ Cases covering GroupModeration creation.  Who can flag the posts in a group for 
 
 ##### Public Groups
 
-- [ ] Non-members **can** flag posts.
-- [ ] Members **can** flag posts.
-- [ ] Group Moderators **can** flag posts.
-- [ ] Group Admins **can** flag posts.
+- [ ] Non-members **can** flag posts. (covered: integration)
+- [ ] Members **can** flag posts. (covered: integration)
+- [ ] Group Moderators **can** flag posts. (covered: integration)
+- [ ] Group Admins **can** flag posts. (covered: integration)
 
 ##### Private Groups
 
-- [ ] Non-members **cannot** flag posts.
-- [ ] Members **can** flag posts.
-- [ ] Group Moderators **can** flag posts.
-- [ ] Group Admins **can** flag posts.
+- [ ] Non-members **cannot** flag posts. (covered: integration)
+- [ ] Members **can** flag posts. (covered: integration)
+- [ ] Group Moderators **can** flag posts. (covered: integration)
+- [ ] Group Admins **can** flag posts. (covered: integration)
 
 ##### Hidden Groups
 
-- [ ] Non-members **cannot** flag posts.
-- [ ] Members **can** flag posts.
-- [ ] Group Moderators **can** flag posts.
-- [ ] Group Admins **can** flag posts.
+- [ ] Non-members **cannot** flag posts. (covered: integration)
+- [ ] Members **can** flag posts. (covered: integration)
+- [ ] Group Moderators **can** flag posts. (covered: integration)
+- [ ] Group Admins **can** flag posts. (covered: integration)

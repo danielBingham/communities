@@ -22,6 +22,7 @@ const {
     ValidationService,
     PermissionService,
     NotificationService,
+    GroupDAO,
     GroupModerationDAO,
     GroupModerationEventDAO,
     PostDAO,
@@ -39,6 +40,7 @@ module.exports = class GroupModerationController extends BaseController {
     constructor(core) {
         super(core)
 
+        this.groupDAO = new GroupDAO(core)
         this.groupModerationDAO = new GroupModerationDAO(core)
         this.groupModerationEventDAO = new GroupModerationEventDAO(core)
         this.postDAO = new PostDAO(core)
@@ -48,6 +50,29 @@ module.exports = class GroupModerationController extends BaseController {
         this.notificationService = new NotificationService(core)
         this.permissionService = new PermissionService(core)
         this.validationService = new ValidationService(core)
+    }
+
+    /**
+     * Send a 404 for a group that doesn't exist, as for one the user can't
+     * see. The permission checks need the group, and throw without it.
+     *
+     * @param {Object} response The response to send it on.
+     * @param {string} groupId The group in the route.
+     *
+     * @returns {Promise<boolean>} Whether the group exists. If it doesn't,
+     * the 404 has been sent.
+     */
+    async ensureGroupExists(response, groupId) {
+        const group = await this.groupDAO.getGroupById(groupId)
+        if ( group === null ) {
+            this.sendUserErrors(response, 404, {
+                type: 'not-found',
+                log: `Group(${groupId}) not found.`,
+                message: `That doesn't exist or you don't have permission to see it.`
+            })
+            return false
+        }
+        return true
     }
 
     async getRelations(currentUser, results, requestedRelations) {
@@ -160,6 +185,43 @@ module.exports = class GroupModerationController extends BaseController {
         return query
     }
 
+    /**
+     * Check the moderation queue's filters, which go into its query as they
+     * are: each `status` is one a moderation can have, and `postId` and
+     * `postCommentId` are uuids.
+     *
+     * @param {Object} query The request's query parameters.
+     *
+     * @returns {Object[]} The errors, for sendUserErrors(): none if the
+     * filters are fine.
+     */
+    validateQuery(query) {
+        const errors = []
+
+        if ( 'status' in query && query.status !== undefined && query.status !== null ) {
+            const statuses = Array.isArray(query.status) ? query.status : [ query.status ]
+            for(const status of statuses) {
+                if ( ! [ 'flagged', 'pending', 'approved', 'rejected' ].includes(status) ) {
+                    errors.push({
+                        type: 'status:invalid',
+                        log: `GroupModerations queried with an invalid status.`,
+                        message: `status must be one of flagged, pending, approved or rejected.`
+                    })
+                }
+            }
+        }
+
+        if ( 'postId' in query && query.postId !== undefined && query.postId !== null ) {
+            errors.push(...validation.GroupModeration.validatePostId(query.postId))
+        }
+
+        if ( 'postCommentId' in query && query.postCommentId !== undefined && query.postCommentId !== null ) {
+            errors.push(...validation.GroupModeration.validatePostCommentId(query.postCommentId))
+        }
+
+        return errors
+    }
+
     async getGroupModerations(request, response) {
         const currentUser = request.session.user
         if ( ! currentUser ) {
@@ -175,6 +237,15 @@ module.exports = class GroupModerationController extends BaseController {
         const groupIdValidationErrors = validation.GroupModeration.validateGroupId(groupId)
         if ( groupIdValidationErrors.length > 0 ) {
             this.sendUserErrors(response, 400, groupIdValidationErrors)
+            return
+        }
+
+        const queryValidationErrors = this.validateQuery(request.query)
+        if ( queryValidationErrors.length > 0 ) {
+            return this.sendUserErrors(response, 400, queryValidationErrors)
+        }
+
+        if ( ! await this.ensureGroupExists(response, groupId) ) {
             return
         }
 
@@ -233,6 +304,10 @@ module.exports = class GroupModerationController extends BaseController {
         const groupIdValidationErrors = validation.GroupModeration.validateGroupId(groupId)
         if ( groupIdValidationErrors.length > 0 ) {
             return this.sendUserErrors(response, 400, groupIdValidationErrors)
+        }
+
+        if ( ! await this.ensureGroupExists(response, groupId) ) {
+            return
         }
 
         const canViewGroup = await this.permissionService.can(currentUser, 'view', 'Group', { groupId: groupId })
@@ -367,6 +442,16 @@ module.exports = class GroupModerationController extends BaseController {
             return this.sendUserErrors(response, 400, groupIdValidationErrors)
         }
 
+        const id = cleaning.GroupModeration.cleanId(request.params.id)
+        const idValidationErrors = validation.GroupModeration.validateId(id)
+        if ( idValidationErrors.length > 0 ) {
+            return this.sendUserErrors(response, 400, idValidationErrors)
+        }
+
+        if ( ! await this.ensureGroupExists(response, groupId) ) {
+            return
+        }
+
         const canViewGroup = await this.permissionService.can(currentUser, 'view', 'Group', { groupId: groupId })
         if ( canViewGroup !== true ) {
             return this.sendUserErrors(response, 404, {
@@ -383,12 +468,6 @@ module.exports = class GroupModerationController extends BaseController {
                 log: `GroupModeration(${id}) queried by User without authorization.`,
                 message: `That doesn't exist or you don't have permission to see it.`
             })
-        }
-
-        const id = cleaning.GroupModeration.cleanId(request.params.id)
-        const idValidationErrors = validation.GroupModeration.validateId(id)
-        if ( idValidationErrors.length > 0 ) {
-            return this.sendUserErrors(response, 400, idValidationErrors)
         }
 
         const results = await this.groupModerationDAO.selectGroupModerations({
@@ -438,6 +517,16 @@ module.exports = class GroupModerationController extends BaseController {
             return this.sendUserErrors(response, 400, groupIdValidationErrors)
         }
 
+        const id = cleaning.GroupModeration.cleanId(request.params.id)
+        const idValidationErrors = validation.GroupModeration.validateId(id)
+        if ( idValidationErrors.length > 0 ) {
+            return this.sendUserErrors(response, 400, idValidationErrors)
+        }
+
+        if ( ! await this.ensureGroupExists(response, groupId) ) {
+            return
+        }
+
         const canViewGroup = await this.permissionService.can(currentUser, 'view', 'Group', { groupId: groupId })
         if ( canViewGroup !== true ) {
             return this.sendUserErrors(response, 404, {
@@ -465,12 +554,6 @@ module.exports = class GroupModerationController extends BaseController {
             })
         }
 
-        const id = cleaning.GroupModeration.cleanId(request.params.id)
-        const idValidationErrors = validation.GroupModeration.validateId(id)
-        if ( idValidationErrors.length > 0 ) {
-            return this.sendUserErrors(response, 400, idValidationErrors)
-        }
-
         const groupModeration = cleaning.GroupModeration.clean(request.body)
         if ( groupModeration.id !== id) {
             return this.sendUserErrors(response, 400, {
@@ -490,7 +573,7 @@ module.exports = class GroupModerationController extends BaseController {
 
         const existing = await this.groupModerationDAO.getGroupModerationById(id)
         if ( existing === null ) {
-            return this.sendUserErrors(response, 400, {
+            return this.sendUserErrors(response, 404, {
                 type: 'not-found',
                 log: `User attempting to PATCH a GroupModeration that doesn't exist.`,
                 message: `That doesn't exist or you don't have permission to see it.`
@@ -552,7 +635,7 @@ module.exports = class GroupModerationController extends BaseController {
         // Insert the event to track the moderation history.
         await this.groupModerationEventDAO.createEventFromGroupModeration(entity.id)
 
-        const relations = this.getRelations(currentUser, results)
+        const relations = await this.getRelations(currentUser, results)
 
         response.status(201).json({
             entity: entity,

@@ -47,10 +47,11 @@ Cases covering GroupModeration updating.  Who can moderate the posts in a group?
         - Open the post.
             - **Confirm the reason is shown.**
 
-- [ ] As a group moderator, I can reverse a moderation decision.
-    - NOTE: Not automated, and can't be run by hand yet either: once a post
-      is approved or rejected, the app no longer offers its moderators the
-      "Moderate for Group" dialog, though the API would take the change.
+- [ ] As a group moderator, I can reverse a moderation decision. (partially covered: integration)
+    - NOTE: The integration tests cover the API, which takes the change. The
+      app doesn't offer it yet, so it can't be run by hand: once a post is
+      approved or rejected, its moderators are no longer offered the
+      "Moderate for Group" dialog.
     - As User2:
         - Reject a flagged post in Public Group, then approve it.
             - **Confirm the post returns to the group.**

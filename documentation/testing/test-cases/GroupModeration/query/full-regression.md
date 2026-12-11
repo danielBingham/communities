@@ -41,7 +41,7 @@ The moderation status of a single post is covered in
         - Refresh the moderation queue.
             - **Confirm neither is listed any more.**
 
-- [ ] As a group moderator, the queue leaves out what site moderators already removed. (covered: e2e)
+- [ ] As a group moderator, the queue leaves out what site moderators already removed. (covered: e2e, integration)
     - As User2:
         - Flag User3's post to the group's moderators, then flag it to the site moderators.
     - As the site moderator:
@@ -50,29 +50,29 @@ The moderation status of a single post is covered in
         - Open Public Group's moderation queue.
             - **Confirm User3's post isn't listed.**
 
-- [ ] As a group moderator, I can page through a long queue. (covered: e2e)
+- [ ] As a group moderator, I can page through a long queue. (covered: e2e, integration)
     - As User1:
         - Open Public Group's moderation queue.
             - **Confirm it shows the first 20 requests, with paging controls.**
         - Go to the next page.
             - **Confirm the rest are listed, none repeated.**
 
-- [ ] As an unauthenticated visitor, I cannot list a group's moderation queue.
+- [ ] As an unauthenticated visitor, I cannot list a group's moderation queue. (covered: integration)
     - As an unauthenticated visitor:
         - Request Private Group's moderations.
             - **Confirm the request is refused as unauthenticated.**
 
-- [ ] As a member who isn't a moderator, I cannot list my group's moderation queue.
+- [ ] As a member who isn't a moderator, I cannot list my group's moderation queue. (covered: integration)
     - As User2:
         - Request Private Group's moderations.
             - **Confirm the request is refused as not authorized.**
 
-- [ ] As a user who can't see a group's posts, its moderation queue is not found.
+- [ ] As a user who can't see a group's posts, its moderation queue is not found. (covered: integration)
     - As User3:
         - Request Private Group's moderations.
             - **Confirm a not found result.**
 
-- [ ] As a group moderator, I can filter the queue by status.
+- [ ] As a group moderator, I can filter the queue by status. (covered: integration)
     - As User1:
         - Request Private Group's moderations with status "approved".
             - **Confirm only approved moderations are returned.**

@@ -43,7 +43,7 @@ Cases covering GroupModeration creation.  Who can flag the posts in a group for 
         - Cancel.
             - **Confirm no flag is recorded: the post isn't marked "flagged", still offers the flag, and isn't in the group's moderation queue.**
 
-- [ ] As a user, I cannot flag the same post twice. (covered: e2e)
+- [ ] As a user, I cannot flag the same post twice. (covered: e2e, integration)
     - As User7:
         - Flag a post in Public Group, then open its menu again.
             - **Confirm the menu says "Flagged", and offers no flag.**
