@@ -206,27 +206,30 @@ describe('Update GroupModeration', function() {
 
     it('As a group moderator, I can approve and reject flagged posts.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
         const group = await createTestGroup([ user3 ])
-        const first = await createTestPost(user3, group, `User3's first post`)
-        const second = await createTestPost(user3, group, `User3's second post`)
+        const firstPost = await createTestPost(user3, group, `User3's first post`)
+        const secondPost = await createTestPost(user3, group, `User3's second post`)
         const flagger = await openAs('user7')
         const moderator = await openAs('user2')
 
         // User7 flags the first post.
-        await groupModerationLib.flagPostForGroup(await openPostInGroup(flagger.page, group, first))
+        const flaggedLocator = await openPostInGroup(flagger.page, group, firstPost)
+        await groupModerationLib.flagPostForGroup(flaggedLocator)
 
         // User2 rejects it, from the moderation queue, which lets it go...
         await groupModerationLib.openModerationQueue(moderator.page, group)
-        assert.deepEqual(await groupModerationLib.getQueuedIds(moderator.page), [ first.id ])
-        await groupModerationLib.moderate(groupModerationLib.getPostModerationStatus(postLib.getPostById(moderator.page, first.id)), 'Reject')
+        assert.deepEqual(await groupModerationLib.getQueuedIds(moderator.page), [ firstPost.id ])
+        const queuedLocator = postLib.getPostById(moderator.page, firstPost.id)
+        const queuedStatusLocator = groupModerationLib.getPostModerationStatus(queuedLocator)
+        await groupModerationLib.moderate(queuedStatusLocator, 'Reject')
         await groupModerationLib.openModerationQueue(moderator.page, group)
         assert.deepEqual(await groupModerationLib.getQueuedIds(moderator.page), [])
 
         // ...and it's gone from the group.
         await groupLib.openGroup(moderator.page, group)
-        await assertNotOnFeed(moderator.page, first)
+        await assertNotOnFeed(moderator.page, firstPost)
 
         // User2 flags the second post, and approves it, from its menu.
-        const postLocator = await openPostInGroup(moderator.page, group, second)
+        const postLocator = await openPostInGroup(moderator.page, group, secondPost)
         await groupModerationLib.flagPostForGroup(postLocator)
         const items = await groupModerationLib.getPostMenuItemNames(postLocator)
         assert.equal(items.includes('Moderate for Group'), true, `Expected to be offered to moderate it: ${JSON.stringify(items)}`)
@@ -234,13 +237,13 @@ describe('Update GroupModeration', function() {
         await groupModerationLib.decideModeration(moderator.page, 'Approve')
 
         // It stays in the group, no longer waiting on its moderators...
-        const approvedLocator = await openPostInGroup(moderator.page, group, second)
-        assert.equal(await postLib.getPostContent(approvedLocator).innerText(), second.content)
+        const approvedLocator = await openPostInGroup(moderator.page, group, secondPost)
+        assert.equal(await postLib.getPostContent(approvedLocator).innerText(), secondPost.content)
         assert.equal(await groupModerationLib.getPostModerationStatus(approvedLocator).count(), 0, `Expected the post not to be waiting on moderators.`)
 
         // ...for User7 too, and its menu says it was approved.
-        const flaggerLocator = await openPostInGroup(flagger.page, group, second)
-        assert.equal(await postLib.getPostContent(flaggerLocator).innerText(), second.content)
+        const flaggerLocator = await openPostInGroup(flagger.page, group, secondPost)
+        assert.equal(await postLib.getPostContent(flaggerLocator).innerText(), secondPost.content)
         const flaggerItems = await groupModerationLib.getPostMenuItemNames(flaggerLocator)
         assert.equal(flaggerItems.includes('Approved'), true, `Expected the menu to say the post was approved: ${JSON.stringify(flaggerItems)}`)
     })
@@ -254,7 +257,8 @@ describe('Update GroupModeration', function() {
         // The group's menu offers User3 no moderation.
         await groupLib.openGroup(page, group)
         await groupLib.openMoreMenu(page)
-        const moreItems = (await groupLib.getMoreMenuItems(page).allInnerTexts()).map((item) => item.trim())
+        const moreTexts = await groupLib.getMoreMenuItems(page).allInnerTexts()
+        const moreItems = moreTexts.map((item) => item.trim())
         assert.equal(moreItems.includes('Leave'), true, `Expected the member's "More" menu: ${JSON.stringify(moreItems)}`)
         assert.equal(moreItems.includes('Moderation'), false, `Expected no "Moderation": ${JSON.stringify(moreItems)}`)
 
@@ -281,20 +285,24 @@ describe('Update GroupModeration', function() {
         // The dialog asks User2 for a reason, which they give, and reject the
         // post.
         await groupModerationLib.openModerationQueue(moderator.page, group)
-        const statusLocator = groupModerationLib.getPostModerationStatus(postLib.getPostById(moderator.page, post.id))
+        const queuedLocator = postLib.getPostById(moderator.page, post.id)
+        const statusLocator = groupModerationLib.getPostModerationStatus(queuedLocator)
         await groupModerationLib.openModerationDialog(statusLocator)
         const dialogLocator = groupModerationLib.getModerationDialog(moderator.page)
-        assert.equal(await groupModerationLib.getReasonField(dialogLocator).count(), 1, `Expected to be asked for a reason.`)
-        assert.equal(await groupModerationLib.getReasonField(dialogLocator).inputValue(), '')
+        const reasonLocator = groupModerationLib.getReasonField(dialogLocator)
+        assert.equal(await reasonLocator.count(), 1, `Expected to be asked for a reason.`)
+        assert.equal(await reasonLocator.inputValue(), '')
         await groupModerationLib.decideModeration(moderator.page, 'Reject', reason)
 
         // User3 is told of the decision...
-        const notificationLocator = getNotifications(author.page, groupModerationLib.removedPostNotificationText(group, post.content))
+        const notificationText = groupModerationLib.removedPostNotificationText(group, post.content)
+        const notificationLocator = getNotifications(author.page, notificationText)
         await waitForNotification(author.page, notificationLocator)
         assert.equal(await notificationLocator.count(), 1, `Expected one notification of the removal.`)
 
         // ...and their post shows it was removed, and why.
-        await assertRemoved(await openPermalink(author.page, group, post), post, reason)
+        const postLocator = await openPermalink(author.page, group, post)
+        await assertRemoved(postLocator, post, reason)
     })
 
     describe('Comments', function() {
@@ -303,43 +311,52 @@ describe('Update GroupModeration', function() {
          * Make a group with a post of User1's in it, and two comments of
          * User6's on it, both of them flagged, through the API, by User3.
          *
-         * @returns {Promise<Object>} { group, post, comments }
+         * @returns {Promise<Object>} { group, post, firstComment,
+         * secondComment }
          */
         const createFlaggedComments = async function() {
             const group = await createTestGroup([ user3, user6 ])
             const post = await createTestPost(user1, group, `User1's post`)
-            const comments = []
-            for (const label of [ `User6's first comment`, `User6's second comment` ]) {
-                const comment = await addComment(user6.session, post.id, postLib.uniqueText(label))
-                await flagForGroup(user3.session, user3.user.id, group.id, post.id, comment.id)
-                comments.push(comment)
+
+            const firstComment = await addComment(user6.session, post.id, postLib.uniqueText(`User6's first comment`))
+            await flagForGroup(user3.session, user3.user.id, group.id, post.id, firstComment.id)
+
+            const secondComment = await addComment(user6.session, post.id, postLib.uniqueText(`User6's second comment`))
+            await flagForGroup(user3.session, user3.user.id, group.id, post.id, secondComment.id)
+
+            return {
+                group: group,
+                post: post,
+                firstComment: firstComment,
+                secondComment: secondComment
             }
-            return { group, post, comments }
         }
 
         it('As a group moderator, I can approve a flagged comment, and it stays.', { tags: [ 'full-regression' ] }, async function() {
-            const { group, post, comments: [ first, second ] } = await createFlaggedComments()
+            const { group, post, firstComment, secondComment } = await createFlaggedComments()
             const moderator = await openAs('user2')
             const reader = await openAs('user3')
 
             // User2 approves the first comment, from the moderation queue: it's
             // no longer waiting for a decision.
             await groupModerationLib.openModerationQueue(moderator.page, group)
-            assert.deepEqual(await groupModerationLib.getQueuedIds(moderator.page), [ first.id, second.id ])
-            const commentLocator = commentLib.getCommentById(groupModerationLib.getQueuedCommentCard(moderator.page, first.id), first.id)
-            await groupModerationLib.moderate(groupModerationLib.getCommentModerationStatus(commentLocator), 'Approve')
+            assert.deepEqual(await groupModerationLib.getQueuedIds(moderator.page), [ firstComment.id, secondComment.id ])
+            const cardLocator = groupModerationLib.getQueuedCommentCard(moderator.page, firstComment.id)
+            const commentLocator = commentLib.getCommentById(cardLocator, firstComment.id)
+            const statusLocator = groupModerationLib.getCommentModerationStatus(commentLocator)
+            await groupModerationLib.moderate(statusLocator, 'Approve')
             await groupModerationLib.openModerationQueue(moderator.page, group)
-            assert.deepEqual(await groupModerationLib.getQueuedIds(moderator.page), [ second.id ])
+            assert.deepEqual(await groupModerationLib.getQueuedIds(moderator.page), [ secondComment.id ])
 
             // User3 still sees it on the post, as User6 wrote it.
             const postLocator = await openPermalink(reader.page, group, post)
-            const approvedLocator = commentLib.getCommentById(postLocator, first.id)
-            assert.equal(await commentLib.getCommentContent(approvedLocator).innerText(), first.content)
+            const approvedLocator = commentLib.getCommentById(postLocator, firstComment.id)
+            assert.equal(await commentLib.getCommentContent(approvedLocator).innerText(), firstComment.content)
             assert.equal(await groupModerationLib.getCommentModerationStatus(approvedLocator).count(), 0, `Expected the comment not to be waiting on moderators.`)
         })
 
         it(`As a group moderator, rejecting a flagged comment hides it and tells its author.`, { tags: [ 'full-regression' ] }, async function() {
-            const { group, post, comments: [ first, second ] } = await createFlaggedComments()
+            const { group, post, firstComment, secondComment } = await createFlaggedComments()
             const reason = 'This comment breaks the group rules.'
             const moderator = await openAs('user2')
             const reader = await openAs('user3')
@@ -348,20 +365,25 @@ describe('Update GroupModeration', function() {
             // User2 rejects the second comment, with a reason, from the
             // moderation queue.
             await groupModerationLib.openModerationQueue(moderator.page, group)
-            const commentLocator = commentLib.getCommentById(groupModerationLib.getQueuedCommentCard(moderator.page, second.id), second.id)
-            await groupModerationLib.moderate(groupModerationLib.getCommentModerationStatus(commentLocator), 'Reject', reason)
+            const cardLocator = groupModerationLib.getQueuedCommentCard(moderator.page, secondComment.id)
+            const commentLocator = commentLib.getCommentById(cardLocator, secondComment.id)
+            const statusLocator = groupModerationLib.getCommentModerationStatus(commentLocator)
+            await groupModerationLib.moderate(statusLocator, 'Reject', reason)
             await groupModerationLib.openModerationQueue(moderator.page, group)
-            assert.deepEqual(await groupModerationLib.getQueuedIds(moderator.page), [ first.id ])
+            assert.deepEqual(await groupModerationLib.getQueuedIds(moderator.page), [ firstComment.id ])
 
-            // User3 sees it was removed, and why, and not what it said.
+            // User3 sees it was removed, and why, and not what it said. The
+            // first comment is as User6 wrote it.
             const postLocator = await openPermalink(reader.page, group, post)
-            const removedLocator = commentLib.getCommentById(postLocator, second.id)
+            const removedLocator = commentLib.getCommentById(postLocator, secondComment.id)
             assert.equal(await commentLib.getCommentContent(removedLocator).innerText(), groupModerationLib.removedCommentText(reason))
-            assert.equal(await reader.page.getByText(second.content).count(), 0, `Expected none of the comment's text.`)
-            assert.equal(await commentLib.getCommentContent(commentLib.getCommentById(postLocator, first.id)).innerText(), first.content)
+            assert.equal(await reader.page.getByText(secondComment.content).count(), 0, `Expected none of the comment's text.`)
+            const keptLocator = commentLib.getCommentById(postLocator, firstComment.id)
+            assert.equal(await commentLib.getCommentContent(keptLocator).innerText(), firstComment.content)
 
             // User6 is told their comment was removed.
-            const notificationLocator = getNotifications(author.page, groupModerationLib.removedCommentNotificationText(group, second.content))
+            const notificationText = groupModerationLib.removedCommentNotificationText(group, secondComment.content)
+            const notificationLocator = getNotifications(author.page, notificationText)
             await waitForNotification(author.page, notificationLocator)
             assert.equal(await notificationLocator.count(), 1, `Expected one notification of the removal.`)
         })
@@ -379,18 +401,21 @@ describe('Update GroupModeration', function() {
 
             // User2 rejects it, with a reason, from the post itself.
             const moderatorLocator = await openPermalink(moderator.page, group, post)
-            await groupModerationLib.moderate(groupModerationLib.getPostModerationStatus(moderatorLocator), 'Reject', reason)
+            const statusLocator = groupModerationLib.getPostModerationStatus(moderatorLocator)
+            await groupModerationLib.moderate(statusLocator, 'Reject', reason)
             await assertRemoved(moderatorLocator, post, reason)
 
             // User3 is told, and the notification opens the post, which shows
             // it was removed, and why.
-            const notificationLocator = getNotifications(author.page, groupModerationLib.removedPostNotificationText(group, post.content))
+            const notificationText = groupModerationLib.removedPostNotificationText(group, post.content)
+            const notificationLocator = getNotifications(author.page, notificationText)
             await waitForNotification(author.page, notificationLocator)
             assert.equal(await notificationLocator.count(), 1, `Expected one notification of the removal.`)
             await notificationLocator.click()
             await author.page.waitForURL((url) => url.pathname === `/group/${group.slug}/${post.id}`)
             await postLib.waitForPermalinkPage(author.page)
-            await assertRemoved(postLib.getPostById(author.page, post.id), post, reason)
+            const authorLocator = postLib.getPostById(author.page, post.id)
+            await assertRemoved(authorLocator, post, reason)
         })
     })
 })

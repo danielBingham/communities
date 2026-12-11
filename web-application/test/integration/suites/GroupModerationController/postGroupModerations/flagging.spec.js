@@ -98,8 +98,10 @@ describe('POST /group/:groupId/moderations', function() {
     const assertInvalid = function(response, type) {
         assert.equal(response.status, 400, JSON.stringify(response.content))
         assert.equal(response.content?.error?.type, 'invalid')
-        assert.ok(response.content?.error?.all?.some((error) => error.type === type),
-            `Expected a '${type}' error, got ${JSON.stringify(response.content?.error?.all)}`)
+
+        const errors = response.content?.error?.all ?? []
+        const types = errors.map((error) => error.type)
+        assert.ok(types.includes(type), `Expected a '${type}' error, got ${JSON.stringify(types)}`)
     }
 
     it(`Should reject an unauthenticated request`, async function() {
@@ -148,15 +150,22 @@ describe('POST /group/:groupId/moderations', function() {
         assert.equal(response.content?.error?.type, 'not-authorized')
     })
 
-    it(`Should return 403 when the post isn't in the group`, async function() {
+    it(`Should return 403 when the post is in another group`, async function() {
         const elsewhere = await createGroupPost(admin.session, admin.user.id, otherGroup.id, 'private', { content: 'A post in another group.' })
 
-        for (const postId of [ elsewhere.id, crypto.randomUUID() ]) {
-            const response = await postGroupModerations(flagger.session, group.id, flagBody(flagger.user.id, group.id, postId))
+        const response = await postGroupModerations(flagger.session, group.id, flagBody(flagger.user.id, group.id, elsewhere.id))
 
-            assert.equal(response.status, 403, `Post(${postId}): ${JSON.stringify(response.content)}`)
-            assert.equal(response.content?.error?.type, 'not-authorized')
-        }
+        assert.equal(response.status, 403, JSON.stringify(response.content))
+        assert.equal(response.content?.error?.type, 'not-authorized')
+    })
+
+    it(`Should return 403 when the post doesn't exist`, async function() {
+        const postId = crypto.randomUUID()
+
+        const response = await postGroupModerations(flagger.session, group.id, flagBody(flagger.user.id, group.id, postId))
+
+        assert.equal(response.status, 403, JSON.stringify(response.content))
+        assert.equal(response.content?.error?.type, 'not-authorized')
     })
 
     it(`Should return 400 when the comment isn't on the post`, async function() {

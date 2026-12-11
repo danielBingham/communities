@@ -110,15 +110,25 @@ const getModerationStatusText = async function(statusLocator) {
  * @returns {Promise<Response>} A promise to await after the action that
  * sends the request.
  */
-const waitForModerationChange = function(page, method) {
-    return page.waitForResponse((response) => response.request().method() === method
-        && /\/group\/[^/]+\/(moderations|moderation\/[^/]+)$/.test(new URL(response.url()).pathname)
-    ).then(async (response) => {
-        if ( ! response.ok() ) {
-            throw new Error(`The group moderation request was refused: ${response.status()} ${await response.text()}`)
-        }
-        return response
-    })
+const waitForModerationChange = async function(page, method) {
+    // A flag is POSTed to /group/:groupId/moderations, and a decision is
+    // PATCHed to /group/:groupId/moderation/:id.
+    const moderationPath = /\/group\/[^/]+\/(moderations|moderation\/[^/]+)$/
+
+    const isModerationChange = function(response) {
+        const path = new URL(response.url()).pathname
+        const sameMethod = response.request().method() === method
+        return sameMethod && moderationPath.test(path)
+    }
+
+    // The listener starts here, before the first await, so it catches a
+    // response to an action taken after this is called.
+    const response = await page.waitForResponse(isModerationChange)
+    if ( ! response.ok() ) {
+        const body = await response.text()
+        throw new Error(`The group moderation request was refused: ${response.status()} ${body}`)
+    }
+    return response
 }
 
 /**
@@ -401,10 +411,25 @@ const getQueueEntries = function(page) {
  * @returns {Promise<string[]>}
  */
 const getQueuedIds = async function(page) {
-    return await getQueueEntries(page).evaluateAll((entries) => entries.map((entry) => {
-        const article = entry.querySelector('[role="article"]')
-        return article === null ? null : article.id.replace(/^comment-/, '')
-    }))
+    // Runs in the page. An entry's article is a post, whose element id is
+    // the post's id, or a comment, whose element id is `comment-` and the
+    // comment's id.
+    const readIds = function(entries) {
+        const ids = []
+        for (const entry of entries) {
+            const article = entry.querySelector('[role="article"]')
+            if ( article === null ) {
+                ids.push(null)
+            } else if ( article.id.startsWith('comment-') ) {
+                ids.push(article.id.substring('comment-'.length))
+            } else {
+                ids.push(article.id)
+            }
+        }
+        return ids
+    }
+
+    return await getQueueEntries(page).evaluateAll(readIds)
 }
 
 /**
@@ -457,15 +482,21 @@ const waitForModerationQueue = async function(page, loaded) {
  * @returns {Promise<Response>} A promise to pass to
  * waitForModerationQueue(), set up before the action that loads the queue.
  */
-const waitForQueueRequest = function(page, group) {
-    return page.waitForResponse((response) => response.request().method() === 'GET'
-        && new URL(response.url()).pathname.endsWith(`/group/${group.id}/moderations`)
-    ).then(async (response) => {
-        if ( ! response.ok() ) {
-            throw new Error(`Fetching the moderation queue failed: ${response.status()} ${await response.text()}`)
-        }
-        return response
-    })
+const waitForQueueRequest = async function(page, group) {
+    const isQueueRequest = function(response) {
+        const path = new URL(response.url()).pathname
+        const isGet = response.request().method() === 'GET'
+        return isGet && path.endsWith(`/group/${group.id}/moderations`)
+    }
+
+    // The listener starts here, before the first await, so it catches a
+    // response to an action taken after this is called.
+    const response = await page.waitForResponse(isQueueRequest)
+    if ( ! response.ok() ) {
+        const body = await response.text()
+        throw new Error(`Fetching the moderation queue failed: ${response.status()} ${body}`)
+    }
+    return response
 }
 
 /**

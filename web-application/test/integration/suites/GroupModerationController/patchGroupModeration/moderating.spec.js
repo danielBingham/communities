@@ -110,17 +110,21 @@ describe('PATCH /group/:groupId/moderation/:id', function() {
     }
 
     /**
-     * Get the ids of the posts on `inGroup`'s feed, as `user` sees it.
+     * Get whether `postId` is on `inGroup`'s feed, as `user` sees it.
      *
      * @param {Object} user As loginAs() returns them.
+     * @param {string} postId
      * @param {Group} [inGroup] The group, by default the test group.
      *
-     * @returns {Promise<string[]>}
+     * @returns {Promise<boolean>}
      */
-    const getFeedIds = async function(user, inGroup = group) {
-        const response = await fetchEndpoint('GET', `/posts?groupId=${encodeURIComponent(inGroup.id)}`, { session: user.session })
+    const isOnFeed = async function(user, postId, inGroup = group) {
+        const path = `/posts?groupId=${encodeURIComponent(inGroup.id)}`
+        const response = await fetchEndpoint('GET', path, { session: user.session })
         assert.equal(response.status, 200, `GET /posts?groupId failed: ${JSON.stringify(response.content)}`)
-        return response.content.list
+
+        const feedIds = response.content.list
+        return feedIds.includes(postId)
     }
 
     /**
@@ -150,6 +154,24 @@ describe('PATCH /group/:groupId/moderation/:id', function() {
         assert.equal(read.content?.entity?.status, status, `Expected GroupModeration(${moderation.id}) to be '${status}'.`)
     }
 
+    /**
+     * Assert that `response` is a 400 for an invalid request, with an error
+     * of `type` among its errors.
+     *
+     * @param {Object} response
+     * @param {string} type 'groupId:invalid', 'id:invalid', ...
+     *
+     * @returns {void}
+     */
+    const assertInvalid = function(response, type) {
+        assert.equal(response.status, 400, JSON.stringify(response.content))
+        assert.equal(response.content?.error?.type, 'invalid')
+
+        const errors = response.content?.error?.all ?? []
+        const types = errors.map((error) => error.type)
+        assert.ok(types.includes(type), `Expected a '${type}' error, got ${JSON.stringify(types)}`)
+    }
+
     it(`Should reject an unauthenticated request`, async function() {
         const session = await initialize()
         const moderation = await createFlaggedPost()
@@ -161,17 +183,23 @@ describe('PATCH /group/:groupId/moderation/:id', function() {
         await assertStatus(moderation, 'flagged')
     })
 
-    it(`Should return 400 when the groupId or the id isn't a uuid`, async function() {
+    it(`Should return 400 when the groupId isn't a uuid`, async function() {
         const moderation = await createFlaggedPost()
         const body = moderationBody(moderator.user.id, moderation, 'rejected')
 
-        for (const [ groupId, id, type ] of [ [ 'not-a-uuid', moderation.id, 'groupId:invalid' ], [ group.id, 'not-a-uuid', 'id:invalid' ] ]) {
-            const response = await patchGroupModeration(moderator.session, groupId, id, body)
+        const response = await patchGroupModeration(moderator.session, 'not-a-uuid', moderation.id, body)
 
-            assert.equal(response.status, 400, `Group(${groupId}) GroupModeration(${id}): ${JSON.stringify(response.content)}`)
-            assert.ok(response.content?.error?.all?.some((error) => error.type === type),
-                `Expected a '${type}' error, got ${JSON.stringify(response.content?.error?.all)}`)
-        }
+        assertInvalid(response, 'groupId:invalid')
+        await assertStatus(moderation, 'flagged')
+    })
+
+    it(`Should return 400 when the id isn't a uuid`, async function() {
+        const moderation = await createFlaggedPost()
+        const body = moderationBody(moderator.user.id, moderation, 'rejected')
+
+        const response = await patchGroupModeration(moderator.session, group.id, 'not-a-uuid', body)
+
+        assertInvalid(response, 'id:invalid')
         await assertStatus(moderation, 'flagged')
     })
 
@@ -246,9 +274,7 @@ describe('PATCH /group/:groupId/moderation/:id', function() {
         for (const status of [ 'pending', 'removed' ]) {
             const response = await decide(moderation, status)
 
-            assert.equal(response.status, 400, `Status '${status}': ${JSON.stringify(response.content)}`)
-            assert.ok(response.content?.error?.all?.some((error) => error.type === 'status:invalid'),
-                `Expected a 'status:invalid' error, got ${JSON.stringify(response.content?.error?.all)}`)
+            assertInvalid(response, 'status:invalid')
         }
         await assertStatus(moderation, 'flagged')
     })
@@ -266,12 +292,12 @@ describe('PATCH /group/:groupId/moderation/:id', function() {
             `Expected the post in the relations: ${JSON.stringify(response.content.relations)}`)
 
         await assertStatus(moderation, 'approved')
-        assert.ok((await getFeedIds(flagger)).includes(moderation.postId), `Expected the post on the group's feed.`)
+        assert.equal(await isOnFeed(flagger, moderation.postId), true, `Expected the post on the group's feed.`)
     })
 
     it(`Should reject a flagged post, which leaves the group's feed for everyone but its author`, async function() {
         const moderation = await createFlaggedPost()
-        assert.ok((await getFeedIds(flagger)).includes(moderation.postId), `Expected the post on the group's feed before.`)
+        assert.equal(await isOnFeed(flagger, moderation.postId), true, `Expected the post on the group's feed before.`)
 
         const response = await decide(moderation, 'rejected', 'Against the rules.')
 
@@ -280,9 +306,9 @@ describe('PATCH /group/:groupId/moderation/:id', function() {
         assert.equal(response.content.entity.reason, 'Against the rules.')
         await assertStatus(moderation, 'rejected')
 
-        assert.equal((await getFeedIds(flagger)).includes(moderation.postId), false, `Expected the post gone from User7's feed.`)
-        assert.equal((await getFeedIds(moderator)).includes(moderation.postId), false, `Expected the post gone from User2's feed.`)
-        assert.ok((await getFeedIds(author)).includes(moderation.postId), `Expected the post on its author's feed.`)
+        assert.equal(await isOnFeed(flagger, moderation.postId), false, `Expected the post gone from User7's feed.`)
+        assert.equal(await isOnFeed(moderator, moderation.postId), false, `Expected the post gone from User2's feed.`)
+        assert.equal(await isOnFeed(author, moderation.postId), true, `Expected the post on its author's feed.`)
 
         // Its link still opens it, for the client to say it was removed.
         const read = await getPost(flagger.session, moderation.postId)
@@ -292,14 +318,15 @@ describe('PATCH /group/:groupId/moderation/:id', function() {
 
     it(`Should reverse a decision`, async function() {
         const moderation = await createFlaggedPost()
-        assert.equal((await decide(moderation, 'rejected', 'Against the rules.')).status, 201)
-        assert.equal((await getFeedIds(flagger)).includes(moderation.postId), false, `Expected the post gone from the group's feed.`)
+        const rejection = await decide(moderation, 'rejected', 'Against the rules.')
+        assert.equal(rejection.status, 201, JSON.stringify(rejection.content))
+        assert.equal(await isOnFeed(flagger, moderation.postId), false, `Expected the post gone from the group's feed.`)
 
         const response = await decide(moderation, 'approved', 'On second thought, it follows them.')
 
         assert.equal(response.status, 201, JSON.stringify(response.content))
         assert.equal(response.content.entity.status, 'approved')
-        assert.ok((await getFeedIds(flagger)).includes(moderation.postId), `Expected the post back on the group's feed.`)
+        assert.equal(await isOnFeed(flagger, moderation.postId), true, `Expected the post back on the group's feed.`)
     })
 
     it(`Should approve a post held for approval, which joins the group's feed`, async function(t) {
@@ -310,13 +337,13 @@ describe('PATCH /group/:groupId/moderation/:id', function() {
         assert.notEqual(post.groupModerationId, null, `Expected the post to be held.`)
         const held = await getGroupModeration(moderator.session, approvalGroup.id, post.groupModerationId)
         assert.equal(held.content?.entity?.status, 'pending')
-        assert.equal((await getFeedIds(flagger, approvalGroup)).includes(post.id), false, `Expected the held post off the group's feed.`)
+        assert.equal(await isOnFeed(flagger, post.id, approvalGroup), false, `Expected the held post off the group's feed.`)
 
         const response = await decide(held.content.entity, 'approved')
 
         assert.equal(response.status, 201, JSON.stringify(response.content))
         assert.equal(response.content.entity.status, 'approved')
-        assert.ok((await getFeedIds(flagger, approvalGroup)).includes(post.id), `Expected the post on the group's feed.`)
+        assert.equal(await isOnFeed(flagger, post.id, approvalGroup), true, `Expected the post on the group's feed.`)
 
         if ( countsPosts ) {
             const after = await getGroup(admin.session, approvalGroup.id)
@@ -341,6 +368,6 @@ describe('PATCH /group/:groupId/moderation/:id', function() {
         await assertStatus(moderation, 'rejected')
 
         // The post is left as it was.
-        assert.ok((await getFeedIds(flagger)).includes(post.id), `Expected the post on the group's feed.`)
+        assert.equal(await isOnFeed(flagger, post.id), true, `Expected the post on the group's feed.`)
     })
 })

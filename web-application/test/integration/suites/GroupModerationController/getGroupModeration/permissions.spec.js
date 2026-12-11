@@ -61,7 +61,10 @@ describe('GET /group/:groupId/moderation/:id', function() {
 
     before(async function() {
         users = await loginMatrixUsers()
-        ;({ subgroupsEnabled, groups } = await createGroupMatrix(users))
+
+        const matrix = await createGroupMatrix(users)
+        subgroupsEnabled = matrix.subgroupsEnabled
+        groups = matrix.groups
 
         for (const [ heading, group ] of Object.entries(groups)) {
             const post = await createGroupPost(users.admin.session, users.admin.user.id, group.id, group.type, {

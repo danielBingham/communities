@@ -147,10 +147,15 @@ const deleteGroupModeration = async function(session, groupId, id) {
  * @returns {Promise<GroupModeration>}
  */
 const flagForGroup = async function(session, userId, groupId, postId, postCommentId = null) {
-    const response = await postGroupModerations(session, groupId, flagBody(userId, groupId, postId, postCommentId))
+    const body = flagBody(userId, groupId, postId, postCommentId)
+    const response = await postGroupModerations(session, groupId, body)
     if ( ! response.ok ) {
-        throw new Error(`Failed to flag Post(${postId})${postCommentId ? `'s Comment(${postCommentId})` : ''} for `
-            + `Group(${groupId}): ${response.status} ${JSON.stringify(response.content)}`)
+        let flagged = `Post(${postId})`
+        if ( postCommentId !== null ) {
+            flagged = `Post(${postId})'s Comment(${postCommentId})`
+        }
+        throw new Error(`Failed to flag ${flagged} for Group(${groupId}): `
+            + `${response.status} ${JSON.stringify(response.content)}`)
     }
     return response.content.entity
 }
@@ -194,13 +199,24 @@ const moderateForGroup = async function(session, userId, moderation, status, rea
  */
 const getGroupModerations = async function(session, groupId, query = {}) {
     const search = new URLSearchParams()
-    for (const [ key, value ] of Object.entries(query)) {
-        for (const each of Array.isArray(value) ? value : [ value ]) {
-            search.append(key, each)
+    for (const key of Object.keys(query)) {
+        const value = query[key]
+        if ( Array.isArray(value) ) {
+            for (const each of value) {
+                search.append(key, each)
+            }
+        } else {
+            search.append(key, value)
         }
     }
+
+    let path = `/group/${encodeURIComponent(groupId)}/moderations`
     const queryString = search.toString()
-    return await fetchEndpoint('GET', `/group/${encodeURIComponent(groupId)}/moderations${queryString ? `?${queryString}` : ''}`, { session: session })
+    if ( queryString !== '' ) {
+        path = `${path}?${queryString}`
+    }
+
+    return await fetchEndpoint('GET', path, { session: session })
 }
 
 module.exports = {

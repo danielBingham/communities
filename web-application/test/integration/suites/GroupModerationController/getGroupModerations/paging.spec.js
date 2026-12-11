@@ -67,7 +67,8 @@ describe('GET /group/:groupId/moderations', function() {
             const post = await createGroupPost(author.session, author.user.id, group.id, 'open', {
                 content: `A post to flag, ${index + 1}.`
             })
-            moderations.push(await flagForGroup(flagger.session, flagger.user.id, group.id, post.id))
+            const moderation = await flagForGroup(flagger.session, flagger.user.id, group.id, post.id)
+            moderations.push(moderation)
         }
     })
 
@@ -95,10 +96,20 @@ describe('GET /group/:groupId/moderations', function() {
         return { ids: response.content.list, meta: response.content.meta }
     }
 
+    /**
+     * The ids of the moderations on the first page: the oldest 20.
+     *
+     * @returns {string[]}
+     */
+    const getFirstPageIds = function() {
+        const firstPage = moderations.slice(0, PAGE_SIZE)
+        return firstPage.map((moderation) => moderation.id)
+    }
+
     it('Should list the first page when no page is given', async function() {
         const { ids, meta } = await listModerations()
 
-        assert.deepEqual(ids, moderations.slice(0, PAGE_SIZE).map((moderation) => moderation.id))
+        assert.deepEqual(ids, getFirstPageIds())
         assert.equal(Number(meta.count), PAGE_SIZE + 1)
         assert.equal(meta.page, 1)
         assert.equal(meta.pageSize, PAGE_SIZE)
@@ -125,7 +136,7 @@ describe('GET /group/:groupId/moderations', function() {
         for (const page of [ 0, -1, 'second' ]) {
             const { ids, meta } = await listModerations({ page: page })
 
-            assert.deepEqual(ids, moderations.slice(0, PAGE_SIZE).map((moderation) => moderation.id), `For page '${page}'.`)
+            assert.deepEqual(ids, getFirstPageIds(), `For page '${page}'.`)
             assert.equal(meta.page, 1, `For page '${page}'.`)
         }
     })

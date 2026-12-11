@@ -45,7 +45,11 @@ const flagForSite = async function(session, userId, postId, postCommentId = null
 
     const response = await fetchEndpoint('POST', '/admin/moderations', { session: session, body: body })
     if ( ! response.ok ) {
-        throw new Error(`Failed to flag Post(${postId})${postCommentId ? `'s Comment(${postCommentId})` : ''} for the site: `
+        let flagged = `Post(${postId})`
+        if ( postCommentId !== null ) {
+            flagged = `Post(${postId})'s Comment(${postCommentId})`
+        }
+        throw new Error(`Failed to flag ${flagged} for the site: `
             + `${response.status} ${JSON.stringify(response.content)}`)
     }
     return response.content.entity

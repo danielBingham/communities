@@ -195,7 +195,8 @@ describe('Query GroupModeration', function() {
         // User4 flags User3's post, then posts, which waits for approval.
         await groupLib.openGroup(member.page, group)
         await postLib.waitForPostList(member.page)
-        await groupModerationLib.flagPostForGroup(postLib.getPostById(member.page, post.id))
+        const postLocator = postLib.getPostById(member.page, post.id)
+        await groupModerationLib.flagPostForGroup(postLocator)
 
         const text = postLib.uniqueText(`User4's post`)
         await groupLib.openGroupPostForm(member.page, group)
@@ -203,7 +204,8 @@ describe('Query GroupModeration', function() {
         await postLib.submitPost(member.page, `/group/${group.slug}`)
         await postLib.waitForPostList(member.page)
         const heldLocator = postLib.getPostByText(member.page, text)
-        assert.equal(await groupModerationLib.getModerationStatusText(groupModerationLib.getPostModerationStatus(heldLocator)), 'pending')
+        const heldStatusLocator = groupModerationLib.getPostModerationStatus(heldLocator)
+        assert.equal(await groupModerationLib.getModerationStatusText(heldStatusLocator), 'pending')
         const heldId = await heldLocator.getAttribute('id')
 
         // User2 opens the group's moderation queue from its menu: both are
@@ -212,11 +214,14 @@ describe('Query GroupModeration', function() {
         assert.equal(await groupModerationLib.getQueueCount(moderator.page).innerText(), 'Showing 1 to 2 of 2 Requests for Moderation')
         assert.deepEqual(await groupModerationLib.getQueuedIds(moderator.page), [ post.id, heldId ])
         const flaggedLocator = postLib.getPostById(moderator.page, post.id)
+        const flaggedStatusLocator = groupModerationLib.getPostModerationStatus(flaggedLocator)
         assert.equal(await postLib.getPostContent(flaggedLocator).innerText(), post.content)
-        assert.equal(await groupModerationLib.getModerationStatusText(groupModerationLib.getPostModerationStatus(flaggedLocator)), 'flagged')
+        assert.equal(await groupModerationLib.getModerationStatusText(flaggedStatusLocator), 'flagged')
+
         const pendingLocator = postLib.getPostById(moderator.page, heldId)
+        const pendingStatusLocator = groupModerationLib.getPostModerationStatus(pendingLocator)
         assert.equal(await postLib.getPostContent(pendingLocator).innerText(), text)
-        assert.equal(await groupModerationLib.getModerationStatusText(groupModerationLib.getPostModerationStatus(pendingLocator)), 'pending')
+        assert.equal(await groupModerationLib.getModerationStatusText(pendingStatusLocator), 'pending')
     })
 
     it(`As a member, I can't open my group's moderation queue.`, { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
@@ -234,7 +239,8 @@ describe('Query GroupModeration', function() {
         const getMoreItems = async function(page) {
             await groupLib.openGroup(page, group)
             await groupLib.openMoreMenu(page)
-            return (await groupLib.getMoreMenuItems(page).allInnerTexts()).map((item) => item.trim())
+            const texts = await groupLib.getMoreMenuItems(page).allInnerTexts()
+            return texts.map((item) => item.trim())
         }
 
         // User2, who moderates the group, is offered "Moderation"...
@@ -256,15 +262,17 @@ describe('Query GroupModeration', function() {
 
         // User2 flags User3's comment on their post.
         const postLocator = await openPermalink(flagger.page, group, post)
-        await groupModerationLib.flagCommentForGroup(commentLib.getCommentById(postLocator, comment.id))
+        const flaggedLocator = commentLib.getCommentById(postLocator, comment.id)
+        await groupModerationLib.flagCommentForGroup(flaggedLocator)
 
         // User1 finds it in the queue, with a link to the post it's on...
         await groupModerationLib.openModerationQueue(admin.page, group)
         assert.deepEqual(await groupModerationLib.getQueuedIds(admin.page), [ comment.id ])
         const cardLocator = groupModerationLib.getQueuedCommentCard(admin.page, comment.id)
         const commentLocator = commentLib.getCommentById(cardLocator, comment.id)
+        const statusLocator = groupModerationLib.getCommentModerationStatus(commentLocator)
         assert.equal(await commentLib.getCommentContent(commentLocator).innerText(), comment.content)
-        assert.equal(await groupModerationLib.getModerationStatusText(groupModerationLib.getCommentModerationStatus(commentLocator)), 'flagged')
+        assert.equal(await groupModerationLib.getModerationStatusText(statusLocator), 'flagged')
         const contextLocator = cardLocator.getByRole('link', { name: 'View Context', exact: true })
         assert.equal(await contextLocator.getAttribute('href'), `/group/${group.slug}/${post.id}#comment-${comment.id}`)
 
@@ -273,8 +281,9 @@ describe('Query GroupModeration', function() {
         await admin.page.waitForURL((url) => url.pathname === `/group/${group.slug}/${post.id}`)
         await postLib.waitForPermalinkPage(admin.page)
         const contextPostLocator = postLib.getPostById(admin.page, post.id)
+        const contextCommentLocator = commentLib.getCommentById(contextPostLocator, comment.id)
         assert.equal(await postLib.getPostContent(contextPostLocator).innerText(), post.content)
-        assert.equal(await commentLib.getCommentContent(commentLib.getCommentById(contextPostLocator, comment.id)).innerText(), comment.content)
+        assert.equal(await commentLib.getCommentContent(contextCommentLocator).innerText(), comment.content)
     })
 
     it('As a group moderator, the queue only lists what still needs a decision.', { tags: [ 'full-regression' ] }, async function() {
@@ -288,8 +297,13 @@ describe('Query GroupModeration', function() {
         // User1 approves one and rejects the other, from the queue.
         await groupModerationLib.openModerationQueue(page, group)
         assert.deepEqual(await groupModerationLib.getQueuedIds(page), [ approved.id, rejected.id ])
-        await groupModerationLib.moderate(groupModerationLib.getPostModerationStatus(postLib.getPostById(page, approved.id)), 'Approve')
-        await groupModerationLib.moderate(groupModerationLib.getPostModerationStatus(postLib.getPostById(page, rejected.id)), 'Reject')
+        const approvedLocator = postLib.getPostById(page, approved.id)
+        const approvedStatusLocator = groupModerationLib.getPostModerationStatus(approvedLocator)
+        await groupModerationLib.moderate(approvedStatusLocator, 'Approve')
+
+        const rejectedLocator = postLib.getPostById(page, rejected.id)
+        const rejectedStatusLocator = groupModerationLib.getPostModerationStatus(rejectedLocator)
+        await groupModerationLib.moderate(rejectedStatusLocator, 'Reject')
 
         // Fresh from the server, neither is listed.
         await groupModerationLib.openModerationQueue(page, group)
@@ -313,7 +327,8 @@ describe('Query GroupModeration', function() {
         await postLib.flagPost(postLocator)
 
         // The site moderator rejects it.
-        await rejectForSite(await openPermalink(siteModerator.page, group, post))
+        const siteModeratorLocator = await openPermalink(siteModerator.page, group, post)
+        await rejectForSite(siteModeratorLocator)
 
         // User1's queue leaves it out, and lists the other flagged post.
         await groupModerationLib.openModerationQueue(admin.page, group)
@@ -338,11 +353,14 @@ describe('Query GroupModeration', function() {
         assert.equal(await groupModerationLib.getQueueCount(page).innerText(), 'Showing 1 to 20 of 21 Requests for Moderation')
         assert.equal(await groupModerationLib.getQueuePageNumber(page).innerText(), '1 of 2')
         const firstPage = await groupModerationLib.getQueuedIds(page)
-        assert.deepEqual(firstPage, posts.slice(0, 20).map((post) => post.id))
+        const firstTwentyPosts = posts.slice(0, 20)
+        const firstTwentyIds = firstTwentyPosts.map((post) => post.id)
+        assert.deepEqual(firstPage, firstTwentyIds)
 
         // The next lists the last, which wasn't on the first.
         await groupModerationLib.goToQueuePage(page, group, 'Next')
-        assert.equal(new URL(page.url()).searchParams.get('page'), '2')
+        const url = new URL(page.url())
+        assert.equal(url.searchParams.get('page'), '2')
         assert.equal(await groupModerationLib.getQueueCount(page).innerText(), 'Showing 21 to 21 of 21 Requests for Moderation')
         assert.equal(await groupModerationLib.getQueuePageNumber(page).innerText(), '2 of 2')
         assert.deepEqual(await groupModerationLib.getQueuedIds(page), [ posts[20].id ])

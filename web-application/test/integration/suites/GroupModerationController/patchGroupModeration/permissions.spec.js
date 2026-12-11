@@ -66,7 +66,10 @@ describe('PATCH /group/:groupId/moderation/:id', function() {
 
     before(async function() {
         users = await loginMatrixUsers()
-        ;({ subgroupsEnabled, groups } = await createGroupMatrix(users))
+
+        const matrix = await createGroupMatrix(users)
+        subgroupsEnabled = matrix.subgroupsEnabled
+        groups = matrix.groups
     })
 
     after(async function() {

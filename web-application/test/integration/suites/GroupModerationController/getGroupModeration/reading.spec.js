@@ -103,6 +103,24 @@ describe('GET /group/:groupId/moderation/:id', function() {
         assert.equal(response.content?.error?.type, 'not-found')
     }
 
+    /**
+     * Assert that `response` is a 400 for an invalid request, with an error
+     * of `type` among its errors.
+     *
+     * @param {Object} response
+     * @param {string} type 'groupId:invalid', 'id:invalid', ...
+     *
+     * @returns {void}
+     */
+    const assertInvalid = function(response, type) {
+        assert.equal(response.status, 400, JSON.stringify(response.content))
+        assert.equal(response.content?.error?.type, 'invalid')
+
+        const errors = response.content?.error?.all ?? []
+        const types = errors.map((error) => error.type)
+        assert.ok(types.includes(type), `Expected a '${type}' error, got ${JSON.stringify(types)}`)
+    }
+
     it(`Should reject an unauthenticated request`, async function() {
         const session = await initialize()
 
@@ -112,26 +130,38 @@ describe('GET /group/:groupId/moderation/:id', function() {
         assert.equal(response.content?.error?.type, 'not-authenticated')
     })
 
-    it(`Should return 400 when the groupId or the id isn't a uuid`, async function() {
-        for (const [ groupId, id, type ] of [ [ 'not-a-uuid', postModeration.id, 'groupId:invalid' ], [ group.id, 'not-a-uuid', 'id:invalid' ] ]) {
-            const response = await getGroupModeration(author.session, groupId, id)
+    it(`Should return 400 when the groupId isn't a uuid`, async function() {
+        const response = await getGroupModeration(author.session, 'not-a-uuid', postModeration.id)
 
-            assert.equal(response.status, 400, `Group(${groupId}) GroupModeration(${id}): ${JSON.stringify(response.content)}`)
-            assert.ok(response.content?.error?.all?.some((error) => error.type === type),
-                `Expected a '${type}' error, got ${JSON.stringify(response.content?.error?.all)}`)
-        }
+        assertInvalid(response, 'groupId:invalid')
+    })
+
+    it(`Should return 400 when the id isn't a uuid`, async function() {
+        const response = await getGroupModeration(author.session, group.id, 'not-a-uuid')
+
+        assertInvalid(response, 'id:invalid')
     })
 
     it(`Should return 404 when the group doesn't exist`, async function() {
-        assertNotFound(await getGroupModeration(author.session, crypto.randomUUID(), postModeration.id))
+        const groupId = crypto.randomUUID()
+
+        const response = await getGroupModeration(author.session, groupId, postModeration.id)
+
+        assertNotFound(response)
     })
 
     it(`Should return 404 when the moderation doesn't exist`, async function() {
-        assertNotFound(await getGroupModeration(author.session, group.id, crypto.randomUUID()))
+        const id = crypto.randomUUID()
+
+        const response = await getGroupModeration(author.session, group.id, id)
+
+        assertNotFound(response)
     })
 
     it(`Should return 404 for another group's moderation`, async function() {
-        assertNotFound(await getGroupModeration(author.session, group.id, otherModeration.id))
+        const response = await getGroupModeration(author.session, group.id, otherModeration.id)
+
+        assertNotFound(response)
     })
 
     it(`Should return a post's moderation, with the post and its author`, async function() {

@@ -104,8 +104,10 @@ describe('GET /group/:groupId/moderations', function() {
         }
 
         moderations.flagged = await flagPost('A flagged post.')
-        moderations.approved = await moderateForGroup(moderator.session, moderator.user.id, await flagPost('An approved post.'), 'approved')
-        moderations.rejected = await moderateForGroup(moderator.session, moderator.user.id, await flagPost('A rejected post.'), 'rejected')
+        const flagToApprove = await flagPost('An approved post.')
+        moderations.approved = await moderateForGroup(moderator.session, moderator.user.id, flagToApprove, 'approved')
+        const flagToReject = await flagPost('A rejected post.')
+        moderations.rejected = await moderateForGroup(moderator.session, moderator.user.id, flagToReject, 'rejected')
 
         moderations.commentedPost = await flagPost('A flagged post with a flagged comment.')
         const comment = await addComment(author.session, moderations.commentedPost.postId, 'A flagged comment.')
@@ -119,17 +121,24 @@ describe('GET /group/:groupId/moderations', function() {
         response = await patchGroup(admin.session, group.id, { id: group.id, postPermissions: 'anyone' })
         assert.equal(response.ok, true, `Couldn't open the group again: ${JSON.stringify(response.content)}`)
 
-        // What the site's moderators decided.
+        // What the site's moderators decided: a post they kept...
         moderations.siteApproved = await flagPost('A post the site kept.')
-        await moderateForSite(siteModerator.session, siteModerator.user.id,
-            await flagForSite(flagger.session, flagger.user.id, moderations.siteApproved.postId), 'approved')
+        const keptPostId = moderations.siteApproved.postId
+        const keptSiteFlag = await flagForSite(flagger.session, flagger.user.id, keptPostId)
+        await moderateForSite(siteModerator.session, siteModerator.user.id, keptSiteFlag, 'approved')
+
+        // ...a post they removed...
         moderations.siteRejected = await flagPost('A post the site removed.')
-        await moderateForSite(siteModerator.session, siteModerator.user.id,
-            await flagForSite(flagger.session, flagger.user.id, moderations.siteRejected.postId), 'rejected')
-        const siteRejectedComment = await addComment(author.session, moderations.flagged.postId, 'A comment the site removed.')
-        moderations.siteRejectedComment = await flagForGroup(flagger.session, flagger.user.id, group.id, moderations.flagged.postId, siteRejectedComment.id)
-        await moderateForSite(siteModerator.session, siteModerator.user.id,
-            await flagForSite(flagger.session, flagger.user.id, moderations.flagged.postId, siteRejectedComment.id), 'rejected')
+        const removedPostId = moderations.siteRejected.postId
+        const removedPostSiteFlag = await flagForSite(flagger.session, flagger.user.id, removedPostId)
+        await moderateForSite(siteModerator.session, siteModerator.user.id, removedPostSiteFlag, 'rejected')
+
+        // ...and a comment they removed, on the first flagged post.
+        const commentedPostId = moderations.flagged.postId
+        const removedComment = await addComment(author.session, commentedPostId, 'A comment the site removed.')
+        moderations.siteRejectedComment = await flagForGroup(flagger.session, flagger.user.id, group.id, commentedPostId, removedComment.id)
+        const removedCommentSiteFlag = await flagForSite(flagger.session, flagger.user.id, commentedPostId, removedComment.id)
+        await moderateForSite(siteModerator.session, siteModerator.user.id, removedCommentSiteFlag, 'rejected')
 
         const otherPost = await createGroupPost(author.session, author.user.id, otherGroup.id, 'open', { content: 'A post in another group.' })
         await flagForGroup(flagger.session, flagger.user.id, otherGroup.id, otherPost.id)
@@ -182,12 +191,16 @@ describe('GET /group/:groupId/moderations', function() {
     const assertInvalid = function(response, type) {
         assert.equal(response.status, 400, JSON.stringify(response.content))
         assert.equal(response.content?.error?.type, 'invalid')
-        assert.ok(response.content?.error?.all?.some((error) => error.type === type),
-            `Expected a '${type}' error, got ${JSON.stringify(response.content?.error?.all)}`)
+
+        const errors = response.content?.error?.all ?? []
+        const types = errors.map((error) => error.type)
+        assert.ok(types.includes(type), `Expected a '${type}' error, got ${JSON.stringify(types)}`)
     }
 
     it(`Should return 400 when the groupId isn't a uuid`, async function() {
-        assertInvalid(await getGroupModerations(moderator.session, 'not-a-uuid'), 'groupId:invalid')
+        const response = await getGroupModerations(moderator.session, 'not-a-uuid')
+
+        assertInvalid(response, 'groupId:invalid')
     })
 
     it(`Should return 404 when the group doesn't exist`, async function() {
@@ -198,13 +211,27 @@ describe('GET /group/:groupId/moderations', function() {
     })
 
     it(`Should return 400 for a status that isn't a moderation's`, async function() {
-        assertInvalid(await getGroupModerations(moderator.session, group.id, { status: 'removed' }), 'status:invalid')
-        assertInvalid(await getGroupModerations(moderator.session, group.id, { status: [ 'flagged', 'removed' ] }), 'status:invalid')
+        const response = await getGroupModerations(moderator.session, group.id, { status: 'removed' })
+
+        assertInvalid(response, 'status:invalid')
     })
 
-    it(`Should return 400 when the postId or the postCommentId isn't a uuid`, async function() {
-        assertInvalid(await getGroupModerations(moderator.session, group.id, { postId: 'not-a-uuid' }), 'postId:invalid')
-        assertInvalid(await getGroupModerations(moderator.session, group.id, { postCommentId: 'not-a-uuid' }), 'postCommentId:invalid')
+    it(`Should return 400 when any of the statuses isn't a moderation's`, async function() {
+        const response = await getGroupModerations(moderator.session, group.id, { status: [ 'flagged', 'removed' ] })
+
+        assertInvalid(response, 'status:invalid')
+    })
+
+    it(`Should return 400 when the postId isn't a uuid`, async function() {
+        const response = await getGroupModerations(moderator.session, group.id, { postId: 'not-a-uuid' })
+
+        assertInvalid(response, 'postId:invalid')
+    })
+
+    it(`Should return 400 when the postCommentId isn't a uuid`, async function() {
+        const response = await getGroupModerations(moderator.session, group.id, { postCommentId: 'not-a-uuid' })
+
+        assertInvalid(response, 'postCommentId:invalid')
     })
 
     it(`Should list every moderation in the group, oldest first, whatever its status`, async function() {

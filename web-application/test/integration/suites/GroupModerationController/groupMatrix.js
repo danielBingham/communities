@@ -56,20 +56,20 @@ const TOP_LEVEL_GROUPS = {
     'Hidden Groups': 'hidden'
 }
 
-// The subgroups, by their headings: their parent's heading, and their type.
-// An Open subgroup of a Private or Hidden Group is a 'private-open' or
+// The subgroups, by their headings: the heading of their parent, and their
+// type. An Open subgroup of a Private or Hidden Group is a 'private-open' or
 // 'hidden-open' group, and a Private subgroup of a Hidden Group is
 // 'hidden-private'.
 const SUBGROUPS = {
-    'Public Subgroups of Public Groups': [ 'Public Groups', 'open' ],
-    'Private Subgroups of Public Groups': [ 'Public Groups', 'private' ],
-    'Hidden Subgroups of Public Groups': [ 'Public Groups', 'hidden' ],
-    'Open Subgroups of Private Groups': [ 'Private Groups', 'private-open' ],
-    'Private Subgroups of Private Groups': [ 'Private Groups', 'private' ],
-    'Hidden Subgroups of Private Groups': [ 'Private Groups', 'hidden' ],
-    'Open Subgroups of Hidden Groups': [ 'Hidden Groups', 'hidden-open' ],
-    'Private Subgroups of Hidden Groups': [ 'Hidden Groups', 'hidden-private' ],
-    'Hidden Subgroups of Hidden Groups': [ 'Hidden Groups', 'hidden' ]
+    'Public Subgroups of Public Groups': { parent: 'Public Groups', type: 'open' },
+    'Private Subgroups of Public Groups': { parent: 'Public Groups', type: 'private' },
+    'Hidden Subgroups of Public Groups': { parent: 'Public Groups', type: 'hidden' },
+    'Open Subgroups of Private Groups': { parent: 'Private Groups', type: 'private-open' },
+    'Private Subgroups of Private Groups': { parent: 'Private Groups', type: 'private' },
+    'Hidden Subgroups of Private Groups': { parent: 'Private Groups', type: 'hidden' },
+    'Open Subgroups of Hidden Groups': { parent: 'Hidden Groups', type: 'hidden-open' },
+    'Private Subgroups of Hidden Groups': { parent: 'Hidden Groups', type: 'hidden-private' },
+    'Hidden Subgroups of Hidden Groups': { parent: 'Hidden Groups', type: 'hidden' }
 }
 
 /**
@@ -132,8 +132,16 @@ const createGroupMatrix = async function(users) {
     const subgroupsEnabled = await isFeatureEnabled(SUBGROUPS_FEATURE)
     const groups = {}
 
-    for (const [ heading, type ] of Object.entries(TOP_LEVEL_GROUPS)) {
-        const group = await createGroup(admin.session, { type: type, postPermissions: type === 'open' ? 'anyone' : 'members' })
+    for (const heading of Object.keys(TOP_LEVEL_GROUPS)) {
+        const type = TOP_LEVEL_GROUPS[heading]
+
+        // Anyone may post in an Open group. In the others, only members may.
+        let postPermissions = 'members'
+        if ( type === 'open' ) {
+            postPermissions = 'anyone'
+        }
+
+        const group = await createGroup(admin.session, { type: type, postPermissions: postPermissions })
         groups[heading] = group
 
         await addModeratorAndMember(admin, group, moderator, member)
@@ -143,8 +151,11 @@ const createGroupMatrix = async function(users) {
     }
 
     if ( subgroupsEnabled ) {
-        for (const [ heading, [ parent, type ] ] of Object.entries(SUBGROUPS)) {
-            const group = await createSubgroup(admin.session, groups[parent].id, type)
+        for (const heading of Object.keys(SUBGROUPS)) {
+            const subgroup = SUBGROUPS[heading]
+            const parent = groups[subgroup.parent]
+
+            const group = await createSubgroup(admin.session, parent.id, subgroup.type)
             groups[heading] = group
             await addModeratorAndMember(admin, group, moderator, member)
         }

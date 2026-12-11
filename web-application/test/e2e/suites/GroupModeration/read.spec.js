@@ -178,7 +178,9 @@ describe('Read GroupModeration', function() {
 
         // User2 rejects the flagged post, without a reason.
         await groupModerationLib.openModerationQueue(moderator.page, group)
-        await groupModerationLib.moderate(groupModerationLib.getPostModerationStatus(postLib.getPostById(moderator.page, post.id)), 'Reject')
+        const queuedLocator = postLib.getPostById(moderator.page, post.id)
+        const statusLocator = groupModerationLib.getPostModerationStatus(queuedLocator)
+        await groupModerationLib.moderate(statusLocator, 'Reject')
 
         // The group's feed leaves it out for User7, and shows the rest.
         await groupLib.openGroup(reader.page, group)
@@ -188,7 +190,8 @@ describe('Read GroupModeration', function() {
 
         // Its link shows it was removed by the group's moderators, in place
         // of what it said.
-        await assertRemoved(await openPermalink(reader.page, group, post), post)
+        const postLocator = await openPermalink(reader.page, group, post)
+        await assertRemoved(postLocator, post)
     })
 
     it('As a post author, I can see the moderation status of my own post.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
@@ -200,15 +203,16 @@ describe('Read GroupModeration', function() {
         const { page } = await openAs('user3')
 
         // On its own page, User3 sees it was removed, and why.
-        await assertRemoved(await openPermalink(page, group, post), post, reason)
+        const permalinkLocator = await openPermalink(page, group, post)
+        await assertRemoved(permalinkLocator, post, reason)
 
         // Unlike everyone else, they still see it on the group's feed, as
         // removed.
         await groupLib.openGroup(page, group)
         await postLib.waitForPostList(page)
-        const postLocator = postLib.getPostById(page, post.id)
-        assert.equal(await postLocator.count(), 1, `Expected User3's removed post on the group's feed.`)
-        await assertRemoved(postLocator, post, reason)
+        const feedLocator = postLib.getPostById(page, post.id)
+        assert.equal(await feedLocator.count(), 1, `Expected User3's removed post on the group's feed.`)
+        await assertRemoved(feedLocator, post, reason)
     })
 
     it('As a group moderator, the moderation queue shows whether each post was flagged or is waiting for approval.', { tags: [ 'full-regression' ] }, async function() {
@@ -220,8 +224,10 @@ describe('Read GroupModeration', function() {
         const approved = await createTestPost(user3, group, `User3's approved post`)
         const rejected = await createTestPost(user3, group, `User3's rejected post`)
         await flagForGroup(user7.session, user7.user.id, group.id, flagged.id)
-        await moderateForGroup(user2.session, user2.user.id, await flagForGroup(user7.session, user7.user.id, group.id, approved.id), 'approved')
-        await moderateForGroup(user2.session, user2.user.id, await flagForGroup(user7.session, user7.user.id, group.id, rejected.id), 'rejected')
+        const approvedFlag = await flagForGroup(user7.session, user7.user.id, group.id, approved.id)
+        await moderateForGroup(user2.session, user2.user.id, approvedFlag, 'approved')
+        const rejectedFlag = await flagForGroup(user7.session, user7.user.id, group.id, rejected.id)
+        await moderateForGroup(user2.session, user2.user.id, rejectedFlag, 'rejected')
 
         // Then posts need approval, and User6's waits for it.
         const response = await patchGroup(user1.session, group.id, { id: group.id, postPermissions: 'approval' })
@@ -235,10 +241,13 @@ describe('Read GroupModeration', function() {
         // waiting for, and leaves out what's been decided.
         assert.deepEqual(await groupModerationLib.getQueuedIds(page), [ flagged.id, pending.id ])
         const flaggedLocator = postLib.getPostById(page, flagged.id)
-        assert.equal(await groupModerationLib.getModerationStatusText(groupModerationLib.getPostModerationStatus(flaggedLocator)), 'flagged')
+        const flaggedStatusLocator = groupModerationLib.getPostModerationStatus(flaggedLocator)
+        assert.equal(await groupModerationLib.getModerationStatusText(flaggedStatusLocator), 'flagged')
         assert.equal(await postLib.getPostContent(flaggedLocator).innerText(), flagged.content)
+
         const pendingLocator = postLib.getPostById(page, pending.id)
-        assert.equal(await groupModerationLib.getModerationStatusText(groupModerationLib.getPostModerationStatus(pendingLocator)), 'pending')
+        const pendingStatusLocator = groupModerationLib.getPostModerationStatus(pendingLocator)
+        assert.equal(await groupModerationLib.getModerationStatusText(pendingStatusLocator), 'pending')
         assert.equal(await postLib.getPostContent(pendingLocator).innerText(), pending.content)
         for (const decided of [ approved, rejected ]) {
             assert.equal(await page.getByText(decided.content).count(), 0, `Expected "${decided.content}" not to be listed.`)

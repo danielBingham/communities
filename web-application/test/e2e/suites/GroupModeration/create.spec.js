@@ -254,12 +254,13 @@ describe('Create GroupModeration', function() {
         const post = await createTestPost(user3, group, `A post of User3's`)
         const { page } = await openAs('user7')
 
-        await groupModerationLib.flagPostForGroup(await openPostInGroup(page, group, post))
+        const postLocator = await openPostInGroup(page, group, post)
+        await groupModerationLib.flagPostForGroup(postLocator)
 
         // Fresh from the server, the post's menu says it's flagged, with no
         // flag to choose.
-        const postLocator = await openPostInGroup(page, group, post)
-        const items = await groupModerationLib.getPostMenuItemNames(postLocator)
+        const freshLocator = await openPostInGroup(page, group, post)
+        const items = await groupModerationLib.getPostMenuItemNames(freshLocator)
         assert.equal(items.includes('Flagged'), true, `Expected the menu to say the post is flagged: ${JSON.stringify(items)}`)
         assert.equal(items.includes('Flag for Group Moderators'), false, `Expected no second flag: ${JSON.stringify(items)}`)
     })
@@ -292,8 +293,10 @@ describe('Create GroupModeration', function() {
             assert.equal(items.includes('Flag for Group Moderators'), false, `Expected no more flagging: ${JSON.stringify(items)}`)
 
             // Fresh from the server, it still is.
-            const freshLocator = commentLib.getCommentById(await openPermalink(page, group, post), comment.id)
-            assert.equal(await groupModerationLib.getModerationStatusText(groupModerationLib.getCommentModerationStatus(freshLocator)), 'flagged')
+            const freshPostLocator = await openPermalink(page, group, post)
+            const freshLocator = commentLib.getCommentById(freshPostLocator, comment.id)
+            const freshStatusLocator = groupModerationLib.getCommentModerationStatus(freshLocator)
+            assert.equal(await groupModerationLib.getModerationStatusText(freshStatusLocator), 'flagged')
             const freshItems = await groupModerationLib.getCommentMenuItemNames(freshLocator)
             assert.equal(freshItems.includes('Flag for Group Moderators'), false, `Expected no second flag: ${JSON.stringify(freshItems)}`)
 
@@ -319,10 +322,12 @@ describe('Create GroupModeration', function() {
 
             // User3 flags the post: User1 and User2 are told it's awaiting
             // moderation.
-            await groupModerationLib.flagPostForGroup(await openPostInGroup(flagger.page, group, post))
-            for (const { page } of [ admin, moderator ]) {
-                await waitForNotification(page, getNotifications(page, postNotification))
-                assert.equal(await getNotifications(page, postNotification).count(), 1, `Expected one notification of the flagged post.`)
+            const flaggedLocator = await openPostInGroup(flagger.page, group, post)
+            await groupModerationLib.flagPostForGroup(flaggedLocator)
+            for (const recipient of [ admin, moderator ]) {
+                const notificationLocator = getNotifications(recipient.page, postNotification)
+                await waitForNotification(recipient.page, notificationLocator)
+                assert.equal(await notificationLocator.count(), 1, `Expected one notification of the flagged post.`)
             }
 
             // The notification opens the post, for User2 to moderate.
@@ -337,10 +342,12 @@ describe('Create GroupModeration', function() {
 
             // User3 flags User6's comment: User1 and User2 are told.
             const flaggerPostLocator = await openPermalink(flagger.page, group, post)
-            await groupModerationLib.flagCommentForGroup(commentLib.getCommentById(flaggerPostLocator, comment.id))
-            for (const { page } of [ admin, moderator ]) {
-                await waitForNotification(page, getNotifications(page, commentNotification))
-                assert.equal(await getNotifications(page, commentNotification).count(), 1, `Expected one notification of the flagged comment.`)
+            const flaggedCommentLocator = commentLib.getCommentById(flaggerPostLocator, comment.id)
+            await groupModerationLib.flagCommentForGroup(flaggedCommentLocator)
+            for (const recipient of [ admin, moderator ]) {
+                const notificationLocator = getNotifications(recipient.page, commentNotification)
+                await waitForNotification(recipient.page, notificationLocator)
+                assert.equal(await notificationLocator.count(), 1, `Expected one notification of the flagged comment.`)
             }
 
             // User6, who isn't a moderator, isn't told of either.
