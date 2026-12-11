@@ -90,6 +90,70 @@ const openNotifications = async function(page, path = '/') {
 }
 
 /**
+ * Wait for `page`'s next load to be ready to receive notifications live: the
+ * app opens its WebSocket, subscribes to new notifications over it, and the
+ * server confirms the subscription. Until then, a notification the worker
+ * sends doesn't reach the page, though it's there the next time the page
+ * loads.
+ *
+ * Call it before the action that loads the page, and await it after.
+ *
+ * @param {Page} page
+ *
+ * @returns {Promise<void>}
+ */
+const waitForNotificationSubscription = function(page) {
+    return new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => {
+            page.off('websocket', onWebSocket)
+            reject(new Error(`The page didn't subscribe to notifications over its WebSocket within ${NOTIFICATION_TIMEOUT}ms.`))
+        }, NOTIFICATION_TIMEOUT)
+
+        // The app's WebSocket is at /socket. In development, webpack's dev
+        // server opens one of its own.
+        const onWebSocket = function(webSocket) {
+            if ( new URL(webSocket.url()).pathname !== '/socket' ) {
+                return
+            }
+
+            webSocket.on('framereceived', ({ payload }) => {
+                let event = null
+                try {
+                    event = JSON.parse(payload)
+                } catch (error) {
+                    return
+                }
+
+                if ( event.entity === 'Notification' && event.action === 'confirmSubscription' && event.context?.action === 'create' ) {
+                    clearTimeout(timeout)
+                    page.off('websocket', onWebSocket)
+                    resolve()
+                }
+            })
+        }
+        page.on('websocket', onWebSocket)
+    })
+}
+
+/**
+ * Open `path` (the feed, by default) and the header's notification menu, as
+ * openNotifications() does, and wait for the page to be ready to receive
+ * notifications live (waitForNotificationSubscription()). For a test that
+ * waits for a notification to arrive in the open menu, without loading the
+ * page again: the only way the app shows a desktop notification for it.
+ *
+ * @param {Page} page
+ * @param {string} [path]
+ *
+ * @returns {Promise<void>}
+ */
+const openLiveNotifications = async function(page, path = '/') {
+    const subscribed = waitForNotificationSubscription(page)
+    await openNotifications(page, path)
+    await subscribed
+}
+
+/**
  * Wait for `notificationLocator` (from getNotifications()) to arrive, and
  * leave the notification menu open on it. The worker sends notifications, so
  * one may take a moment: this opens the menu again, on a fresh page, until
@@ -207,6 +271,8 @@ module.exports = {
     getNotifications: getNotifications,
     openPage: openPage,
     openNotifications: openNotifications,
+    waitForNotificationSubscription: waitForNotificationSubscription,
+    openLiveNotifications: openLiveNotifications,
     waitForNotification: waitForNotification,
     followHeaderLink: followHeaderLink,
     logOut: logOut,

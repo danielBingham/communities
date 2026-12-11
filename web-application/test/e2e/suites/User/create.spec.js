@@ -250,7 +250,6 @@ describe('Create User', function() {
             await userLib.inviteByEmail(page, [ email ])
 
             // The invitation is listed with User1's invitations.
-            await userLib.waitForUserList(page, 'Invitations')
             assert.equal(await userLib.getInvitationBadge(page, email).count(), 1, `Expected the invitation to be listed.`)
         })
 
@@ -260,7 +259,6 @@ describe('Create User', function() {
 
             await openPage(inviter.page, '/')
             await userLib.inviteByEmail(inviter.page, [ email ])
-            await userLib.waitForUserList(inviter.page, 'Invitations')
             assert.equal(await userLib.getInvitationBadge(inviter.page, email).count(), 1, `Expected the invitation to be listed for User2.`)
 
             // User1 sees nothing of it.
@@ -299,7 +297,6 @@ describe('Create User', function() {
             await userLib.inviteByEmail(page, [ email ])
 
             // Listed under Invitations, with a Cancel button...
-            await userLib.waitForUserList(page, 'Invitations')
             const badgeLocator = userLib.getInvitationBadge(page, email)
             assert.equal(await badgeLocator.count(), 1, `Expected the invitation to be listed.`)
             assert.equal(await badgeLocator.getByRole('button', { name: 'Cancel', exact: true }).count(), 1)

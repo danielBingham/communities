@@ -868,8 +868,8 @@ const openProfileFriends = async function(page, user) {
 /**
  * Invite `emails` from the Friends page's "Invite" form, as a person does,
  * and wait for the invitations to be sent: the form goes to the list of
- * invitations. If the server refuses any, the form says so, and this throws
- * with what it said.
+ * invitations, which this waits for too. If the server refuses any, the form
+ * says so, and this throws with what it said.
  *
  * @param {Page} page   A window of the user who invites them.
  * @param {string[]} emails
@@ -886,6 +886,13 @@ const inviteByEmail = async function(page, emails) {
     const errorLocator = getErrorDialog(page, 'Some invitations')
     const sent = page.waitForResponse((response) => response.request().method() === 'POST'
         && new URL(response.url()).pathname.endsWith('/users'))
+
+    // The list of invitations the form goes to says it has '0 Invitations'
+    // until its request comes back. (Caught here, so it doesn't go unhandled
+    // if the invitations fail; it's still awaited below when they don't.)
+    const listed = waitForUserListQuery(page, (query) => query.get('user[status]') === 'invited')
+    listed.catch(() => {})
+
     await page.getByRole('button', { name: 'Invite Friends', exact: true }).click()
     await sent
 
@@ -895,6 +902,8 @@ const inviteByEmail = async function(page, emails) {
             throw new Error(`The invitations weren't all sent. The form says: "${await errorLocator.innerText()}"`)
         })
     ])
+    await listed
+    await waitForUserList(page, 'Invitations')
 }
 
 // ============================================================================

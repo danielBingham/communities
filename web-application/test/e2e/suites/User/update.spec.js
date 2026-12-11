@@ -54,7 +54,7 @@ const config = require('../../lib/config')
 const { startBrowser, stopBrowser, openAs, openLoggedOut, cleanUp } = require('../../lib/browser')
 const { checkSuite } = require('../../lib/suites')
 const {
-    openPage, getAccountMenuButton, getNotifications, getNotificationsButton, openNotifications,
+    openPage, getAccountMenuButton, getNotifications, getNotificationsButton, openLiveNotifications,
     waitForNotification, logOut, logIn, submitLogIn, getLogInError, getLogInButton, getErrorDialog
 } = require('../../lib/app')
 const userLib = require('../../lib/users')
@@ -547,7 +547,7 @@ describe('Update User', function() {
          * notification for it.
          *
          * @param {Page} page   A window with the notification menu open
-         * (openNotifications()).
+         * (openLiveNotifications()).
          * @param {string} intro
          *
          * @returns {Promise<void>}
@@ -581,8 +581,9 @@ describe('Update User', function() {
             await assertAll(page, 'Mobile', 'off')
             await assertAll(page, 'Email', 'off')
 
-            // The notification menu open, with nothing unread.
-            await openNotifications(page)
+            // The notification menu open, ready for anything that arrives,
+            // with nothing unread.
+            await openLiveNotifications(page)
             await page.getByRole('banner').getByRole('menuitem', { name: 'Mark All Read', exact: true }).click()
             await eventually(async () => assert.equal(await getNotificationsButton(page).getAttribute('aria-label'), 'Notifications'))
 
@@ -621,7 +622,7 @@ describe('Update User', function() {
                     await assertAll(page, 'Email', 'off')
 
                     // Both still reach the notification menu.
-                    await openNotifications(page)
+                    await openLiveNotifications(page)
                     const comment = await commentOnTheirPost()
                     const mention = await mentionThem()
                     await waitForLiveNotification(page, comment)
@@ -643,7 +644,7 @@ describe('Update User', function() {
                     assert.equal(await userLib.getSwitchState(getSwitch(page, 'All Notifications', 'Email')), 'on', `Expected All Notifications' Email still on.`)
 
                     // The comment still reaches the notification menu.
-                    await openNotifications(page)
+                    await openLiveNotifications(page)
                     await waitForLiveNotification(page, await commentOnTheirPost())
                 })
 
@@ -671,7 +672,7 @@ describe('Update User', function() {
 
                     // Both reach the notification menu, and neither makes a
                     // desktop notification.
-                    await openNotifications(page)
+                    await openLiveNotifications(page)
                     const comment = await commentOnTheirPost()
                     const mention = await mentionThem()
                     await waitForLiveNotification(page, comment)
@@ -686,7 +687,7 @@ describe('Update User', function() {
                     await userLib.flipSwitch(getSwitch(page, 'All Notifications', 'Desktop'))
                     await assertAll(page, 'Desktop', 'on')
 
-                    await openNotifications(page)
+                    await openLiveNotifications(page)
                     const comment = await commentOnTheirPost()
                     await waitForLiveNotification(page, comment)
                     await assertDesktopNotification(page, comment, true)
@@ -698,7 +699,7 @@ describe('Update User', function() {
                     await userLib.flipSwitch(getSwitch(page, 'Comments on Subscribed Posts', 'Desktop'))
                     assert.equal(await userLib.getSwitchState(getSwitch(page, 'All Notifications', 'Desktop')), 'on', `Expected All Notifications' Desktop still on.`)
 
-                    await openNotifications(page)
+                    await openLiveNotifications(page)
                     const comment = await commentOnTheirPost()
                     await waitForLiveNotification(page, comment)
                     await assertDesktopNotification(page, comment, false)
@@ -719,7 +720,7 @@ describe('Update User', function() {
                     assert.equal(await userLib.getSwitchState(getSwitch(page, 'Comments on Subscribed Posts', 'Desktop')), 'off',
                         `Expected Comments on Subscribed Posts' Desktop still off.`)
 
-                    await openNotifications(page)
+                    await openLiveNotifications(page)
                     const mention = await mentionThem()
                     await waitForLiveNotification(page, mention)
                     await assertDesktopNotification(page, mention, true)
@@ -739,7 +740,7 @@ describe('Update User', function() {
                     await assertAll(page, 'Mobile', 'off')
 
                     // Both still reach the notification menu.
-                    await openNotifications(page)
+                    await openLiveNotifications(page)
                     const comment = await commentOnTheirPost()
                     const mention = await mentionThem()
                     await waitForLiveNotification(page, comment)
@@ -761,7 +762,7 @@ describe('Update User', function() {
                     assert.equal(await userLib.getSwitchState(getSwitch(page, 'All Notifications', 'Mobile')), 'on', `Expected All Notifications' Mobile still on.`)
 
                     // The comment still reaches the notification menu.
-                    await openNotifications(page)
+                    await openLiveNotifications(page)
                     await waitForLiveNotification(page, await commentOnTheirPost())
                 })
 

@@ -179,6 +179,12 @@ the same one, its name says so: `openUser1sPublicPost(page)`, not
   reset and invitation links are only ever emailed. A case that follows one
   stops short of it, or has a site admin confirm the account in its place,
   and is marked partially covered.
+- **Notifications that arrive live**, without the page loading again (the
+  only way the app shows a desktop notification), only reach a page once it
+  has subscribed to them over its WebSocket. `openLiveNotifications()`
+  (`lib/app.js`) opens the notification menu and waits for that, so a test
+  triggers the notification after it. `waitForNotification()` doesn't need
+  it: it loads the page again until the notification's there.
 - **Desktop notifications** are checked by recording each one the app makes
   (`recordDesktopNotifications()`, `lib/users.js`) in a window that stays on
   its page while the notification arrives.
