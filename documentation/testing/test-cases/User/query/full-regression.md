@@ -2,7 +2,7 @@
 
 Cases covering searching for and browsing lists of users.
 
-### [Manual Regression](documentation/testing/test-cases/User/query/manual-regression.md)
+### [Smoke Test](documentation/testing/test-cases/User/query/smoke-test.md)
 
 ### Full Regression
 
@@ -17,8 +17,27 @@ Cases covering searching for and browsing lists of users.
 - [ ] A user has been invited but has never registered.
 - [ ] A site moderator has been created.
 - [ ] A site admin has been created.
+- [ ] User1 has made a PUBLIC feed post.
+- [ ] User7 has been created, commented on User1's PUBLIC post, and then
+      blocked User1.
+- [ ] User3 has made a PRIVATE feed post.
+- [ ] User8 has been created and is friends with User1, but not with User3.
 
 #### Cases
+
+- [ ] As a user, I can search for people by name on the Your Friends page. (covered: e2e)
+    - As User1:
+        - Go to the Your Friends page.
+        - Enter part of User3's name in the search control.
+            - **Confirm the list filters down to matching friends.**
+            - **Confirm User3 is present in the results.**
+
+- [ ] As a user, I can search for people by name on the Pending -> Requests page. (covered: e2e)
+    - As User1:
+        - Send a friend request to User2.
+        - Go to the Pending -> Requests page.
+        - Enter part of User2's name in the search control.
+            - **Confirm the list filters down to matching pending requests.**
 
 - [ ] As a user, the user list is self-consistent and de-duplicated across pages. (covered: integration)
     - As User1:
@@ -59,9 +78,30 @@ Cases covering searching for and browsing lists of users.
         - Go to the Find Users page and search for User6.
             - **Confirm User6 *is* present in the results.**
 
+#### Mention suggestions
+
+- [ ] As a user, mention suggestions in a new post offer only my friends. (covered: e2e)
+    - As User1:
+        - Start a post and type "@" followed by the start of User3's name.
+            - **Confirm User3 is suggested.**
+        - Type "@" followed by the start of User2's name.
+            - **Confirm User2 isn't suggested, since you aren't friends.**
+
+- [ ] As a user, mention suggestions never offer someone on the other side of a block. (covered: e2e)
+    - As User1:
+        - Comment on your PUBLIC post and type "@" followed by the start of User7's name.
+            - **Confirm User7 isn't suggested, although they commented on the post.**
+
+- [ ] As a user, mention suggestions in a comment only offer people who can see the post. (covered: e2e, integration)
+    - As User1:
+        - Comment on User3's PRIVATE post and type "@" followed by the start of User3's name.
+            - **Confirm User3 is suggested.**
+        - Type "@" followed by the start of User8's name.
+            - **Confirm User8 isn't suggested, since they can't see the post.**
+
 #### The admin user list
 
-- [ ] As a site admin, I can see every user with their account status.
+- [ ] As a site admin, I can see every user with their account status. (covered: e2e)
     - As the site admin:
         - Go to Admin and click "Users".
             - **Confirm the list shows each user's ID, name, username, email, status, role, when they were last active, last login attempt and join date.**

@@ -116,21 +116,89 @@ const followHeaderLink = async function(page, name) {
 const logOut = async function(page) {
     await getAccountMenuButton(page).click()
     await page.getByRole('menuitem', { name: 'Log Out' }).click()
-    await page.getByRole('banner').getByRole('button', { name: 'Log In' }).waitFor()
+    await getLogInButton(page).waitFor()
 }
 
 /**
- * Log in as `fixture` through the login page.
+ * Get the header's "Log In" button, which only a logged out visitor has.
+ *
+ * @param {Page} page
+ *
+ * @returns {Locator}
  */
-const logIn = async function(page, fixture) {
+const getLogInButton = function(page) {
+    return page.getByRole('banner').getByRole('button', { name: 'Log In', exact: true })
+}
+
+/**
+ * Get the login page's form.
+ *
+ * @param {Page} page
+ *
+ * @returns {Locator}
+ */
+const getLogInForm = function(page) {
+    return page.locator('form').filter({ has: page.getByRole('heading', { name: 'Log in to Communities' }) })
+}
+
+/**
+ * Get what the login form says when a log in fails: 'Login failed.', say.
+ * Found by class: it's a plain block of the form, with no role.
+ *
+ * @param {Page} page
+ *
+ * @returns {Locator}
+ */
+const getLogInError = function(page) {
+    return getLogInForm(page).locator('.error .error').filter({ hasText: /\S/ })
+}
+
+/**
+ * Open the login page and submit `credentials` (a fixture, or anything with
+ * an `email` and a `password`), without waiting to see whether they're
+ * accepted. For tests of a log in that should fail, or that should ask for a
+ * Multifactor Authentication code.
+ *
+ * @param {Page} page
+ * @param {Object} credentials `{ email, password }`
+ *
+ * @returns {Promise<void>}
+ */
+const submitLogIn = async function(page, credentials) {
     await page.goto('/login')
 
-    const formLocator = page.locator('form').filter({ has: page.getByRole('heading', { name: 'Log in to Communities' }) })
-    await formLocator.getByRole('textbox', { name: 'Email', exact: true }).fill(fixture.email)
-    await formLocator.getByRole('textbox', { name: 'Password', exact: true }).fill(fixture.password)
+    const formLocator = getLogInForm(page)
+    await formLocator.getByRole('textbox', { name: 'Email', exact: true }).fill(credentials.email)
+    await formLocator.getByRole('textbox', { name: 'Password', exact: true }).fill(credentials.password)
     await formLocator.getByRole('button', { name: 'Log In' }).click()
+}
 
+/**
+ * Log in as `fixture` (or anything with an `email` and a `password`) through
+ * the login page.
+ *
+ * @param {Page} page
+ * @param {Object} fixture
+ *
+ * @returns {Promise<void>}
+ */
+const logIn = async function(page, fixture) {
+    await submitLogIn(page, fixture)
     await getAccountMenuButton(page).waitFor()
+}
+
+/**
+ * Get the dialog the app shows when a request fails: '<action> failed.',
+ * with what the server said, and a "Continue" button. `action` is how the
+ * page names the request: 'Attempt to change your password', say.
+ *
+ * @param {Page} page
+ * @param {string} action
+ *
+ * @returns {Locator}
+ */
+const getErrorDialog = function(page, action) {
+    return page.getByRole('dialog').filter({ hasText: `${action} failed.` })
 }
 
 module.exports = {
@@ -142,5 +210,10 @@ module.exports = {
     waitForNotification: waitForNotification,
     followHeaderLink: followHeaderLink,
     logOut: logOut,
-    logIn: logIn
+    getLogInButton: getLogInButton,
+    getLogInForm: getLogInForm,
+    getLogInError: getLogInError,
+    submitLogIn: submitLogIn,
+    logIn: logIn,
+    getErrorDialog: getErrorDialog
 }

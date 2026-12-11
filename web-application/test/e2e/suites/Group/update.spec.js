@@ -176,10 +176,10 @@ describe('Update Group', function() {
         await openSettings(page, group)
 
         // A new image, in place of the group's, cropped...
-        await groupLib.getRemoveImageButton(page).click()
-        await groupLib.attachGroupImage(page, getMedia('png'))
-        await groupLib.moveCropBox(page, 40, 20)
-        const fileId = await mediaLib.getFileId(groupLib.getDraftImage(page))
+        await mediaLib.getRemoveImageButton(page).click()
+        await mediaLib.attachCroppedImage(page, getMedia('png'))
+        await mediaLib.moveCropBox(page, 40, 20)
+        const fileId = await mediaLib.getFileId(mediaLib.getDraftImage(page))
         assert.notEqual(fileId, original.id)
 
         // ...and a new description.

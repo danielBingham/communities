@@ -230,9 +230,13 @@ const dictionary = {
   //
   // The suite restores the original value after each group; the next run
   // starts from a fresh account anyway.
+  //
+  // The Update User end-to-end tests change its privacy settings through the
+  // UI for the same reason, so it has seen the notices a browser needs.
   // ==========================================================================
   'user-privacy': {
     name: 'Test User Privacy',
+    notices: NOTICES_SEEN,
   },
 
   // ==========================================================================
@@ -312,6 +316,171 @@ const dictionary = {
   'user-rejected': {
     name: 'Test User Rejected',
     siteModeration: { status: 'rejected', flaggedBy: 'user1' },
+  },
+
+  // ==========================================================================
+  // Accounts the User tests change for good
+  //
+  // The User tests delete these, ban them, or change their passwords, emails,
+  // Multifactor Authentication, profiles or settings. Those changes would
+  // break any other test that logged in as them, or relied on how they were,
+  // so each is for the test (or the few tests, which set it up as they need
+  // it) it's named for.
+  //
+  // A test that deletes its account leaves nothing for the run to delete:
+  // ../setup.js skips a fixture that's already gone.
+  // ==========================================================================
+
+  // Deleted by the end-to-end Delete User Smoke Test, from the Danger Zone.
+  'user-delete': {
+    name: 'Test User Delete',
+    notices: NOTICES_SEEN,
+  },
+
+  // Deleted from the Danger Zone with Multifactor Authentication enabled.
+  'user-delete-mfa': {
+    name: 'Test User Delete MFA',
+    multifactor: 'enabled',
+    notices: NOTICES_SEEN,
+  },
+
+  // Deleted after posting, commenting, reacting, making a friend and joining
+  // a group, to check that everything it made goes with it.
+  'user-delete-content': {
+    name: 'Test User Delete Content',
+    notices: NOTICES_SEEN,
+  },
+
+  // Deleted after joining and posting in a group, to check that the group's
+  // totals no longer count it.
+  'user-delete-member': {
+    name: 'Test User Delete Member',
+    notices: NOTICES_SEEN,
+  },
+
+  // Deleted by the site admin, from the admin user list.
+  'user-delete-by-admin': {
+    name: 'Test User Delete By Admin',
+    notices: NOTICES_SEEN,
+  },
+
+  // Deleted through the API by the DELETE /user/:id integration tests.
+  'user-delete-api': {
+    name: 'Test User Delete API',
+  },
+
+  // Changes its name, profile image and "About You".
+  'user-profile': {
+    name: 'Test User Profile',
+    notices: NOTICES_SEEN,
+  },
+
+  // Changes its notification settings, which the tests set up through the
+  // API before each one.
+  'user-notifications': {
+    name: 'Test User Notifications',
+    notices: NOTICES_SEEN,
+  },
+
+  // Turns Info and Announcement posts on and off.
+  'user-preferences': {
+    name: 'Test User Preferences',
+    notices: NOTICES_SEEN,
+  },
+
+  // Changes its email, and is left waiting to confirm the new one: an email
+  // like this one's, so the run can still delete it.
+  'user-change-email': {
+    name: 'Test User Change Email',
+    notices: NOTICES_SEEN,
+  },
+
+  // Changes its password.
+  'user-change-password': {
+    name: 'Test User Change Password',
+    notices: NOTICES_SEEN,
+  },
+
+  // Changes its password in one window while logged in in another.
+  'user-change-password-sessions': {
+    name: 'Test User Change Password Sessions',
+    notices: NOTICES_SEEN,
+  },
+
+  // Changes its password with Multifactor Authentication enabled.
+  'user-mfa-password': {
+    name: 'Test User MFA Password',
+    multifactor: 'enabled',
+    notices: NOTICES_SEEN,
+  },
+
+  // Each sets up Multifactor Authentication through the UI, from a secret
+  // the test reads off the page.
+  'user-mfa-enable': {
+    name: 'Test User MFA Enable',
+    notices: NOTICES_SEEN,
+  },
+  'user-mfa-leak': {
+    name: 'Test User MFA Leak',
+    notices: NOTICES_SEEN,
+  },
+  'user-mfa-manual': {
+    name: 'Test User MFA Manual',
+    notices: NOTICES_SEEN,
+  },
+  'user-mfa-cancel': {
+    name: 'Test User MFA Cancel',
+    notices: NOTICES_SEEN,
+  },
+  'user-mfa-refresh': {
+    name: 'Test User MFA Refresh',
+    notices: NOTICES_SEEN,
+  },
+  'user-mfa-secret-once': {
+    name: 'Test User MFA Secret Once',
+    notices: NOTICES_SEEN,
+  },
+  'user-mfa-codes-once': {
+    name: 'Test User MFA Codes Once',
+    notices: NOTICES_SEEN,
+  },
+  'user-mfa-codes-refresh': {
+    name: 'Test User MFA Codes Refresh',
+    notices: NOTICES_SEEN,
+  },
+
+  // Disables Multifactor Authentication and sets it up again.
+  'user-mfa-reenable': {
+    name: 'Test User MFA Reenable',
+    multifactor: 'enabled',
+    notices: NOTICES_SEEN,
+  },
+
+  // Disables Multifactor Authentication.
+  'user-mfa-disable': {
+    name: 'Test User MFA Disable',
+    multifactor: 'enabled',
+    notices: NOTICES_SEEN,
+  },
+
+  // Hasn't confirmed its email, until the site admin confirms it from the
+  // admin user list.
+  'user-admin-confirm': {
+    name: 'Test User Admin Confirm',
+    status: 'unconfirmed',
+    notices: NOTICES_SEEN,
+  },
+
+  // Banned and unbanned by the site admin, from the admin user list.
+  'user-admin-ban': {
+    name: 'Test User Admin Ban',
+    notices: NOTICES_SEEN,
+  },
+
+  // Has accepted the Terms of Service, but hasn't closed the welcome notice.
+  'user-welcome': {
+    name: 'Test User Welcome',
+    notices: { termsOfService: true, welcomeNotice: false },
   }
 }
 
