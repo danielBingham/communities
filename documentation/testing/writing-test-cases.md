@@ -44,8 +44,8 @@ still in the Smoke Test, which are in `permissions.md` too.
 
 Once an action's cases are automated, it has no `manual-regression.md`. So
 far that's the create, read, update and delete actions of Post and
-PostComment, and every action of Group and GroupMember. See
-[Testing Strategy](strategy.md).
+PostComment, and every action of Group, GroupMember and GroupModeration.
+See [Testing Strategy](strategy.md).
 
 ## The Suites
 
