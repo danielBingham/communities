@@ -42,6 +42,7 @@ const { startBrowser, stopBrowser, openAs, cleanUp } = require('../../lib/browse
 const { checkSuite } = require('../../lib/suites')
 const { getNotifications, openNotifications, waitForNotification } = require('../../lib/app')
 const groupLib = require('../../lib/groups')
+const groupModerationLib = require('../../lib/groupModerations')
 const postLib = require('../../lib/posts')
 const mediaLib = require('../../lib/media')
 const { eventually } = require('../../lib/wait')
@@ -279,7 +280,7 @@ describe('Update Group', function() {
 
         const heldLocator = await postInGroup(poster.page, group, held)
         assert.equal(await heldLocator.count(), 1, `Expected User3's post on the group's feed for them.`)
-        assert.equal((await groupLib.getPostModerationStatus(heldLocator).innerText()).trim().toLowerCase(), 'pending')
+        assert.equal((await groupModerationLib.getPostModerationStatus(heldLocator).innerText()).trim().toLowerCase(), 'pending')
 
         await groupLib.openGroup(reader.page, group)
         await postLib.waitForPostList(reader.page)
@@ -291,7 +292,7 @@ describe('Update Group', function() {
 
         const publishedLocator = await postInGroup(poster.page, group, published)
         assert.equal(await publishedLocator.count(), 1, `Expected User3's post on the group's feed.`)
-        assert.equal(await groupLib.getPostModerationStatus(publishedLocator).count(), 0, `Expected the post not to be held.`)
+        assert.equal(await groupModerationLib.getPostModerationStatus(publishedLocator).count(), 0, `Expected the post not to be held.`)
 
         await groupLib.openGroup(reader.page, group)
         await postLib.waitForPostList(reader.page)

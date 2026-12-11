@@ -81,6 +81,18 @@ module.exports = class GroupModerationController extends BaseController {
         }
     }
 
+    /**
+     * Build the query for a group's moderation queue from the request's
+     * query parameters: `status` (one or several), `postId`,
+     * `postCommentId`, `relations` and `page`, 20 to a page, the first by
+     * default. Leaves out the moderations of posts and comments the site's
+     * moderators have already removed.
+     *
+     * @param {string} groupId The group whose queue it is.
+     * @param {Object} request The request for the queue.
+     *
+     * @returns {Promise<Object>} The query, for GroupModerationDAO.
+     */
     async createQuery(groupId, request) {
         const query = {
             where: 'group_moderation.group_id = $1',
@@ -139,6 +151,10 @@ module.exports = class GroupModerationController extends BaseController {
 
         if ( 'relations' in request.query && Array.isArray(request.query.relations)) {
             query.relations = [ ...request.query.relations]
+        }
+
+        if ( 'page' in request.query && parseInt(request.query.page) > 0 ) {
+            query.page = parseInt(request.query.page)
         }
 
         return query

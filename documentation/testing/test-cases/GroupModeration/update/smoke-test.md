@@ -19,7 +19,7 @@ Cases covering GroupModeration updating.  Who can moderate the posts in a group?
 
 #### Cases
 
-- [ ] As a group moderator, I can approve and reject flagged posts.
+- [ ] As a group moderator, I can approve and reject flagged posts. (covered: e2e)
     - As User7:
         - Flag a post in Public Group.
     - As User2, a group moderator:
@@ -28,12 +28,12 @@ Cases covering GroupModeration updating.  Who can moderate the posts in a group?
         - Flag and then approve a second post.
             - **Confirm the post remains visible in the group.**
 
-- [ ] As a plain member, I cannot moderate posts.
+- [ ] As a plain member, I cannot moderate posts. (covered: e2e)
     - As User3:
         - Visit Public Group.
             - **Confirm no Moderation section is offered.**
-        - Open another member's post.
-            - **Confirm no approve or reject controls are offered.**
+        - Open another member's flagged post.
+            - **Confirm it's marked "flagged", but no approve or reject controls are offered.**
 
 #### Top level Groups
 

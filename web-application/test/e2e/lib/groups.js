@@ -29,9 +29,11 @@
  *
  * Posting in a group uses the post form, in posts.js, opened from the
  * group's menu with openGroupPostForm(). A group's member lists, and inviting
- * friends to it, are in groupMembers.js. For creating groups, members and
- * group posts as a test's starting point, without the UI, use
- * test/lib/groups.js and test/lib/posts.js.
+ * friends to it, are in groupMembers.js; its moderation (flagging, the
+ * moderation queue, what a post waiting on its moderators shows) is in
+ * groupModerations.js. For creating groups, members and group posts as a
+ * test's starting point, without the UI, use test/lib/groups.js and
+ * test/lib/posts.js.
  ******************************************************************************/
 
 const crypto = require('node:crypto')
@@ -477,21 +479,6 @@ const openGroupPostForm = async function(page, group) {
     await getGroupMenu(page).getByRole('button', { name: 'Create', exact: true }).click()
     await page.waitForURL((url) => url.pathname === '/create' && url.searchParams.get('groupId') === group.id)
     await getGroupPostFormTextbox(page, group).waitFor()
-}
-
-/**
- * Get where a post in a group says it's waiting on the group's moderators:
- * 'pending' while it's held for approval, 'flagged' once it's been flagged.
- * A post that isn't waiting doesn't have it. Its title says what it is: a
- * link for the group's moderators, plain text for everyone else.
- *
- * @param {Locator} postLocator From postLib.getPostById() or
- * postLib.getPostByText().
- *
- * @returns {Locator}
- */
-const getPostModerationStatus = function(postLocator) {
-    return postLocator.getByTitle(/^(Group Post Moderation|Moderate Post for Group)$/)
 }
 
 /**
@@ -1115,7 +1102,6 @@ module.exports = {
     rejectInvitation: rejectInvitation,
     openGroupPostForm: openGroupPostForm,
     getGroupPostFormTextbox: getGroupPostFormTextbox,
-    getPostModerationStatus: getPostModerationStatus,
 
     openGroupForm: openGroupForm,
     openSubgroupForm: openSubgroupForm,

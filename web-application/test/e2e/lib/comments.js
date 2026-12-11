@@ -403,14 +403,17 @@ const discardCommentForm = async function(formLocator) {
 // ============================================================================
 
 /**
- * Open `commentLocator`'s menu.
+ * Open `commentLocator`'s menu, if it isn't already.
  *
  * @param {Locator} commentLocator The comment, from getCommentById().
  *
  * @returns {Promise<void>}
  */
 const openCommentMenu = async function(commentLocator) {
-    await commentLocator.getByRole('button', { name: 'More options' }).click()
+    const buttonLocator = commentLocator.getByRole('button', { name: 'More options' })
+    if ( await buttonLocator.getAttribute('aria-expanded') !== 'true' ) {
+        await buttonLocator.click()
+    }
     await getCommentMenuItems(commentLocator).first().waitFor()
 }
 
