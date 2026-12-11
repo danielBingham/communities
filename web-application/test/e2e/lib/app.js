@@ -90,6 +90,70 @@ const openNotifications = async function(page, path = '/') {
 }
 
 /**
+ * Wait for `page`'s next load to be ready to receive notifications live: the
+ * app opens its WebSocket, subscribes to new notifications over it, and the
+ * server confirms the subscription. Until then, a notification the worker
+ * sends doesn't reach the page, though it's there the next time the page
+ * loads.
+ *
+ * Call it before the action that loads the page, and await it after.
+ *
+ * @param {Page} page
+ *
+ * @returns {Promise<void>}
+ */
+const waitForNotificationSubscription = function(page) {
+    return new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => {
+            page.off('websocket', onWebSocket)
+            reject(new Error(`The page didn't subscribe to notifications over its WebSocket within ${NOTIFICATION_TIMEOUT}ms.`))
+        }, NOTIFICATION_TIMEOUT)
+
+        // The app's WebSocket is at /socket. In development, webpack's dev
+        // server opens one of its own.
+        const onWebSocket = function(webSocket) {
+            if ( new URL(webSocket.url()).pathname !== '/socket' ) {
+                return
+            }
+
+            webSocket.on('framereceived', ({ payload }) => {
+                let event = null
+                try {
+                    event = JSON.parse(payload)
+                } catch (error) {
+                    return
+                }
+
+                if ( event.entity === 'Notification' && event.action === 'confirmSubscription' && event.context?.action === 'create' ) {
+                    clearTimeout(timeout)
+                    page.off('websocket', onWebSocket)
+                    resolve()
+                }
+            })
+        }
+        page.on('websocket', onWebSocket)
+    })
+}
+
+/**
+ * Open `path` (the feed, by default) and the header's notification menu, as
+ * openNotifications() does, and wait for the page to be ready to receive
+ * notifications live (waitForNotificationSubscription()). For a test that
+ * waits for a notification to arrive in the open menu, without loading the
+ * page again: the only way the app shows a desktop notification for it.
+ *
+ * @param {Page} page
+ * @param {string} [path]
+ *
+ * @returns {Promise<void>}
+ */
+const openLiveNotifications = async function(page, path = '/') {
+    const subscribed = waitForNotificationSubscription(page)
+    await openNotifications(page, path)
+    await subscribed
+}
+
+/**
  * Wait for `notificationLocator` (from getNotifications()) to arrive, and
  * leave the notification menu open on it. The worker sends notifications, so
  * one may take a moment: this opens the menu again, on a fresh page, until
@@ -116,21 +180,89 @@ const followHeaderLink = async function(page, name) {
 const logOut = async function(page) {
     await getAccountMenuButton(page).click()
     await page.getByRole('menuitem', { name: 'Log Out' }).click()
-    await page.getByRole('banner').getByRole('button', { name: 'Log In' }).waitFor()
+    await getLogInButton(page).waitFor()
 }
 
 /**
- * Log in as `fixture` through the login page.
+ * Get the header's "Log In" button, which only a logged out visitor has.
+ *
+ * @param {Page} page
+ *
+ * @returns {Locator}
  */
-const logIn = async function(page, fixture) {
+const getLogInButton = function(page) {
+    return page.getByRole('banner').getByRole('button', { name: 'Log In', exact: true })
+}
+
+/**
+ * Get the login page's form.
+ *
+ * @param {Page} page
+ *
+ * @returns {Locator}
+ */
+const getLogInForm = function(page) {
+    return page.locator('form').filter({ has: page.getByRole('heading', { name: 'Log in to Communities' }) })
+}
+
+/**
+ * Get what the login form says when a log in fails: 'Login failed.', say.
+ * Found by class: it's a plain block of the form, with no role.
+ *
+ * @param {Page} page
+ *
+ * @returns {Locator}
+ */
+const getLogInError = function(page) {
+    return getLogInForm(page).locator('.error .error').filter({ hasText: /\S/ })
+}
+
+/**
+ * Open the login page and submit `credentials` (a fixture, or anything with
+ * an `email` and a `password`), without waiting to see whether they're
+ * accepted. For tests of a log in that should fail, or that should ask for a
+ * Multifactor Authentication code.
+ *
+ * @param {Page} page
+ * @param {Object} credentials `{ email, password }`
+ *
+ * @returns {Promise<void>}
+ */
+const submitLogIn = async function(page, credentials) {
     await page.goto('/login')
 
-    const formLocator = page.locator('form').filter({ has: page.getByRole('heading', { name: 'Log in to Communities' }) })
-    await formLocator.getByRole('textbox', { name: 'Email', exact: true }).fill(fixture.email)
-    await formLocator.getByRole('textbox', { name: 'Password', exact: true }).fill(fixture.password)
+    const formLocator = getLogInForm(page)
+    await formLocator.getByRole('textbox', { name: 'Email', exact: true }).fill(credentials.email)
+    await formLocator.getByRole('textbox', { name: 'Password', exact: true }).fill(credentials.password)
     await formLocator.getByRole('button', { name: 'Log In' }).click()
+}
 
+/**
+ * Log in as `fixture` (or anything with an `email` and a `password`) through
+ * the login page.
+ *
+ * @param {Page} page
+ * @param {Object} fixture
+ *
+ * @returns {Promise<void>}
+ */
+const logIn = async function(page, fixture) {
+    await submitLogIn(page, fixture)
     await getAccountMenuButton(page).waitFor()
+}
+
+/**
+ * Get the dialog the app shows when a request fails: '<action> failed.',
+ * with what the server said, and a "Continue" button. `action` is how the
+ * page names the request: 'Attempt to change your password', say.
+ *
+ * @param {Page} page
+ * @param {string} action
+ *
+ * @returns {Locator}
+ */
+const getErrorDialog = function(page, action) {
+    return page.getByRole('dialog').filter({ hasText: `${action} failed.` })
 }
 
 module.exports = {
@@ -139,8 +271,15 @@ module.exports = {
     getNotifications: getNotifications,
     openPage: openPage,
     openNotifications: openNotifications,
+    waitForNotificationSubscription: waitForNotificationSubscription,
+    openLiveNotifications: openLiveNotifications,
     waitForNotification: waitForNotification,
     followHeaderLink: followHeaderLink,
     logOut: logOut,
-    logIn: logIn
+    getLogInButton: getLogInButton,
+    getLogInForm: getLogInForm,
+    getLogInError: getLogInError,
+    submitLogIn: submitLogIn,
+    logIn: logIn,
+    getErrorDialog: getErrorDialog
 }

@@ -78,6 +78,106 @@ const setUserSetting = async function(session, userId, currentSettings, key, val
     return response.content.entity
 }
 
+/**
+ * Replace the user's whole `settings` blob with `settings`. PATCH /user
+ * doesn't merge settings, so `settings` must hold every setting the account
+ * should keep: start from the snapshot captured at login
+ * (`loginAs(...).user.settings`).
+ *
+ * @param {Object} session
+ * @param {string} userId
+ * @param {Object} settings
+ *
+ * @returns {Promise<User>}
+ */
+const setUserSettings = async function(session, userId, settings) {
+    const response = await patchUser(session, userId, { id: userId, settings: settings })
+    if ( ! response.ok ) {
+        throw new Error(`Failed to set the settings of User(${userId}): ${response.status} ${JSON.stringify(response.content)}`)
+    }
+    return response.content.entity
+}
+
+/**
+ * As a site admin, set another user's account status: 'confirmed' or
+ * 'banned', as the admin user list's menu does.
+ *
+ * @param {Object} adminSession A site admin's session.
+ * @param {string} userId
+ * @param {string} status
+ *
+ * @returns {Promise<User>}
+ */
+const setUserStatus = async function(adminSession, userId, status) {
+    const response = await patchUser(adminSession, userId, { id: userId, status: status })
+    if ( ! response.ok ) {
+        throw new Error(`Failed to set the status of User(${userId}) to '${status}': ${response.status} ${JSON.stringify(response.content)}`)
+    }
+    return response.content.entity
+}
+
+/**
+ * DELETE /user/:id, and return the raw fetchEndpoint result without throwing,
+ * so a caller can check the status.
+ *
+ * @param {Object} session The user's own session, or a site admin's.
+ * @param {string} userId
+ *
+ * @returns {Promise<Object>} `{ status, ok, content, raw }`
+ */
+const deleteUser = async function(session, userId) {
+    return await fetchEndpoint('DELETE', `/user/${encodeURIComponent(userId)}`, { session: session })
+}
+
+/**
+ * As a site admin, find the user with exactly this email, in any status
+ * (invited, unconfirmed and banned users included), or null if there's none.
+ * For the tests that register or invite accounts that aren't fixtures, to
+ * learn their ids.
+ *
+ * @param {Object} adminSession A site admin's session.
+ * @param {string} email
+ *
+ * @returns {Promise<User|null>}
+ */
+const findUserByEmail = async function(adminSession, email) {
+    const response = await getUsers(adminSession, { admin: true, email: email })
+    if ( ! response.ok ) {
+        throw new Error(`Failed to search for the user with email '${email}': ${response.status} ${JSON.stringify(response.content)}`)
+    }
+
+    // The search matches part of an email, so pick out the exact one.
+    for (const id of response.content.list) {
+        const user = response.content.dictionary[id]
+        if ( user.email === email ) {
+            return user
+        }
+    }
+    return null
+}
+
+/**
+ * As a site admin, delete the user with this email, if there is one. For
+ * cleaning up the accounts a test registered or invited, whether or not the
+ * test got as far as making them.
+ *
+ * @param {Object} adminSession A site admin's session.
+ * @param {string} email
+ *
+ * @returns {Promise<void>}
+ */
+const deleteUserByEmail = async function(adminSession, email) {
+    const user = await findUserByEmail(adminSession, email)
+    if ( user === null ) {
+        return
+    }
+
+    const response = await deleteUser(adminSession, user.id)
+    if ( ! response.ok ) {
+        throw new Error(`Failed to delete User(${user.id}) <${email}>: ${response.status} ${JSON.stringify(response.content)}`)
+    }
+}
+
 // Teardown counterpart to setUserSetting: put the whole `settings` blob back to
 // the snapshot captured at login.
 const restoreUserSettings = async function(session, userId, originalSettings) {
@@ -94,5 +194,10 @@ module.exports = {
     patchUser: patchUser,
     setViewFriendsPrivacy: setViewFriendsPrivacy,
     setUserSetting: setUserSetting,
+    setUserSettings: setUserSettings,
+    setUserStatus: setUserStatus,
+    deleteUser: deleteUser,
+    findUserByEmail: findUserByEmail,
+    deleteUserByEmail: deleteUserByEmail,
     restoreUserSettings: restoreUserSettings
 }

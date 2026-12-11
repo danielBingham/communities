@@ -374,12 +374,13 @@ module.exports = class UserController extends BaseController{
                 let postUserIds = postResults.rows.map((row) => row.user_id)
                 postUserIds.push(post.userId)
 
-                // TODO We should probably only include friends who can view
-                // that particular post here.
+                // Only offer the friends who can view the post, so nobody is
+                // mentioned in a comment on a post they can't open.
                 const relationships = await this.userRelationshipsDAO.getUserRelationshipsForUserWithStatus(currentUser.id, 'confirmed')
                 const friendIds = relationships.map((r) => r.userId == currentUser.id ? r.relationId : r.userId)
+                const friendsWhoCanViewIds = await this.getUsersWhoCanViewFeedPost(friendIds, post)
 
-               let userIds = [ ...postUserIds, ...friendIds ]
+                let userIds = [ ...postUserIds, ...friendsWhoCanViewIds ]
 
                 // This is still necessary because blocked users could be found
                 // in the post results.
@@ -1214,6 +1215,99 @@ module.exports = class UserController extends BaseController{
     }
 
     /**
+     * Get the users in `userIds` who can view `post`, a post that isn't in a
+     * group, by the rules of `permissions.Post.canViewPost()` in
+     * packages/shared, in one query rather than a permission check per user:
+     *
+     * - Only confirmed users can view anything.
+     * - Site moderators can view every post.
+     * - The author can view their own post.
+     * - Nobody in a block with the author can view it.
+     * - Anyone else can view a public post, and only the author's confirmed
+     *   friends a private one.
+     *
+     * @param {string[]} userIds
+     * @param {Post} post   A post with no `groupId`.
+     *
+     * @returns {Promise<string[]>} The ids of those who can view it.
+     */
+    async getUsersWhoCanViewFeedPost(userIds, post) {
+        if ( userIds.length <= 0 ) {
+            return []
+        }
+
+        const results = await this.core.database.query(`
+            SELECT users.id FROM users
+                WHERE users.id = ANY($1::uuid[])
+                    AND users.status = 'confirmed'
+                    AND (
+                        users.site_role IN ('moderator', 'admin', 'superadmin')
+                        OR users.id = $2
+                        OR EXISTS (
+                            SELECT 1 FROM user_relationships
+                                WHERE ( ( user_relationships.user_id = users.id AND user_relationships.friend_id = $2 )
+                                        OR ( user_relationships.user_id = $2 AND user_relationships.friend_id = users.id ) )
+                                    AND user_relationships.status = 'confirmed'
+                        )
+                        OR ( $3 = 'public' AND NOT EXISTS (
+                            SELECT 1 FROM user_relationships
+                                WHERE ( ( user_relationships.user_id = users.id AND user_relationships.friend_id = $2 )
+                                        OR ( user_relationships.user_id = $2 AND user_relationships.friend_id = users.id ) )
+                                    AND user_relationships.status = 'blocked'
+                        ))
+                    )
+        `, [ userIds, post.userId, post.visibility ])
+
+        return results.rows.map((row) => row.id)
+    }
+
+    /**
+     * Get the ids of the groups a user is a member of (in any status) or has
+     * posted in: the groups whose totals change when the user is deleted.
+     *
+     * Only used when the `feat-484-find-active-groups` feature, which keeps
+     * the totals, is enabled. Otherwise there's nothing to recount.
+     *
+     * @param {string} userId
+     *
+     * @returns {Promise<string[]>}
+     */
+    async getGroupIdsForUser(userId) {
+        if ( ! this.core.features.has('feat-484-find-active-groups') ) {
+            return []
+        }
+
+        const results = await this.core.database.query(`
+            SELECT group_id FROM group_members WHERE user_id = $1
+            UNION
+            SELECT group_id FROM posts WHERE user_id = $1 AND group_id IS NOT NULL
+        `, [ userId ])
+
+        return results.rows.map((row) => row.group_id)
+    }
+
+    /**
+     * Count each group's members and posts again, and find its most recent
+     * post, the way joining, leaving and deleting a post do
+     * (GroupMemberController and PostController).
+     *
+     * @param {string[]} groupIds
+     *
+     * @returns {Promise<void>}
+     */
+    async recountGroupTotals(groupIds) {
+        for (const groupId of groupIds) {
+            await this.core.database.query(`
+                UPDATE groups SET
+                    total_members = ( SELECT count(*) FROM group_members WHERE group_members.group_id = $1 AND group_members.status = 'member' ),
+                    total_posts = ( SELECT count(*) FROM posts LEFT OUTER JOIN group_moderation ON group_moderation.group_id = posts.group_id AND group_moderation.post_id = posts.id AND group_moderation.post_comment_id IS NULL WHERE posts.group_id = $1 AND (group_moderation.status IS NULL OR group_moderation.status = 'approved') ),
+                    most_recent_post_date = ( SELECT MAX(posts.created_date) FROM posts LEFT OUTER JOIN group_moderation ON group_moderation.group_id = posts.group_id AND group_moderation.post_id = posts.id AND group_moderation.post_comment_id IS NULL WHERE posts.group_id = $1 AND (group_moderation.status IS NULL OR group_moderation.status = 'approved') )
+                WHERE id = $1
+            `, [ groupId ])
+        }
+    }
+
+    /**
      * DELETE /user/:id
      *
      * Delete an existing user.
@@ -1268,7 +1362,14 @@ module.exports = class UserController extends BaseController{
             await this.sessionService.deleteSessionsForUser(userId)
         }
 
+        // Deleting the user deletes their group memberships and their group
+        // posts with them, so find the groups they were in or posted in
+        // before they're gone, to count those groups' totals again after.
+        const groupIds = await this.getGroupIdsForUser(userId)
+
         await this.userDAO.deleteUser({ id: userId })
+
+        await this.recountGroupTotals(groupIds)
 
         if ( userId === currentUser.id ) {
             request.session.destroy(function(error) {

@@ -37,8 +37,9 @@ environment variable, so they're never written anywhere.
 
 After the tests (passed, failed, or interrupted with Ctrl-C), `setup.js`
 deletes them all through `DELETE /test/user/:id`, and fails the run if it
-can't. A run that's killed outright leaves its users behind; nobody has
-their passwords.
+can't. It skips any a test has already deleted: the User delete tests
+delete theirs. A run that's killed outright leaves its users behind; nobody
+has their passwords.
 
 Fixtures are shared by every file in a run, so a test starts from a known
 state in `before()` and cleans up what it made in `after()`.

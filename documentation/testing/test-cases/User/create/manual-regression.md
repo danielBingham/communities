@@ -14,7 +14,6 @@ invitation, and confirming an email address.
 - [ ] A user with the username `john-doe` has been registered -- the state
       left by the Smoke Test above.
 - [ ] An email client (mailinator) is available for the addresses under test.
-- [ ] User4 has been registered and has been banned by a site admin.
 
 ##### Invitation
 
@@ -28,14 +27,16 @@ invitation, and confirming an email address.
 
 - [ ] An email client (mailinator) is available for the addresses under test.
 
-All of the email confirmation cases require access to an email inbox, so none
-of them can be covered by the Integration suite.
+Each case left here needs an email inbox, at least in part.
 
 #### Registration
 
 Cases covering the User Registration flow.
 
-- [ ] As a new user, I cannot register with a username that is already taken.
+- [ ] As a new user, I cannot register with a username that is already taken. (partially covered: e2e)
+    - NOTE: The end-to-end test checks the taken username is refused and
+      another accepted. Confirming the email needs a person; the rest is in
+      the Smoke Test.
     - As unauthenticated user:
         - Go to the registration form and begin registering Jane Doe
           (communities-jane-doe@mailinator.com).
@@ -45,36 +46,21 @@ Cases covering the User Registration flow.
             - **Confirm registration succeeds.**
         - Confirm the email address.
         - Accept the Terms of Service.
-        - Skip "Pay What you Can".
+        - Click "Get Started" on the welcome notice.
             - **Confirm landed in the app as an authenticated user.**
         - Turn off all email notifications.
-
-- [ ] As someone under 18, I can't register, and nothing is kept.
-    - As unauthenticated user:
-        - Go to the registration form and register Young Doe
-          (communities-young-doe@mailinator.com), with a date of birth less
-          than 18 years ago.
-            - **Confirm the app says you must be at least 18 years of age to use Communities, and that your data has been deleted.**
-        - Log in with that email and password.
-            - **Confirm the log in fails.**
-        - Register again with the same email and a date of birth more than 18
-          years ago.
-            - **Confirm registration succeeds, since the email isn't taken.**
-
-- [ ] As a banned user, I can't register again with my email.
-    - As unauthenticated user:
-        - Register with User4's email address and a new username.
-            - **Confirm registration is refused, saying you are banned.**
 
 #### Invitation
 
 Cases covering the User Invitation flow, in which a user is sent an invitation
 email and may use it to register on the platform.
 
-- [ ] As a user, an invitation cannot be accepted from the inviting user's own session.
+- [ ] As a user, an invitation cannot be accepted from the inviting user's own session. (partially covered: e2e)
+    - NOTE: The end-to-end test checks the invitation is listed for User2 and
+      not for User1. Accepting it needs the invitation email.
     - As User2:
         - Invite Jenny Smith (communities-jenny-smith@mailinator.com).
-            - **Confirm invitation is visible on the "Friend Requests" page.**
+            - **Confirm invitation is visible under Friends -> Pending -> "Invitations".**
         - From the same browser session, attempt to accept the invite.
             - **Confirm an error is shown.**
     - As User1:
@@ -86,12 +72,14 @@ email and may use it to register on the platform.
             - **Confirm registration succeeds.**
         - Confirm the email address.
         - Accept the Terms of Service.
-        - Skip "Pay What you Can".
+        - Click "Get Started" on the welcome notice.
         - Turn off all email notifications.
         - Accept the friend request and view User2's profile page.
             - **Confirm User2's profile is visible.**
 
-- [ ] As a user, inviting someone who already has an account sends them a friend request instead.
+- [ ] As a user, inviting someone who already has an account sends them a friend request instead. (partially covered: e2e)
+    - NOTE: The end-to-end test checks everything but the email that
+      shouldn't arrive.
     - As User1:
         - Invite User3's email address.
             - **Confirm the app doesn't report an error.**
@@ -100,7 +88,10 @@ email and may use it to register on the platform.
         - Go to Friends and open "Requests".
             - **Confirm User1's request is listed.**
 
-- [ ] As a user, the Invitations page shows the people I've invited.
+- [ ] As a user, the Invitations page shows the people I've invited. (partially covered: e2e)
+    - NOTE: The end-to-end test checks the invitation is listed, under
+      "Invitations" and not "Requests". Registering from it needs the
+      invitation email.
     - As User1:
         - Invite Jill Smith (communities-jill-smith@mailinator.com).
         - Go to Friends and open "Invitations".
@@ -140,12 +131,6 @@ Cases covering the Email Confirmation flow.
         - Click the confirmation link in the new email.
             - **Confirm email verification success.**
 
-- [ ] As a user, I can logout from the email confirmation form.
-    - As a new user:
-        - Register a new user.
-        - Click "Logout" on the email confirmation screen.
-            - **Confirm logged out.**
-
 - [ ] As a user, I can confirm my email by following the link in the email when I am logged out.
     - As a new user:
         - Register a new user.
@@ -167,17 +152,11 @@ Cases covering the Email Confirmation flow.
 
 ##### Error cases
 
-- [ ] As a user, I am shown an error when I follow a link with an invalid token.
-    - As a new, unconfirmed user:
-        - Follow a confirmation link with a corrupted token.
-            - **Confirm an error is shown and the account stays unconfirmed.**
-
-- [ ] As a user, I am shown an error when I manually enter an invalid token.
-    - As a new, unconfirmed user:
-        - Enter a token that does not match the one emailed and click "Confirm".
-            - **Confirm an error is shown and the account stays unconfirmed.**
-
-- [ ] As a user, I am shown an error when I request a new confirmation while already confirmed.
+- [ ] As a user, I am shown an error when I request a new confirmation while already confirmed. (partially covered: e2e)
+    - NOTE: Logged in, the app sends a confirmed user from the email
+      confirmation screen to their feed, so the end-to-end test asks for the
+      email logged out, with a confirmed user's address, and checks the
+      error. That no email is sent needs a person.
     - As a newly confirmed user:
         - Return to the email confirmation screen and click "Resend".
             - **Confirm an error is shown and no new email is sent.**

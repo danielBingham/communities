@@ -10,7 +10,7 @@ None.
 
 #### Cases
 
-- [ ] As a user, I can delete my account.
+- [ ] As a user, I can delete my account. (covered: e2e)
     - As an unauthenticated user:
         - Register a new user account.
         - Delete account.

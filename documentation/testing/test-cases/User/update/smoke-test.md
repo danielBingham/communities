@@ -59,13 +59,13 @@ defined in the Manual Regression section below.
 
 Cases covering the user updating their profile.
 
-- [ ] As a user, I can upload a profile image.
+- [ ] As a user, I can upload a profile image. (covered: e2e)
     - As User1:
         - Select "Edit Profile" from the User Menu.
         - Click Upload Image and choose a profile image. Submit.
             - **Confirm image successfully uploaded.**
 
-- [ ] As a user, I can edit my "Name".
+- [ ] As a user, I can edit my "Name". (covered: e2e)
     - As User1:
         - Select "Edit Profile" from the User Menu.
         - Make a change to the "Name" field.
@@ -76,7 +76,10 @@ Cases covering the user updating their profile.
 
 Cases covering the user updating their profile to toggle Notifications.
 
-- [ ] As a user, I should not receive any notifications when All Notifications are Silenced.
+- [ ] As a user, I should not receive any notifications when All Notifications are Silenced. (partially covered: e2e)
+    - NOTE: The end-to-end test checks that nothing reaches the app or
+      shows as a desktop notification. Email and mobile notifications need a
+      person.
     - As User1:
         - Navigate to User Menu -> Notifications and silence All Notifications.
     - As User2:
@@ -89,7 +92,11 @@ Cases covering the user updating their profile to toggle Notifications.
 
 Cases cover Multifactor Authentication (MFA) setup.
 
-- [ ] As a user, I can enable multifactor authentication.
+- [ ] As a user, I can enable multifactor authentication. (partially covered: e2e)
+    - NOTE: The end-to-end test makes its codes from the secret the page
+      shows, as an authenticator app would. Whether the QR code gives an app
+      the right site and email, and the email about the change, need a
+      person.
     - As User1:
         - Select "Multifactor Authentication" from the UserMenu.
         - Click "Setup Multifactor Authentication"
@@ -102,7 +109,7 @@ Cases cover Multifactor Authentication (MFA) setup.
             - **Confirm email notifying of MFA change.**
         - Save the backup codes somewhere accessible.
 
-- [ ] As a user, my MFA secret and recovery codes do not leak in application responses after setup.
+- [ ] As a user, my MFA secret and recovery codes do not leak in application responses after setup. (covered: e2e)
     - As User1:
         - With browser developer tools open (Network tab), complete MFA setup and continue using the app.
             - **Confirm the secret only appears in the response to the setup (pending) request.**
@@ -116,7 +123,9 @@ Cases covering the user updating their security fields.
 
 ##### Change Email
 
-- [ ] As a user, I can update my email and am required to confirm new email.
+- [ ] As a user, I can update my email and am required to confirm new email. (partially covered: e2e)
+    - NOTE: The end-to-end test checks the app is limited to the "Confirm
+      your email" screen. The rest needs the confirmation email.
     - As User1:
         - Select "Change Email" from the User Menu.
         - Enter a new email and your current password.
@@ -134,7 +143,7 @@ Cases covering the user updating their security fields.
 
 ##### Change Password
 
-- [ ] As a user, I can change my password.
+- [ ] As a user, I can change my password. (covered: e2e)
     - As User1:
         - Select "Change Password" from the User Menu.
         - Enter a new password.
@@ -151,7 +160,9 @@ Cases covering the user updating their security fields.
         - Log in using the new password.
             - **Confirm log in is successful.**
 
-- [ ] As a logged-in user, changing my password logs out my other sessions but keeps the current one.
+- [ ] As a logged-in user, changing my password logs out my other sessions but keeps the current one. (partially covered: e2e)
+    - NOTE: The end-to-end test checks both sessions. The email about the
+      change needs a person.
     - As User1:
         - Log in on Browser A and, separately, on Browser B.
         - On Browser A, change the password from the Security settings.
@@ -185,7 +196,9 @@ Cases covering resetting a forgotten password.
         - Attempt to log in with the new password.
             - **Confirm success.**
 
-- [ ] As a user, requesting a reset for an unknown email doesn't reveal whether an account exists.
+- [ ] As a user, requesting a reset for an unknown email doesn't reveal whether an account exists. (partially covered: e2e)
+    - NOTE: The end-to-end test checks the message is the same for both.
+      That no email arrives needs a person.
     - As unauthenticated user:
         - Click "Forgot password?" and enter an email not associated with any account.
             - **Confirm the same success/confirmation message is shown as for a known email.**
@@ -195,7 +208,7 @@ Cases covering resetting a forgotten password.
 
 Cases covering the user updating their feed and display preferences.
 
-- [ ] As a user, I can turn "Who can see your friends?" to "Just Me" to hide my friends list.
+- [ ] As a user, I can turn "Who can see your friends?" to "Just Me" to hide my friends list. (covered: e2e)
     - As User1:
         - Navigate to User Menu -> Preferences.
         - Set "Who can see your friends?" to "Just You".
@@ -212,7 +225,7 @@ Cases covering the user updating their feed and display preferences.
         - Navigate to User1's profile page.
             - **Confirm User1's friends list is NOT shown.**
 
-- [ ] As a user, I can turn "Who can see your mutual friends?" to "Just me" to hide my mutual friends.
+- [ ] As a user, I can turn "Who can see your mutual friends?" to "Just me" to hide my mutual friends. (covered: e2e)
     - As User1:
         - Navigate to User Menu -> Preferences.
         - Set "Who can see your mutual friends?" to "Just Me".
