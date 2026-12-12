@@ -638,6 +638,14 @@ module.exports = class UserController extends BaseController{
 
         // This is an invitation.
         if ( currentUser ) {
+            // Only users who have confirmed their email may invite anyone,
+            // as with every other action (see PermissionService.can()).
+            if ( currentUser.status !== 'confirmed' ) {
+                throw new ControllerError(403, 'not-authorized',
+                    `User(${currentUser.id}) with status '${currentUser.status}' attempting to invite someone.`,
+                    `You must confirm your email before you can invite anyone.`)
+            }
+
             if ( Array.isArray(request.body) ) {
                 for(const user of request.body) {
                     const [invitedUser, errors] = await this.userService.inviteUser(currentUser, user)

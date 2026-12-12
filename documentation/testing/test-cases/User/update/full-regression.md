@@ -439,7 +439,7 @@ admin user list.
 
 #### Username
 
-- [ ] As a user, I can never change my username.
+- [ ] As a user, I can never change my username. (covered: integration)
     - As User1:
         - Request to change your username, both with and without
           reauthenticating with your password.

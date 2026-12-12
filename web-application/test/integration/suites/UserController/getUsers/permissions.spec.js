@@ -44,31 +44,31 @@ const { getFixture } = require('../../../../lib/fixtures')
 // caller see them.  getUser.spec.js pins the single-user side's absolute
 // correctness; this suite pins the list to it.
 //
-// The four filters parseQuery() applies to a bare call, and their GET /user/:id
-// counterparts:
+// The three filters parseQuery() applies to a bare call, and their GET
+// /user/:id counterparts:
 //
 //   list: `users.id != ALL(<people who blocked me>)`  (skipped for moderators)
 //   single: 404 when `relationship.status === 'blocked' && currentUser.id === relationship.relationId`
 //     -> AGREE.  Both are ONE-WAY: the blocker keeps seeing the blocked user,
 //        which is intended -- it is how you find someone to unblock them.
 //
-//   list: `users.site_moderation_id NOT IN (<rejected moderations>)`
+//   list: `users.site_moderation_id NOT IN (<rejected moderations>)`, for
+//        everyone but site moderators
 //   single: 403 when the moderation is 'rejected' AND the caller is neither the
 //        user themselves nor a site moderator
-//     -> DISAGREE.  The list clause sits OUTSIDE the `canModerateSite` guard,
-//        so it also hides rejected profiles from moderators, from admins, and
-//        from the rejected user themselves.  Three cross-checks below fail on
-//        this; see "for site-moderated profiles".
+//     -> AGREE, except for the rejected user themselves: the list leaves them
+//        out of their own list.  That cross-check is skipped as known
+//        techdebt; see "for site-moderated profiles".
 //
-//   list: `users.status != 'invited'`
-//   single: lookup filters `users.status != 'invited'`
-//     -> AGREE.
-//
-//   list: `users.status != 'banned'`
-//   single: (nothing -- getUser() filters only 'invited')
-//     -> DISAGREE.  A banned profile is hidden from the list but readable by
-//        direct id.  One cross-check below fails on this; it is the same issue
-//        already flagged as a skipped test in getUser.spec.js.
+//   list: `users.status = 'confirmed'`
+//   single: lookup filters `users.status != 'invited'`, and `!= 'banned'`
+//        for everyone but site moderators
+//     -> AGREE on invited and banned users, for everyone but site moderators.
+//        A site moderator can read a banned profile by id but not find it in
+//        the list (known techdebt, skipped).  Unconfirmed users DISAGREE on
+//        purpose: the list leaves them out, so they don't turn up on the
+//        Find Users page, while their profiles stay readable by id.  Those
+//        tests check each side directly instead of cross-checking.
 //
 // NOTE (not tested here): a THIRD implementation exists.
 // UserPermissions.canViewUser() denies the view whenever a blocked relationship
@@ -254,6 +254,9 @@ describe('GET /users', function() {
     // PermissionService.can() returns false for any user whose status is not
     // exactly 'confirmed', so an unconfirmed caller is never a site moderator
     // on either path.  Both endpoints should treat them as an ordinary user.
+    //
+    // The list leaves out every account that isn't confirmed, the caller's
+    // own included, while GET /user/:id always shows a user themselves.
     // ======================================================================
 
     describe('for an unconfirmed caller', function() {
@@ -273,8 +276,12 @@ describe('GET /users', function() {
             await assertListMatchesGetUser(unconfirmed.session, target.user.id)
         })
 
-        it(`GET /users matches GET /user/:id for an unconfirmed caller viewing themselves`, async function() {
-            await assertListMatchesGetUser(unconfirmed.session, unconfirmed.user.id)
+        it(`Should leave an unconfirmed caller out of their own list, though GET /user/:id shows them`, async function() {
+            const single = await getUser(unconfirmed.session, unconfirmed.user.id)
+            assert.equal(single.status, 200)
+
+            assert.equal(await listContainsUser(unconfirmed.session, unconfirmed.user.id), false,
+                `Expected GET /users to leave out the caller, who hasn't confirmed their email.`)
         })
     })
 
@@ -355,8 +362,8 @@ describe('GET /users', function() {
     // ======================================================================
     // Account status.
     //
-    // The list filters `users.status != 'banned' AND users.status != 'invited'`.
-    // getUser()'s lookup filters only 'invited'.
+    // The list filters `users.status = 'confirmed'`.  getUser()'s lookup
+    // filters 'invited', and 'banned' for everyone but site moderators.
     // ======================================================================
 
     describe('for users with a non-standard account status', function() {
@@ -389,14 +396,15 @@ describe('GET /users', function() {
             await assertListMatchesGetUser(siteModerator.session, invitedUserId)
         })
 
-        it(`GET /users matches GET /user/:id for an unconfirmed user`, async function() {
-            // Both allow -- 'unconfirmed' is filtered by neither side.
-            const unconfirmed = await loginAs('user-unconfirmed')
-            try {
-                await assertListMatchesGetUser(viewer.session, unconfirmed.user.id)
-            } finally {
-                await logout(unconfirmed.session)
-            }
+        // The two disagree on purpose here, so check each side.
+        it(`Should leave a user who hasn't confirmed their email out of the list, though GET /user/:id shows them`, async function() {
+            const unconfirmedUserId = getFixture('user-unconfirmed').id
+
+            const single = await getUser(viewer.session, unconfirmedUserId)
+            assert.equal(single.status, 200)
+
+            assert.equal(await listContainsUser(viewer.session, unconfirmedUserId), false,
+                `Expected GET /users to leave out a user who hasn't confirmed their email.`)
         })
 
         it(`GET /users matches GET /user/:id for a banned user`, async function() {
@@ -406,15 +414,20 @@ describe('GET /users', function() {
         it(`GET /users matches GET /user/:id for a banned user seen by a site moderator`, { skip: "KNOWN TECHDEBT: This diverges and is known techdebt." }, async function() {
             await assertListMatchesGetUser(siteModerator.session, bannedUserId)
         })
+
+        // The list's side of the skipped cross-check above.
+        it(`Should leave a banned user out of a site moderator's list`, async function() {
+            assert.equal(await listContainsUser(siteModerator.session, bannedUserId), false,
+                `Expected GET /users to leave out the banned user, even for a site moderator.`)
+        })
     })
 
     // ======================================================================
     // Site-moderated profiles.
     //
-    // The list clause hiding rejected profiles sits OUTSIDE parseQuery()'s
-    // `canModerateSite` guard, while getUser()'s 403 sits INSIDE an equivalent
-    // one.  Everywhere that guard matters -- moderators, admins, self -- the two
-    // endpoints disagree.
+    // Both endpoints hide a rejected profile from everyone but site
+    // moderators, except that getUser() also shows the rejected user their
+    // own profile, while the list leaves them out of their own list.
     // ======================================================================
 
     describe('for site-moderated profiles', function() {
@@ -445,7 +458,6 @@ describe('GET /users', function() {
 
         it(`GET /users matches GET /user/:id for a rejected profile seen by a stranger`, async function() {
             // Both deny -- the list omits them, the single-GET answers 403.
-            // This is the one moderation cell where the two agree.
             const rejected = await loginAs('user-rejected')
             try {
                 await assertListMatchesGetUser(viewer.session, rejected.user.id)
@@ -472,7 +484,7 @@ describe('GET /users', function() {
             }
         })
 
-        // EXPECTED TO FAIL -- same bug, self-view.
+        // Skipped: the two disagree on the self-view.
         //
         // getUser() lets a rejected user read their own profile (the 403 is
         // gated on `currentUser.id !== userId`).  parseQuery() filters them out
@@ -482,6 +494,17 @@ describe('GET /users', function() {
             const rejected = await loginAs('user-rejected')
             try {
                 await assertListMatchesGetUser(rejected.session, rejected.user.id)
+            } finally {
+                await logout(rejected.session)
+            }
+        })
+
+        // The list's side of the skipped cross-check above.
+        it(`Should leave a user whose profile was rejected out of their own list`, async function() {
+            const rejected = await loginAs('user-rejected')
+            try {
+                assert.equal(await listContainsUser(rejected.session, rejected.user.id), false,
+                    `Expected GET /users to leave out the caller, whose profile was rejected.`)
             } finally {
                 await logout(rejected.session)
             }

@@ -43,7 +43,7 @@ Each user a search can find is one the searcher can also view directly; see
 - [ ] A user **cannot** find an invited user. (covered: integration)
 - [ ] A user **cannot** find a user who hasn't confirmed their email. (covered: integration)
 - [ ] A user **cannot** find a banned user. (covered: integration)
-- [ ] A site moderator **cannot** find a banned user.
+- [ ] A site moderator **cannot** find a banned user. (covered: integration)
 
 #### Moderated profiles
 
@@ -51,21 +51,21 @@ Each user a search can find is one the searcher can also view directly; see
 - [ ] A user **cannot** find a profile site moderators have rejected. (covered: integration)
 - [ ] A site moderator **can** find a rejected profile. (covered: integration)
 - [ ] A site admin **can** find a rejected profile. (covered: integration)
-- [ ] A user whose profile was rejected **cannot** find themselves.
+- [ ] A user whose profile was rejected **cannot** find themselves. (covered: integration)
 
 #### The admin user list
 
-- [ ] A site admin **can** list users with their account status.
-- [ ] A site moderator **cannot** list users with their account status.
-- [ ] A user **cannot** list users with their account status.
+- [ ] A site admin **can** list users with their account status. (covered: integration)
+- [ ] A site moderator **cannot** list users with their account status. (covered: integration)
+- [ ] A user **cannot** list users with their account status. (covered: integration)
 - [ ] A site admin **can** see when each user was last active, and list them by it. (covered: integration)
 - [ ] A user **cannot** list users by when they were last active. (covered: integration)
 
 #### Mentions
 
-- [ ] A user **cannot** search for people to mention in a comment on a group post they can't view.
+- [ ] A user **cannot** search for people to mention in a comment on a group post they can't view. (covered: integration)
 
-- [ ] A user **can** find their friends when searching for people to mention in a new feed post.
-- [ ] A user **cannot** find someone who isn't their friend when searching for people to mention in a new feed post.
-- [ ] A user **cannot** find anyone on either side of a block with them when searching for people to mention.
-- [ ] A user **cannot** find someone who can't see a post when searching for people to mention in a comment on it.
+- [ ] A user **can** find their friends when searching for people to mention in a new feed post. (covered: integration)
+- [ ] A user **cannot** find someone who isn't their friend when searching for people to mention in a new feed post. (covered: integration)
+- [ ] A user **cannot** find anyone on either side of a block with them when searching for people to mention. (covered: integration)
+- [ ] A user **cannot** find someone who can't see a post when searching for people to mention in a comment on it. (covered: integration)

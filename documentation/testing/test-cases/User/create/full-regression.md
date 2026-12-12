@@ -33,7 +33,7 @@ Cases covering the User Registration flow.
           years ago.
             - **Confirm registration succeeds, since the email isn't taken.**
 
-- [ ] As a banned user, I can't register again with my email. (covered: e2e)
+- [ ] As a banned user, I can't register again with my email. (covered: e2e, integration)
     - As unauthenticated user:
         - Register with User4's email address and a new username.
             - **Confirm registration is refused, saying you are banned.**

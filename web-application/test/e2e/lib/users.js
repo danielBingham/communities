@@ -29,77 +29,22 @@
  * read from the page) and do nothing to the page; the rest are actions.
  ******************************************************************************/
 
-const crypto = require('node:crypto')
-
 const config = require('./config')
 const { getAccountMenuButton, getLogInButton, getErrorDialog, submitLogIn } = require('./app')
 const { eventually } = require('./wait')
 
-const { getFixture } = require('../../lib/fixtures')
 const { currentToken } = require('../../lib/multifactor')
 
-// ============================================================================
-// Accounts the tests make
-// ============================================================================
-
-/**
- * Get the test run, as the fixtures' emails name it:
- * communities-test-<run>-<n>@. The accounts a test registers or invites get
- * emails like theirs, so any left behind are easy to spot.
- *
- * @returns {string}
- */
-const getRun = function() {
-    return /^communities-test-([a-z0-9]+)-/.exec(getFixture('user1').email)[1]
-}
-
-/**
- * An email address unique to the test, like the fixtures': at Mailinator,
- * so anything the server sends to it goes somewhere harmless.
- *
- * @param {string} label    What the account is for: lower case letters,
- * digits and dashes.
- *
- * @returns {string}
- */
-const uniqueEmail = function(label) {
-    return `communities-test-${getRun()}-${label}-${crypto.randomBytes(3).toString('hex')}@mailinator.com`
-}
-
-/**
- * A username unique to the test.
- *
- * @param {string} label    What the account is for: lower case letters,
- * digits and dashes.
- *
- * @returns {string}
- */
-const uniqueUsername = function(label) {
-    return `test-${getRun()}-${label}-${crypto.randomBytes(3).toString('hex')}`
-}
-
-/**
- * A password long enough for registration, unique to the test.
- *
- * @returns {string}
- */
-const uniquePassword = function() {
-    return crypto.randomBytes(18).toString('base64url')
-}
-
-/**
- * The date of birth of someone who turned `years` old today, as the
- * registration form takes it: 'YYYY-MM-DD'.
- *
- * @param {number} years
- *
- * @returns {string}
- */
-const birthdateYearsAgo = function(years) {
-    const date = new Date()
-    date.setUTCFullYear(date.getUTCFullYear() - years)
-    return date.toISOString().substring(0, 10)
-}
+// The accounts the tests make get their emails, usernames, passwords and
+// dates of birth from the shared library, which the integration tests use
+// too. They're exported from here as well, with the rest of the browser's
+// user helpers.
+const {
+    uniqueEmail,
+    uniqueUsername,
+    uniquePassword,
+    birthdateYearsAgo
+} = require('../../lib/users')
 
 // ============================================================================
 // Forms

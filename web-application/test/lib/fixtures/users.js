@@ -364,9 +364,70 @@ const dictionary = {
     notices: NOTICES_SEEN,
   },
 
-  // Deleted through the API by the DELETE /user/:id integration tests.
-  'user-delete-api': {
-    name: 'Test User Delete API',
+  // The DELETE /user/:id integration tests' accounts.
+  //
+  // Deletes its account after joining and posting in groups, to check that
+  // the groups' totals no longer count it.
+  'user-delete-api-member': {
+    name: 'Test User Delete API Member',
+  },
+  // Deletes its own account.
+  'user-delete-api-self': {
+    name: 'Test User Delete API Self',
+  },
+  // Deleted by the site admin while logged in.
+  'user-delete-api-by-admin': {
+    name: 'Test User Delete API By Admin',
+  },
+  // Banned by the site admin, then tries to delete its account.
+  'user-delete-api-banned': {
+    name: 'Test User Delete API Banned',
+  },
+  // The account the other tests try, and fail, to delete.
+  'user-delete-api-target': {
+    name: 'Test User Delete API Target',
+  },
+
+  // The PATCH /user/:id integration tests' accounts.
+  //
+  // Updates its own profile and settings, and tries to change its username,
+  // email and password in ways the server refuses.
+  'user-update-api': {
+    name: 'Test User Update API',
+  },
+  // The account other users try, and fail, to update, and the site admin
+  // updates.
+  'user-update-api-target': {
+    name: 'Test User Update API Target',
+  },
+  // Banned by the site admin.
+  'user-update-api-banned': {
+    name: 'Test User Update API Banned',
+  },
+  // Hasn't confirmed its email, and tries to confirm itself by setting its
+  // status.
+  'user-update-api-unconfirmed': {
+    name: 'Test User Update API Unconfirmed',
+    status: 'unconfirmed',
+  },
+  // Changes its email, and is left waiting to confirm the new one: an email
+  // like this one's, so the run can still delete it.
+  'user-update-api-email': {
+    name: 'Test User Update API Email',
+  },
+  // Changes its password while logged in twice.
+  'user-update-api-password': {
+    name: 'Test User Update API Password',
+  },
+  // Sets up Multifactor Authentication, then disables it.
+  'user-update-api-mfa': {
+    name: 'Test User Update API MFA',
+  },
+  // The account the site admin, and a visitor with a password reset token,
+  // try to change the Multifactor Authentication of.
+  'user-update-api-mfa-target': {
+    name: 'Test User Update API MFA Target',
+    multifactor: 'enabled',
   },
 
   // Changes its name, profile image and "About You".

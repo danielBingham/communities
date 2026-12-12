@@ -80,14 +80,14 @@ Cases covering searching for and browsing lists of users.
 
 #### Mention suggestions
 
-- [ ] As a user, mention suggestions in a new post offer only my friends. (covered: e2e)
+- [ ] As a user, mention suggestions in a new post offer only my friends. (covered: e2e, integration)
     - As User1:
         - Start a post and type "@" followed by the start of User3's name.
             - **Confirm User3 is suggested.**
         - Type "@" followed by the start of User2's name.
             - **Confirm User2 isn't suggested, since you aren't friends.**
 
-- [ ] As a user, mention suggestions never offer someone on the other side of a block. (covered: e2e)
+- [ ] As a user, mention suggestions never offer someone on the other side of a block. (covered: e2e, integration)
     - As User1:
         - Comment on your PUBLIC post and type "@" followed by the start of User7's name.
             - **Confirm User7 isn't suggested, although they commented on the post.**

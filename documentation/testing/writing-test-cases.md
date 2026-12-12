@@ -49,7 +49,8 @@ read and query actions of User. An action with cases the automated tests
 can't run keeps a `manual-regression.md` with just those, as User's create,
 update and delete do (cases that need an email inbox, a phone or a Stripe
 sandbox). A case that's partly automated stays there, marked
-`(partially covered: e2e)`, with a note saying what the test checks. See
+`(partially covered: e2e)` (or `integration`), with a note saying what the
+test checks. See
 [Testing Strategy](strategy.md).
 
 ## The Suites
@@ -103,8 +104,9 @@ line:
 
 - `(covered: integration)`, `(covered: e2e)` or `(covered: e2e,
   integration)`: fully automated.
-- `(partially covered: e2e)`: part of it is automated, and the rest still
-  needs running by hand.
+- `(partially covered: e2e)` or `(partially covered: integration)`: part
+  of it is automated, and the rest still needs running by hand. A note under
+  the case says what the test checks.
 
 When you automate a case, add its marker in the same change.
 

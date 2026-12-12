@@ -21,10 +21,15 @@
 /******************************************************************************
  * TOTP tokens for a fixture with multi-factor authentication enabled,
  * generated as an authenticator app would, from the secret POST /test/user
- * handed back: getFixture('user-mfa').multifactorSecret.
+ * handed back: getFixture('user-mfa').multifactorSecret. Or from the secret
+ * PATCH /user/:id hands back when a user starts setting it up, to finish the
+ * setup with verifyMultifactorSetup().
  ******************************************************************************/
 
 const { generate } = require('otplib')
+
+const { fetchEndpoint } = require('./fetchEndpoint')
+const { useAuthHeader } = require('./authentication')
 
 // The server only accepts the token for the current 30-second step, so a
 // token made in the last few seconds of a step can arrive after it's over.
@@ -55,7 +60,28 @@ const wrongToken = async function(secret) {
     return String((Number(token) + 1) % 1000000).padStart(6, '0')
 }
 
+/**
+ * Finish setting up Multifactor Authentication, as the setup form does once
+ * the user enters the token their authenticator app shows: PATCH
+ * /authentication from the logged-in session, after PATCH /user/:id started
+ * the setup and handed back the secret. The server gives the session a new
+ * id when it succeeds, so `session` is kept on it. Doesn't throw on a
+ * non-2xx.
+ *
+ * @param {Object} session  The user's session, mid-setup.
+ * @param {string} token    A token from currentToken(secret).
+ *
+ * @returns {Promise<Object>} `{ status, ok, content, raw }`, with the
+ * recovery codes in `content.codes`.
+ */
+const verifyMultifactorSetup = async function(session, token) {
+    const response = await fetchEndpoint('PATCH', '/authentication', { session: session, body: { token: token } })
+    useAuthHeader(response, session)
+    return response
+}
+
 module.exports = {
     currentToken: currentToken,
-    wrongToken: wrongToken
+    wrongToken: wrongToken,
+    verifyMultifactorSetup: verifyMultifactorSetup
 }

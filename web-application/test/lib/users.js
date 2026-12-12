@@ -18,7 +18,109 @@
  *
  ******************************************************************************/
 
+const crypto = require('node:crypto')
+
 const { fetchEndpoint } = require('./fetchEndpoint')
+const { useAuthHeader } = require('./authentication')
+const { getFixture } = require('./fixtures')
+
+// ============================================================================
+// Accounts the tests make
+// ============================================================================
+
+/**
+ * Get the test run, as the fixtures' emails name it:
+ * communities-test-<run>-<n>@. The accounts a test registers or invites get
+ * emails like theirs, so any left behind are easy to spot.
+ *
+ * @returns {string}
+ */
+const getRun = function() {
+    return /^communities-test-([a-z0-9]+)-/.exec(getFixture('user1').email)[1]
+}
+
+/**
+ * An email address unique to the test, like the fixtures': at Mailinator,
+ * so anything the server sends to it goes somewhere harmless.
+ *
+ * @param {string} label    What the account is for: lower case letters,
+ * digits and dashes.
+ *
+ * @returns {string}
+ */
+const uniqueEmail = function(label) {
+    return `communities-test-${getRun()}-${label}-${crypto.randomBytes(3).toString('hex')}@mailinator.com`
+}
+
+/**
+ * A username unique to the test.
+ *
+ * @param {string} label    What the account is for: lower case letters,
+ * digits and dashes.
+ *
+ * @returns {string}
+ */
+const uniqueUsername = function(label) {
+    return `test-${getRun()}-${label}-${crypto.randomBytes(3).toString('hex')}`
+}
+
+/**
+ * A password long enough for registration, unique to the test.
+ *
+ * @returns {string}
+ */
+const uniquePassword = function() {
+    return crypto.randomBytes(18).toString('base64url')
+}
+
+/**
+ * The date of birth of someone who turned `years` old today, as the
+ * registration form takes it: 'YYYY-MM-DD'.
+ *
+ * @param {number} years
+ *
+ * @returns {string}
+ */
+const birthdateYearsAgo = function(years) {
+    const date = new Date()
+    date.setUTCFullYear(date.getUTCFullYear() - years)
+    return date.toISOString().substring(0, 10)
+}
+
+// ============================================================================
+// Requests
+// ============================================================================
+
+/**
+ * Register a new account as a visitor: POST /users from a session that isn't
+ * logged in. When it succeeds, the server logs the session in as the new
+ * user, so `session` is kept on the session it hands back. Doesn't throw on
+ * a non-2xx, so callers can check a refusal.
+ *
+ * @param {Object} session  A session that isn't logged in, from initialize().
+ * @param {Object} user     What the registration form sends: name, username,
+ * email, password and birthdate.
+ *
+ * @returns {Promise<Object>} `{ status, ok, content, raw }`
+ */
+const registerUser = async function(session, user) {
+    const response = await fetchEndpoint('POST', '/users', { session: session, body: user })
+    useAuthHeader(response, session)
+    return response
+}
+
+/**
+ * Invite someone by email, as the logged-in user: POST /users from a logged
+ * in session. Doesn't throw on a non-2xx, so callers can check a refusal.
+ *
+ * @param {Object} session  The inviter's session.
+ * @param {string} email
+ *
+ * @returns {Promise<Object>} `{ status, ok, content, raw }`
+ */
+const inviteUser = async function(session, email) {
+    return await fetchEndpoint('POST', '/users', { session: session, body: { email: email } })
+}
 
 // Fetch a single user by id and return the raw fetchEndpoint result
 // ({ status, ok, content, raw }).  Mirrors lib/groups.getGroup and
@@ -189,6 +291,13 @@ const restoreUserSettings = async function(session, userId, originalSettings) {
 }
 
 module.exports = {
+    uniqueEmail: uniqueEmail,
+    uniqueUsername: uniqueUsername,
+    uniquePassword: uniquePassword,
+    birthdateYearsAgo: birthdateYearsAgo,
+
+    registerUser: registerUser,
+    inviteUser: inviteUser,
     getUser: getUser,
     getUsers: getUsers,
     patchUser: patchUser,

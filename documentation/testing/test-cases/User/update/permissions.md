@@ -15,28 +15,31 @@ settings, and resetting a forgotten password.
 
 #### Profiles and settings
 
-- [ ] An unauthenticated visitor **cannot** update a user.
-- [ ] A user **can** update their own profile and settings.
-- [ ] A user **cannot** update another user.
-- [ ] A site moderator **cannot** update another user.
-- [ ] A site admin **can** update another user, including their status (for example, to ban them).
-- [ ] A site admin **cannot** change another user's username.
+- [ ] An unauthenticated visitor **cannot** update a user. (covered: integration)
+- [ ] A user **can** update their own profile and settings. (covered: integration)
+- [ ] A user **cannot** update another user. (covered: integration)
+- [ ] A site moderator **cannot** update another user. (covered: integration)
+- [ ] A site admin **can** update another user, including their status (for example, to ban them). (covered: integration)
+- [ ] A site admin **cannot** change another user's username. (covered: integration)
 
 #### Account fields
 
-- [ ] A user **cannot** change their own username.
-- [ ] A user **cannot** change their own status.
-- [ ] A user **can** change their email or password after re-entering their current password.
-- [ ] A user **cannot** change their email or password without re-entering their current password.
+- [ ] A user **cannot** change their own username. (covered: integration)
+- [ ] A user **cannot** change their own status. (covered: integration)
+- [ ] A user **can** change their email or password after re-entering their current password. (covered: integration)
+- [ ] A user **cannot** change their email or password without re-entering their current password. (covered: integration)
 
 #### Multifactor Authentication
 
-- [ ] A user **can** set up or disable Multifactor Authentication for themselves.
-- [ ] A site admin **cannot** set up or disable Multifactor Authentication for another user.
-- [ ] A visitor using a password reset link **cannot** change Multifactor Authentication with it.
+- [ ] A user **can** set up or disable Multifactor Authentication for themselves. (covered: integration)
+- [ ] A site admin **cannot** set up or disable Multifactor Authentication for another user. (covered: integration)
+- [ ] A visitor using a password reset link **cannot** change Multifactor Authentication with it. (partially covered: integration)
+    - NOTE: A real reset link only arrives by email, so the integration test
+      sends a made-up token. It shows the server refuses the change from
+      anyone who isn't logged in, but not that a real link is refused too.
 
 #### Reset Password
 
-- [ ] Anyone **can** request a password reset for an email address.
+- [ ] Anyone **can** request a password reset for an email address. (covered: integration)
 - [ ] A visitor with a valid reset link **can** set a new password for that account.
 - [ ] A user logged in as someone else **cannot** use another user's reset link.
