@@ -235,8 +235,8 @@ const About = function() {
                             <li><CheckCircleIcon aria-hidden="true" /><span><strong>Ratify</strong> every major decision.</span></li>
                         </ul>
                         <p className="about-view__note">
-                            This is the plan. We'll write the cooperative's constitution
-                            with our users, and ratify it here.
+                            This is the plan. We'll all write the cooperative's constitution
+                            together. Users will ratify it. Then we'll hold the first board election.
                         </p>
                     </div>
                     <div className="about-view__claim-visual">
