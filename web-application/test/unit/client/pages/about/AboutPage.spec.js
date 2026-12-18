@@ -3,9 +3,9 @@
  */
 /******************************************************************************
  * The About section's layout: the full width About pages (About itself, the
- * FAQ, the Team page and the legal pages) put the About menu in their own
- * opening section, so the layout leaves it out there, and puts it above
- * every other About page.
+ * FAQ, the Team page, the legal pages and the Contact page) put the About
+ * menu in their own opening section, so the layout leaves it out there, and
+ * puts it above every other About page.
  ******************************************************************************/
 
 import { act } from 'react'
@@ -48,6 +48,7 @@ describe('AboutPage', function() {
                         <Route path="team" element={ <p id="team-page">Team</p> } />
                         <Route path="tos" element={ <p id="tos-page">Terms</p> } />
                         <Route path="contact" element={ <p id="contact-page">Contact</p> } />
+                        <Route path="news" element={ <p id="news-page">News</p> } />
                         <Route index element={ <p id="about-view">About</p> } />
                     </Route>
                 </Routes>
@@ -97,12 +98,20 @@ describe('AboutPage', function() {
         expect(container.querySelector('.about-page--full #tos-page')).not.toBeNull()
     })
 
-    it('Should put the menu above the other About pages', async function() {
+    it('Should leave the menu to the Contact page itself', async function() {
         await renderAt('/about/contact')
 
         expect(container.querySelector('#contact-page')).not.toBeNull()
+        expect(menus().length).toBe(0)
+        expect(container.querySelector('.about-page--full #contact-page')).not.toBeNull()
+    })
+
+    it('Should put the menu above the other About pages', async function() {
+        await renderAt('/about/news')
+
+        expect(container.querySelector('#news-page')).not.toBeNull()
         expect(menus().length).toBe(1)
-        expect(container.querySelector('.about-page__body #contact-page')).not.toBeNull()
+        expect(container.querySelector('.about-page__body #news-page')).not.toBeNull()
     })
 
     describe('isFullWidthPage()', function() {
@@ -121,10 +130,14 @@ describe('AboutPage', function() {
             expect(isFullWidthPage('/about/operating-agreement')).toBe(true)
         })
 
+        it('Should be true for the Contact page', function() {
+            expect(isFullWidthPage('/about/contact')).toBe(true)
+        })
+
         it('Should be false for the other About pages', function() {
             expect(isFullWidthPage('/about/news')).toBe(false)
             expect(isFullWidthPage('/about/faq/more')).toBe(false)
-            expect(isFullWidthPage('/about/contact')).toBe(false)
+            expect(isFullWidthPage('/about/news/a-post')).toBe(false)
         })
     })
 })

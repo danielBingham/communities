@@ -34,7 +34,8 @@ export const FULL_WIDTH_PAGES = [
     '/about/team',
     '/about/tos',
     '/about/privacy',
-    '/about/operating-agreement'
+    '/about/operating-agreement',
+    '/about/contact'
 ]
 
 /**

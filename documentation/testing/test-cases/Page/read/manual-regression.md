@@ -137,3 +137,29 @@ News posts themselves are covered in [Read News](documentation/testing/test-case
             - **Confirm the contents list its eight sections, without numbers.**
         - Go to `/about/operating-agreement`.
             - **Confirm the contents list Articles I to IX, and each article shows its short version.**
+
+#### The Contact page
+
+- [ ] As anyone, the Contact page shows how to reach us in the open, or privately.
+    - As an unauthenticated visitor:
+        - Go to `/about/contact`.
+            - **Confirm the About menu shows in the page's opening, with Contact highlighted.**
+            - **Confirm "In the open" points to the Communities Feedback and Discussion group, and to GitHub.**
+            - **Confirm "Privately" shows contact@communities.social, and when we reply.**
+            - **Confirm the page says you need an account to see the group, with links to log in and to join.**
+        - Click "Open an issue".
+            - **Confirm Communities' issues on GitHub open in a new tab.**
+        - Click "Go to the group".
+            - **Confirm the login form shows.**
+    - As User1:
+        - Go to `/about/contact`.
+            - **Confirm the page doesn't say you need an account.**
+        - Click "Go to the group".
+            - **Confirm the Communities Feedback and Discussion group shows.**
+
+- [ ] As anyone, I can copy the email address on the Contact page.
+    - As an unauthenticated visitor:
+        - Go to `/about/contact`, and click the copy button beside the email address.
+            - **Confirm the button turns green with a check, and says the address was copied.**
+            - **Confirm pasting gives contact@communities.social.**
+            - **Confirm the button goes back to normal after a moment.**

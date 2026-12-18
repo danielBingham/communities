@@ -1,34 +1,351 @@
-.contact {
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
+
+/*
+ * The Contact page: in the open, or privately.  Its colors come from
+ * components/about/theme.css, so it looks the same whatever the theme.
+ */
+.contact-view {
     box-sizing: border-box;
-    max-width: 700px;
-    min-width: 340px;
     width: 100%;
+    max-width: 100vw;
+    min-height: 100vh;
+    padding-bottom: 96px;
 
-    font-size: 16px;
-    line-height: 1.7em;
+    /* Clip sideways only: the masthead runs up behind the header. */
+    overflow-x: clip;
+
+    background-color: white;
+    font-family: var(--about-display-font);
+    color: var(--about-text);
+}
+
+.contact-view__panels {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    max-width: 1140px;
     margin: 0 auto;
-}
-.contact h1 {
-    text-align: center;
-}
-.contact h2 {
-    margin-top: 2em;
-}
-.contact h3 {
-    margin-top: 1.5em;
-}
-.contact h4 {
-    margin-top: 1em;
-}
-.contact li {
-    padding: 0.25em 0;
+    padding: 72px 32px 40px 32px;
 }
 
-.contact h2 a:link, .contact h2 a:active, .contact h2 a:visited {
-    color: #333;
-    text-decoration: none;
+.contact-view__panel {
+    box-sizing: border-box;
+    padding: 40px 40px 38px 40px;
+    border-radius: 22px;
 }
-.contact h2 a:hover {
-    color: #666;
+.contact-view__panel--open {
+    border: 1px solid #c9eef3;
+    background: var(--about-gradient-reverse);
+    color: #1f2328;
+}
+.contact-view__panel--private {
+    background-color: var(--about-navy);
+    color: white;
+}
+
+.contact-view .contact-view__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--about-navy);
+}
+.contact-view__panel--private .contact-view__eyebrow {
+    color: var(--about-sky);
+}
+.contact-view__eyebrow svg {
+    width: 22px;
+    height: 22px;
+}
+
+.contact-view .contact-view__panel-title {
+    margin: 14px 0;
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--about-navy);
+}
+.contact-view__panel--private .contact-view__panel-title {
+    color: white;
+}
+.contact-view .contact-view__subtitle {
+    margin: 0 0 8px 0;
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--about-navy);
+}
+
+/* Running text. */
+.contact-view__text {
+    font-size: 17.5px;
+    line-height: 1.65;
+}
+.contact-view .contact-view__text p {
+    margin: 0 0 0.9em 0;
+}
+.contact-view .contact-view__text p:last-child {
+    margin-bottom: 0;
+}
+.contact-view .contact-view__text a:link,
+.contact-view .contact-view__text a:visited,
+.contact-view .contact-view__account-note a:link,
+.contact-view .contact-view__account-note a:visited {
+    color: #1162b2;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+.contact-view .contact-view__text a:hover,
+.contact-view .contact-view__account-note a:hover {
+    color: var(--about-navy);
+    text-decoration-thickness: 2px;
+}
+.contact-view__panel--private .contact-view__text {
+    color: rgba(255, 255, 255, 0.88);
+}
+
+/* Buttons: links that look like buttons. */
+.contact-view__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+}
+.contact-view .contact-view__button:link,
+.contact-view .contact-view__button:visited {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 22px;
+    border: 2px solid var(--about-navy);
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.2;
     text-decoration: none;
+    white-space: nowrap;
+}
+.contact-view__button svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+}
+.contact-view .contact-view__button--navy:link,
+.contact-view .contact-view__button--navy:visited {
+    background-color: var(--about-navy);
+    color: white;
+}
+.contact-view .contact-view__button--navy:hover {
+    background-color: #2a2a9c;
+    border-color: #2a2a9c;
+    color: white;
+}
+.contact-view .contact-view__button--outline:link,
+.contact-view .contact-view__button--outline:visited {
+    background-color: transparent;
+    color: var(--about-navy);
+}
+.contact-view .contact-view__button--outline:hover {
+    background-color: var(--about-navy);
+    color: white;
+}
+.contact-view .contact-view__button:focus-visible,
+.contact-view__copy:focus-visible {
+    outline: 3px solid var(--about-blue);
+    outline-offset: 3px;
+}
+
+.contact-view .contact-view__account-note {
+    margin: 12px 0 0 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--about-text-dim);
+}
+
+.contact-view__github {
+    margin-top: 30px;
+    padding-top: 26px;
+    border-top: 1px solid rgba(15, 15, 122, 0.14);
+}
+
+/* The email address, set large, with a button to copy it. */
+.contact-view__address {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 4px 0 22px 0;
+    padding: 18px 22px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+.contact-view .contact-view__email:link,
+.contact-view .contact-view__email:visited {
+    min-width: 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: white;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+    white-space: nowrap;
+}
+.contact-view .contact-view__email:hover {
+    color: var(--about-sky);
+}
+.contact-view__copy {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: white;
+    color: var(--about-navy);
+    cursor: pointer;
+}
+.contact-view__copy:hover {
+    background-color: var(--about-aqua);
+}
+.contact-view__copy--copied {
+    background-color: var(--about-green);
+    color: white;
+}
+.contact-view__copy--copied:hover {
+    background-color: var(--about-green);
+}
+.contact-view__copy svg {
+    width: 20px;
+    height: 20px;
+}
+/* Says whether the copy worked: read out, and shown under the address. */
+.contact-view__copy-status {
+    position: absolute;
+    right: 8px;
+    top: calc(100% + 6px);
+    font-size: 13px;
+    color: var(--about-sky);
+}
+
+.contact-view__when {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+.contact-view__when svg {
+    width: 24px;
+    height: 24px;
+    margin-top: 2px;
+    color: var(--about-sky);
+}
+.contact-view .contact-view__when p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+/* Bugs, which can go either way. */
+.contact-view__bugs {
+    box-sizing: border-box;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 32px;
+}
+.contact-view__bugs-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+    padding: 28px 32px;
+    border: 1px solid var(--about-border);
+    border-radius: 18px;
+    color: #1f2328;
+}
+.contact-view__bugs-icon {
+    width: 36px;
+    height: 36px;
+    color: var(--about-navy);
+}
+.contact-view .contact-view__bugs-title {
+    margin: 0 0 8px 0;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--about-navy);
+}
+
+@media (width <= 960px) {
+    .contact-view__panels {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 680px;
+    }
+    .contact-view__bugs {
+        max-width: 680px;
+    }
+}
+
+@media (width <= 700px) {
+    .contact-view {
+        padding-bottom: 72px;
+    }
+    .contact-view__panels {
+        gap: 16px;
+        padding: 40px 16px 24px 16px;
+    }
+    .contact-view__panel {
+        padding: 28px 22px;
+    }
+    .contact-view .contact-view__panel-title {
+        font-size: 26px;
+    }
+    .contact-view__text {
+        font-size: 17px;
+    }
+    .contact-view__address {
+        padding: 14px 16px;
+    }
+    .contact-view .contact-view__email:link,
+    .contact-view .contact-view__email:visited {
+        font-size: 20px;
+        white-space: normal;
+    }
+    .contact-view__bugs {
+        padding: 0 16px;
+    }
+    .contact-view__bugs-inner {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+        padding: 22px 20px;
+    }
 }
