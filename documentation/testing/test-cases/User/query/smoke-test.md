@@ -11,7 +11,7 @@ Cases covering searching for and browsing lists of users.
 
 #### Cases
 
-- [ ] As a user, I can search for people by name on the Find Users page.
+- [ ] As a user, I can search for people by name on the Find Users page. (covered: e2e)
     - As User1:
         - Go to the Find Users page.
         - Enter part of User2's name in the search control.

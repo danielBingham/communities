@@ -15,18 +15,20 @@ invitation, and confirming an email address.
 
 #### Registration
 
-- [ ] An unauthenticated visitor **can** register an account.
-- [ ] A visitor who doesn't confirm they meet the minimum age **cannot** register.
-- [ ] A visitor **cannot** register with the email address of a banned user.
-- [ ] A visitor **cannot** register with an email address on a blocklisted domain.
+- [ ] An unauthenticated visitor **can** register an account. (covered: integration)
+- [ ] A visitor who doesn't confirm they meet the minimum age **cannot** register. (covered: integration)
+- [ ] A visitor **cannot** register with the email address of a banned user. (covered: integration)
+- [ ] A visitor **cannot** register with an email address on a blocklisted domain. (covered: integration)
+- [ ] A visitor **cannot** register with the email address of an existing account. (covered: integration)
+- [ ] A visitor **cannot** give themselves a site role, or a confirmed status, when they register. (covered: integration)
 
 #### Invitations
 
-- [ ] A user **can** invite someone by email.
-- [ ] A user **cannot** invite their own email address.
-- [ ] A user **cannot** invite the email address of a banned user.
-- [ ] A user **cannot** invite an email address on a blocklisted domain.
-- [ ] A user who hasn't confirmed their email **cannot** invite someone.
+- [ ] A user **can** invite someone by email. (covered: integration)
+- [ ] A user **cannot** invite their own email address. (covered: integration)
+- [ ] A user **cannot** invite the email address of a banned user. (covered: integration)
+- [ ] A user **cannot** invite an email address on a blocklisted domain. (covered: integration)
+- [ ] A user who hasn't confirmed their email **cannot** invite someone. (covered: integration)
 
 #### Email confirmation
 

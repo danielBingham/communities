@@ -133,8 +133,8 @@ describe('Create Group', function() {
      * @returns {Promise<Group>} The group, as the API has it.
      */
     const createInForm = async function(page, { title, slug, visibility }) {
-        await groupLib.attachGroupImage(page, getMedia('png'))
-        await groupLib.moveCropBox(page, 60, 20)
+        await mediaLib.attachCroppedImage(page, getMedia('png'))
+        await mediaLib.moveCropBox(page, 60, 20)
 
         await groupLib.getTitleField(page).fill(title)
         assert.equal(await groupLib.getUrlField(page).inputValue(), slug)
@@ -319,16 +319,16 @@ describe('Create Group', function() {
             assert.equal(await groupLib.getUrlField(page).inputValue(), slug)
 
             // An image that isn't square gets the crop tool.
-            await groupLib.attachGroupImage(page, getMedia('png'))
-            const draftLocator = groupLib.getDraftImage(page)
+            await mediaLib.attachCroppedImage(page, getMedia('png'))
+            const draftLocator = mediaLib.getDraftImage(page)
             await mediaLib.waitForMedia(draftLocator)
             const draft = await mediaLib.getMediaSize(draftLocator)
             assert.notEqual(draft.width, draft.height, `The image has to be one that isn't square.`)
-            assert.equal(await groupLib.getCropBox(page).isVisible(), true, `Expected the crop tool over the image.`)
+            assert.equal(await mediaLib.getCropBox(page).isVisible(), true, `Expected the crop tool over the image.`)
 
             // Drag the crop box away from the corner it starts in.
-            await groupLib.moveCropBox(page, 80, 40)
-            const position = await groupLib.getCropBoxPosition(page)
+            await mediaLib.moveCropBox(page, 80, 40)
+            const position = await mediaLib.getCropBoxPosition(page)
             assert.ok(position.x > 0 && position.y > 0, `Expected the crop box to have moved: ${JSON.stringify(position)}.`)
             const fileId = await mediaLib.getFileId(draftLocator)
 

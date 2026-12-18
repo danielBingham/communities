@@ -40,7 +40,8 @@
  * this machine, from the same .env the server reads. It stays in this
  * process: the test processes don't need it.
  *
- * Teardown deletes them through DELETE /test/user/:id. If a run is killed
+ * Teardown deletes them through DELETE /test/user/:id, skipping any a test
+ * has already deleted (the User delete tests delete theirs). If a run is killed
  * outright, its users are left behind: harmless, since nobody has their
  * passwords, and easy to spot, since their emails all start with
  * communities-test-<run>-.
@@ -180,10 +181,16 @@ const createFixture = async function(run, number, key, definition, fixtures) {
 
 /**
  * Delete every fixture created so far. Returns the ones it couldn't delete,
- * as messages.
+ * as messages, and how many were already gone.
+ *
+ * A fixture that's already gone is skipped: the User delete tests delete
+ * theirs (see fixtures/users.js).
+ *
+ * @returns {Promise<Object>} `{ failures, alreadyDeleted }`
  */
 const deleteFixtures = async function() {
     const failures = []
+    let alreadyDeleted = 0
 
     // Taken off the list first, so a second call doesn't try them again.
     for (const { key, id } of created.splice(0).reverse()) {
@@ -192,7 +199,9 @@ const deleteFixtures = async function() {
                 session: session,
                 headers: secretHeaders
             })
-            if ( ! response.ok ) {
+            if ( response.status === 404 && response.content?.error?.type === 'not-found' ) {
+                alreadyDeleted += 1
+            } else if ( ! response.ok ) {
                 failures.push(`${key}, User(${id}): ${response.status} ${JSON.stringify(response.content)}`)
             }
         } catch (error) {
@@ -200,7 +209,7 @@ const deleteFixtures = async function() {
         }
     }
 
-    return failures
+    return { failures: failures, alreadyDeleted: alreadyDeleted }
 }
 
 // Node finds these two by reading `module.exports` without running it, so
@@ -223,7 +232,7 @@ async function globalSetup() {
     } catch (error) {
         // Don't leave half a set behind. The runner stops when this throws,
         // without calling globalTeardown.
-        const failures = await deleteFixtures()
+        const { failures } = await deleteFixtures()
         if ( failures.length > 0 ) {
             console.error(`Also couldn't delete these fixture users:\n  ${failures.join('\n  ')}`)
         }
@@ -240,7 +249,7 @@ async function globalTeardown() {
         return
     }
 
-    const failures = await deleteFixtures()
+    const { failures, alreadyDeleted } = await deleteFixtures()
     if ( failures.length > 0 ) {
         // The runner doesn't show an error thrown here, so say it and fail
         // the run.
@@ -250,7 +259,11 @@ async function globalTeardown() {
         return
     }
 
-    console.log(`Deleted the ${count} fixture users.`)
+    if ( alreadyDeleted > 0 ) {
+        console.log(`Deleted the ${count - alreadyDeleted} fixture users the tests hadn't already deleted.`)
+    } else {
+        console.log(`Deleted the ${count} fixture users.`)
+    }
 }
 
 module.exports = { globalSetup, globalTeardown }

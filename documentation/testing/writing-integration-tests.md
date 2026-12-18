@@ -31,6 +31,15 @@ one to copy.
   `clearRelationship()`), since fixtures are shared across files in a run.
 - **Name tests** `Should ...`, saying the behavior: `Should let a confirmed
   friend view a PRIVATE post`.
+- **Accounts a test changes for good** (deletes, bans, or changes the
+  password, email or Multifactor Authentication of) are fixtures of their
+  own, named for the test (`user-delete-api-self`, `user-update-api-email`).
+  **Accounts a test registers or invites** get an address from
+  `uniqueEmail()` (`lib/users.js`), and a site admin deletes them in
+  `after()` with `deleteUserByEmail()`.
+- **Emails can't be read**, so a test can't use a link the server emails
+  (confirming an email, resetting a password, accepting an invitation). Leave
+  those cases to the manual tests, or mark them partially covered.
 
 ## What to Assert
 

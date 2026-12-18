@@ -40,7 +40,6 @@ const crypto = require('node:crypto')
 
 const config = require('./config')
 const { openPage } = require('./app')
-const { chooseFiles } = require('./media')
 const { eventually } = require('./wait')
 
 const RUN = crypto.randomBytes(3).toString('hex')
@@ -616,136 +615,6 @@ const chooseVisibility = async function(page, visibility) {
 }
 
 /**
- * Get the group form's "Upload Image" button, which it offers until an image
- * is attached.
- *
- * @param {Page} page
- *
- * @returns {Locator}
- */
-const getUploadImageButton = function(page) {
-    return page.getByRole('button', { name: 'Upload Image', exact: true })
-}
-
-/**
- * Get the button that takes the attached image off the group form, or, on
- * the Settings tab, the group's image, so another can be uploaded.
- *
- * @param {Page} page
- *
- * @returns {Locator}
- */
-const getRemoveImageButton = function(page) {
-    return page.getByRole('button', { name: 'Remove Image', exact: true })
-}
-
-/**
- * Get the image attached to the group form, which the crop tool is over.
- * Found inside the crop tool, by its class: it's a library's
- * (react-image-crop), with no role or name of its own. The tool's mask is
- * an image too, an <svg>, so this is the <img>.
- *
- * @param {Page} page
- *
- * @returns {Locator}
- */
-const getDraftImage = function(page) {
-    return page.locator('.ReactCrop img')
-}
-
-/**
- * Get the crop tool's box over the attached image: the part of it the
- * group's image will be. Found by class, like getDraftImage().
- *
- * @param {Page} page
- *
- * @returns {Locator}
- */
-const getCropBox = function(page) {
-    return page.locator('.ReactCrop__crop-selection')
-}
-
-/**
- * Get where the crop box is over the attached image, as the form sends it to
- * be cropped: { x, y, width, height }, in pixels of the image as it's shown.
- * A value, read from the page.
- *
- * @param {Page} page
- *
- * @returns {Promise<Object>}
- */
-const getCropBoxPosition = async function(page) {
-    const image = await getDraftImage(page).boundingBox()
-    const box = await getCropBox(page).boundingBox()
-    return {
-        x: box.x - image.x,
-        y: box.y - image.y,
-        width: box.width,
-        height: box.height
-    }
-}
-
-/**
- * Attach the image `media` to a group form, with its "Upload Image" button,
- * and wait for it to be uploaded and processed, and for the crop tool to be
- * offered over it. Until the image has loaded, the form keeps the crop tool
- * off the page.
- *
- * If uploading or processing it fails, the form says so, and this throws
- * with what it said rather than waiting out the timeout.
- *
- * @param {Page} page
- * @param {Object} media From getMedia(key): an image.
- *
- * @returns {Promise<void>}
- */
-const attachGroupImage = async function(page, media) {
-    await chooseFiles(page, getUploadImageButton(page), [ media.path ])
-
-    const cropBoxLocator = getCropBox(page)
-    const failedLocator = page.getByRole('alert').filter({ hasText: /failed to upload|failed to process|Failed to crop/i })
-    await cropBoxLocator.or(failedLocator).first().waitFor({ timeout: config.MEDIA_TIMEOUT })
-    if ( await failedLocator.count() > 0 ) {
-        throw new Error(`Attaching ${media.name} failed. The form says: "${await failedLocator.first().innerText()}"`)
-    }
-
-    await eventually(async () => {
-        const box = await cropBoxLocator.boundingBox()
-        if ( box === null || box.x < 0 || box.y < 0 ) {
-            throw new Error(`The crop tool hasn't been shown over ${media.name}.`)
-        }
-    }, { timeout: config.MEDIA_TIMEOUT })
-}
-
-/**
- * Drag the crop box `dx` pixels right and `dy` down, with the mouse, and wait
- * for it to have moved. It stops at the image's edges.
- *
- * @param {Page} page
- * @param {number} dx
- * @param {number} dy
- *
- * @returns {Promise<void>}
- */
-const moveCropBox = async function(page, dx, dy) {
-    const before = await getCropBox(page).boundingBox()
-    const x = before.x + before.width / 2
-    const y = before.y + before.height / 2
-
-    await page.mouse.move(x, y)
-    await page.mouse.down()
-    await page.mouse.move(x + dx, y + dy, { steps: 10 })
-    await page.mouse.up()
-
-    await eventually(async () => {
-        const after = await getCropBox(page).boundingBox()
-        if ( after.x === before.x && after.y === before.y ) {
-            throw new Error(`The crop box didn't move from (${before.x}, ${before.y}).`)
-        }
-    })
-}
-
-/**
  * Get the group form's "Submit" button.
  *
  * @param {Page} page
@@ -1112,13 +981,6 @@ module.exports = {
     getVisibilityControl: getVisibilityControl,
     getPostingPermissionsControl: getPostingPermissionsControl,
     chooseVisibility: chooseVisibility,
-    getUploadImageButton: getUploadImageButton,
-    getRemoveImageButton: getRemoveImageButton,
-    getDraftImage: getDraftImage,
-    getCropBox: getCropBox,
-    getCropBoxPosition: getCropBoxPosition,
-    attachGroupImage: attachGroupImage,
-    moveCropBox: moveCropBox,
     getSubmitButton: getSubmitButton,
     getFormErrorDialog: getFormErrorDialog,
     submitGroupForm: submitGroupForm,

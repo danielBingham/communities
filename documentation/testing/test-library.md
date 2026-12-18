@@ -14,6 +14,12 @@ test`, so the session ID travels in the `X-Communities-Auth` header rather
 than a cookie. `loginAs(key)` (`authentication.js`) logs in as a fixture
 user and returns `{ session, user, fixture }`; pass `session` to any helper.
 
+Logging in or out, registering, and finishing Multifactor Authentication
+setup each give the session a new ID, in the same header. The helpers that
+make those requests keep `session` on it with `useAuthHeader(response,
+session)`. `getSessionUser(session)` says who a session is logged in as, or
+null once it has ended.
+
 ## Sockets
 
 `socket.js` opens the WebSocket as a session, the way the apps do, with
@@ -37,11 +43,21 @@ environment variable, so they're never written anywhere.
 
 After the tests (passed, failed, or interrupted with Ctrl-C), `setup.js`
 deletes them all through `DELETE /test/user/:id`, and fails the run if it
-can't. A run that's killed outright leaves its users behind; nobody has
-their passwords.
+can't. It skips any a test has already deleted: the User delete tests
+delete theirs. A run that's killed outright leaves its users behind; nobody
+has their passwords.
 
 Fixtures are shared by every file in a run, so a test starts from a known
 state in `before()` and cleans up what it made in `after()`.
+
+### Accounts the Tests Make
+
+An account a test registers or invites gets an email from
+`uniqueEmail(label)` (`users.js`): like the fixtures', with the label and a
+random suffix, at Mailinator. `uniqueUsername()`, `uniquePassword()` and
+`birthdateYearsAgo(years)` fill in the rest of a registration. A site admin
+finds such an account, in any status, with `findUserByEmail()`, and cleans
+it up with `deleteUserByEmail()`.
 
 ### Adding or Changing a Fixture
 
