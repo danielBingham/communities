@@ -1,0 +1,268 @@
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
+
+/*
+ * A legal document, set for reading: one column, in Georgia, like a book's
+ * page.  Its colors come from theme.css, so it looks the same whatever the
+ * theme.
+ */
+.about-document {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100vw;
+    min-height: 100vh;
+
+    /* Clip sideways only: the masthead runs up behind the header. */
+    overflow-x: clip;
+
+    background-color: white;
+    font-family: var(--about-display-font);
+    color: var(--about-text);
+}
+
+.about-document p.about-document__meta {
+    margin: 14px 0 0 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--about-text-dim);
+    text-wrap: balance;
+}
+.about-document__dot {
+    margin: 0 8px;
+    color: #9aa3ad;
+}
+
+.about-document__document {
+    box-sizing: border-box;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 64px 24px 96px 24px;
+}
+
+/* The document's own text. */
+.about-document .about-document__text {
+    font-family: var(--about-italic-font);
+    font-size: 20px;
+    line-height: 1.7;
+    color: #1f2328;
+}
+.about-document .about-document__intro {
+    font-size: 21px;
+}
+.about-document .about-document__text p {
+    margin: 0 0 1em 0;
+}
+.about-document .about-document__text > :last-child {
+    margin-bottom: 0;
+}
+.about-document .about-document__text h3 {
+    margin: 1.7em 0 0.5em 0;
+    font-family: var(--about-display-font);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--about-navy);
+}
+.about-document .about-document__text ul {
+    margin: 0 0 1em 0;
+    padding-left: 1.3em;
+}
+.about-document .about-document__text li {
+    margin: 0.35em 0;
+}
+.about-document .about-document__text li ul {
+    margin: 0.35em 0;
+}
+.about-document .about-document__text strong {
+    font-weight: 700;
+}
+.about-document .about-document__text a:link,
+.about-document .about-document__text a:visited,
+.about-document .about-document__text a:active {
+    color: #1162b2;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+.about-document .about-document__text a:hover {
+    color: var(--about-navy);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+}
+
+/* A run of numbered clauses, as the Operating Agreement's 3.2.1 to 3.2.9. */
+.about-document .about-document__subsection {
+    margin: 0 0 1em 1.6em;
+}
+.about-document .about-document__text .about-document__subsection p {
+    margin: 0.2em 0;
+}
+
+/* The contents. */
+.about-document__contents {
+    margin: 40px 0 8px 0;
+    padding: 24px 0 22px 0;
+    border-top: 2px solid var(--about-navy);
+    border-bottom: 1px solid var(--about-border);
+}
+.about-document .about-document__contents-heading {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--about-navy);
+}
+.about-document__contents ol {
+    margin: 0;
+    padding: 0;
+    columns: 2;
+    column-gap: 32px;
+    list-style: none;
+    font-size: 16px;
+    line-height: 1.4;
+}
+.about-document__contents li {
+    padding: 5px 0;
+    break-inside: avoid;
+}
+.about-document .about-document__contents a:link,
+.about-document .about-document__contents a:visited,
+.about-document .about-document__contents a:active {
+    display: grid;
+    grid-template-columns: 1.6em minmax(0, 1fr);
+    color: #1162b2;
+    text-decoration: none;
+}
+.about-document .about-document__contents a:hover {
+    color: var(--about-navy);
+    text-decoration: underline;
+}
+.about-document .about-document__contents--article a:link,
+.about-document .about-document__contents--article a:visited,
+.about-document .about-document__contents--article a:active {
+    grid-template-columns: 5.8em minmax(0, 1fr);
+}
+.about-document .about-document__contents--none a:link,
+.about-document .about-document__contents--none a:visited,
+.about-document .about-document__contents--none a:active {
+    display: block;
+}
+.about-document__contents-number {
+    font-weight: 500;
+    color: var(--about-text-muted);
+}
+
+/* The sections. */
+.about-document__section {
+    padding-top: 24px;
+    scroll-margin-top: 16px;
+}
+.about-document .about-document__heading {
+    margin: 48px 0 18px 0;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--about-navy);
+}
+.about-document__number {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--about-blue);
+}
+.about-document__title {
+    display: block;
+}
+
+/* A section's short version: set apart, since it isn't binding. */
+.about-document__short {
+    margin: 0 0 26px 0;
+    padding: 16px 20px;
+    border-left: 4px solid var(--about-navy);
+    border-radius: 0 10px 10px 0;
+    background-color: #f1fbfd;
+}
+.about-document .about-document__short-label {
+    margin: 0 0 4px 0;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--about-navy);
+}
+.about-document .about-document__text.about-document__short-text {
+    margin: 0;
+    font-family: var(--about-display-font);
+    font-size: 17px;
+    line-height: 1.55;
+    color: #2a3155;
+}
+
+.about-document .about-document__to-contents:link,
+.about-document .about-document__to-contents:visited {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 18px;
+    font-size: 14px;
+    color: var(--about-text-muted);
+    text-decoration: none;
+}
+.about-document .about-document__to-contents:hover {
+    color: var(--about-navy);
+    text-decoration: underline;
+}
+.about-document__to-contents svg {
+    width: 14px;
+    height: 14px;
+}
+
+@media (width <= 700px) {
+    .about-document p.about-document__meta {
+        font-size: 14px;
+    }
+    .about-document__document {
+        padding: 40px 18px 72px 18px;
+    }
+    .about-document .about-document__text {
+        font-size: 18px;
+        line-height: 1.65;
+    }
+    .about-document .about-document__intro {
+        font-size: 18.5px;
+    }
+    .about-document .about-document__text h3 {
+        font-size: 18px;
+    }
+    .about-document__contents ol {
+        columns: 1;
+    }
+    .about-document .about-document__heading {
+        margin-top: 36px;
+        font-size: 25px;
+    }
+    .about-document .about-document__text.about-document__short-text {
+        font-size: 16px;
+    }
+}

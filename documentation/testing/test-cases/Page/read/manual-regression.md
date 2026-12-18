@@ -111,10 +111,29 @@ News posts themselves are covered in [Read News](documentation/testing/test-case
             - **Confirm "Join our Advisory Board" shows last, with a button to email contact@communities.social.**
         - Click a link in Daniel Bingham's bio.
             - **Confirm it opens in a new tab.**
-        - Scroll through Hollie Hirst's bio on a wide screen.
-            - **Confirm her photo stays in view beside her bio.**
 
 - [ ] As anyone, a link to a person on the Team page lands on them.
     - As an unauthenticated visitor:
         - Go to `/about/faq`, open "Who owns this?", and click "Daniel Bingham".
             - **Confirm the Team page shows, scrolled to Daniel Bingham.**
+
+#### The legal pages
+
+- [ ] As anyone, the Terms of Service show their contents, and each section's short version.
+    - As an unauthenticated visitor:
+        - Go to `/about/tos`.
+            - **Confirm the About menu shows in the page's opening, with Terms highlighted.**
+            - **Confirm the page says when the Terms took effect, and about how long they take to read.**
+            - **Confirm the contents list sections A to P.**
+        - Click "Payment" in the contents.
+            - **Confirm the page scrolls to Section I, Payment.**
+            - **Confirm its short version shows under its heading, set apart from its text.**
+        - Click "Back to contents" at the end of the section.
+            - **Confirm the page scrolls back to the contents.**
+
+- [ ] As anyone, the Privacy Statement and the Operating Agreement show their contents.
+    - As an unauthenticated visitor:
+        - Go to `/about/privacy`.
+            - **Confirm the contents list its eight sections, without numbers.**
+        - Go to `/about/operating-agreement`.
+            - **Confirm the contents list Articles I to IX, and each article shows its short version.**

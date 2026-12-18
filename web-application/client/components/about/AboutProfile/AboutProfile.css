@@ -44,9 +44,7 @@
     box-shadow: 0 24px 48px -28px rgba(15, 15, 122, 0.55);
 }
 
-/* Everyone else: a round photo at the column's right, which stays in view
- * while the bio scrolls.  The column stretches to the bio's height, so the
- * photo has room to stick. */
+/* Everyone else: a round photo at the top right of its column. */
 .about-profile--standard .about-profile__photo {
     display: flex;
     justify-content: flex-end;

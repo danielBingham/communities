@@ -28,8 +28,7 @@
     max-width: 100vw;
     min-height: 100vh;
 
-    /* Clip sideways only: the masthead runs up behind the header, and the
-     * advisors' photos stick as their bios scroll. */
+    /* Clip sideways only: the masthead runs up behind the header. */
     overflow-x: clip;
 
     background-color: white;

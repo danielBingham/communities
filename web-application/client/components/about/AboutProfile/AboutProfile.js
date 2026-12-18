@@ -24,9 +24,8 @@ import './AboutProfile.css'
  * A person: their photo beside their name, role and bio.
  *
  * 'feature' is for the page's lead person: a large 4:5 portrait.  'standard'
- * is for everyone else: a round photo, which stays in view while a long bio
- * scrolls past it.  Both put the text in the same column, so a feature and
- * the standard profiles under it line up.
+ * is for everyone else: a round photo.  Both put the text in the same
+ * column, so a feature and the standard profiles under it line up.
  *
  * The photo is decorative: the name beside it says who it is.
  *

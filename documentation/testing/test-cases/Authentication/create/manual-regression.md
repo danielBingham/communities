@@ -26,6 +26,7 @@ Cases covering logging in.
     - As User2:
         - Log in.
             - **Confirm the app asks you to read and accept the Terms of Service.**
+            - **Confirm the Terms show in full, sections A to P, each but P with its short version.**
         - Go to `/friends`.
             - **Confirm the app takes you back to the Terms of Service.**
         - Click "Accept Terms of Service".
