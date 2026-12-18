@@ -11,22 +11,16 @@
 .faq h1 {
     text-align: center;
 }
-.faq h2 {
-    margin-top: 2em;
+.faq h1, .faq h2, .faq h3, .faq h4 {
+    margin-top: 0;
 }
-.faq h3 {
-    margin-top: 1.5em;
-}
-.faq h4 {
-    margin-top: 1em;
+.faq .card {
+    box-sizing: border-box;
+    margin: 50px auto;
+    padding: 20px;
 }
 .faq li {
     padding: 0.25em 0;
-}
-
-.faq .beta {
-    font-size: 14px;
-    font-style: italic;
 }
 
 .faq h2 a:link, .faq h2 a:active, .faq h2 a:visited {

@@ -32,6 +32,11 @@
     color: #666;
     text-decoration: none;
 }
+
+.team-view .card {
+    box-sizing: border-box;
+    padding: 20px;
+}
 .team-view__team__member, .team-view__advisory-board__member {
     margin: 40px auto;
     clear: both;

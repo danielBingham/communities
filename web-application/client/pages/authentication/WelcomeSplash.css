@@ -56,7 +56,8 @@ div.welcome-splash header {
     row-gap: 40px;
     max-width: 800px;
     align-items: center;
-    justify-items: center;
+    /* justify-items is left at its default, stretch, so every bullet fills
+     * its track and the icons line up whatever the length of the text. */
 }
 .welcome-splash__section-bullet {
     box-sizing: border-box;
@@ -74,6 +75,14 @@ div.welcome-splash header {
 .welcome-splash__section-bullet strong {
     font-size: 20px;
     font-weight: 800;
+}
+/* Heroicons render with a viewBox but no width or height, so without an
+ * explicit size the svg takes the width of its container -- and collapses
+ * to 0 whenever that container is sized to its content. */
+.welcome-splash__icon svg {
+    display: block;
+    width: 50px;
+    height: 50px;
 }
 
 .welcome-splash__intro {
@@ -160,11 +169,11 @@ div.welcome-splash header {
     .welcome-splash__frame__image {
         grid-row: 1/2;
     }
+    /* One column, as wide as the widest bullet up to 400px, centered. The
+     * bullets stretch to fill it, so their icons share a left edge. */
     .welcome-splash__section-bullets {
-        grid-template-columns: 1fr;
-    }
-    .welcome-splash__section-bullet {
-        max-width: 400px;
+        grid-template-columns: fit-content(400px);
+        justify-content: center;
     }
 }
 @media (width <= 600px) {
@@ -179,12 +188,6 @@ div.welcome-splash header {
     }
     .welcome-splash__frame__image {
         grid-row: 1/2;
-    }
-    .welcome-splash__section-bullets {
-        grid-template-columns: 1fr;
-    }
-    .welcome-splash__section-bullet {
-        max-width: 400px;
     }
 }
 

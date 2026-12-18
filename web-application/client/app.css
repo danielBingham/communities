@@ -10,9 +10,11 @@
     --primary-color-light: #e6ecf2; /* Hue: 210, Saturation: 5, Value: 95 */
     --primary-color-grey: #797c7f;
 
+    --primary-color-main-lightest: #e5f2ff; /* Hue: 210, Saturation: 10, Value: 100 */
     --primary-color-main-light: #6daff2; /* Hue: 210, Saturation: 55, Value: 95 */
     --primary-color-main: #398fe5; /* Hue: 210, Saturation: 75, Value: 90 */
     --primary-color-main-dark: #1162b2; /* Hue: 210, Saturation: 90, Value: 70 */
+    --primary-color-main-darkest: #003f7f; /* Hue: 210, Saturation: 100, Value: 50 */
 
     --primary-color-dark: #44484c; /* Hue: 210, Saturation: 11, Value: 30 */
     --primary-color-darker: #2c2f33; /* Hue: 210, Saturation: 12, Value: 20 */
@@ -29,7 +31,7 @@
     --secondary-color-main-dark: #b24f11; /* Hue: 23, Saturation: 90, Value: 70 */
 
     --secondary-color-dark: #4d4845; /* Hue: 23, Saturation: 10, Value: 30 */
-    --secondary-color-darker: #332f2c; /* Hue: 23, Saturation: 12, Value: 20 */ 
+    --secondary-color-darker: #332f2c; /* Hue: 23, Saturation: 12, Value: 20 */
     --secondary-color-darkest: #191716; /* Hue: 23, Saturation: 12, Value: 10 */
 
 
@@ -38,26 +40,26 @@
     --success-color-lighter: #f2f9f2; /* Hue: 120, Saturation: 3, Value: 98 */
     --success-color-light: #daf2da; /* Hue: 120, Saturation: 10, Value: 95 */
 
-    --success-color-main-light: #6df26d; /* Hue: 120, Saturation: 55, Value: 95 */ 
+    --success-color-main-light: #6df26d; /* Hue: 120, Saturation: 55, Value: 95 */
     --success-color-main: #3fcc3f; /* Hue: 120, Saturation: 69, Value: 80 */
     --success-color-main-dark: #11b211; /* Hue: 120, Saturation: 90, Value: 70 */
 
     --success-color-dark: #454d45; /* Hue: 120, Saturation: 10, Value: 30 */
-    --success-color-darker: #2d332d; /* Hue: 120, Saturation: 10, Value: 20 */ 
+    --success-color-darker: #2d332d; /* Hue: 120, Saturation: 10, Value: 20 */
     --success-color-darkest: #191a19; /* Hue: 120, Saturation: 4, Value: 10 */
 
 
     /* DANGER */
     --danger-color-lightest: #FFFAFA; /* Hue: 0, Saturation: 2, Value: 100 */
-    --danger-color-lighter: #f9f2f2; /* Hue: 0, Saturation: 3, Value: 98 */ 
+    --danger-color-lighter: #f9f2f2; /* Hue: 0, Saturation: 3, Value: 98 */
     --danger-color-light: #f2dada; /* Hue: 0, Saturation: 10, Value: 95 */
 
-    --danger-color-main-light: #f26d6d; /* Hue: 0, Saturation: 55, Value: 95 */ 
+    --danger-color-main-light: #f26d6d; /* Hue: 0, Saturation: 55, Value: 95 */
     --danger-color-main: #bc0303; /* Hue: 0, Saturation: 98, Value: 74 */
     --danger-color-main-dark: #b21111; /* Hue: 0, Saturation: 0, Value: 70 */
 
     --danger-color-dark: #4d4545; /* Hue: 0, Saturation: 10, Value: 30 */
-    --danger-color-darker: #332d2d; /* Hue: 0, Saturation: 10, Value: 20 */ 
+    --danger-color-darker: #332d2d; /* Hue: 0, Saturation: 10, Value: 20 */
     --danger-color-darkest: #1a1919; /* Hue: 0, Saturation: 4, Value: 10 */
 
     /**************************************************************************
@@ -96,7 +98,7 @@
 
     --navigation-menu-item-text-color: var(--primary-color-darkest);
     --navigation-menu-item-highlight-text-color: var(--primary-color-dark);
-    --navigation-menu-item-highlight-background-color: var(--primary-color-light);
+    --navigation-menu-item-highlight-background-color: var(--primary-color-main-lightest);
 
     --profile-icon-color: var(--primary-color-light);
     --icon-color: var(--primary-color-darkest);
@@ -206,7 +208,7 @@
 
         --navigation-menu-item-text-color: var(--primary-color-lightest);
         --navigation-menu-item-highlight-text-color: var(--primary-color-light);
-        --navigation-menu-item-highlight-background-color: var(--primary-color-darker);
+        --navigation-menu-item-highlight-background-color: var(--primary-color-main-darkest);
 
         --profile-icon-color: var(--primary-color-light);
         --icon-color: var(--primary-color-lightest);
@@ -296,7 +298,7 @@ body {
     height: 100%;
     width: 100%;
 
-    font-family: Roboto, Arial, sans-serif; 
+    font-family: Roboto, Arial, sans-serif;
     /*font-family: "Atkinson Hyperlegible", Roboto, Arial, sans-serif;*/
     font-size: 14px;
     font-weight: 400;
@@ -310,12 +312,12 @@ body {
 
 a:link, a:active, a:visited {
     text-decoration: none;
-    color: var(--link-color); 
+    color: var(--link-color);
 }
 
 a:hover {
     text-decoration: none;
-    color: var(--link-highlight-color); 
+    color: var(--link-highlight-color);
 }
 
 input[type="text"], input[type="password"], textarea {
@@ -324,12 +326,12 @@ input[type="text"], input[type="password"], textarea {
     background-color: var(--input-background-color);
     border: thin solid var(--input-border-color);
     border-radius: 7px;
-    font-family: Roboto, Arial, sans-serif; 
+    font-family: Roboto, Arial, sans-serif;
     font-size: 16px;
     color: var(--main-text-color);
 }
 input::placeholder, textarea::placeholder {
-    font-family: Roboto, Arial, sans-serif; 
+    font-family: Roboto, Arial, sans-serif;
     font-size: 14px;
     color: var(--input-placeholder-color);
 }
@@ -343,7 +345,7 @@ input[type="submit"] {
     margin: 5px;
     cursor: pointer;
 
-    font-family: Roboto, Arial, sans-serif; 
+    font-family: Roboto, Arial, sans-serif;
     font-size: 14px;
 
     background-color: var(--primary-color-main);
@@ -354,7 +356,7 @@ input[type="submit"]:hover {
     filter: opacity(80%);
 }
 
-svg.icon { 
+svg.icon {
     display: inline-block;
     width: 1em;
     height: 1em;

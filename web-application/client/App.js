@@ -59,8 +59,6 @@ import About from '/pages/about/views/About'
 import News from '/pages/about/views/News'
 import Team from '/pages/about/views/Team'
 import FrequentlyAskedQuestions from '/pages/about/views/FrequentlyAskedQuestions'
-import Roadmap from '/pages/about/views/Roadmap'
-import Contribute from '/pages/about/views/Contribute'
 import TermsOfServiceView from '/pages/about/views/TermsOfServiceView'
 import Privacy from '/pages/about/views/Privacy'
 import OperatingAgreement from '/pages/about/views/OperatingAgreement'
@@ -228,7 +226,6 @@ const App = function(props) {
                                 <Route path="news/:url?" element={ <News /> } />
                                 <Route path="team" element={ <Team /> } />
                                 <Route path="faq" element={ <FrequentlyAskedQuestions /> } />
-                                <Route path="contribute" element={ <Contribute /> } />
                                 <Route path="tos" element={ <TermsOfServiceView /> } />
                                 <Route path="privacy" element={ <Privacy /> } />
                                 <Route path="operating-agreement" element={ <OperatingAgreement /> } />

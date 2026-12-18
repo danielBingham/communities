@@ -20,6 +20,8 @@
 
 import { useSelector } from 'react-redux'
 
+import Card from '/components/ui/Card'
+
 import './Team.css'
 
 const Team = function({}) {
@@ -43,7 +45,7 @@ const Team = function({}) {
             <article id="team-view__team">
                 <h1>Team</h1>
 
-                <section id="team-view__team-member__daniel-bingham" className="team-view__team__member">
+                <Card id="team-view__team-member__daniel-bingham" className="team-view__team__member">
                     <img src={danielBingham.href} className="team-view__team-member__profile" />
                     <h2 className="team-view__team-member__name">Daniel Bingham</h2>
                     <div className="team-view__team-member__title">Founder, Lead Developer</div>
@@ -77,13 +79,13 @@ const Team = function({}) {
                         </p>
                     </div>
 
-                </section>
+                </Card>
             </article>
 
             <article id="team-view__advisory-board">
                 <h1>Advisory Board</h1>
 
-                <section id="team-view__advisory-board__nathalie-marechal" className="team-view__advisory-board__member">
+                <Card id="team-view__advisory-board__nathalie-marechal" className="team-view__advisory-board__member">
                     <img src={nathalieMarechal.href} className="team-view__team-member__profile" />
                     <h2 className="team-view__team-member__name">Nathalie Maréchal</h2>
                     <div className="team-view__advisory-board__member-biography">
@@ -109,9 +111,9 @@ const Team = function({}) {
                             family.
                         </p>
                     </div>
-                </section>
+                </Card>
 
-                <section id="team-view__advisory-board__nate-johnson" className="team-view__advisory-board__member">
+                <Card id="team-view__advisory-board__nate-johnson" className="team-view__advisory-board__member">
                     <img src={nateJohnson.href} className="team-view__team-member__profile" />
                     <h2 className="team-view__team-member__name">Nate Johnson</h2>
                     <div className="team-view__advisory-board__member-biography">
@@ -137,9 +139,9 @@ const Team = function({}) {
                             working, Nate is a parent who enjoys Bloomington's live music scene.
                         </p>
                     </div>
-                </section>
+                </Card>
 
-                <section id="team-view__advisory-board__hollie-hirst" className="team-view__advisory-board__member">
+                <Card id="team-view__advisory-board__hollie-hirst" className="team-view__advisory-board__member">
                     <img src={hollieHirst.href} className="team-view__team-member__profile" />
                     <h2 className="team-view__team-member__name">Hollie Hirst</h2>
                     <div className="team-view__advisory-board__member-biography">
@@ -187,9 +189,9 @@ const Team = function({}) {
                             Southern Indiana.
                         </p>
                     </div>
-                </section>
+                </Card>
 
-                <section className="team-view__advisory-board__recruitment">
+                <Card className="team-view__advisory-board__recruitment">
                     <h2>Join our Advisory Board</h2>
                     <p>
                         We are recruiting a volunteer Advisory Board to help
@@ -213,7 +215,7 @@ const Team = function({}) {
                     <p>
                         If you're interested, reach out to <a href="mailto:contact@communities.social">contact@communities.social</a>. Share your background and why you're interested in helping!
                     </p>
-                </section>
+                </Card>
             </article>
         </div>
     )

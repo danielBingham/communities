@@ -1,4 +1,24 @@
-import React, { useEffect } from 'react'
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
+
+import Card from '/components/ui/Card'
 
 import './FrequentlyAskedQuestions.css'
 
@@ -7,7 +27,7 @@ const FrequentlyAskedQuestions = function({}) {
     return (
         <article className="faq">
             <h1>Frequently Asked Questions</h1>
-            <section id="who-owns-this">
+            <Card id="who-owns-this">
                 <h2>Who owns this?</h2>
                 <p>
                     At the moment, Communities is owned by our founder, <a href="/about/team#daniel-bingham">Daniel Bingham</a>.
@@ -15,8 +35,8 @@ const FrequentlyAskedQuestions = function({}) {
                     multi-stakeholder cooperative.  That means no one will own
                     it and we will democratically govern it.
                 </p>
-            </section>
-            <section id="how-is-it-structured">
+            </Card>
+            <Card id="how-is-it-structured">
                 <h2>How is it currently structured?</h2>
                 <p>
                     Communities is currently incorporated as Communities Social
@@ -33,9 +53,9 @@ const FrequentlyAskedQuestions = function({}) {
                     soon as we achieve financial sustainability, defined as
                     being able to pay our bills including a full time salary.
                 </p>
-            </section>
+            </Card>
 
-            <section id="what-is-a-multi-stakeholder-cooperative">
+            <Card id="what-is-a-multi-stakeholder-cooperative">
                 <h2>What is a multi-stakeholder cooperative?</h2>
                 <p>
                     A multi-stakeholder cooperative is a cooperative that is
@@ -69,9 +89,9 @@ const FrequentlyAskedQuestions = function({}) {
                     We're working towards a multi-stakeholder cooperative governed by its workers
                     and consumers (users).
                 </p>
-            </section>
+            </Card>
 
-            <section id="why-non-profit">
+            <Card id="why-non-profit">
                 <h2>Why non-profit?</h2>
                 <p>
                     We aren't building this to make a profit. It just needs to
@@ -106,9 +126,9 @@ const FrequentlyAskedQuestions = function({}) {
                     community when we get there, and ensure the community has a
                     strong voice in the structure we wind up with.
                 </p>
-            </section>
+            </Card>
 
-            <section>
+            <Card>
                 <h2>How will it be governed?</h2>
                 <p>
                     It will be governed democratically. We're still working out the exact structure.
@@ -136,9 +156,9 @@ const FrequentlyAskedQuestions = function({}) {
                     we get there.  So if you stick around, you can help us
                     design and develop it!
                 </p>
-            </section>
+            </Card>
 
-            <section>
+            <Card>
                 <h2>How is it funded?</h2>
                 <p>
                     By you.  We're asking everyone who uses the platform to <a
@@ -166,17 +186,17 @@ const FrequentlyAskedQuestions = function({}) {
                 <p>
                     Not everyone can contribute, but if you can, please do!
                 </p>
-            </section>
+            </Card>
 
-            <section>
+            <Card>
                 <h2>Is it Open Source?</h2>
                 <p>Yes.  It is <a href="https://github.com/danielbingham/communities">open source</a> under the <a href="https://github.com/danielbingham/communities?tab=AGPL-3.0-1-ov-file#readme">GPL 3.0 license.</a></p>
                 <p>This is primarily for transparency, accountability, and
                 contribution purposes, but would also allow the platform to be
                 forked as a last resort.</p>
-            </section>
+            </Card>
 
-            <section>
+            <Card>
                 <h2>Is it federated or decentralized with an open protocol?</h2>
                 <p>
                     It is not federated or decentralized.
@@ -196,9 +216,9 @@ const FrequentlyAskedQuestions = function({}) {
                     So we're trying a different approach to solving for
                     enshittification: cooperative governace.
                 </p>
-            </section>
+            </Card>
 
-            <section>
+            <Card>
                 <h2>What does it mean to try to build healthy social media?</h2>
                 <p>
                     It means we're intentionally trying to build a tool for
@@ -239,9 +259,9 @@ const FrequentlyAskedQuestions = function({}) {
                     to make this critical communication tool healthier, less
                     distracting, and more useful.
                 </p>
-            </section>
+            </Card>
 
-            <section>
+            <Card>
                 <h2>May I share sexually explicit, NSFW,  or graphic content here?</h2>
                 <p>
                     <strong>Not right now.</strong>  In the long run, it will
@@ -264,7 +284,7 @@ const FrequentlyAskedQuestions = function({}) {
                     So for now <strong>sexually explicit and graphic content is
                         not allowed on Communities</strong>.
                 </p>
-            </section>
+            </Card>
         </article>
     )
 

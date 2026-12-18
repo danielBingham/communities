@@ -18,6 +18,10 @@ h1 em {
     margin: 50px auto;
     padding: 0;
     box-shadow: 0px 0px 5px -1px var(--card-shadow-color);
+
+    font-family: Roboto, sans-serif;
+    font-size: 16px;
+    font-weight: 400;
 }
 .about-view__intro-grid {
     display: grid;
@@ -30,7 +34,7 @@ h1 em {
     padding: 20px;
 }
 .about-view__intro-grid__image {
-    background-color: var(--primary-color-light);
+    background-color: var(--primary-color-main-lightest);
 }
 .about-view__intro-grid__image img {
     width: 100%;
@@ -54,8 +58,56 @@ h1 em {
     margin: 10px 5px 5px 0;
 }
 
+.about-view__availability {
+    margin: 50px auto;
+}
+.about-view__availability__grid {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    column-gap: 20px;
+}
+.about-view__availability__platform {
+    box-sizing: border-box;
+    padding: 20px;
+    text-align: center;
+}
+.about-view__availability__platform svg {
+    width: 30px;
+    margin-right: 5px;
+    margin-bottom: -5px;
+}
+
+.about-view__call-to-action {
+    box-sizing: border-box;
+    margin: 50px auto;
+    padding: 20px;
+}
+.about-view__call-to-action__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 50px;
+    align-items: center;
+    justify-items: center;
+}
+.about-view__call-to-action__button {
+    text-align: center;
+}
+.about-view__call-to-action__subtext {
+    color: var(--primary-color-dark);
+    font-family: Roboto, sans-serif;
+    font-size: 10px;
+    font-weight: 400;
+}
+
 @media (width < 700px) {
     .about-view__principles-grid {
         padding: 0 5px;
+    }
+    .about-view__intro-grid {
+        grid-template-columns: 1fr;
+    }
+    .about-view__principles-grid {
+        grid-template-columns: 1fr;
     }
 }

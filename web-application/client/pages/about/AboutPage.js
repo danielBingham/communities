@@ -17,7 +17,6 @@ const AboutPage = function() {
                         <NavigationSubmenuLink to="/about/faq" icon="QuestionMarkCircle" text="FAQ" />
                         <NavigationSubmenuLink to="/about/team" icon="UserGroup" text="Team" />
                     </NavigationSubmenu>
-                    <NavigationMenuLink to="/about/contribute" icon="Heart" text="Contribute" />
                     <NavigationSubmenu id="AboutLegal" icon="ClipboardDocumentList" title="Legal">
                         <NavigationSubmenuLink to="/about/tos" icon="ClipboardDocumentCheck" text="Terms" />
                         <NavigationSubmenuLink to="/about/privacy" icon="ShieldCheck" text="Privacy" />
