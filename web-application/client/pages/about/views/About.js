@@ -1,7 +1,7 @@
 /******************************************************************************
  *
- *  Communities -- Non-profit, cooperative social media 
- *  Copyright (C) 2022 - 2024 Daniel Bingham 
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Affero General Public License as published
@@ -24,61 +24,57 @@ const About = function({}) {
     return (
         <article className="about-view">
             <h1>Welcome to Communities!</h1>
-            <p>
+            <p className="sub-title">
                 Communities is a user-supported social media platform that is
                 working towards becoming a non-profit, multi-stakeholder
-                cooperative. It's a democratically governed social network
-                build to support democracy.
+                cooperative.
             </p>
-            <p className="beta">
-                Communities is currently in <a href="/about/faq#beta">Open
-                Beta</a>.  You're welcome to use it, but it's not finished and
-                there will still be some bugs.
-            </p>
-            <h2>Back to the Beginning</h2>
-            <p>
-                Social media used to be a powerful tool for connecting. You
-                could keep up with your friends, stay in touch with
-                acquaintances, and find people you had lost touch with. 
-            </p>
-            <p> 
-                Because it helped us stay connected, it was also a powerful
-                tool for organizing social movements. People used it to
-                organize for social and economic justice during the Occupy
-                movement. They used it to organize for democracy and human
-                rights during the Arab Spring. It helped pro-democracy,
-                anti-authoritarian, and social justice movements the world
-                over. 
-            </p>
-            <p>
-                Then, slowly but steadily, the oligarchs enshittified it. They
-                tweaked the algorithm, introduced suggested posts, shoved more
-                and more ads into your feed.  Suddenly, you can barely even
-                find the posts of the people you're connected with.
-            </p>
-            <p>
-                Now it's all addiction and distraction.  Anything to keep
-                you scrolling.
-            </p>
-            <p>
-                Communities is about getting back to what it used to be, and
-                then evolving it forward into something better than it ever
-                was.
-            </p>
+            <section id="back-to-the-beginning">
+                <h2>back to the beginning</h2>
+                <p>
+                    Social media used to be a powerful tool for connecting. You
+                    could keep up with your friends, stay in touch with
+                    acquaintances, and find people you had lost touch with.
+                </p>
+                <p>
+                    Because it helped us stay connected, it was also a powerful
+                    tool for organizing social movements. People used it to
+                    organize for social and economic justice during the Occupy
+                    movement. They used it to organize for democracy and human
+                    rights during the Arab Spring. It helped pro-democracy,
+                    anti-authoritarian, and social justice movements the world
+                    over.
+                </p>
+                <p>
+                    Then, slowly but steadily, the oligarchs enshittified it. They
+                    tweaked the algorithm, introduced suggested posts, shoved more
+                    and more ads into your feed.  Suddenly, you can barely even
+                    find the posts of the people you're connected with.
+                </p>
+                <p>
+                    Now it's all addiction and distraction.  Anything to keep
+                    you scrolling.
+                </p>
+                <p>
+                    Communities is about getting back to what it used to be, and
+                    then evolving it forward into something better than it ever
+                    was.
+                </p>
+            </section>
             <h2>Social, Not Parasocial</h2>
             <p>
                 Communities is designed to enable real relationships. It's
                 built around two-way connections, using a Friend model rather
                 than a Follower model.
             </p>
-            <p> 
+            <p>
                 We're building tools to help you communicate, collaborate, and
                 organize. We've already built Groups, so you can gather with
                 like minded people and organize, and we're working on Events,
-                so that you can gather in the real world. 
+                so that you can gather in the real world.
             </p>
             <p>
-                 Our goal is to help people build community, not audiences.           
+                 Our goal is to help people build community, not audiences.
             </p>
             <h2>Governed, Not Owned</h2>
             <p>
@@ -115,7 +111,7 @@ const About = function({}) {
             </p>
             <p>
                 Communities is not funded by the oligarchs.  It's funded
-                directly by you, and so you will be in control. 
+                directly by you, and so you will be in control.
             </p>
             <p>
                 It's supported by users through a "Pay what you can" sliding
@@ -130,7 +126,7 @@ const About = function({}) {
                 $10/month on average. That will give us some breathing room
                 and ensure we can moderate the platform to a high standard. But
                 we can potentially make the platform work with a significantly
-                lower level of contributions.  
+                lower level of contributions.
             </p>
             <h2>Built for Democracy</h2>
             <p>
@@ -175,7 +171,7 @@ const About = function({}) {
                 send notifications for events that you might need to respond to
                 (comments) or that you might wish to be alerted to
                 (moderation decisions).  We don't send them merely to trigger
-                dopamine hits (reactions or shares). 
+                dopamine hits (reactions or shares).
             </p>
             <p>
                 We're going to continue studying the research to try to figure

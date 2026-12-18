@@ -10,9 +10,17 @@
 }
 .about-view h1 {
     text-align: center;
+    font-family: Roboto, sans-serif;
+    font-weight: 800;
+    font-size: min(50px, 25vw);
+    color: #0f0f7a;
 }
 .about-view h2 {
     margin-top: 2em;
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: min(30px, 20vw);
+    color: #0f0f7a;
 }
 .about-view h3 {
     margin-top: 1.5em;
