@@ -33,8 +33,9 @@ import './AboutHeading.css'
  * @param {string} props.title The heavy first line.
  * @param {string} [props.subtitle] The italic second line.
  * @param {number} [props.level=2] The heading's level: 1 to 6.
- * @param {string} [props.size='section'] 'hero' for the page's opening
- * heading, 'large' for a closing call to action, or 'section'.
+ * @param {string} [props.size='section'] 'hero' for the About page's opening
+ * heading, 'page' for another About page's opening heading, 'large' for a
+ * closing call to action, or 'section'.
  * @param {string} [props.align='left'] 'left' or 'center'.
  * @param {boolean} [props.inverse=false] Colors for a navy background.
  * @param {string} [props.className] Classes to add to the heading.

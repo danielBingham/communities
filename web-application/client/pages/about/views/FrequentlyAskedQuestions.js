@@ -17,278 +17,205 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  ******************************************************************************/
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 
-import Card from '/components/ui/Card'
+import {
+    ChatBubbleLeftRightIcon,
+    DevicePhoneMobileIcon,
+    HeartIcon,
+    ScaleIcon
+} from '@heroicons/react/24/solid'
+
+import AboutMasthead from '/components/about/AboutMasthead'
+import AboutSearch from '/components/about/AboutSearch'
+import AboutQuestion from '/components/about/AboutQuestion'
+import AboutMarkdown from '/components/about/AboutMarkdown'
+
+import { FAQ_TOPICS } from './FrequentlyAskedQuestionsContent'
 
 import './FrequentlyAskedQuestions.css'
 
-const FrequentlyAskedQuestions = function({}) {
+const TOPIC_ICONS = {
+    'scale': ScaleIcon,
+    'heart': HeartIcon,
+    'device-phone-mobile': DevicePhoneMobileIcon
+}
+
+/**
+ * Put text in the form searches compare: lower case, without accents, with
+ * curly apostrophes made straight, and with anything else that isn't a letter
+ * or number made a space.
+ *
+ * @param {string} text The text.
+ *
+ * @returns {string} The text, normalized.
+ */
+export const normalizeForSearch = function(text) {
+    return text
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[\u2018\u2019]/g, "'")
+        .replace(/[^a-z0-9'$%]+/g, ' ')
+        .trim()
+}
+
+/**
+ * Get the text of a question that a search looks in: the question, its short
+ * answer, and its full answer, without the Markdown's link addresses and
+ * formatting.
+ *
+ * @param {Object} question A question from FAQ_TOPICS.
+ *
+ * @returns {string} The question's text, normalized.
+ */
+export const getSearchText = function(question) {
+    const answer = question.answer
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+        .replace(/[*_#>`]/g, ' ')
+
+    return normalizeForSearch(`${question.question} ${question.shortAnswer} ${answer}`)
+}
+
+/**
+ * Whether a question matches a search: it contains every word searched for.
+ *
+ * @param {Object} question A question from FAQ_TOPICS.
+ * @param {string[]} words The words searched for, normalized.
+ *
+ * @returns {boolean}
+ */
+export const matchesSearch = function(question, words) {
+    const text = getSearchText(question)
+    return words.every((word) => text.includes(word))
+}
+
+/**
+ * The Frequently Asked Questions page: a search, then the questions by topic.
+ * Each question shows its short answer, and opens to show its full answer.
+ *
+ * A link to a question (/about/faq#how-is-it-funded) opens it; the page
+ * scrolls to it on its own (see useScrollRestoration).
+ *
+ * @returns {JSX.Element}
+ */
+const FrequentlyAskedQuestions = function() {
+    const location = useLocation()
+
+    const [ search, setSearch ] = useState('')
+    const [ openIds, setOpenIds ] = useState(() => new Set())
+
+    // Open the question a link points to.
+    useEffect(() => {
+        const id = decodeURIComponent(location.hash.replace(/^#/, ''))
+        const exists = FAQ_TOPICS.some((topic) => topic.questions.some((question) => question.id === id))
+        if ( exists ) {
+            setOpenIds((current) => new Set(current).add(id))
+        }
+    }, [ location.hash ])
+
+    /**
+     * Open a question, or close it if it's open.  Questions open and close
+     * independently.
+     *
+     * @param {string} id The question's id.
+     *
+     * @returns {void}
+     */
+    const toggle = function(id) {
+        setOpenIds((current) => {
+            const next = new Set(current)
+            if ( next.has(id) ) {
+                next.delete(id)
+            } else {
+                next.add(id)
+            }
+            return next
+        })
+    }
+
+    const words = normalizeForSearch(search).split(' ').filter((word) => word !== '')
+    const isSearching = words.length > 0
+
+    let total = 0
+    let matched = 0
+    const topics = []
+    for (const topic of FAQ_TOPICS) {
+        total += topic.questions.length
+        const questions = isSearching ? topic.questions.filter((question) => matchesSearch(question, words)) : topic.questions
+        matched += questions.length
+        if ( questions.length === 0 ) {
+            continue
+        }
+
+        const Icon = TOPIC_ICONS[topic.icon]
+        topics.push(
+            <section key={topic.id} className="faq-view__topic" aria-labelledby={topic.id}>
+                <h2 id={topic.id} className="faq-view__topic-title">
+                    { Icon && <span className="faq-view__topic-icon"><Icon aria-hidden="true" /></span> }
+                    { topic.title }
+                </h2>
+                <div className="faq-view__questions">
+                    { questions.map((question) => (
+                        <AboutQuestion
+                            key={question.id}
+                            id={question.id}
+                            question={question.question}
+                            shortAnswer={question.shortAnswer}
+                            isOpen={openIds.has(question.id)}
+                            onToggle={() => toggle(question.id)}
+                        >
+                            <AboutMarkdown>{ question.answer }</AboutMarkdown>
+                        </AboutQuestion>
+                    )) }
+                </div>
+            </section>
+        )
+    }
+
+    let status = ''
+    if ( isSearching ) {
+        status = matched === 1 ? `1 of ${total} questions matches.` : `${matched} of ${total} questions match.`
+    }
 
     return (
-        <article className="faq">
-            <h1>Frequently Asked Questions</h1>
-            <Card id="who-owns-this">
-                <h2>Who owns this?</h2>
-                <p>
-                    At the moment, Communities is owned by our founder, <a href="/about/team#daniel-bingham">Daniel Bingham</a>.
-                    In the long run, the goal is to make it a nonprofit,
-                    multi-stakeholder cooperative.  That means no one will own
-                    it and we will democratically govern it.
+        <div className="faq-view">
+            <AboutMasthead headingId="faq-heading" title="Questions?" subtitle="We have honest answers">
+                <AboutSearch
+                    className="faq-view__search"
+                    value={search}
+                    onChange={setSearch}
+                    label="Search the questions"
+                />
+                <p className="faq-view__hint">
+                    The short answer to each is right here. Open any of them for the full one.
                 </p>
-            </Card>
-            <Card id="how-is-it-structured">
-                <h2>How is it currently structured?</h2>
-                <p>
-                    Communities is currently incorporated as Communities Social
-                    LLC with Daniel Bingham as the sole member. The LLC is a
-                    temporary legal structure allowing us to operate during our
-                    bootstrap phase.  Our goal is to convert it to a
-                    multi-stakeholder cooperative as soon as we can afford to
-                do so.
-                </p>
-                <p>
-                    Communities Social LLC is governed by an <a href="/about/operating-agreement">operating
-                        agreement</a> that prevents Daniel from selling it and legally
-                    requires us to convert Communities into a cooperative as
-                    soon as we achieve financial sustainability, defined as
-                    being able to pay our bills including a full time salary.
-                </p>
-            </Card>
+            </AboutMasthead>
 
-            <Card id="what-is-a-multi-stakeholder-cooperative">
-                <h2>What is a multi-stakeholder cooperative?</h2>
-                <p>
-                    A multi-stakeholder cooperative is a cooperative that is
-                    governed by multiple different classes of stakeholders.
-                </p>
-                <p>
-                    Cooperatives are democratically governed businesses.  They
-                    come in several flavors.
-                </p>
-                <p>
-                    The most common is the Consumer Cooperative. In consumer
-                    cooperatives, the consumers purchase shares and
-                    democratically govern the cooperative through their shares.
-                    Usually one share per person and one vote per share.
-                </p>
-                <p>
-                    Grocery cooperatives and credit unions are two common forms
-                    of consumer cooperatives.
-                </p>
-                <p>
-                    Another common type is the Worker Cooperative, which is a
-                    business democratically governed by its workers. Often one
-                    worker, one vote.
-                </p>
-                <p>
-                    A multi-stakeholder cooperative defines different classes
-                    of member who collaborate to govern the cooperative. Often
-                    some combination of workers, consumers, and investors.
-                </p>
-                <p>
-                    We're working towards a multi-stakeholder cooperative governed by its workers
-                    and consumers (users).
-                </p>
-            </Card>
+            <div className="faq-view__body">
+                <p className="faq-view__status" role="status">{ status }</p>
+                { topics }
+                { isSearching && matched === 0 && (
+                    <div className="faq-view__empty">
+                        <p><strong>No questions match &ldquo;{ search.trim() }&rdquo;.</strong></p>
+                        <p>Try other words, or ask us below.</p>
+                    </div>
+                ) }
+            </div>
 
-            <Card id="why-non-profit">
-                <h2>Why non-profit?</h2>
-                <p>
-                    We aren't building this to make a profit. It just needs to
-                    be sustainable.
-                </p>
-                <p>
-                    That means we need to cover the infrastructure costs and
-                    support a good living for those who dedicate themselves to
-                    building and maintaining it full time.
-                </p>
-                <p>
-                    We also don't want to deal with equity shares. We don't
-                    want people to have buy-in to vote. We don't want people to
-                    be able to buy and sell shares.
-                </p>
-                <p>
-                    We want it to be an institution that we all govern together,
-                    not property to be bought and sold.
-                </p>
-                <p>
-                    Given that, a nonprofit structure makes the most sense.
-                </p>
-                <p>
-                    However, we'll have to see what is actually possible when
-                    we dig into the legal research.  Our goal is to form one of
-                    the 501(c) nonprofits, but we may discover we need a
-                    multi-entity structure or that there isn't actually an
-                    applicable 501(c) structure we can fit into.
-                </p>
-                <p>
-                    We'll work collaboratively and transparently with the
-                    community when we get there, and ensure the community has a
-                    strong voice in the structure we wind up with.
-                </p>
-            </Card>
-
-            <Card>
-                <h2>How will it be governed?</h2>
-                <p>
-                    It will be governed democratically. We're still working out the exact structure.
-                </p>
-                <p>
-                    The current thinking is that half the board will be elected
-                    by and from the workers and the other half will be elected
-                    by and from the users. With the Executive Director serving
-                    as board facilitator and tie breaker.
-                </p>
-                <p>
-                    We're also thinking about provisions for elements of direct
-                    democracy: potentially a system of referenda.  And ensuring
-                    any major decisions, including modifying the by-laws, must
-                    be ratified by super-majorities of both the membership and
-                    the workers.
-                </p>
-                <p>
-                    Things like board size, board term, and how the elections
-                    will be run are still being determined.
-                </p>
-                <p>
-                    We'll be developing the democratic structure in the open
-                    and in collaboration with the membership and workers when
-                    we get there.  So if you stick around, you can help us
-                    design and develop it!
-                </p>
-            </Card>
-
-            <Card>
-                <h2>How is it funded?</h2>
-                <p>
-                    By you.  We're asking everyone who uses the platform to <a
-                        href="/about/contribute">contribute</a> to its upkeep,
-                    if you can. Think of it less as a donation and more as a
-                    "pay what you can", sliding scale subscription.
-                </p>
-                <p>
-                    <strong>You don't have to contribute to use the
-                    platform.</strong> The scale goes to zero if you need it
-                    to, but this will only work if enough people do their part
-                    and contribute.
-                </p>
-                <p>
-                    We're aiming for at least 10% of users to contribute an
-                    average of $10/month.  If we achieve that, we'll have a
-                    comfortable amount of breathing room and can ensure that we can
-                    moderate this platform to the standard we all desire.
-                </p>
-                <p>
-                    Currently about 6% of users are contributing an average of
-                    just under $8/month.  We can make that work, but it might
-                    be a little tight.
-                </p>
-                <p>
-                    Not everyone can contribute, but if you can, please do!
-                </p>
-            </Card>
-
-            <Card>
-                <h2>Is it Open Source?</h2>
-                <p>Yes.  It is <a href="https://github.com/danielbingham/communities">open source</a> under the <a href="https://github.com/danielbingham/communities?tab=AGPL-3.0-1-ov-file#readme">GPL 3.0 license.</a></p>
-                <p>This is primarily for transparency, accountability, and
-                contribution purposes, but would also allow the platform to be
-                forked as a last resort.</p>
-            </Card>
-
-            <Card>
-                <h2>Is it federated or decentralized with an open protocol?</h2>
-                <p>
-                    It is not federated or decentralized.
-                </p>
-                <p>
-                    You can't actually build a federated social platform that
-                    allows for friends-only communication.  The moment a post
-                    leaves an instance, you no longer have control over what
-                    happens to it.
-                </p>
-                <p>
-                    There are several other unsolved Very Hard Unsolved Problems in
-                    decentralized and federated systems that need to be solved
-                    before they are usable enough for many people.
-                </p>
-                <p>
-                    So we're trying a different approach to solving for
-                    enshittification: cooperative governace.
-                </p>
-            </Card>
-
-            <Card>
-                <h2>What does it mean to try to build healthy social media?</h2>
-                <p>
-                    It means we're intentionally trying to build a tool for
-                    building community, maintaining connections, and having
-                    healthy, productive dialogs.  We're <em>not</em> trying to
-                    addict you so that we can sell your attention.
-                </p>
-                <p>
-                    This has direct impacts on design decisions.  Among the
-                    choices we've already made:
-                </p>
-                <ul>
-                    <li>
-                        We use traditional paging instead of infinite scroll.
-                        This is to intentionally build in break points that
-                        might prompt you to put down the phone and walk away.
-                    </li>
-                    <li>
-                        We only notify you when there's something you might
-                        want to act on.  This means we don't notify you for
-                        reactions or shares to your posts.  We're trying to
-                        minimize the unnecessary dopamine hits.
-                    </li>
-                    <li>
-                        We use a friend model and not a follower model. The
-                        goal is to build real connections with people, not
-                        build audiences.
-                    </li>
-                    <li>
-                        We plan to build custom feeds to give you as much
-                        control as possible over your feeds, what you see and
-                    when.
-                    </li>
-                </ul>
-                <p>
-                    There's a lot more we can do once we have the time to
-                    really dig into the research.  We'll keep looking for ways
-                    to make this critical communication tool healthier, less
-                    distracting, and more useful.
-                </p>
-            </Card>
-
-            <Card>
-                <h2>May I share sexually explicit, NSFW,  or graphic content here?</h2>
-                <p>
-                    <strong>Not right now.</strong>  In the long run, it will
-                    be up to the community to decide whether to allow sexually
-                    explicit or graphic content.
-                </p>
-                <p>
-                    There are a lot of moderation challenges that come with
-                    sexually explicit content and a lot of nuance in how to
-                    potentially allow it while maintaining a healthy and
-                    non-abusive community space.
-                </p>
-                <p>
-                    We want to let the community form around the platform and
-                    become strong before we tackle that challenging topic. We
-                    also don't have the resources or tools to moderate it
-                    appropriately yet.
-                </p>
-                <p>
-                    So for now <strong>sexually explicit and graphic content is
-                        not allowed on Communities</strong>.
-                </p>
-            </Card>
-        </article>
+            <div className="faq-view__still">
+                <ChatBubbleLeftRightIcon className="faq-view__still-icon" aria-hidden="true" />
+                <div>
+                    <h2 className="faq-view__still-title">Still have a question?</h2>
+                    <p>
+                        Ask it in the <Link to="/group/communities-feedback-and-discussion">Communities Feedback
+                        and Discussion</Link> group, or email <a href="mailto:contact@communities.social">contact@communities.social</a>.
+                    </p>
+                </div>
+            </div>
+        </div>
     )
-
-
 }
 
 export default FrequentlyAskedQuestions

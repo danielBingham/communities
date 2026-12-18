@@ -17,27 +17,48 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  ******************************************************************************/
-import { Outlet, useMatch } from 'react-router-dom'
+import { Outlet, matchPath, useLocation } from 'react-router-dom'
 
 import AboutMenu from '/components/about/AboutMenu'
 
 import './AboutPage.css'
 
 /**
+ * The About pages that are full width, and open with an AboutMasthead, which
+ * holds the About menu.  As each About page moves to the new design, it joins
+ * this list.
+ */
+export const FULL_WIDTH_PAGES = [
+    '/about',
+    '/about/faq'
+]
+
+/**
+ * Whether `pathname` is one of the full width About pages.
+ *
+ * @param {string} pathname The page's path, from the location.
+ *
+ * @returns {boolean}
+ */
+export const isFullWidthPage = function(pathname) {
+    return FULL_WIDTH_PAGES.some((path) => matchPath({ path: path, end: true }, pathname) !== null)
+}
+
+/**
  * The layout for the About section's pages.
  *
- * The About page itself is a full width marketing page, which puts the
- * About menu in its opening section, so it gets the whole width.  The other
- * pages are a column of reading under the About menu.
+ * The full width pages (FULL_WIDTH_PAGES) get the whole width, and put the
+ * About menu in their own opening section.  The other pages are a column of
+ * reading under the About menu.
  *
  * The About section ignores Dark Mode: see RootLayout.
  *
  * @returns {JSX.Element}
  */
 const AboutPage = function() {
-    const isAboutView = useMatch({ path: '/about', end: true })
+    const location = useLocation()
 
-    if ( isAboutView ) {
+    if ( isFullWidthPage(location.pathname) ) {
         return (
             <div id="about-page" className="about-page about-page--full">
                 <Outlet />

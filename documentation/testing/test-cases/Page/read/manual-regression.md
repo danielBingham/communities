@@ -66,3 +66,36 @@ News posts themselves are covered in [Read News](documentation/testing/test-case
         - Go to Feeds.
             - **Confirm the page shows in the dark theme.**
         - Turn Dark Mode back off.
+
+#### The FAQ
+
+- [ ] As anyone, the FAQ shows a short answer to each question, and opens to the full one.
+    - As an unauthenticated visitor:
+        - Go to `/about/faq`.
+            - **Confirm each question shows under its topic, with its short answer, and none is open.**
+        - Click a question.
+            - **Confirm its full answer opens under its short answer, and its button reads "Hide".**
+        - Click a second question.
+            - **Confirm both stay open.**
+        - Click the first question again.
+            - **Confirm its full answer closes, and the second stays open.**
+        - Open "How is it currently structured?", and click "operating agreement" in its answer.
+            - **Confirm the Operating Agreement page shows.**
+
+- [ ] As anyone, I can search the FAQ.
+    - As an unauthenticated visitor:
+        - Go to `/about/faq`, and type `enshittification` in the search.
+            - **Confirm only "Is it federated or decentralized with an open protocol?" shows, under its topic, and the page says 1 of 10 questions matches.**
+        - Search for `sliding scale`, which is only in a full answer.
+            - **Confirm only "How is it funded?" shows.**
+        - Search for `quantum zebra`.
+            - **Confirm no questions show, and the page says none match.**
+        - Clear the search.
+            - **Confirm every question shows again.**
+
+- [ ] As anyone, a link to a question on the FAQ opens it.
+    - As an unauthenticated visitor:
+        - Go to `/about/faq#how-is-it-funded`.
+            - **Confirm the page scrolls to "How is it funded?", with its full answer open.**
+        - Click "Still have a question?"'s Communities Feedback and Discussion link.
+            - **Confirm the group's page shows.**

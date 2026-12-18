@@ -46,7 +46,7 @@ import logger from '/logger'
 
 import { useNews, useNewsQuery } from '/lib/hooks/News'
 
-import AboutMenu from '/components/about/AboutMenu'
+import AboutMasthead from '/components/about/AboutMasthead'
 import AboutSection from '/components/about/AboutSection'
 import AboutHeading from '/components/about/AboutHeading'
 import AboutCard from '/components/about/AboutCard'
@@ -202,9 +202,7 @@ const About = function() {
         <div className="about-view">
 
             { /* ========== Opening ========== */ }
-            <AboutSection background="aqua" className="about-view__hero" innerClassName="about-view__hero-inner" labelledBy="about-heading">
-                <AboutMenu className="about-view__menu" />
-                <AboutHeading id="about-heading" level={1} size="hero" align="center" title="Here's why" subtitle="you can trust it" />
+            <AboutMasthead size="hero" headingId="about-heading" title="Here's why" subtitle="you can trust it">
                 <p className="about-view__lede">
                     Social media was built to connect us. Then ads, algorithms, and
                     billionaires took it over. Communities is built so that can't
@@ -217,7 +215,7 @@ const About = function() {
                     <a href="#made-for-people"><UsersIcon aria-hidden="true" />Made for connection</a>
                     <a href="#open-by-default"><CodeBracketIcon aria-hidden="true" />Open by default</a>
                 </nav>
-            </AboutSection>
+            </AboutMasthead>
 
             { /* ========== Governed, not owned ========== */ }
             <AboutSection id="governed-not-owned" background="white" labelledBy="governed-not-owned-heading">

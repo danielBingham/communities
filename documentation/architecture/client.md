@@ -76,6 +76,11 @@ they're the platform's public face, designed for the light theme only, so
 rather than the theme's variables, so they look the same whatever the
 theme.
 
+`AboutPage` lays out the About section. Pages on the new design are full
+width, and open with an `AboutMasthead`, which holds the About menu and runs
+up behind the header; they're listed in `FULL_WIDTH_PAGES`, in
+`pages/about/AboutPage.js`. The rest still sit in a column under the menu.
+
 ## Build
 
 Webpack (`web-application/webpack.config.js`) builds the client for one

@@ -1,0 +1,64 @@
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
+
+/* Run up behind the header (60px tall), which is transparent here. */
+.about-masthead {
+    margin-top: -60px;
+}
+
+.about-section .about-masthead__inner {
+    padding: 84px 40px 72px 40px;
+    text-align: center;
+}
+.about-masthead--hero .about-masthead__inner {
+    padding-bottom: 100px;
+}
+
+/* The apps' header is taller, to clear the status bar. */
+.ios .about-section .about-masthead__inner {
+    padding-top: 144px;
+}
+.android .about-section .about-masthead__inner {
+    padding-top: 134px;
+}
+
+.about-masthead__menu {
+    margin-bottom: 64px;
+}
+.about-masthead--hero .about-masthead__menu {
+    margin-bottom: 90px;
+}
+
+@media (width <= 900px) {
+    .about-section .about-masthead__inner,
+    .about-masthead--hero .about-masthead__inner {
+        padding: 74px 18px 60px 18px;
+    }
+    .ios .about-section .about-masthead__inner {
+        padding-top: 134px;
+    }
+    .android .about-section .about-masthead__inner {
+        padding-top: 124px;
+    }
+    .about-masthead__menu,
+    .about-masthead--hero .about-masthead__menu {
+        margin-bottom: 50px;
+    }
+}

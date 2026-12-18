@@ -54,6 +54,9 @@
 .about-heading--large .about-heading__title { font-size: clamp(44px, 7vw, 72px); }
 .about-heading--large .about-heading__subtitle { font-size: clamp(32px, 5vw, 52px); }
 
+.about-heading--page .about-heading__title { font-size: clamp(44px, 7vw, 64px); }
+.about-heading--page .about-heading__subtitle { font-size: clamp(26px, 4vw, 34px); }
+
 .about-heading--section .about-heading__title { font-size: clamp(40px, 6vw, 64px); }
 .about-heading--section .about-heading__subtitle { font-size: clamp(30px, 4.5vw, 46px); }
 

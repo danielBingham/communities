@@ -64,24 +64,7 @@
 
 /* ========== Opening ========== */
 
-/* The opening runs up behind the header, which is transparent here. */
-.about-view__hero {
-    margin-top: -60px;
-}
-.about-view .about-view__hero-inner {
-    padding: 84px 40px 100px 40px;
-    text-align: center;
-}
-.ios .about-view .about-view__hero-inner {
-    padding-top: 144px;
-}
-.android .about-view .about-view__hero-inner {
-    padding-top: 134px;
-}
-
-.about-view__menu {
-    margin-bottom: 90px;
-}
+/* The opening is an AboutMasthead, which runs up behind the header. */
 
 .about-view .about-view__lede {
     max-width: 800px;
@@ -725,18 +708,6 @@
 /* ========== Narrow screens ========== */
 
 @media (width <= 900px) {
-    .about-view .about-view__hero-inner {
-        padding: 74px 18px 60px 18px;
-    }
-    .ios .about-view .about-view__hero-inner {
-        padding-top: 134px;
-    }
-    .android .about-view .about-view__hero-inner {
-        padding-top: 124px;
-    }
-    .about-view__menu {
-        margin-bottom: 50px;
-    }
     .about-view .about-view__lede {
         font-size: 19px;
     }
