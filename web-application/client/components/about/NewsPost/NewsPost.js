@@ -1,7 +1,7 @@
 /******************************************************************************
  *
- *  Communities -- Non-profit, cooperative social media 
- *  Copyright (C) 2022 - 2024 Daniel Bingham 
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Affero General Public License as published
@@ -28,6 +28,7 @@ import can, { Actions, Entities } from '/lib/permission'
 
 import { useNews } from '/lib/hooks/News'
 
+import Card from '/components/ui/Card'
 import Button from '/components/ui/Button'
 import Spinner from '/components/Spinner'
 import Error404 from '/components/errors/Error404'
@@ -86,20 +87,22 @@ const NewsPost = function({ slug, showEditButton }) {
     }
 
     return (
-        <article className="news-post">
-            <h1 className="news-post__title"><Link to={`/about/news/${encodeURIComponent(news.slug)}`}>{ news.title }</Link></h1>
-            <div className="news-post__byline">
-                posted on <span className="news-post__date">{ news.date }</span> by <span className="news-post__author">{ news.author }</span>
-            </div>
-            { showEditButton === true && canAdminSite && <div className="news-post__controls">
-                <Button href={`/admin/news/${encodeURIComponent(news.slug)}/edit?origin=${encodeURIComponent(location.pathname + location.search)}`}>
-                    <PencilIcon /> Edit Post
-                </Button>
-            </div> }
-            <section className="news-post__body">
-                <ReactMarkdown components={markdownComponents}>{ news.content }</ReactMarkdown>
-            </section>
-        </article>
+        <Card className="news-post">
+            <article className="news-post__article">
+                <h1 className="news-post__title"><Link to={`/about/news/${encodeURIComponent(news.slug)}`}>{ news.title }</Link></h1>
+                <div className="news-post__byline">
+                    posted on <span className="news-post__date">{ news.date }</span> by <span className="news-post__author">{ news.author }</span>
+                </div>
+                { showEditButton === true && canAdminSite && <div className="news-post__controls">
+                    <Button href={`/admin/news/${encodeURIComponent(news.slug)}/edit?origin=${encodeURIComponent(location.pathname + location.search)}`}>
+                        <PencilIcon /> Edit Post
+                    </Button>
+                </div> }
+                <section className="news-post__body">
+                    <ReactMarkdown components={markdownComponents}>{ news.content }</ReactMarkdown>
+                </section>
+            </article>
+        </Card>
     )
 }
 

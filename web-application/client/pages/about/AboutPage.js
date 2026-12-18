@@ -27,9 +27,7 @@ const AboutPage = function() {
                 </NavigationMenu>
             </PageLeftGutter>
             <PageBody className="content">
-                <Card className="about-card">
-                    <Outlet />
-                </Card>
+                <Outlet />
             </PageBody>
             <PageRightGutter>
             </PageRightGutter>

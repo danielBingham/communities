@@ -1,5 +1,7 @@
 .news-post {
-    margin-bottom: 80px;
+    box-sizing: border-box;
+    margin-bottom: 50px;
+    padding: 50px;
 }
 h1.news-post__title {
     margin-bottom: 5px;

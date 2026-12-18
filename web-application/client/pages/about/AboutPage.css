@@ -1,7 +1,6 @@
 #about-page .content {
     background: none;
 }
-.about-card {
-    box-sizing: border-box;
-    padding: 20px;
+h1,h2,h3,h4,h5,h6 {
+    line-height: 1.4em;
 }
