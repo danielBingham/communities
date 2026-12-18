@@ -464,13 +464,29 @@ const About = function() {
                     </p>
                     <ul className="about-view__platforms" aria-label="Platforms a cooperative web could include">
                         <li className="about-view__platform about-view__platform--live">
-                            <img src={CommunitiesMarque} alt="" />Communities
+                            <img className="about-view__platform-icon" src={CommunitiesMarque} alt="" />
+                            <span className="about-view__platform-name">Communities</span>
                         </li>
-                        <li className="about-view__platform"><PlayCircleIcon aria-hidden="true" />Video?</li>
-                        <li className="about-view__platform"><NewspaperIcon aria-hidden="true" />Newsletters?</li>
-                        <li className="about-view__platform"><MusicalNoteIcon aria-hidden="true" />Music?</li>
-                        <li className="about-view__platform about-view__platform--hub"><BuildingLibraryIcon aria-hidden="true" />Cooperative umbrella</li>
-                        <li className="about-view__platform"><MagnifyingGlassIcon aria-hidden="true" />Search?</li>
+                        <li className="about-view__platform">
+                            <PlayCircleIcon className="about-view__platform-icon" aria-hidden="true" />
+                            <span className="about-view__platform-name">Video?</span>
+                        </li>
+                        <li className="about-view__platform">
+                            <NewspaperIcon className="about-view__platform-icon" aria-hidden="true" />
+                            <span className="about-view__platform-name">Newsletters?</span>
+                        </li>
+                        <li className="about-view__platform">
+                            <MusicalNoteIcon className="about-view__platform-icon" aria-hidden="true" />
+                            <span className="about-view__platform-name">Music?</span>
+                        </li>
+                        <li className="about-view__platform about-view__platform--hub">
+                            <BuildingLibraryIcon className="about-view__platform-icon" aria-hidden="true" />
+                            <span className="about-view__platform-name">Cooperative umbrella</span>
+                        </li>
+                        <li className="about-view__platform">
+                            <MagnifyingGlassIcon className="about-view__platform-icon" aria-hidden="true" />
+                            <span className="about-view__platform-name">Search?</span>
+                        </li>
                     </ul>
                 </div>
             </AboutSection>
