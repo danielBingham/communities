@@ -53,6 +53,21 @@ module.exports = class GroupModerationNotifications {
         this.permissionService = new PermissionService(core)
     }
 
+    /**
+     * Load what the notifications' templates need into `context`: the post,
+     * its author and the first 100 characters of it (`postIntro`), the group
+     * and the post's path in it, and, when a comment is being moderated, the
+     * comment, its author and the first 100 characters of it
+     * (`commentIntro`).
+     *
+     * @param {User} currentUser The user who moderated, or flagged.
+     * @param {string} type The event: 'GroupModeration:create' or
+     * 'GroupModeration:update'.
+     * @param {Object} context
+     * @param {GroupModeration} context.moderation The moderation, as it is now.
+     *
+     * @returns {Promise<void>}
+     */
     async ensureContext(currentUser, type, context) {
         if( ! ('postId' in context.moderation) || context.moderation.postId === undefined || context.moderation.postId === null ) {
             throw new ServiceError('missing-context',
@@ -71,6 +86,7 @@ module.exports = class GroupModerationNotifications {
         // We're moderating a comment.
         if ( context.moderation.postCommentId !== undefined && context.moderation.postCommentId !== null ) {
             context.comment = await this.postCommentDAO.getPostCommentById(context.moderation.postCommentId)
+            context.commentIntro = context.comment.content.substring(0, 100)
             context.commentAuthor = await this.userDAO.getUserById(context.comment.userId, ['status']) 
         }
     }
@@ -98,6 +114,20 @@ module.exports = class GroupModerationNotifications {
         }
     }
 
+    /**
+     * Tell the author of a post or a comment that a group moderator removed
+     * it, and the author of a post held for approval that it was approved.
+     *
+     * @param {User} currentUser The moderator.
+     * @param {string} type 'GroupModeration:update'.
+     * @param {Object} context
+     * @param {GroupModeration} context.moderation The moderation, as it is now.
+     * @param {GroupModeration} context.previousModeration The moderation, as
+     * it was before.
+     * @param {Object} options Passed on to the notification worker.
+     *
+     * @returns {Promise<void>}
+     */
     async update(currentUser, type, context, options) {
         await this.ensureContext(currentUser, type, context)
 
@@ -109,6 +139,7 @@ module.exports = class GroupModerationNotifications {
 
             // We're moderating a comment.
             else if ( context.moderation.postId !== null && context.moderation.postCommentId !== null ) {
+                await this.notifyPostCommentAuthorOfCommentRejection(currentUser, type, context, options)
             }
         } 
         // Notify users when their pending posts to groups that require

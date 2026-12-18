@@ -31,112 +31,118 @@ Cases covering GroupModeration updating.  Who can moderate the posts in a group?
 - [ ] User6 has been created and added as a member only of the top level groups.
 - [ ] User7 has been created and is a non-member of all groups.
 
+Parent Group Admins admin their groups' subgroups, and so moderate them,
+as they can list a subgroup's moderation queue (see
+[Query GroupModeration](documentation/testing/test-cases/GroupModeration/query/permissions.md)).
+The web app only offers moderation to a group's members, though: a Parent
+Group Admin has to join a subgroup to moderate its posts there.
+
 #### Top level Groups
 
 ##### Public Groups
 
-- [ ] Non-members **cannot** moderate posts.
-- [ ] Members **cannot** moderate posts.
-- [ ] Group Moderators **can** moderate posts.
-- [ ] Group Admins **can** moderate posts.
+- [ ] Non-members **cannot** moderate posts. (covered: integration)
+- [ ] Members **cannot** moderate posts. (covered: integration)
+- [ ] Group Moderators **can** moderate posts. (covered: integration)
+- [ ] Group Admins **can** moderate posts. (covered: integration)
 
 ##### Private Groups
 
-- [ ] Non-members **cannot** moderate posts.
-- [ ] Members **cannot** moderate posts.
-- [ ] Group Moderators **can** moderate posts.
-- [ ] Group Admins **can** moderate posts.
+- [ ] Non-members **cannot** moderate posts. (covered: integration)
+- [ ] Members **cannot** moderate posts. (covered: integration)
+- [ ] Group Moderators **can** moderate posts. (covered: integration)
+- [ ] Group Admins **can** moderate posts. (covered: integration)
 
 ##### Hidden Groups
 
-- [ ] Non-members **cannot** moderate posts.
-- [ ] Members **cannot** moderate posts.
-- [ ] Group Moderators **can** moderate posts.
-- [ ] Group Admins **can** moderate posts.
+- [ ] Non-members **cannot** moderate posts. (covered: integration)
+- [ ] Members **cannot** moderate posts. (covered: integration)
+- [ ] Group Moderators **can** moderate posts. (covered: integration)
+- [ ] Group Admins **can** moderate posts. (covered: integration)
 
 #### Subgroups of Public Groups
 
 ##### Public Subgroups of Public Groups
 
-- [ ] Non-members **cannot** moderate posts.
-- [ ] Parent Group Members **cannot** moderate posts.
-- [ ] Parent Group Admins **cannot** moderate posts.
-- [ ] Members **cannot** moderate posts.
-- [ ] Group Moderators **can** moderate posts.
-- [ ] Group Admins **can** moderate posts.
+- [ ] Non-members **cannot** moderate posts. (covered: integration)
+- [ ] Parent Group Members **cannot** moderate posts. (covered: integration)
+- [ ] Parent Group Admins **can** moderate posts. (covered: integration)
+- [ ] Members **cannot** moderate posts. (covered: integration)
+- [ ] Group Moderators **can** moderate posts. (covered: integration)
+- [ ] Group Admins **can** moderate posts. (covered: integration)
 
 ##### Private Subgroups of Public Groups
 
-- [ ] Non-members **cannot** moderate posts.
-- [ ] Parent Group Members **cannot** moderate posts.
-- [ ] Parent Group Admins **cannot** moderate posts.
-- [ ] Members **cannot** moderate posts.
-- [ ] Group Moderators **can** moderate posts.
-- [ ] Group Admins **can** moderate posts.
+- [ ] Non-members **cannot** moderate posts. (covered: integration)
+- [ ] Parent Group Members **cannot** moderate posts. (covered: integration)
+- [ ] Parent Group Admins **can** moderate posts. (covered: integration)
+- [ ] Members **cannot** moderate posts. (covered: integration)
+- [ ] Group Moderators **can** moderate posts. (covered: integration)
+- [ ] Group Admins **can** moderate posts. (covered: integration)
 
 ##### Hidden Subgroups of Public Groups
 
-- [ ] Non-members **cannot** moderate posts.
-- [ ] Parent Group Members **cannot** moderate posts.
-- [ ] Parent Group Admins **cannot** moderate posts.
-- [ ] Members **cannot** moderate posts.
-- [ ] Group Moderators **can** moderate posts.
-- [ ] Group Admins **can** moderate posts.
+- [ ] Non-members **cannot** moderate posts. (covered: integration)
+- [ ] Parent Group Members **cannot** moderate posts. (covered: integration)
+- [ ] Parent Group Admins **can** moderate posts. (covered: integration)
+- [ ] Members **cannot** moderate posts. (covered: integration)
+- [ ] Group Moderators **can** moderate posts. (covered: integration)
+- [ ] Group Admins **can** moderate posts. (covered: integration)
 
 #### Subgroups of Private Groups
 
 ##### Open Subgroups of Private Groups
 
-- [ ] Non-members **cannot** moderate posts.
-- [ ] Parent Group Members **cannot** moderate posts.
-- [ ] Parent Group Admins **cannot** moderate posts.
-- [ ] Members **cannot** moderate posts.
-- [ ] Group Moderators **can** moderate posts.
-- [ ] Group Admins **can** moderate posts.
+- [ ] Non-members **cannot** moderate posts. (covered: integration)
+- [ ] Parent Group Members **cannot** moderate posts. (covered: integration)
+- [ ] Parent Group Admins **can** moderate posts. (covered: integration)
+- [ ] Members **cannot** moderate posts. (covered: integration)
+- [ ] Group Moderators **can** moderate posts. (covered: integration)
+- [ ] Group Admins **can** moderate posts. (covered: integration)
 
 ##### Private Subgroups of Private Groups
 
-- [ ] Non-members **cannot** moderate posts.
-- [ ] Parent Group Members **cannot** moderate posts.
-- [ ] Parent Group Admins **cannot** moderate posts.
-- [ ] Members **cannot** moderate posts.
-- [ ] Group Moderators **can** moderate posts.
-- [ ] Group Admins **can** moderate posts.
+- [ ] Non-members **cannot** moderate posts. (covered: integration)
+- [ ] Parent Group Members **cannot** moderate posts. (covered: integration)
+- [ ] Parent Group Admins **can** moderate posts. (covered: integration)
+- [ ] Members **cannot** moderate posts. (covered: integration)
+- [ ] Group Moderators **can** moderate posts. (covered: integration)
+- [ ] Group Admins **can** moderate posts. (covered: integration)
 
 ##### Hidden Subgroups of Private Groups
 
-- [ ] Non-members **cannot** moderate posts.
-- [ ] Parent Group Members **cannot** moderate posts.
-- [ ] Parent Group Admins **cannot** moderate posts.
-- [ ] Members **cannot** moderate posts.
-- [ ] Group Moderators **can** moderate posts.
-- [ ] Group Admins **can** moderate posts.
+- [ ] Non-members **cannot** moderate posts. (covered: integration)
+- [ ] Parent Group Members **cannot** moderate posts. (covered: integration)
+- [ ] Parent Group Admins **can** moderate posts. (covered: integration)
+- [ ] Members **cannot** moderate posts. (covered: integration)
+- [ ] Group Moderators **can** moderate posts. (covered: integration)
+- [ ] Group Admins **can** moderate posts. (covered: integration)
 
 #### Subgroups of Hidden Groups
 
 ##### Open Subgroups of Hidden Groups
 
-- [ ] Non-members **cannot** moderate posts.
-- [ ] Parent Group Members **cannot** moderate posts.
-- [ ] Parent Group Admins **cannot** moderate posts.
-- [ ] Members **cannot** moderate posts.
-- [ ] Group Moderators **can** moderate posts.
-- [ ] Group Admins **can** moderate posts.
+- [ ] Non-members **cannot** moderate posts. (covered: integration)
+- [ ] Parent Group Members **cannot** moderate posts. (covered: integration)
+- [ ] Parent Group Admins **can** moderate posts. (covered: integration)
+- [ ] Members **cannot** moderate posts. (covered: integration)
+- [ ] Group Moderators **can** moderate posts. (covered: integration)
+- [ ] Group Admins **can** moderate posts. (covered: integration)
 
 ##### Private Subgroups of Hidden Groups
 
-- [ ] Non-members **cannot** moderate posts.
-- [ ] Parent Group Members **cannot** moderate posts.
-- [ ] Parent Group Admins **cannot** moderate posts.
-- [ ] Members **cannot** moderate posts.
-- [ ] Group Moderators **can** moderate posts.
-- [ ] Group Admins **can** moderate posts.
+- [ ] Non-members **cannot** moderate posts. (covered: integration)
+- [ ] Parent Group Members **cannot** moderate posts. (covered: integration)
+- [ ] Parent Group Admins **can** moderate posts. (covered: integration)
+- [ ] Members **cannot** moderate posts. (covered: integration)
+- [ ] Group Moderators **can** moderate posts. (covered: integration)
+- [ ] Group Admins **can** moderate posts. (covered: integration)
 
 ##### Hidden Subgroups of Hidden Groups
 
-- [ ] Non-members **cannot** moderate posts.
-- [ ] Parent Group Members **cannot** moderate posts.
-- [ ] Parent Group Admins **cannot** moderate posts.
-- [ ] Members **cannot** moderate posts.
-- [ ] Group Moderators **can** moderate posts.
-- [ ] Group Admins **can** moderate posts.
+- [ ] Non-members **cannot** moderate posts. (covered: integration)
+- [ ] Parent Group Members **cannot** moderate posts. (covered: integration)
+- [ ] Parent Group Admins **can** moderate posts. (covered: integration)
+- [ ] Members **cannot** moderate posts. (covered: integration)
+- [ ] Group Moderators **can** moderate posts. (covered: integration)
+- [ ] Group Admins **can** moderate posts. (covered: integration)

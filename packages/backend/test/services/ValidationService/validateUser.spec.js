@@ -181,6 +181,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 settings: {},
                 notices: {},
                 status: 'confirmed',
@@ -200,6 +201,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 settings: null,
                 notices: null,
                 status: null,
@@ -218,6 +220,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 email: null,
                 name: null,
                 username: null,
@@ -229,10 +232,36 @@ describe('ValidationService.validateUser()', function() {
             expect(errors.length).toBe(4)
         })
 
+        it('Should require `birthdate`, and not let you set it to `null`', async function() {
+            const service = new ValidationService(core)
+
+            const withoutBirthdate = {
+                email: 'test@test.com',
+                name: 'User Name',
+                username: 'user-name',
+                password: 'passwordpassword'
+            }
+            const withoutErrors = await service.validateUser(withoutBirthdate, null, 'registration')
+            expect(withoutErrors.length).toBe(1)
+            expect(withoutErrors[0].type).toBe('birthdate:missing')
+
+            const withNullBirthdate = {
+                birthdate: null,
+                email: 'test@test.com',
+                name: 'User Name',
+                username: 'user-name',
+                password: 'passwordpassword'
+            }
+            const nullErrors = await service.validateUser(withNullBirthdate, null, 'registration')
+            expect(nullErrors.length).toBe(1)
+            expect(nullErrors[0].type).toBe('birthdate:missing')
+        })
+
         it('Should pass a valid user', async function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 email: 'test@test.com',
                 name: 'User Name',
                 username: 'user-name',
@@ -254,6 +283,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 id: '032563a3-1a0d-42f2-ad85-aef588b81ebe',
                 settings: {},
                 notices: {},
@@ -276,6 +306,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 id: '032563a3-1a0d-42f2-ad85-aef588b81ebe',
                 settings: null,
                 notices: null,
@@ -293,7 +324,7 @@ describe('ValidationService.validateUser()', function() {
             expect(errors.length).toBe(3)
         })
 
-        it('Should require `email`, `name`, `username`, and `password`', async function() {
+        it('Should require `email`, `name`, `username`, `password`, and `birthdate`', async function() {
             const service = new ValidationService(core)
 
             const user = {
@@ -304,13 +335,35 @@ describe('ValidationService.validateUser()', function() {
 
             const errors = await service.validateUser(user, existing, 'invitation-acceptance')
 
-            expect(errors.length).toBe(4)
+            expect(errors.length).toBe(5)
+            expect(errors.map((error) => error.type)).toContain('birthdate:missing')
+        })
+
+        it('Should not let you set `birthdate` to `null`', async function() {
+            const service = new ValidationService(core)
+
+            const user = {
+                id: '032563a3-1a0d-42f2-ad85-aef588b81ebe',
+                birthdate: null,
+                email: 'test@test.com',
+                name: 'User Name',
+                username: 'user-name',
+                password: 'passwordpassword'
+            }
+
+            const existing = entities['users'].dictionary['032563a3-1a0d-42f2-ad85-aef588b81ebe']
+
+            const errors = await service.validateUser(user, existing, 'invitation-acceptance')
+
+            expect(errors.length).toBe(1)
+            expect(errors[0].type).toBe('birthdate:missing')
         })
 
         it('Should not let you set email, name, username, or password to `null`', async function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 id: '032563a3-1a0d-42f2-ad85-aef588b81ebe',
                 email: null,
                 name: null,
@@ -329,6 +382,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 id: '032563a3-1a0d-42f2-ad85-aef588b81ebe',
                 email: 'test@test.com',
                 name: 'User Name',
@@ -767,6 +821,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 email: 'test@test.com',
                 name: null,
                 username: 'user-name',
@@ -787,6 +842,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 email: 'test@test.com',
                 name: 10,
                 username: 'user-name',
@@ -807,6 +863,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 email: 'test@test.com',
                 name: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
                 username: 'user-name',
@@ -827,6 +884,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 email: 'test@test.com',
                 name: 'Valid Name',
                 username: 'user-name',
@@ -848,6 +906,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 email: 'test@test.com',
                 name: 'Valid Name',
                 username: null,
@@ -868,6 +927,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 email: 'test@test.com',
                 name: 'Valid Name',
                 username: 10,
@@ -888,6 +948,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 email: 'test@test.com',
                 name: 'Valid Name',
                 username: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
@@ -908,6 +969,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 email: 'test@test.com',
                 name: 'Valid Name',
                 username: 'Invalid Username',
@@ -928,6 +990,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 email: 'test@test.com',
                 name: 'Valid Name',
                 username: 'Invalid%Username/',
@@ -948,6 +1011,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 email: 'test@test.com',
                 name: 'Valid Name',
                 username: 'valid-username',
@@ -968,6 +1032,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 email: 'test@test.com',
                 name: 'Valid Name',
                 username: '-invalid-username',
@@ -988,6 +1053,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 email: 'test@test.com',
                 name: 'Valid Name',
                 username: '_invalid-username',
@@ -1008,6 +1074,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 email: 'test@test.com',
                 name: 'Valid Name',
                 username: '0invalid-username',
@@ -1028,6 +1095,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 email: 'test@test.com',
                 name: 'Valid Name',
                 username: 'valid_user-name98',
@@ -1049,6 +1117,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 email: 'test@test.com',
                 name: 'Valid Name',
                 username: 'valid-username',
@@ -1069,6 +1138,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 email: 'test@test.com',
                 name: 'Valid Name',
                 username: 'valid-username',
@@ -1089,6 +1159,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 email: 'test@test.com',
                 name: 'Valid Name',
                 username: 'valid-username',
@@ -1109,6 +1180,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 email: 'test@test.com',
                 name: 'Valid Name',
                 username: 'valid-username',
@@ -1129,6 +1201,7 @@ describe('ValidationService.validateUser()', function() {
             const service = new ValidationService(core)
 
             const user = {
+                birthdate: '1990-01-01',
                 email: 'test@test.com',
                 name: 'Valid Name',
                 username: 'valid-username',

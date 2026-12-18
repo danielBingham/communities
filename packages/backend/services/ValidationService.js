@@ -210,8 +210,10 @@ module.exports = class ValidationService {
                     }
                 }
 
+                // The birthdate is how a new user confirms they meet the
+                // minimum age, so nobody may register without one.
                 const requiredFields = [
-                    'email', 'password', 'name', 'username'
+                    'email', 'password', 'name', 'username', 'birthdate'
                 ]
 
                 for(const requiredField of requiredFields) {
@@ -293,12 +295,14 @@ module.exports = class ValidationService {
                     }
                 }
 
+                // As when registering, the birthdate is how they confirm they
+                // meet the minimum age.
                 const requiredFields = [
-                    'email', 'password', 'name', 'username'
+                    'email', 'password', 'name', 'username', 'birthdate'
                 ]
 
                 for(const requiredField of requiredFields) {
-                    if ( ! this.has(user, requiredField) ) {
+                    if ( ! this.has(user, requiredField) || user[requiredField] === null ) {
                         errors.push({
                             type: `${requiredField}:missing`,
                             log: `${requiredField} is required.`,

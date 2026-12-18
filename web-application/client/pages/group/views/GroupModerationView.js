@@ -35,12 +35,13 @@ const GroupModerationView = function({ groupId }) {
     const canModerateGroup = can(currentUser, Actions.moderate, Entities.Group, context)
     const canAdminGroup = can(currentUser, Actions.admin, Entities.Group, context)
 
-    useEffect(function() {
-        let page = searchParams.get('page')
-        page = page || 1
+    const page = searchParams.get('page') || 1
 
+    // Fetch again whenever the page changes, so the pagination controls
+    // (which only change the `page` search parameter) show the new page.
+    useEffect(function() {
         makeRequest(getGroupModerations(groupId, 'GroupModerationView', { status: [ 'flagged', 'pending' ], page: page }))
-    }, [])
+    }, [ groupId, page ])
 
     if ( ! currentMember ) {
         if ( canAdminGroup === true ) {

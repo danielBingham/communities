@@ -12,7 +12,9 @@ read alike and say plainly what they check. Running them is in
   each user it acts as with `openAs(key)` (`lib/browser.js`), each with its
   own cookies and local storage, so two users can be open at once and
   nothing one test leaves behind (a draft, say) reaches the next.
-  `cleanUp(t)` closes them after each test.
+  `openLoggedOut()` opens one that isn't logged in, for registering, or for
+  logging in through the login page. `cleanUp(t)` closes them after each
+  test.
 - **Logging in.** In the browser the session is a cookie, and requests
   count against the API's rate limits. So `openAs()` logs each user in once
   per file, through the API as the client does, and later windows reuse that
@@ -162,6 +164,30 @@ the same one, its name says so: `openUser1sPublicPost(page)`, not
   production, which the windows won't load, so a test that follows a link
   checks the new tab asked for it rather than what it shows.
 - **YouTube** links aren't tested, since they'd depend on YouTube.
+
+## Accounts and Notifications
+
+- **Accounts a test changes for good** (deletes, bans, or changes the
+  password, email or Multifactor Authentication of) are fixtures of their
+  own, named for the test (`user-delete`, `user-change-password`), so no
+  other test logs in as them. The run doesn't delete a fixture a test
+  already has.
+- **Accounts a test registers or invites** get an address like the
+  fixtures' (`uniqueEmail()`, `lib/users.js`), and a site admin deletes them
+  in the file's `after` (`deleteUserByEmail()`).
+- **Emails and push notifications** can't be checked: the confirmation,
+  reset and invitation links are only ever emailed. A case that follows one
+  stops short of it, or has a site admin confirm the account in its place,
+  and is marked partially covered.
+- **Notifications that arrive live**, without the page loading again (the
+  only way the app shows a desktop notification), only reach a page once it
+  has subscribed to them over its WebSocket. `openLiveNotifications()`
+  (`lib/app.js`) opens the notification menu and waits for that, so a test
+  triggers the notification after it. `waitForNotification()` doesn't need
+  it: it loads the page again until the notification's there.
+- **Desktop notifications** are checked by recording each one the app makes
+  (`recordDesktopNotifications()`, `lib/users.js`) in a window that stays on
+  its page while the notification arrives.
 
 ## Finishing Up
 

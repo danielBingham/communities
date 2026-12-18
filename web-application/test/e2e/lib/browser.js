@@ -27,7 +27,8 @@
  * user it acts as with openAs(key): a Playwright browser context of its own,
  * with its own cookies and local storage, so two users can be open at once
  * and nothing one test leaves in local storage (a draft, say) reaches the
- * next. cleanUp(t), in `afterEach`, closes them all, and if the test failed,
+ * next. openLoggedOut() opens one that isn't logged in, as a visitor.
+ * cleanUp(t), in `afterEach`, closes them all, and if the test failed,
  * saves a screenshot of each page and a Playwright trace of each window in
  * test/e2e/results/.
  *
@@ -184,6 +185,29 @@ const openAs = async function(key, options = {}) {
 }
 
 /**
+ * Open a window that isn't logged in, as a visitor who hasn't, and return
+ * `{ context, page }`. For tests that register, log in through the login
+ * page as an account openAs() can't log in for them (one with Multifactor
+ * Authentication, or whose password the test changed), or look at the app
+ * logged out.
+ *
+ * @param {Object} options
+ * @param {string} options.label    Names the window in a failed test's
+ * results. 'visitor' by default.
+ * @param {Object} options.viewport One of config.VIEWPORTS. Desktop by
+ * default.
+ */
+const openLoggedOut = async function(options = {}) {
+    const context = await newContext({
+        viewport: options.viewport,
+        storageState: undefined,
+        label: options.label ?? 'visitor'
+    })
+    const page = await context.newPage()
+    return { context: context, page: page }
+}
+
+/**
  * The file name for a test, from its full name ('Create Post > Smoke Test >
  * As a user...').
  */
@@ -230,5 +254,6 @@ module.exports = {
     startBrowser: startBrowser,
     stopBrowser: stopBrowser,
     openAs: openAs,
+    openLoggedOut: openLoggedOut,
     cleanUp: cleanUp
 }

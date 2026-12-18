@@ -12,10 +12,10 @@ Cases covering user deletion.
 
 #### Accounts
 
-- [ ] An unauthenticated visitor **cannot** delete a user.
-- [ ] A user **can** delete their own account.
-- [ ] A user **cannot** delete another user.
-- [ ] A site moderator **cannot** delete another user.
-- [ ] A site admin **can** delete another user.
+- [ ] An unauthenticated visitor **cannot** delete a user. (covered: integration)
+- [ ] A user **can** delete their own account. (covered: integration)
+- [ ] A user **cannot** delete another user. (covered: integration)
+- [ ] A site moderator **cannot** delete another user. (covered: integration)
+- [ ] A site admin **can** delete another user. (covered: integration)
 
-- [ ] A banned user **cannot** delete their own account.
+- [ ] A banned user **cannot** delete their own account. (covered: integration)

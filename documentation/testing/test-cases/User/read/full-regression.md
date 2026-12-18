@@ -7,7 +7,7 @@ NOTE: This file is new.  It gives the manual counterparts for the
 `GET /user/:id` Integration suite, which previously had no manual test case
 definitions.
 
-### [Manual Regression](documentation/testing/test-cases/User/read/manual-regression.md)
+### [Smoke Test](documentation/testing/test-cases/User/read/smoke-test.md)
 
 ### Full Regression
 
@@ -25,6 +25,13 @@ definitions.
       friends enabled.
 - [ ] A site moderator has been created.
 - [ ] A site admin has been created.
+
+#### Cases
+
+- [ ] As a user, my own profile page shows the fields I have set. (covered: e2e)
+    - As User1:
+        - Set a profile image, name and "About You", then load your own profile page.
+            - **Confirm the profile image, name and about text all render correctly.**
 
 #### The profile response
 

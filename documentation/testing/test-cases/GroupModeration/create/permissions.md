@@ -31,112 +31,117 @@ Cases covering GroupModeration creation.  Who can flag the posts in a group for 
 - [ ] User6 has been created and added as a member only of the top level groups.
 - [ ] User7 has been created and is a non-member of all groups.
 
+Parent Group Admins admin their groups' subgroups, and so moderate them,
+which lets them see, and flag, the posts in every kind of subgroup, as the
+[GroupPost read matrix](documentation/testing/test-cases/GroupPost/read/permissions.md)
+lets them view them.
+
 #### Top level Groups
 
 ##### Public Groups
 
-- [ ] Non-members **can** flag posts.
-- [ ] Members **can** flag posts.
-- [ ] Group Moderators **can** flag posts.
-- [ ] Group Admins **can** flag posts.
+- [ ] Non-members **can** flag posts. (covered: integration)
+- [ ] Members **can** flag posts. (covered: integration)
+- [ ] Group Moderators **can** flag posts. (covered: integration)
+- [ ] Group Admins **can** flag posts. (covered: integration)
 
 ##### Private Groups
 
-- [ ] Non-members **cannot** flag posts.
-- [ ] Members **can** flag posts.
-- [ ] Group Moderators **can** flag posts.
-- [ ] Group Admins **can** flag posts.
+- [ ] Non-members **cannot** flag posts. (covered: integration)
+- [ ] Members **can** flag posts. (covered: integration)
+- [ ] Group Moderators **can** flag posts. (covered: integration)
+- [ ] Group Admins **can** flag posts. (covered: integration)
 
 ##### Hidden Groups
 
-- [ ] Non-members **cannot** flag posts.
-- [ ] Members **can** flag posts.
-- [ ] Group Moderators **can** flag posts.
-- [ ] Group Admins **can** flag posts.
+- [ ] Non-members **cannot** flag posts. (covered: integration)
+- [ ] Members **can** flag posts. (covered: integration)
+- [ ] Group Moderators **can** flag posts. (covered: integration)
+- [ ] Group Admins **can** flag posts. (covered: integration)
 
 #### Subgroups of Public Groups
 
 ##### Public Subgroups of Public Groups
 
-- [ ] Non-members **can** flag posts.
-- [ ] Parent Group Members **can** flag posts.
-- [ ] Parent Group Admins **can** flag posts.
-- [ ] Members **can** flag posts.
-- [ ] Group Moderators **can** flag posts.
-- [ ] Group Admins **can** flag posts.
+- [ ] Non-members **can** flag posts. (covered: integration)
+- [ ] Parent Group Members **can** flag posts. (covered: integration)
+- [ ] Parent Group Admins **can** flag posts. (covered: integration)
+- [ ] Members **can** flag posts. (covered: integration)
+- [ ] Group Moderators **can** flag posts. (covered: integration)
+- [ ] Group Admins **can** flag posts. (covered: integration)
 
 ##### Private Subgroups of Public Groups
 
-- [ ] Non-members **cannot** flag posts.
-- [ ] Parent Group Members **cannot** flag posts.
-- [ ] Parent Group Admins **cannot** flag posts.
-- [ ] Members **can** flag posts.
-- [ ] Group Moderators **can** flag posts.
-- [ ] Group Admins **can** flag posts.
+- [ ] Non-members **cannot** flag posts. (covered: integration)
+- [ ] Parent Group Members **cannot** flag posts. (covered: integration)
+- [ ] Parent Group Admins **can** flag posts. (covered: integration)
+- [ ] Members **can** flag posts. (covered: integration)
+- [ ] Group Moderators **can** flag posts. (covered: integration)
+- [ ] Group Admins **can** flag posts. (covered: integration)
 
 ##### Hidden Subgroups of Public Groups
 
-- [ ] Non-members **cannot** flag posts.
-- [ ] Parent Group Members **cannot** flag posts.
-- [ ] Parent Group Admins **cannot** flag posts.
-- [ ] Members **can** flag posts.
-- [ ] Group Moderators **can** flag posts.
-- [ ] Group Admins **can** flag posts.
+- [ ] Non-members **cannot** flag posts. (covered: integration)
+- [ ] Parent Group Members **cannot** flag posts. (covered: integration)
+- [ ] Parent Group Admins **can** flag posts. (covered: integration)
+- [ ] Members **can** flag posts. (covered: integration)
+- [ ] Group Moderators **can** flag posts. (covered: integration)
+- [ ] Group Admins **can** flag posts. (covered: integration)
 
 #### Subgroups of Private Groups
 
 ##### Open Subgroups of Private Groups
 
-- [ ] Non-members **cannot** flag posts.
-- [ ] Parent Group Members **can** flag posts.
-- [ ] Parent Group Admins **can** flag posts.
-- [ ] Members **can** flag posts.
-- [ ] Group Moderators **can** flag posts.
-- [ ] Group Admins **can** flag posts.
+- [ ] Non-members **cannot** flag posts. (covered: integration)
+- [ ] Parent Group Members **can** flag posts. (covered: integration)
+- [ ] Parent Group Admins **can** flag posts. (covered: integration)
+- [ ] Members **can** flag posts. (covered: integration)
+- [ ] Group Moderators **can** flag posts. (covered: integration)
+- [ ] Group Admins **can** flag posts. (covered: integration)
 
 ##### Private Subgroups of Private Groups
 
-- [ ] Non-members **cannot** flag posts.
-- [ ] Parent Group Members **cannot** flag posts.
-- [ ] Parent Group Admins **cannot** flag posts.
-- [ ] Members **can** flag posts.
-- [ ] Group Moderators **can** flag posts.
-- [ ] Group Admins **can** flag posts.
+- [ ] Non-members **cannot** flag posts. (covered: integration)
+- [ ] Parent Group Members **cannot** flag posts. (covered: integration)
+- [ ] Parent Group Admins **can** flag posts. (covered: integration)
+- [ ] Members **can** flag posts. (covered: integration)
+- [ ] Group Moderators **can** flag posts. (covered: integration)
+- [ ] Group Admins **can** flag posts. (covered: integration)
 
 ##### Hidden Subgroups of Private Groups
 
-- [ ] Non-members **cannot** flag posts.
-- [ ] Parent Group Members **cannot** flag posts.
-- [ ] Parent Group Admins **cannot** flag posts.
-- [ ] Members **can** flag posts.
-- [ ] Group Moderators **can** flag posts.
-- [ ] Group Admins **can** flag posts.
+- [ ] Non-members **cannot** flag posts. (covered: integration)
+- [ ] Parent Group Members **cannot** flag posts. (covered: integration)
+- [ ] Parent Group Admins **can** flag posts. (covered: integration)
+- [ ] Members **can** flag posts. (covered: integration)
+- [ ] Group Moderators **can** flag posts. (covered: integration)
+- [ ] Group Admins **can** flag posts. (covered: integration)
 
 #### Subgroups of Hidden Groups
 
 ##### Open Subgroups of Hidden Groups
 
-- [ ] Non-members **cannot** flag posts.
-- [ ] Parent Group Members **can** flag posts.
-- [ ] Parent Group Admins **can** flag posts.
-- [ ] Members **can** flag posts.
-- [ ] Group Moderators **can** flag posts.
-- [ ] Group Admins **can** flag posts.
+- [ ] Non-members **cannot** flag posts. (covered: integration)
+- [ ] Parent Group Members **can** flag posts. (covered: integration)
+- [ ] Parent Group Admins **can** flag posts. (covered: integration)
+- [ ] Members **can** flag posts. (covered: integration)
+- [ ] Group Moderators **can** flag posts. (covered: integration)
+- [ ] Group Admins **can** flag posts. (covered: integration)
 
 ##### Private Subgroups of Hidden Groups
 
-- [ ] Non-members **cannot** flag posts.
-- [ ] Parent Group Members **cannot** flag posts.
-- [ ] Parent Group Admins **cannot** flag posts.
-- [ ] Members **can** flag posts.
-- [ ] Group Moderators **can** flag posts.
-- [ ] Group Admins **can** flag posts.
+- [ ] Non-members **cannot** flag posts. (covered: integration)
+- [ ] Parent Group Members **cannot** flag posts. (covered: integration)
+- [ ] Parent Group Admins **can** flag posts. (covered: integration)
+- [ ] Members **can** flag posts. (covered: integration)
+- [ ] Group Moderators **can** flag posts. (covered: integration)
+- [ ] Group Admins **can** flag posts. (covered: integration)
 
 ##### Hidden Subgroups of Hidden Groups
 
-- [ ] Non-members **cannot** flag posts.
-- [ ] Parent Group Members **cannot** flag posts.
-- [ ] Parent Group Admins **cannot** flag posts.
-- [ ] Members **can** flag posts.
-- [ ] Group Moderators **can** flag posts.
-- [ ] Group Admins **can** flag posts.
+- [ ] Non-members **cannot** flag posts. (covered: integration)
+- [ ] Parent Group Members **cannot** flag posts. (covered: integration)
+- [ ] Parent Group Admins **can** flag posts. (covered: integration)
+- [ ] Members **can** flag posts. (covered: integration)
+- [ ] Group Moderators **can** flag posts. (covered: integration)
+- [ ] Group Admins **can** flag posts. (covered: integration)

@@ -357,10 +357,13 @@ const getPostMenuItems = function(postLocator) {
 }
 
 /**
- * Open `postLocator`'s menu.
+ * Open `postLocator`'s menu, if it isn't already.
  */
 const openPostMenu = async function(postLocator) {
-    await postLocator.getByRole('button', { name: 'More options' }).click()
+    const buttonLocator = postLocator.getByRole('button', { name: 'More options' })
+    if ( await buttonLocator.getAttribute('aria-expanded') !== 'true' ) {
+        await buttonLocator.click()
+    }
     await getPostMenuItems(postLocator).first().waitFor()
 }
 
@@ -398,6 +401,31 @@ const deletePost = async function(page, postLocator) {
     await choosePostAction(postLocator, 'Delete')
     await page.getByRole('alertdialog').getByRole('button', { name: 'Yes', exact: true }).click()
     await postLocator.waitFor({ state: 'detached' })
+}
+
+/**
+ * Flag `postLocator` for the site's moderators through its menu, confirming
+ * it, and wait for the flag to be saved and the question to close. To flag
+ * a post in a group for the group's moderators instead, see
+ * groupModerations.js.
+ *
+ * @param {Locator} postLocator From getPostById().
+ *
+ * @returns {Promise<void>}
+ */
+const flagPost = async function(postLocator) {
+    const page = postLocator.page()
+    const questionLocator = page.getByRole('alertdialog').filter({ hasText: 'Are you sure you want to flag this post for Site moderators?' })
+    await choosePostAction(postLocator, 'Flag for Site Moderators')
+
+    const flagged = page.waitForResponse((response) => response.request().method() === 'POST'
+        && new URL(response.url()).pathname.endsWith('/admin/moderations'))
+    await questionLocator.getByRole('button', { name: 'Yes', exact: true }).click()
+    const response = await flagged
+    if ( ! response.ok() ) {
+        throw new Error(`Flagging the post for Site moderators failed: ${response.status()} ${await response.text()}`)
+    }
+    await questionLocator.waitFor({ state: 'detached' })
 }
 
 /**
@@ -469,6 +497,7 @@ module.exports = {
     editPost: editPost,
     saveEdit: saveEdit,
     deletePost: deletePost,
+    flagPost: flagPost,
     react: react,
     comment: comment,
     share: share

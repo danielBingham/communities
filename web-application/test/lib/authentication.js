@@ -52,6 +52,20 @@ const initialize = async function() {
     }
 }
 
+/**
+ * Keep `session` on the session the server is using. Logging in or out,
+ * registering, and finishing Multifactor Authentication setup each give the
+ * session a new id, which comes back in the X-Communities-Auth header.
+ *
+ * @param {Object} response The fetchEndpoint() result.
+ * @param {Object} session  The session the request was sent with.
+ */
+const useAuthHeader = function(response, session) {
+    if ( response.raw.headers.has('X-Communities-Auth') ) {
+        session.auth = response.raw.headers.get('X-Communities-Auth')
+    }
+}
+
 const login = async function(credentials, session) {
     const response = await fetchEndpoint('POST', '/authentication', {
         body: credentials,
@@ -62,9 +76,7 @@ const login = async function(credentials, session) {
         throw new Error('Authentication failed.')
     }
 
-    if ( response.raw.headers.has('X-Communities-Auth') ) {
-        session.auth = response.raw.headers.get('X-Communities-Auth')
-    }
+    useAuthHeader(response, session)
 
     return response.content.session.user
 }
@@ -76,16 +88,38 @@ const logout = async function(session) {
         throw new Error('Failed to destroy the session.')
     }
 
-    if ( response.raw.headers.has('X-Communities-Auth') ) {
-        session.auth = response.raw.headers.get('X-Communities-Auth')
-    }
+    useAuthHeader(response, session)
 
     return response.content
+}
+
+/**
+ * Get the user `session` is logged in as, from GET /authentication, or null
+ * when it isn't logged in: it never was, or the session has ended.
+ *
+ * GET /authentication reloads the user, and ends the session itself when the
+ * user has been banned, so this can't show whether banning someone ended
+ * their sessions: send that session any other request instead.
+ *
+ * @param {Object} session
+ *
+ * @returns {Promise<User|null>}
+ */
+const getSessionUser = async function(session) {
+    const response = await fetchEndpoint('GET', '/authentication', { session: session })
+
+    if ( ! response.ok ) {
+        throw new Error(`Failed to get the session: ${response.status} ${JSON.stringify(response.content)}`)
+    }
+
+    return response.content?.session?.user ?? null
 }
 
 module.exports = {
     initialize: initialize,
     login: login,
     logout: logout,
-    loginAs: loginAs
+    loginAs: loginAs,
+    useAuthHeader: useAuthHeader,
+    getSessionUser: getSessionUser
 }

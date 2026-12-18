@@ -32,112 +32,118 @@ Cases covering GroupModeration reading.  Who can see the moderation status of th
 - [ ] User6 has been created and added as a member only of the top level groups.
 - [ ] User7 has been created and is a non-member of all groups.
 
+Parent Group Admins admin their groups' subgroups, and so moderate them,
+which lets them see the posts in every kind of subgroup, and their
+moderation, as the
+[GroupPost read matrix](documentation/testing/test-cases/GroupPost/read/permissions.md)
+lets them view them.
+
 #### Top level Groups
 
 ##### Public Groups
 
-- [ ] Non-members **can** see the moderation status of posts.
-- [ ] Members **can** see the moderation status of posts.
-- [ ] Group Moderators **can** see the moderation status of posts.
-- [ ] Group Admins **can** see the moderation status of posts.
+- [ ] Non-members **can** see the moderation status of posts. (covered: integration)
+- [ ] Members **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Moderators **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Admins **can** see the moderation status of posts. (covered: integration)
 
 ##### Private Groups
 
-- [ ] Non-members **cannot** see the moderation status of posts.
-- [ ] Members **can** see the moderation status of posts.
-- [ ] Group Moderators **can** see the moderation status of posts.
-- [ ] Group Admins **can** see the moderation status of posts.
+- [ ] Non-members **cannot** see the moderation status of posts. (covered: integration)
+- [ ] Members **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Moderators **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Admins **can** see the moderation status of posts. (covered: integration)
 
 ##### Hidden Groups
 
-- [ ] Non-members **cannot** see the moderation status of posts.
-- [ ] Members **can** see the moderation status of posts.
-- [ ] Group Moderators **can** see the moderation status of posts.
-- [ ] Group Admins **can** see the moderation status of posts.
+- [ ] Non-members **cannot** see the moderation status of posts. (covered: integration)
+- [ ] Members **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Moderators **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Admins **can** see the moderation status of posts. (covered: integration)
 
 #### Subgroups of Public Groups
 
 ##### Public Subgroups of Public Groups
 
-- [ ] Non-members **can** see the moderation status of posts.
-- [ ] Parent Group Members **can** see the moderation status of posts.
-- [ ] Parent Group Admins **can** see the moderation status of posts.
-- [ ] Members **can** see the moderation status of posts.
-- [ ] Group Moderators **can** see the moderation status of posts.
-- [ ] Group Admins **can** see the moderation status of posts.
+- [ ] Non-members **can** see the moderation status of posts. (covered: integration)
+- [ ] Parent Group Members **can** see the moderation status of posts. (covered: integration)
+- [ ] Parent Group Admins **can** see the moderation status of posts. (covered: integration)
+- [ ] Members **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Moderators **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Admins **can** see the moderation status of posts. (covered: integration)
 
 ##### Private Subgroups of Public Groups
 
-- [ ] Non-members **cannot** see the moderation status of posts.
-- [ ] Parent Group Members **cannot** see the moderation status of posts.
-- [ ] Parent Group Admins **cannot** see the moderation status of posts.
-- [ ] Members **can** see the moderation status of posts.
-- [ ] Group Moderators **can** see the moderation status of posts.
-- [ ] Group Admins **can** see the moderation status of posts.
+- [ ] Non-members **cannot** see the moderation status of posts. (covered: integration)
+- [ ] Parent Group Members **cannot** see the moderation status of posts. (covered: integration)
+- [ ] Parent Group Admins **can** see the moderation status of posts. (covered: integration)
+- [ ] Members **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Moderators **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Admins **can** see the moderation status of posts. (covered: integration)
 
 ##### Hidden Subgroups of Public Groups
 
-- [ ] Non-members **cannot** see the moderation status of posts.
-- [ ] Parent Group Members **cannot** see the moderation status of posts.
-- [ ] Parent Group Admins **cannot** see the moderation status of posts.
-- [ ] Members **can** see the moderation status of posts.
-- [ ] Group Moderators **can** see the moderation status of posts.
-- [ ] Group Admins **can** see the moderation status of posts.
+- [ ] Non-members **cannot** see the moderation status of posts. (covered: integration)
+- [ ] Parent Group Members **cannot** see the moderation status of posts. (covered: integration)
+- [ ] Parent Group Admins **can** see the moderation status of posts. (covered: integration)
+- [ ] Members **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Moderators **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Admins **can** see the moderation status of posts. (covered: integration)
 
 #### Subgroups of Private Groups
 
 ##### Open Subgroups of Private Groups
 
-- [ ] Non-members **cannot** see the moderation status of posts.
-- [ ] Parent Group Members **can** see the moderation status of posts.
-- [ ] Parent Group Admins **can** see the moderation status of posts.
-- [ ] Members **can** see the moderation status of posts.
-- [ ] Group Moderators **can** see the moderation status of posts.
-- [ ] Group Admins **can** see the moderation status of posts.
+- [ ] Non-members **cannot** see the moderation status of posts. (covered: integration)
+- [ ] Parent Group Members **can** see the moderation status of posts. (covered: integration)
+- [ ] Parent Group Admins **can** see the moderation status of posts. (covered: integration)
+- [ ] Members **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Moderators **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Admins **can** see the moderation status of posts. (covered: integration)
 
 ##### Private Subgroups of Private Groups
 
-- [ ] Non-members **cannot** see the moderation status of posts.
-- [ ] Parent Group Members **cannot** see the moderation status of posts.
-- [ ] Parent Group Admins **cannot** see the moderation status of posts.
-- [ ] Members **can** see the moderation status of posts.
-- [ ] Group Moderators **can** see the moderation status of posts.
-- [ ] Group Admins **can** see the moderation status of posts.
+- [ ] Non-members **cannot** see the moderation status of posts. (covered: integration)
+- [ ] Parent Group Members **cannot** see the moderation status of posts. (covered: integration)
+- [ ] Parent Group Admins **can** see the moderation status of posts. (covered: integration)
+- [ ] Members **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Moderators **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Admins **can** see the moderation status of posts. (covered: integration)
 
 ##### Hidden Subgroups of Private Groups
 
-- [ ] Non-members **cannot** see the moderation status of posts.
-- [ ] Parent Group Members **cannot** see the moderation status of posts.
-- [ ] Parent Group Admins **cannot** see the moderation status of posts.
-- [ ] Members **can** see the moderation status of posts.
-- [ ] Group Moderators **can** see the moderation status of posts.
-- [ ] Group Admins **can** see the moderation status of posts.
+- [ ] Non-members **cannot** see the moderation status of posts. (covered: integration)
+- [ ] Parent Group Members **cannot** see the moderation status of posts. (covered: integration)
+- [ ] Parent Group Admins **can** see the moderation status of posts. (covered: integration)
+- [ ] Members **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Moderators **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Admins **can** see the moderation status of posts. (covered: integration)
 
 #### Subgroups of Hidden Groups
 
 ##### Open Subgroups of Hidden Groups
 
-- [ ] Non-members **cannot** see the moderation status of posts.
-- [ ] Parent Group Members **can** see the moderation status of posts.
-- [ ] Parent Group Admins **can** see the moderation status of posts.
-- [ ] Members **can** see the moderation status of posts.
-- [ ] Group Moderators **can** see the moderation status of posts.
-- [ ] Group Admins **can** see the moderation status of posts.
+- [ ] Non-members **cannot** see the moderation status of posts. (covered: integration)
+- [ ] Parent Group Members **can** see the moderation status of posts. (covered: integration)
+- [ ] Parent Group Admins **can** see the moderation status of posts. (covered: integration)
+- [ ] Members **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Moderators **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Admins **can** see the moderation status of posts. (covered: integration)
 
 ##### Private Subgroups of Hidden Groups
 
-- [ ] Non-members **cannot** see the moderation status of posts.
-- [ ] Parent Group Members **cannot** see the moderation status of posts.
-- [ ] Parent Group Admins **cannot** see the moderation status of posts.
-- [ ] Members **can** see the moderation status of posts.
-- [ ] Group Moderators **can** see the moderation status of posts.
-- [ ] Group Admins **can** see the moderation status of posts.
+- [ ] Non-members **cannot** see the moderation status of posts. (covered: integration)
+- [ ] Parent Group Members **cannot** see the moderation status of posts. (covered: integration)
+- [ ] Parent Group Admins **can** see the moderation status of posts. (covered: integration)
+- [ ] Members **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Moderators **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Admins **can** see the moderation status of posts. (covered: integration)
 
 ##### Hidden Subgroups of Hidden Groups
 
-- [ ] Non-members **cannot** see the moderation status of posts.
-- [ ] Parent Group Members **cannot** see the moderation status of posts.
-- [ ] Parent Group Admins **cannot** see the moderation status of posts.
-- [ ] Members **can** see the moderation status of posts.
-- [ ] Group Moderators **can** see the moderation status of posts.
-- [ ] Group Admins **can** see the moderation status of posts.
+- [ ] Non-members **cannot** see the moderation status of posts. (covered: integration)
+- [ ] Parent Group Members **cannot** see the moderation status of posts. (covered: integration)
+- [ ] Parent Group Admins **can** see the moderation status of posts. (covered: integration)
+- [ ] Members **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Moderators **can** see the moderation status of posts. (covered: integration)
+- [ ] Group Admins **can** see the moderation status of posts. (covered: integration)

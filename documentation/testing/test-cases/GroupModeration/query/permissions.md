@@ -23,16 +23,17 @@ The moderation status of a single post is covered in
 
 #### Groups
 
-- [ ] An unauthenticated visitor **cannot** list a group's moderation queue.
-- [ ] A Group Admin **can** list the group's moderation queue.
-- [ ] A Group Moderator **can** list the group's moderation queue.
-- [ ] A Member **cannot** list the group's moderation queue.
-- [ ] A Non-member **cannot** list a Public Group's moderation queue.
-- [ ] A Non-member **cannot** list a Private Group's moderation queue.
-- [ ] A Banned member **cannot** list the moderation queue of the group they were banned from.
-- [ ] A Site moderator **can** list any group's moderation queue.
+- [ ] An unauthenticated visitor **cannot** list a group's moderation queue. (covered: integration)
+- [ ] A Group Admin **can** list the group's moderation queue. (covered: integration)
+- [ ] A Group Moderator **can** list the group's moderation queue. (covered: integration)
+- [ ] A Member **cannot** list the group's moderation queue. (covered: integration)
+- [ ] A Non-member **cannot** list a Public Group's moderation queue. (covered: integration)
+- [ ] A Non-member **cannot** list a Private Group's moderation queue. (covered: integration)
+- [ ] A Banned member **cannot** list the moderation queue of the group they were banned from. (covered: integration)
+- [ ] A Site moderator **can** list any group's moderation queue. (covered: integration)
 
 #### Subgroups
 
-- [ ] A Parent Group Admin **can** list a subgroup's moderation queue.
-- [ ] A Parent Group Moderator **cannot** list a subgroup's moderation queue.
+- [ ] A Parent Group Admin **can** list a subgroup's moderation queue. (covered: integration)
+- [ ] A Parent Group Moderator **cannot** list a subgroup's moderation queue. (covered: integration)
+- [ ] A Site moderator **can** list a subgroup's moderation queue. (covered: integration)
