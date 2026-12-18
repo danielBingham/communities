@@ -63,6 +63,19 @@ increase `currentVersion`. `App` runs them after initialization. Logging
 out clears local storage. Nothing sensitive goes there; the apps keep the
 session ID in secure storage.
 
+## Themes
+
+`app.css` defines the palette as CSS variables, and Dark Mode overrides
+them under `.dark`, which `RootLayout` puts on the page for a user who has
+turned it on. Components use the variables, so they follow the theme.
+
+The About pages (`/about` and everything under it) are the exception:
+they're the platform's public face, designed for the light theme only, so
+`RootLayout` leaves Dark Mode off there. Their own components, in
+`components/about/`, use fixed colors from `components/about/theme.css`
+rather than the theme's variables, so they look the same whatever the
+theme.
+
 ## Build
 
 Webpack (`web-application/webpack.config.js`) builds the client for one

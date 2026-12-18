@@ -20,6 +20,7 @@ None.
             - **Confirm the welcome page shows, with the login form.**
         - Go to `/about`.
             - **Confirm the About page shows.**
-        - Open each page from the About menu: News, FAQ, Team, Roadmap,
-          Contribute, Terms, Privacy, Operating Agreement and Contact.
+        - Open each page from the About menu: News, FAQ, Team, Terms, Privacy,
+          Operating Agreement and Contact.
             - **Confirm each page shows without asking you to log in.**
+            - **Confirm the About menu shows above each page, with that page highlighted.**

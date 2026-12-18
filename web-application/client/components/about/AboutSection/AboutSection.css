@@ -1,0 +1,54 @@
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
+.about-section {
+    box-sizing: border-box;
+    width: 100%;
+    color: var(--about-text);
+}
+
+.about-section--white {
+    background: white;
+}
+.about-section--aqua {
+    background: var(--about-gradient);
+}
+.about-section--aqua-reverse {
+    background: var(--about-gradient-reverse);
+}
+.about-section--navy {
+    background:
+        radial-gradient(800px 420px at 90% 0%, rgba(109, 175, 242, 0.30), transparent 60%),
+        radial-gradient(600px 360px at 0% 100%, rgba(210, 249, 252, 0.14), transparent 60%),
+        var(--about-navy);
+    color: var(--about-navy-text);
+}
+
+.about-section__inner {
+    box-sizing: border-box;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 120px 40px;
+}
+
+@media (width <= 900px) {
+    .about-section__inner {
+        padding: 72px 20px;
+    }
+}

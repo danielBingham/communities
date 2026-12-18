@@ -13,6 +13,7 @@ News posts themselves are covered in [Read News](documentation/testing/test-case
 #### Pre-requisites
 
 - [ ] User1 has been created.
+- [ ] At least four news posts have been published.
 
 #### Cases
 
@@ -30,3 +31,38 @@ News posts themselves are covered in [Read News](documentation/testing/test-case
     - As User1:
         - Go to `/about` and open each page from the About menu.
             - **Confirm each page shows.**
+
+#### The About page
+
+- [ ] As anyone, the About page shows the latest news.
+    - As an unauthenticated visitor:
+        - Go to `/about`.
+            - **Confirm Latest News shows the three newest posts, newest first, each with its date.**
+            - **Confirm the older posts don't show.**
+        - Open one of the posts.
+            - **Confirm the post shows.**
+
+- [ ] As anyone, the About page's links go where they say.
+    - As an unauthenticated visitor:
+        - Go to `/about`, and click each of the links under the opening heading.
+            - **Confirm each scrolls the page to the section it names.**
+        - Click "Read the operating agreement".
+            - **Confirm the Operating Agreement page shows.**
+        - Go back, and click "Join the advisory board".
+            - **Confirm the Team page shows, scrolled to "Join our Advisory Board".**
+        - Go back, and click "Join and chip in what you can".
+            - **Confirm the registration page shows.**
+    - As User1:
+        - Go to `/about`, and click "Chip in what you can".
+            - **Confirm the Contribution page shows.**
+        - Go back.
+            - **Confirm the closing button reads "Chip in what you can", rather than "Join Communities".**
+
+- [ ] As a user with Dark Mode on, the About pages stay in the light theme.
+    - As User1:
+        - Turn on Dark Mode in Account > Preferences.
+        - Go to `/about`, then open each page from the About menu.
+            - **Confirm each page shows in the light theme, and the header over it is readable.**
+        - Go to Feeds.
+            - **Confirm the page shows in the dark theme.**
+        - Turn Dark Mode back off.

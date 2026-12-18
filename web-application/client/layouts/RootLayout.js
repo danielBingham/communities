@@ -18,7 +18,7 @@
  *
  ******************************************************************************/
 import { useSelector } from 'react-redux'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 
 import { useNativeDeepLinks } from '/lib/hooks/useNativeDeepLinks'
 import { useAppState } from '/lib/hooks/useAppState'
@@ -27,10 +27,32 @@ import { useScrollRestoration } from '/lib/hooks/useScrollRestoration'
 
 import "./RootLayout.css"
 
+/**
+ * Whether `pathname` is one of the About section's pages.
+ *
+ * @param {string} pathname The path of the page, from the location.
+ *
+ * @returns {boolean}
+ */
+export const isAboutPath = function(pathname) {
+    return pathname === '/about' || pathname.startsWith('/about/')
+}
+
+/**
+ * The layout every route renders inside: it runs the app wide hooks, and
+ * applies the user's theme.
+ *
+ * The About pages ignore Dark Mode.  They're the platform's public face,
+ * designed for the light theme only, and the header and menus over their
+ * light backgrounds would be unreadable in the dark one.
+ *
+ * @returns {JSX.Element}
+ */
 const RootLayout = function() {
     const currentUser = useSelector((state) => state.authentication.currentUser)
-    const darkMode = currentUser?.settings?.darkMode === true
-    
+    const location = useLocation()
+    const darkMode = currentUser?.settings?.darkMode === true && ! isAboutPath(location.pathname)
+
     useNativeDeepLinks()
     useAppState()
     useVersion()

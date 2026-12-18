@@ -20,6 +20,8 @@
 
 import { useSelector } from 'react-redux'
 
+import logger from '/logger'
+
 import Card from '/components/ui/Card'
 
 import './Team.css'
@@ -191,7 +193,7 @@ const Team = function({}) {
                     </div>
                 </Card>
 
-                <Card className="team-view__advisory-board__recruitment">
+                <Card id="join-the-advisory-board" className="team-view__advisory-board__recruitment">
                     <h2>Join our Advisory Board</h2>
                     <p>
                         We are recruiting a volunteer Advisory Board to help
@@ -202,13 +204,13 @@ const Team = function({}) {
                     </p>
                     <p>
                         The Advisory Board will:
-                        <ul>
-                            <li>Help form the nonprofit to house the democracy.</li>
-                            <li>Help write the bylaws that will form the cooperative's constitution.</li>
-                            <li>Help fundraise to further develop the platform.</li>
-                            <li>Help spread the word and market the platform.</li>
-                        </ul>
                     </p>
+                    <ul>
+                        <li>Help form the nonprofit to house the democracy.</li>
+                        <li>Help write the bylaws that will form the cooperative's constitution.</li>
+                        <li>Help fundraise to further develop the platform.</li>
+                        <li>Help spread the word and market the platform.</li>
+                    </ul>
                     <p>
                         The time commitment is flexible beyond a minimum of a single two-hour meeting per month.
                     </p>

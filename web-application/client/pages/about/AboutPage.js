@@ -1,36 +1,57 @@
-import React from 'react'
-import { Outlet } from 'react-router-dom'
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
+import { Outlet, useMatch } from 'react-router-dom'
 
-import { NavigationMenu, NavigationMenuLink, NavigationSubmenu, NavigationSubmenuLink } from '/components/ui/NavigationMenu'
-import { Page, PageBody, PageLeftGutter, PageRightGutter } from '/components/generic/Page'
-import Card from '/components/ui/Card'
+import AboutMenu from '/components/about/AboutMenu'
+
 import './AboutPage.css'
 
+/**
+ * The layout for the About section's pages.
+ *
+ * The About page itself is a full width marketing page, which puts the
+ * About menu in its opening section, so it gets the whole width.  The other
+ * pages are a column of reading under the About menu.
+ *
+ * The About section ignores Dark Mode: see RootLayout.
+ *
+ * @returns {JSX.Element}
+ */
 const AboutPage = function() {
-    return (
-        <Page id="about-page">
-            <PageLeftGutter>
-                <NavigationMenu className="about-page__menu" ariaLabel="About">
-                    <NavigationSubmenu id="About" icon="InformationCircle" title="About" pinLeft={true}>
-                        <NavigationSubmenuLink to="/about" icon="InformationCircle" text="About" />
-                        <NavigationSubmenuLink to="/about/news" icon="Newspaper" text="News" />
-                        <NavigationSubmenuLink to="/about/faq" icon="QuestionMarkCircle" text="FAQ" />
-                        <NavigationSubmenuLink to="/about/team" icon="UserGroup" text="Team" />
-                    </NavigationSubmenu>
-                    <NavigationSubmenu id="AboutLegal" icon="ClipboardDocumentList" title="Legal">
-                        <NavigationSubmenuLink to="/about/tos" icon="ClipboardDocumentCheck" text="Terms" />
-                        <NavigationSubmenuLink to="/about/privacy" icon="ShieldCheck" text="Privacy" />
-                        <NavigationSubmenuLink to="/about/operating-agreement" icon="ClipboardDocumentList" text="Operating Agreement" />
-                    </NavigationSubmenu>
-                    <NavigationMenuLink to="/about/contact" icon="Envelope" text="Contact" />
-                </NavigationMenu>
-            </PageLeftGutter>
-            <PageBody className="content">
+    const isAboutView = useMatch({ path: '/about', end: true })
+
+    if ( isAboutView ) {
+        return (
+            <div id="about-page" className="about-page about-page--full">
                 <Outlet />
-            </PageBody>
-            <PageRightGutter>
-            </PageRightGutter>
-        </Page>
+            </div>
+        )
+    }
+
+    return (
+        <div id="about-page" className="about-page">
+            <AboutMenu className="about-page__menu" />
+            <div className="about-page__body">
+                <Outlet />
+            </div>
+        </div>
     )
 }
 

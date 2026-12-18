@@ -1,0 +1,60 @@
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
+svg.about-board-diagram {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    margin: 0 auto;
+}
+
+.about-board-diagram__users {
+    fill: var(--about-blue);
+}
+.about-board-diagram__workers {
+    fill: var(--about-navy);
+}
+
+.about-board-diagram text {
+    font-family: var(--about-display-font);
+}
+
+.about-board-diagram__half {
+    font-size: 38px;
+    font-weight: 800;
+    fill: white;
+}
+
+.about-board-diagram__title {
+    font-size: 22px;
+    font-weight: 800;
+    fill: var(--about-navy);
+}
+
+.about-board-diagram__label {
+    font-size: 17px;
+    font-weight: 700;
+}
+.about-board-diagram__label--users {
+    fill: var(--about-blue);
+}
+.about-board-diagram__label--workers {
+    fill: var(--about-navy);
+}

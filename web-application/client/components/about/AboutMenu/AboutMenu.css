@@ -1,0 +1,78 @@
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
+.about-menu {
+    font-family: var(--about-display-font);
+    font-size: 15px;
+}
+
+.about-menu__list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.about-menu__item {
+    margin: 0;
+    padding: 0;
+}
+
+.about-menu a.about-menu__link,
+.about-menu a.about-menu__link:visited {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 999px;
+
+    color: var(--about-text-dim);
+    text-decoration: none;
+}
+
+.about-menu a.about-menu__link:hover {
+    background-color: rgba(15, 15, 122, 0.07);
+    color: var(--about-navy);
+}
+
+.about-menu a.about-menu__link:focus-visible {
+    outline: 2px solid var(--about-blue);
+    outline-offset: 2px;
+}
+
+.about-menu a.about-menu__link--active,
+.about-menu a.about-menu__link--active:visited,
+.about-menu a.about-menu__link--active:hover {
+    background-color: var(--about-navy);
+    color: white;
+    font-weight: 500;
+}
+
+@media (width <= 600px) {
+    .about-menu {
+        font-size: 14px;
+    }
+
+    .about-menu a.about-menu__link,
+    .about-menu a.about-menu__link:visited {
+        padding: 6px 11px;
+    }
+}

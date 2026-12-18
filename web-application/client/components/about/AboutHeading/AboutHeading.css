@@ -1,0 +1,65 @@
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
+.about-heading {
+    margin: 0;
+    padding: 0;
+    color: var(--about-navy);
+}
+
+.about-heading--center {
+    text-align: center;
+}
+
+.about-heading__title,
+.about-heading__subtitle {
+    display: block;
+    text-wrap: balance;
+}
+
+.about-heading__title {
+    font-family: var(--about-display-font);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+}
+
+.about-heading__subtitle {
+    margin-top: 4px;
+    font-family: var(--about-italic-font);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.15;
+}
+
+.about-heading--hero .about-heading__title { font-size: clamp(48px, 9vw, 88px); }
+.about-heading--hero .about-heading__subtitle { font-size: clamp(34px, 6.5vw, 64px); }
+
+.about-heading--large .about-heading__title { font-size: clamp(44px, 7vw, 72px); }
+.about-heading--large .about-heading__subtitle { font-size: clamp(32px, 5vw, 52px); }
+
+.about-heading--section .about-heading__title { font-size: clamp(40px, 6vw, 64px); }
+.about-heading--section .about-heading__subtitle { font-size: clamp(30px, 4.5vw, 46px); }
+
+.about-heading--inverse {
+    color: white;
+}
+.about-heading--inverse .about-heading__subtitle {
+    color: var(--about-sky);
+}
