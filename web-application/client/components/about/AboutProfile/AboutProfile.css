@@ -53,8 +53,6 @@
     align-items: flex-start;
 }
 .about-profile--standard .about-profile__photo img {
-    position: sticky;
-    top: 32px;
     width: 200px;
     height: 200px;
     border-radius: 50%;
