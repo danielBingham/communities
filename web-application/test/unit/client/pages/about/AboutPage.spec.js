@@ -2,9 +2,9 @@
  * @jest-environment jsdom
  */
 /******************************************************************************
- * The About section's layout: the full width About pages (About itself and
- * the FAQ) put the About menu in their own opening section, so the layout
- * leaves it out there, and puts it above every other About page.
+ * The About section's layout: the full width About pages (About itself, the
+ * FAQ and the Team page) put the About menu in their own opening section, so
+ * the layout leaves it out there, and puts it above every other About page.
  ******************************************************************************/
 
 import { act } from 'react'
@@ -45,6 +45,7 @@ describe('AboutPage', function() {
                     <Route path="/about" element={ <AboutPage /> }>
                         <Route path="faq" element={ <p id="faq-page">FAQ</p> } />
                         <Route path="team" element={ <p id="team-page">Team</p> } />
+                        <Route path="tos" element={ <p id="tos-page">Terms</p> } />
                         <Route index element={ <p id="about-view">About</p> } />
                     </Route>
                 </Routes>
@@ -77,24 +78,34 @@ describe('AboutPage', function() {
         expect(container.querySelector('.about-page__body')).toBeNull()
     })
 
-    it('Should put the menu above the other About pages', async function() {
+    it('Should leave the menu to the Team page itself', async function() {
         await renderAt('/about/team')
 
         expect(container.querySelector('#team-page')).not.toBeNull()
+        expect(menus().length).toBe(0)
+        expect(container.querySelector('.about-page--full #team-page')).not.toBeNull()
+        expect(container.querySelector('.about-page__body')).toBeNull()
+    })
+
+    it('Should put the menu above the other About pages', async function() {
+        await renderAt('/about/tos')
+
+        expect(container.querySelector('#tos-page')).not.toBeNull()
         expect(menus().length).toBe(1)
-        expect(container.querySelector('.about-page__body #team-page')).not.toBeNull()
+        expect(container.querySelector('.about-page__body #tos-page')).not.toBeNull()
     })
 
     describe('isFullWidthPage()', function() {
-        it('Should be true for the About page and the FAQ, with or without a trailing slash', function() {
+        it('Should be true for the About page, the FAQ and the Team page, with or without a trailing slash', function() {
             expect(isFullWidthPage('/about')).toBe(true)
             expect(isFullWidthPage('/about/')).toBe(true)
             expect(isFullWidthPage('/about/faq')).toBe(true)
             expect(isFullWidthPage('/about/faq/')).toBe(true)
+            expect(isFullWidthPage('/about/team')).toBe(true)
+            expect(isFullWidthPage('/about/team/')).toBe(true)
         })
 
         it('Should be false for the other About pages', function() {
-            expect(isFullWidthPage('/about/team')).toBe(false)
             expect(isFullWidthPage('/about/news')).toBe(false)
             expect(isFullWidthPage('/about/faq/more')).toBe(false)
             expect(isFullWidthPage('/about/tos')).toBe(false)

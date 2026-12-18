@@ -30,7 +30,8 @@ import './AboutPage.css'
  */
 export const FULL_WIDTH_PAGES = [
     '/about',
-    '/about/faq'
+    '/about/faq',
+    '/about/team'
 ]
 
 /**

@@ -99,3 +99,22 @@ News posts themselves are covered in [Read News](documentation/testing/test-case
             - **Confirm the page scrolls to "How is it funded?", with its full answer open.**
         - Click "Still have a question?"'s Communities Feedback and Discussion link.
             - **Confirm the group's page shows.**
+
+#### The Team page
+
+- [ ] As anyone, the Team page shows the founder, the Advisory Board, and how to join.
+    - As an unauthenticated visitor:
+        - Go to `/about/team`.
+            - **Confirm the About menu shows in the page's opening, with Team highlighted.**
+            - **Confirm Daniel Bingham shows first, with his photo, his role and his bio.**
+            - **Confirm the Advisory Board shows next, each member with their photo and bio.**
+            - **Confirm "Join our Advisory Board" shows last, with a button to email contact@communities.social.**
+        - Click a link in Daniel Bingham's bio.
+            - **Confirm it opens in a new tab.**
+        - Scroll through Hollie Hirst's bio on a wide screen.
+            - **Confirm her photo stays in view beside her bio.**
+
+- [ ] As anyone, a link to a person on the Team page lands on them.
+    - As an unauthenticated visitor:
+        - Go to `/about/faq`, open "Who owns this?", and click "Daniel Bingham".
+            - **Confirm the Team page shows, scrolled to Daniel Bingham.**

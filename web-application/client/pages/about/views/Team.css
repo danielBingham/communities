@@ -1,61 +1,205 @@
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
+
+/*
+ * The Team page.  Its colors come from components/about/theme.css, so it
+ * looks the same whatever the theme.
+ */
 .team-view {
     box-sizing: border-box;
-    max-width: 700px;
-    min-width: 340px;
     width: 100%;
+    max-width: 100vw;
+    min-height: 100vh;
 
+    /* Clip sideways only: the masthead runs up behind the header, and the
+     * advisors' photos stick as their bios scroll. */
+    overflow-x: clip;
+
+    background-color: white;
+    font-family: var(--about-display-font);
+    color: var(--about-text);
+}
+
+.team-view .team-view__lede {
+    max-width: 640px;
+    margin: 26px auto 0 auto;
+    font-size: 19px;
+    line-height: 1.6;
+    color: var(--about-text-dim);
+    text-wrap: balance;
+}
+
+/* Each section's column: as wide as a profile. */
+.team-view .team-view__inner {
+    max-width: 1144px;
+    padding: 80px 32px;
+}
+
+.team-view .team-view__founder .team-view__inner {
+    padding-top: 88px;
+}
+
+/* The Advisory Board.  Its heading sits over the profiles' text column. */
+.team-view__board {
+    border-top: 1px solid var(--about-border);
+}
+.team-view__board-header {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    column-gap: 64px;
+    margin-bottom: 56px;
+}
+.team-view__board-header .about-heading {
+    grid-column: 2;
+}
+.team-view__board-members .about-profile + .about-profile {
+    margin-top: 44px;
+    padding-top: 44px;
+    border-top: 1px solid var(--about-border);
+}
+
+/* Joining the board. */
+.team-view .team-view__join-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 64px;
+    padding-top: 88px;
+    padding-bottom: 88px;
+}
+.team-view__join p {
+    margin: 18px 0 0 0;
+    font-size: 18px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.88);
+}
+.team-view .team-view__join-list-title {
+    margin: 0 0 14px 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--about-sky);
+}
+.team-view__join-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.team-view__join-list li {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 18px;
+    line-height: 1.45;
+    color: white;
+}
+.team-view__join-list li:first-child {
+    border-top: 0;
+}
+.team-view__join-list svg {
+    width: 24px;
+    height: 24px;
+    margin-top: 1px;
+    color: var(--about-green);
+}
+.team-view .team-view__join p.team-view__join-time {
     font-size: 16px;
-    line-height: 1.7em;
-    margin: 0 auto;
+    color: rgba(255, 255, 255, 0.7);
 }
-.team-view h1 {
-    text-align: center;
-}
-.team-view h2 {
-    margin-top: 2em;
-}
-.team-view h3 {
-    margin-top: 1.5em;
-}
-.team-view h4 {
-    margin-top: 1em;
-}
-.team-view li {
-    padding: 0.25em 0;
+.team-view .team-view__join p.team-view__join-contact {
+    font-size: 16px;
 }
 
-.team-view h2 a:link, .team-view h2 a:active, .team-view h2 a:visited {
-    color: #333;
+.team-view .team-view__email:link,
+.team-view .team-view__email:visited,
+.team-view .team-view__email:active {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
+    padding: 14px 24px;
+    border-radius: 999px;
+    background-color: white;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--about-navy);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+.team-view .team-view__email:hover {
+    background-color: var(--about-aqua);
+    color: var(--about-navy);
     text-decoration: none;
 }
-.team-view h2 a:hover {
-    color: #666;
-    text-decoration: none;
+.team-view .team-view__email:focus-visible {
+    outline: 3px solid var(--about-sky);
+    outline-offset: 3px;
+}
+.team-view__email svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
 }
 
-.team-view .card {
-    box-sizing: border-box;
-    padding: 20px;
+/* One column. */
+@media (width <= 960px) {
+    .team-view .team-view__founder .team-view__inner {
+        padding-top: 56px;
+    }
+    .team-view__board-header {
+        display: block;
+        max-width: 680px;
+        margin: 0 auto 36px auto;
+        text-align: center;
+    }
+    .team-view .team-view__join-inner {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 40px;
+        max-width: 744px;
+    }
 }
-.team-view__team__member, .team-view__advisory-board__member {
-    margin: 40px auto;
-    clear: both;
-}
-.team-view__team-member__profile {
-    float: left;
-    width: 200px;
-    margin-right: 20px;
-    border-radius: 10px;
-}
-h2.team-view__team-member__name {
-    display: inline-block;
-    margin: 0;
-}
-.team-view__team-member__title {
-    display: inline-block;
-    font-size: 14px;
-    font-style: italic;
-    color: var(--primary-color-dark);
-    padding: 0 0 0 10px;
-    margin: 0;
+
+@media (width <= 700px) {
+    .team-view .team-view__lede {
+        font-size: 17px;
+    }
+    .team-view .team-view__inner {
+        padding: 56px 20px;
+    }
+    .team-view__board-members .about-profile + .about-profile {
+        margin-top: 36px;
+        padding-top: 36px;
+    }
+    .team-view .team-view__join-inner {
+        padding-top: 64px;
+        padding-bottom: 64px;
+    }
+    .team-view__join p,
+    .team-view__join-list li {
+        font-size: 17px;
+    }
+    .team-view .team-view__email:link,
+    .team-view .team-view__email:visited {
+        font-size: 16px;
+        padding: 13px 20px;
+    }
 }

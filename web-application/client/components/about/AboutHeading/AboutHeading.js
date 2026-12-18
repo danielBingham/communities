@@ -35,7 +35,8 @@ import './AboutHeading.css'
  * @param {number} [props.level=2] The heading's level: 1 to 6.
  * @param {string} [props.size='section'] 'hero' for the About page's opening
  * heading, 'page' for another About page's opening heading, 'large' for a
- * closing call to action, or 'section'.
+ * closing call to action, 'section', or 'small' for a section of a page
+ * that's mostly reading.
  * @param {string} [props.align='left'] 'left' or 'center'.
  * @param {boolean} [props.inverse=false] Colors for a navy background.
  * @param {string} [props.className] Classes to add to the heading.

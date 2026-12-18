@@ -42,7 +42,7 @@ import {
     XCircleIcon
 } from '@heroicons/react/24/solid'
 
-import logger from '/logger'
+import { usePublicUrl } from '/lib/hooks/usePublicUrl'
 
 import { useNews, useNewsQuery } from '/lib/hooks/News'
 
@@ -103,25 +103,6 @@ export const formatNewsDate = function(date) {
     }
 
     return `${month} ${parseInt(match[2], 10)}, ${match[3]}`
-}
-
-/**
- * Get the address of a file in public/ on the site's host.  Files in public/
- * aren't in the apps' bundle, so the apps have to load them from the host.
- *
- * @param {string} host The site's host, from the system state.
- * @param {string} path The file's path in public/.
- *
- * @returns {string} The file's address, or `path` if `host` isn't a valid
- * base.
- */
-const getPublicUrl = function(host, path) {
-    try {
-        return new URL(path, host).href
-    } catch (error) {
-        logger.error(error)
-        return path
-    }
 }
 
 /**
@@ -188,7 +169,7 @@ const LatestNews = function() {
  * @returns {JSX.Element}
  */
 const About = function() {
-    const host = useSelector((state) => state.system.host)
+    const publicUrl = usePublicUrl()
     const currentUser = useSelector((state) => state.authentication.currentUser)
 
     // Someone who's logged in can contribute now.  Someone who isn't needs an
@@ -351,7 +332,7 @@ const About = function() {
                     </div>
                     <div className="about-view__claim-visual about-view__phone">
                         <img
-                            src={getPublicUrl(host, '/about/phone-app-group-image.png')}
+                            src={publicUrl('/about/phone-app-group-image.png')}
                             alt="The Communities app on a phone, showing a list of groups."
                             loading="lazy"
                         />
@@ -434,7 +415,7 @@ const About = function() {
                     <ul className="about-view__people">
                         { TEAM.map((person) => (
                             <li key={person.name} className="about-view__person">
-                                <img src={getPublicUrl(host, person.photo)} alt="" loading="lazy" />
+                                <img src={publicUrl(person.photo)} alt="" loading="lazy" />
                                 <span>
                                     <strong>{ person.name }</strong>
                                     <span>{ person.role }</span>
