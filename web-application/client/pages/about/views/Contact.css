@@ -54,7 +54,6 @@
 }
 .contact-view__panel--open {
     border: 1px solid #c9eef3;
-    background: var(--about-gradient-reverse);
     color: #1f2328;
 }
 .contact-view__panel--private {
