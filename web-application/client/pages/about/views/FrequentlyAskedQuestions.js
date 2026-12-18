@@ -181,16 +181,13 @@ const FrequentlyAskedQuestions = function() {
 
     return (
         <div className="faq-view">
-            <AboutMasthead headingId="faq-heading" title="Questions?" subtitle="We have honest answers">
+            <AboutMasthead headingId="faq-heading" title="Questions?" subtitle="We'll do our best to answer">
                 <AboutSearch
                     className="faq-view__search"
                     value={search}
                     onChange={setSearch}
                     label="Search the questions"
                 />
-                <p className="faq-view__hint">
-                    The short answer to each is right here. Open any of them for the full one.
-                </p>
             </AboutMasthead>
 
             <div className="faq-view__body">
