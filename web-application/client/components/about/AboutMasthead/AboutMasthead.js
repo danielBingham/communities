@@ -33,12 +33,17 @@ import './AboutMasthead.css'
  * overflows vertically: `overflow: hidden` on a wrapper would cut off the
  * part behind the header.  Use `overflow-x: clip` to clip sideways.
  *
+ * A 'slim' band holds only the About menu, for a page whose own heading
+ * comes under it, as a news post's does.
+ *
  * @param {Object} props
- * @param {string} props.headingId The heading's id, which labels the band.
- * @param {string} props.title The heading's heavy first line.
+ * @param {string} [props.headingId] The heading's id, which labels the band.
+ * Not used by a slim band.
+ * @param {string} [props.title] The heading's heavy first line.  Not used by
+ * a slim band.
  * @param {string} [props.subtitle] The heading's italic second line.
  * @param {string} [props.size='page'] 'hero' for the About page's large
- * opening, or 'page' for the other About pages.
+ * opening, 'page' for the other About pages, or 'slim' for the menu alone.
  * @param {string} [props.className] Classes to add to the band.
  * @param {JSX.Element|JSX.Element[]} [props.children] What goes under the
  * heading.
@@ -47,6 +52,19 @@ import './AboutMasthead.css'
  */
 const AboutMasthead = function({ headingId, title, subtitle, size, className, children }) {
     const isHero = size === 'hero'
+
+    if ( size === 'slim' ) {
+        return (
+            <AboutSection
+                background="aqua"
+                className={`about-masthead about-masthead--slim ${ className ? className : '' }`}
+                innerClassName="about-masthead__inner"
+            >
+                <AboutMenu className="about-masthead__menu" />
+                { children }
+            </AboutSection>
+        )
+    }
 
     return (
         <AboutSection

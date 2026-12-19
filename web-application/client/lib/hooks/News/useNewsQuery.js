@@ -10,7 +10,7 @@ import { getNewsList, clearNewsQuery } from '/state/News'
  * Query GET /news for a page of News posts, newest first.
  *
  * For now, the only parameter is `page`.  When the query doesn't name a page,
- * it comes from the URL's `?page=`, which is what PaginationControls sets.
+ * it comes from the URL's `?page=`, which the News page's AboutPager links set.
  *
  * @param {object} queryParameters  (Optional) The query: `{ page: <int> }`.
  * @param {boolean} skip    (Optional) True to not make the request.

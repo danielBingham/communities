@@ -43,6 +43,7 @@ import {
 } from '@heroicons/react/24/solid'
 
 import { usePublicUrl } from '/lib/hooks/usePublicUrl'
+import { formatNewsDate } from '/lib/news'
 
 import { useNews, useNewsQuery } from '/lib/hooks/News'
 
@@ -78,32 +79,6 @@ const TEAM = [
  * How many news posts the page shows.
  */
 const LATEST_NEWS_COUNT = 3
-
-const MONTHS = [ 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec' ]
-
-/**
- * Format a news post's date, which is stored as MM/DD/YYYY, as "Sep 29,
- * 2026".  The parts are read directly, rather than through Date, so the date
- * can't shift with the reader's time zone.
- *
- * @param {string} date The post's date, as MM/DD/YYYY.
- *
- * @returns {string} The formatted date, or `date` as it is if it isn't in
- * that format.
- */
-export const formatNewsDate = function(date) {
-    const match = typeof date === 'string' ? date.match(/^(\d{2})\/(\d{2})\/(\d{4})$/) : null
-    if ( match === null ) {
-        return date
-    }
-
-    const month = MONTHS[parseInt(match[1], 10) - 1]
-    if ( month === undefined ) {
-        return date
-    }
-
-    return `${month} ${parseInt(match[2], 10)}, ${match[3]}`
-}
 
 /**
  * One of the latest news posts, as a card linking to the post.

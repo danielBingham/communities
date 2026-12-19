@@ -30,6 +30,9 @@
 .about-masthead--hero .about-masthead__inner {
     padding-bottom: 100px;
 }
+.about-masthead--slim .about-masthead__inner {
+    padding-bottom: 28px;
+}
 
 /* The apps' header is taller, to clear the status bar. */
 .ios .about-section .about-masthead__inner {
@@ -44,6 +47,9 @@
 }
 .about-masthead--hero .about-masthead__menu {
     margin-bottom: 90px;
+}
+.about-masthead--slim .about-masthead__menu {
+    margin-bottom: 0;
 }
 
 @media (width <= 900px) {
@@ -60,5 +66,11 @@
     .about-masthead__menu,
     .about-masthead--hero .about-masthead__menu {
         margin-bottom: 50px;
+    }
+    .about-masthead--slim .about-masthead__inner {
+        padding-bottom: 20px;
+    }
+    .about-masthead--slim .about-masthead__menu {
+        margin-bottom: 0;
     }
 }

@@ -22,29 +22,3 @@
     width: 100%;
     max-width: 100vw;
 }
-
-.about-page__menu {
-    padding: 24px 20px 0 20px;
-}
-
-/* The apps' header is taller, to clear the status bar. */
-.ios .about-page__menu {
-    padding-top: 84px;
-}
-.android .about-page__menu {
-    padding-top: 74px;
-}
-
-.about-page__body {
-    box-sizing: border-box;
-    width: 100%;
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 30px 20px 60px 20px;
-}
-
-@media (width <= 700px) {
-    .about-page__body {
-        padding: 20px 10px 40px 10px;
-    }
-}
