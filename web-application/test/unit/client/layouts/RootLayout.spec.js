@@ -3,8 +3,9 @@
  */
 /******************************************************************************
  * RootLayout applies the user's theme: Dark Mode everywhere they've turned
- * it on, except the About pages, which are only designed for the light
- * theme.
+ * it on, except the About pages, and the login, registration and password
+ * reset request pages that share their design, which are only designed for
+ * the light theme.
  ******************************************************************************/
 
 // The app wide hooks RootLayout runs aren't part of what's tested here.
@@ -19,7 +20,7 @@ import { Provider } from 'react-redux'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { configureStore } from '@reduxjs/toolkit'
 
-import RootLayout, { isAboutPath } from '/layouts/RootLayout'
+import RootLayout, { isAboutPath, ignoresDarkMode } from '/layouts/RootLayout'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -88,6 +89,30 @@ describe('RootLayout', function() {
         })
     })
 
+    describe('ignoresDarkMode()', function() {
+        it('Should match the About pages', function() {
+            expect(ignoresDarkMode('/about')).toBe(true)
+            expect(ignoresDarkMode('/about/faq')).toBe(true)
+        })
+
+        it('Should match the login, registration and password reset request pages, with or without a trailing slash', function() {
+            expect(ignoresDarkMode('/login')).toBe(true)
+            expect(ignoresDarkMode('/register')).toBe(true)
+            expect(ignoresDarkMode('/reset-password-request')).toBe(true)
+            expect(ignoresDarkMode('/login/')).toBe(true)
+            expect(ignoresDarkMode('/register/')).toBe(true)
+        })
+
+        it('Should not match other pages, even the rest of the authentication flows', function() {
+            expect(ignoresDarkMode('/')).toBe(false)
+            expect(ignoresDarkMode('/friends')).toBe(false)
+            expect(ignoresDarkMode('/reset-password')).toBe(false)
+            expect(ignoresDarkMode('/email-confirmation')).toBe(false)
+            expect(ignoresDarkMode('/login/elsewhere')).toBe(false)
+            expect(ignoresDarkMode('/registered')).toBe(false)
+        })
+    })
+
     it('Should use Dark Mode outside the About pages for a user who turned it on', async function() {
         await renderAt('/friends', darkModeUser)
 
@@ -103,6 +128,14 @@ describe('RootLayout', function() {
     it('Should not use Dark Mode on the pages under About for a user who turned it on', async function() {
         await renderAt('/about/faq', darkModeUser)
 
+        expect(isDark()).toBe(false)
+    })
+
+    it('Should not use Dark Mode on the registration or password reset request pages for a user who turned it on', async function() {
+        await renderAt('/register', darkModeUser)
+        expect(isDark()).toBe(false)
+
+        await renderAt('/reset-password-request', darkModeUser)
         expect(isDark()).toBe(false)
     })
 

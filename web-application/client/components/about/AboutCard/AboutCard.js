@@ -30,8 +30,12 @@ import './AboutCard.css'
  * within Communities, followed in the app, and `href` for an address off of
  * Communities, opened in a new tab.
  *
+ * A raised card is larger and lifted off the page, with room around what it
+ * holds: it's for a form, such as the login form, set over a band.
+ *
  * @param {Object} props
  * @param {string} [props.id] The card's id.
+ * @param {boolean} [props.raised=false] Whether it's a raised card.
  * @param {string} [props.className] Classes to add to the card.
  * @param {string} [props.to] A path within Communities the card links to.
  * @param {string} [props.href] An address off of Communities the card links
@@ -40,8 +44,8 @@ import './AboutCard.css'
  *
  * @returns {JSX.Element}
  */
-const AboutCard = function({ id, className, to, href, children }) {
-    const classes = `about-card ${ to || href ? 'about-card--link' : '' } ${ className ? className : '' }`
+const AboutCard = function({ id, raised, className, to, href, children }) {
+    const classes = `about-card ${ to || href ? 'about-card--link' : '' } ${ raised === true ? 'about-card--raised' : '' } ${ className ? className : '' }`
 
     if ( href !== undefined && href !== null ) {
         return (

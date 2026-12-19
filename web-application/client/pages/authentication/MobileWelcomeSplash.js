@@ -23,12 +23,19 @@ import LoginForm from '/components/authentication/LoginForm'
 
 import "./MobileWelcomeSplash.css"
 
+/**
+ * What the apps show someone who isn't logged in: the logo, and the login
+ * form.
+ *
+ * @returns {JSX.Element}
+ */
 const MobileWelcomeSplash = function() {
 
     return (
         <div className="mobile-welcome-splash">
             <div className="mobile-welcome-splash__logo"><CommunitiesLogo type="logo" /></div>
             <div className="mobile-welcome-splash__login">
+                <h1 className="mobile-welcome-splash__heading">Log in to Communities</h1>
                 <LoginForm />
             </div>
             <div></div>

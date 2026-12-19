@@ -50,3 +50,16 @@ a.about-card--link:focus-visible {
     outline: 3px solid var(--about-blue);
     outline-offset: 2px;
 }
+
+.about-card--raised {
+    padding: 30px 36px 28px 36px;
+    border-radius: 18px;
+    box-shadow: 0 24px 48px -28px rgba(15, 15, 122, 0.45);
+}
+
+@media (width <= 700px) {
+    .about-card--raised {
+        padding: 22px 18px 20px 18px;
+        border-radius: 14px;
+    }
+}

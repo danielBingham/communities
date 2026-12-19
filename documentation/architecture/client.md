@@ -76,6 +76,14 @@ they're the platform's public face, designed for the light theme only, so
 rather than the theme's variables, so they look the same whatever the
 theme.
 
+The login, registration and password reset request pages share the About
+pages' design: each is an `AboutFormPage`, a band with the page's heading
+and the form in a card under it. So `RootLayout` leaves Dark Mode off on
+them too (`ignoresDarkMode()`); a new page that uses `AboutFormPage` needs
+adding there. The forms themselves are the app's, and have no headings of
+their own: the page that holds one names it. The welcome page, which only
+someone logged out sees, uses About components for its closing band.
+
 `AboutPage` lays out the About section. Each About page is full width, and
 opens with an `AboutMasthead`, which holds the About menu and runs up behind
 the header; a news post's page uses its slim size, which holds the menu

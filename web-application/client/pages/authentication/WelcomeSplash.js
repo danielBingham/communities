@@ -17,14 +17,25 @@ import logger from '/logger'
 
 import Header from '/components/header/Header'
 
+import AboutSection from '/components/about/AboutSection'
+import AboutHeading from '/components/about/AboutHeading'
+import AboutButton from '/components/about/AboutButton'
+import AboutCard from '/components/about/AboutCard'
+
 import LoginForm from '/components/authentication/LoginForm'
-import Card from '/components/ui/Card'
 
 import GoogleBadge from '/assets/get-it-on-google-play.png'
 import AppleBadge from '/assets/download-from-app-store.svg'
 
 import './WelcomeSplash.css'
 
+/**
+ * The welcome page: what the web shows someone who isn't logged in.  It
+ * makes the case for Communities, and closes with a navy band where they can
+ * sign up, get the app, or log in.
+ *
+ * @returns {JSX.Element}
+ */
 const WelcomeSplash = function() {
     const host = useSelector((state) => state.system.host)
 
@@ -97,19 +108,37 @@ const WelcomeSplash = function() {
                         </div>
                     </div>
                 </div>
-                <div className="welcome-splash__login">
-                    <div className="welcome-splash__login-wrapper">
-                        <Card className="welcome-splash__login-card">
-                            <LoginForm />
-                        </Card>
-                    </div>
-                    <div className="welcome-splash__store-badges">
-                        <div className="welcome-splash__store-badge-grid">
-                            <a href="https://play.google.com/store/apps/details?id=social.communities" className="welcome-splash__google-store"><img src={GoogleBadge} /></a>
-                            <a href="https://apps.apple.com/app/communities-social/id6751424847" className="welcome-splash__apple-store"><img src={AppleBadge} /></a>
+                <AboutSection
+                    background="navy"
+                    className="welcome-splash__closing"
+                    innerClassName="welcome-splash__closing-inner"
+                    labelledBy="welcome-splash-closing-heading"
+                >
+                    <div className="welcome-splash__closing-pitch">
+                        <AboutHeading
+                            id="welcome-splash-closing-heading"
+                            level={2}
+                            size="section"
+                            inverse={true}
+                            title="Social media"
+                            subtitle="we govern together"
+                        />
+                        <p className="welcome-splash__closing-text">New here? Sign up on the web, or get the app.</p>
+                        <div className="welcome-splash__closing-buttons">
+                            <AboutButton to="/register" size="big">Sign up</AboutButton>
+                            <AboutButton to="/about" type="inverse" size="big">How it works</AboutButton>
+                        </div>
+                        <p className="welcome-splash__closing-label">Get the app</p>
+                        <div className="welcome-splash__store-badges">
+                            <a href="https://play.google.com/store/apps/details?id=social.communities" className="welcome-splash__store-badge"><img src={GoogleBadge} alt="Get it on Google Play" /></a>
+                            <a href="https://apps.apple.com/app/communities-social/id6751424847" className="welcome-splash__store-badge"><img src={AppleBadge} alt="Download on the App Store" /></a>
                         </div>
                     </div>
-                </div>
+                    <AboutCard raised={true} className="welcome-splash__login-card">
+                        <h3 className="welcome-splash__login-heading">Log in to Communities</h3>
+                        <LoginForm />
+                    </AboutCard>
+                </AboutSection>
             </main>
         </div>
     )

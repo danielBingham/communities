@@ -5,7 +5,8 @@ import { validateEmail } from '/lib/validation/user'
 
 import { createToken } from '/state/tokens'
 
-import CommunitiesLogo from '/components/header/CommunitiesLogo'
+import AboutFormPage from '/components/about/AboutFormPage'
+
 import Input from '/components/ui/Input'
 import Spinner from '/components/Spinner'
 import Button from '/components/ui/Button'
@@ -94,10 +95,9 @@ const ResetPasswordRequestPage = function(props) {
     }
 
     return (
-        <div id="reset-password-request">
-            <div className="logo"><CommunitiesLogo type="logo" /></div>
+        <AboutFormPage id="reset-password-request" title="Reset" subtitle="your password">
             { content }
-        </div>
+        </AboutFormPage>
     )
 
 }

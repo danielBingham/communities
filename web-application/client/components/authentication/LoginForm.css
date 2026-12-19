@@ -1,52 +1,46 @@
-.login-form .submit {
-    text-align: center;
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
+/* The form fills whatever holds it: the page around it gives it its heading,
+ * and a card if it wants one. */
+.login-form {
+    box-sizing: border-box;
+    width: 100%;
 }
+
 .login-form .error {
     text-align: center;
     color: red;
 }
-.login-form .inner-wrapper {
+
+.login-form .field-wrapper {
+    padding: 10px 0;
+}
+.login-form .submit {
     text-align: center;
+}
+
+.login-form .inner-wrapper {
+    margin-top: 10px;
     padding: 10px 0 20px 0;
+    text-align: center;
 }
 .login-form .forgot-password {
     padding: 15px 0;
 }
-
-@media (width >= 700px) {
-    .login-form { 
-        display: block;
-        background-color: white;
-        box-sizing: border-box;
-        padding: 20px;
-        border-radius: 10px;
-        max-width: 500px;
-        margin: 0 auto;
-    }
-    .login-form .inner-wrapper {
-        margin: 10px auto;
-        width: 430px;
-    }
-    .login-form .field-wrapper {
-        display: flex;
-        box-sizing: border-box;
-        padding: 10px;
-    }
-    .login-form .field-wrapper.submit {
-        justify-content: center;
-    }
-}
-@media (width < 700px) {
-    .login-form { 
-        display: block;
-        box-sizing: border-box;
-        padding: 10px;
-        width: 100%;
-    }
-
-    .login-form .field-wrapper {
-        box-sizing: border-box;
-        padding: 10px 0;
-    }
-}
-

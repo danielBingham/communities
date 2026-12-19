@@ -1,0 +1,78 @@
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
+/* The page runs up behind the header (60px tall), which is transparent
+ * here, and covers the layout's background down to the bottom of the
+ * window. */
+.about-form-page {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100vw;
+    min-height: 100vh;
+    margin-top: -60px;
+    padding-bottom: 72px;
+    overflow-x: clip;
+    background: white;
+    color: var(--about-text);
+}
+/* The apps pad the bottom of the layout by 60px: leave room for it, so a
+ * short form doesn't scroll. */
+.ios .about-form-page,
+.android .about-form-page {
+    min-height: calc(100vh - 60px);
+}
+
+.about-form-page__masthead {
+    box-sizing: border-box;
+    padding: 120px 24px;
+    background: var(--about-gradient);
+}
+/* The apps' header is taller, to clear the status bar. */
+.ios .about-form-page__masthead {
+    padding-top: 180px;
+}
+.android .about-form-page__masthead {
+    padding-top: 170px;
+}
+
+.about-form-page__card {
+    position: relative;
+    width: calc(100% - 24px);
+    max-width: 480px;
+    margin: -76px auto 0 auto;
+}
+.about-form-page--wide .about-form-page__card {
+    max-width: 620px;
+}
+
+@media (width <= 700px) {
+    .about-form-page__masthead {
+        padding: 96px 20px 92px 20px;
+    }
+    .ios .about-form-page__masthead {
+        padding-top: 156px;
+    }
+    .android .about-form-page__masthead {
+        padding-top: 146px;
+    }
+
+    .about-form-page__card {
+        margin-top: -56px;
+    }
+}

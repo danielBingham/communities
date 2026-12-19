@@ -33,8 +33,8 @@ import './AboutButton.css'
  * @param {string} [props.to] A path within Communities, followed in the app.
  * @param {string} [props.href] An address off of Communities, opened in a new
  * tab.  Give `to` or `href`, not both.
- * @param {string} [props.type='success'] 'success' (green), 'primary' (blue)
- * or 'outline' (navy outline).
+ * @param {string} [props.type='success'] 'success' (green), 'primary' (blue),
+ * 'outline' (navy outline), or 'inverse' (white, for a navy band).
  * @param {string} [props.size] 'big' for a hero sized button.
  * @param {string} [props.className] Classes to add to the button.
  * @param {JSX.Element|string} props.children The button's label.

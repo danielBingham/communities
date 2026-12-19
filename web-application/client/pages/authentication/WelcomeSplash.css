@@ -104,43 +104,80 @@ div.welcome-splash header {
 }
 
 
-.welcome-splash__login {
-    padding: 100px 0;
-    width: 100%;
-    max-width: 100vw;
-    background: linear-gradient(135deg, #d2f9fc, #ffffff);
-}
-.welcome-splash__login-wrapper {
-    margin: 0 auto;
-    max-width: 500px;
-}
-
-.welcome-splash__store-badges {
-    box-sizing: border-box;
-    margin: auto;
-    width: 100%;
-    max-width: 600px;
-    padding: 20px;
-    text-align: center;
-}
-.welcome-splash__store-badge-grid {
+/* The closing band: the pitch to sign up or get the app beside the login
+ * form, one over the other on narrower screens. */
+.about-section .welcome-splash__closing-inner {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) 440px;
+    gap: 64px;
     align-items: center;
-    justify-items: center;
+    max-width: 1144px;
+    padding: 100px 32px 110px 32px;
+}
+.welcome-splash__closing-text {
+    margin: 18px 0 0 0;
+    font-family: var(--about-display-font);
+    font-size: 19px;
+    line-height: 1.6;
+    color: var(--about-navy-text);
+}
+.welcome-splash__closing-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+}
+.welcome-splash__closing-label {
+    margin: 34px 0 0 0;
+    font-family: var(--about-display-font);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--about-sky);
+}
+.welcome-splash__store-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-top: 12px;
+}
+.welcome-splash__store-badge {
+    display: block;
+}
+.welcome-splash__store-badge img {
+    display: block;
+    width: auto;
+    height: 44px;
 }
 
-.welcome-splash__google-store {
-    display: block;
+.welcome-splash__login-heading {
+    margin: 0 0 8px 0;
+    font-family: var(--about-display-font);
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--about-navy);
 }
-.welcome-splash__google-store img {
-    width: 150px;
+
+@media (width <= 960px) {
+    .about-section .welcome-splash__closing-inner {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 32px;
+        padding: 64px 24px 72px 24px;
+    }
+    .welcome-splash__login-card {
+        width: 100%;
+        max-width: 480px;
+    }
 }
-.welcome-splash__apple-store {
-    display: block;
-}
-.welcome-splash__apple-store img {
-    width: 150px;
+@media (width <= 700px) {
+    .about-section .welcome-splash__closing-inner {
+        padding: 64px 16px 72px 16px;
+    }
+    .welcome-splash__closing-text {
+        font-size: 17px;
+    }
 }
 
 

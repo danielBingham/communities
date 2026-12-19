@@ -1,8 +1,9 @@
 ## [Read Page: Public Pages](documentation/testing/test-cases/Page/read/manual-regression.md)
 
-Cases covering the pages anyone can open without an account (the welcome page
-and the about pages), the metadata the server puts in each page for link
-previews, and addresses that aren't pages.
+Cases covering the pages anyone can open without an account (the welcome page,
+the login, registration and password reset pages, and the about pages), the
+metadata the server puts in each page for link previews, and addresses that
+aren't pages.
 
 News posts themselves are covered in [Read News](documentation/testing/test-cases/News/read/).
 
@@ -32,6 +33,41 @@ News posts themselves are covered in [Read News](documentation/testing/test-case
         - Go to `/about` and open each page from the About menu.
             - **Confirm each page shows.**
 
+#### The welcome page
+
+- [ ] As a visitor without an account, the welcome page closes with ways to sign up, get the app, or log in.
+    - As an unauthenticated visitor:
+        - Go to the site's root, and scroll to the bottom.
+            - **Confirm the page closes with a navy band headed "Social media, we govern together".**
+            - **Confirm the login form shows in a white card headed "Log in to Communities", beside the band's heading on a wide screen, and under the app badges on a phone.**
+        - Click "How it works".
+            - **Confirm the About page shows.**
+        - Go back, and click "Sign up".
+            - **Confirm the registration page shows.**
+        - Go back, and click the Google Play badge.
+            - **Confirm Communities' page on Google Play shows.**
+        - Go back, and click the App Store badge.
+            - **Confirm Communities' page on the App Store shows.**
+
+#### The login, registration and password reset pages
+
+- [ ] As a visitor without an account, the login, registration and password reset pages open with their heading, and their form in a card under it.
+    - As an unauthenticated visitor:
+        - Go to `/login`.
+            - **Confirm the page opens with "Log in to Communities" on a light blue band, which runs up behind the header.**
+            - **Confirm the login form shows in a white card over the band's lower edge, without a heading of its own.**
+        - Click "Sign Up" in the card.
+            - **Confirm the page opens with "Sign up for Communities", with the registration form in a wider card.**
+        - Go to `/login`, and click "Forgot password?".
+            - **Confirm the page opens with "Reset your password", with the form to request a reset link in the card.**
+        - Open each of the three pages at a phone's width.
+            - **Confirm the card fits the screen, with a margin on each side.**
+
+- [ ] In the apps, the welcome screen names its login form.
+    - As an unauthenticated visitor, in the iOS or Android app:
+        - Open the app.
+            - **Confirm the logo shows, then "Log in to Communities" over the login form.**
+
 #### The About page
 
 - [ ] As anyone, the About page shows the latest news.
@@ -58,10 +94,12 @@ News posts themselves are covered in [Read News](documentation/testing/test-case
         - Go back.
             - **Confirm the closing button reads "Chip in what you can", rather than "Join Communities".**
 
-- [ ] As a user with Dark Mode on, the About pages stay in the light theme.
+- [ ] As a user with Dark Mode on, the About pages, and the registration and password reset pages, stay in the light theme.
     - As User1:
         - Turn on Dark Mode in Account > Preferences.
         - Go to `/about`, then open each page from the About menu.
+            - **Confirm each page shows in the light theme, and the header over it is readable.**
+        - Go to `/register`, then to `/reset-password-request`.
             - **Confirm each page shows in the light theme, and the header over it is readable.**
         - Go to Feeds.
             - **Confirm the page shows in the dark theme.**

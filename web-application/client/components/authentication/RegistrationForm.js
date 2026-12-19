@@ -250,7 +250,6 @@ const RegistrationForm = function(props) {
 
     return (
         <div className="registration-form">
-            <div className="instructions">Welcome to Communities, please complete your registration!</div>
             <form onSubmit={onSubmit}>
                 <Input
                     name="name"

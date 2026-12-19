@@ -21,13 +21,16 @@ import { useEffect } from 'react'
 import { useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 
-import { Page, PageLeftGutter, PageRightGutter, PageBody } from '/components/generic/Page'
-import Card from '/components/ui/Card'
+import AboutFormPage from '/components/about/AboutFormPage'
 
 import LoginForm from '/components/authentication/LoginForm'
 
-import './LoginPage.css'
-
+/**
+ * The login page.  Someone who's already logged in, or who's part way
+ * through logging in, is sent to the home page.
+ *
+ * @returns {JSX.Element}
+ */
 const LoginPage = function(props) {
 
     const currentUser = useSelector((state) => state.authentication.currentUser)
@@ -42,15 +45,9 @@ const LoginPage = function(props) {
     }, [ currentUser, pendingUserId ])
 
     return (
-        <Page id="login-page">
-            <PageLeftGutter></PageLeftGutter>
-            <PageBody>
-                <Card className="login-page__card">
-                    <LoginForm /> 
-                </Card>
-           </PageBody>
-            <PageRightGutter></PageRightGutter>
-        </Page>
+        <AboutFormPage id="login-page" title="Log in" subtitle="to Communities">
+            <LoginForm />
+        </AboutFormPage>
     )
 }
 

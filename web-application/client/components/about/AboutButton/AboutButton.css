@@ -79,6 +79,18 @@ a.about-button--outline:hover {
     color: white;
 }
 
+a.about-button--inverse,
+a.about-button--inverse:link,
+a.about-button--inverse:visited {
+    background-color: white;
+    border-color: white;
+    color: var(--about-navy);
+}
+a.about-button--inverse:hover {
+    background-color: var(--about-sky);
+    border-color: var(--about-sky);
+    color: var(--about-navy);
+}
 a.about-button--big,
 a.about-button--big:link,
 a.about-button--big:visited {
