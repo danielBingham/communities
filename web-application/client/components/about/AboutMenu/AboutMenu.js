@@ -43,17 +43,19 @@ export const ABOUT_MENU_ITEMS = [
  * platform's NavigationMenu, so they look the same whatever the theme.
  *
  * @param {Object} props
+ * @param {string} [props.label='About'] The menu's name, for screen readers:
+ * give a second menu on the same page a name of its own.
  * @param {string} [props.className] Classes to add to the menu.
  *
  * @returns {JSX.Element}
  */
-const AboutMenu = function({ className }) {
+const AboutMenu = function({ label, className }) {
     const linkClassName = function({ isActive }) {
         return `about-menu__link ${ isActive ? 'about-menu__link--active' : '' }`
     }
 
     return (
-        <nav className={`about-menu ${ className ? className : '' }`} aria-label="About">
+        <nav className={`about-menu ${ className ? className : '' }`} aria-label={ label ? label : 'About' }>
             <ul className="about-menu__list">
                 { ABOUT_MENU_ITEMS.map((item) => (
                     <li key={item.to} className="about-menu__item">

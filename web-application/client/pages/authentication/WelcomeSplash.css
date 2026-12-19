@@ -200,30 +200,6 @@ svg.welcome-splash__ballot-box {
     height: 44px;
 }
 
-/* ========== Learn more ==========
- * The About menu, in a thin aqua band. It's a <footer>, so it undoes the
- * app footer's styles (components/header/Footer.css). */
-footer.welcome-splash__menu {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 6px 14px;
-    padding: 20px 24px;
-    border-top: 1px solid var(--about-border);
-    background: var(--about-gradient);
-    color: var(--about-text);
-    font-style: normal;
-}
-.welcome-splash__menu-label {
-    font-family: var(--about-display-font);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--about-blue);
-}
-
 @media (1000px < width < 1500px) {
     .welcome-splash__section__inner {
         grid-template-columns: 1fr;
@@ -286,10 +262,5 @@ footer.welcome-splash__menu {
         max-width: 360px;
         margin-left: auto;
         margin-right: auto;
-    }
-
-    footer.welcome-splash__menu {
-        flex-direction: column;
-        padding: 22px 12px 26px 12px;
     }
 }

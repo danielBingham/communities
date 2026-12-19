@@ -88,7 +88,9 @@ login form: its Log in buttons go to the login page.
 `AboutPage` lays out the About section. Each About page is full width, and
 opens with an `AboutMasthead`, which holds the About menu and runs up behind
 the header; a news post's page uses its slim size, which holds the menu
-alone. A new About page needs one too, or it will have no menu.
+alone. A new About page needs one too, or it will have no menu. `AboutPage`
+closes every page with an `AboutFooter`, which holds the menu again under
+"Learn more"; the welcome page closes with it too.
 
 ## Build
 

@@ -1,0 +1,50 @@
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
+/* A <footer>, so it undoes the app footer's styles
+ * (components/header/Footer.css). */
+footer.about-footer {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 14px;
+    width: 100%;
+    padding: 20px 24px;
+    border-top: 1px solid var(--about-border);
+    background: var(--about-gradient);
+    color: var(--about-text);
+    font-style: normal;
+}
+.about-footer__label {
+    font-family: var(--about-display-font);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--about-blue);
+}
+
+@media (width <= 700px) {
+    footer.about-footer {
+        flex-direction: column;
+        padding: 22px 12px 26px 12px;
+    }
+}

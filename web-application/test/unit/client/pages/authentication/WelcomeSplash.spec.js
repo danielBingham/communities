@@ -78,7 +78,7 @@ describe('WelcomeSplash', function() {
             [ 'H1', 'A social network you can trust' ],
             [ 'H2', 'Accountable to you' ],
             [ 'H2', 'Built for Connection not distraction' ],
-            [ 'H2', 'Join us and help shape it' ]
+            [ 'H2', 'Come join us and help shape it' ]
         ])
     })
 
@@ -93,7 +93,7 @@ describe('WelcomeSplash', function() {
     it('Should open with the case for Communities, and ways to sign up or log in', async function() {
         const hero = container.querySelector('.welcome-splash__hero')
         expect(hero.querySelector('.welcome-splash__lede').textContent.replace(/\s+/g, ' ').trim())
-            .toBe('Social media was built to connect us. Then ads, algorithms, and billionaires took it over. Communities is built so that can\'t happen again.')
+            .toBe('Social media was built to connect us. Then ads, algorithms, and billionaires took it over. We\'re building Communities into a cooperative so that can\'t happen again.')
         expect(links(hero)).toEqual([
             [ 'Sign up', '/register' ],
             [ 'Log in', '/login' ]
@@ -143,10 +143,10 @@ describe('WelcomeSplash', function() {
         expect(APP_STORE_URL).toBe('https://apps.apple.com/app/communities-social/id6751424847')
     })
 
-    it('Should close with the About menu, after <main>, for anyone who wants to learn more', async function() {
-        const footer = container.querySelector('footer.welcome-splash__menu')
+    it('Should close with the About footer, after <main>, for anyone who wants to learn more', async function() {
+        const footer = container.querySelector('footer.about-footer')
         expect(container.querySelector('main').nextElementSibling).toBe(footer)
-        expect(footer.querySelector('.welcome-splash__menu-label').textContent).toBe('Learn more')
+        expect(footer.querySelector('nav').getAttribute('aria-label')).toBe('Learn more')
         expect(links(footer.querySelector('nav.about-menu'))).toEqual(ABOUT_MENU_ITEMS.map((item) => [ item.text, item.to ]))
     })
 

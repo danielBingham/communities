@@ -28,6 +28,15 @@ News posts themselves are covered in [Read News](documentation/testing/test-case
         - Go to `/no-such-page-anywhere`.
             - **Confirm the app shows "404 Error: Not Found".**
 
+- [ ] As a visitor, every About page closes with the "Learn more" menu.
+    - As an unauthenticated visitor:
+        - Go to `/about`, and open each page from the About menu at the top.
+            - **Confirm each page ends with a thin aqua band: "Learn more", then the About menu's links, with the page you're on highlighted.**
+        - Click "FAQ" in that band.
+            - **Confirm the FAQ page shows.**
+        - Go to `/about/news/not-a-post`.
+            - **Confirm the "Learn more" band shows under the page's error.**
+
 - [ ] As a user, I can open the about pages while logged in.
     - As User1:
         - Go to `/about` and open each page from the About menu.

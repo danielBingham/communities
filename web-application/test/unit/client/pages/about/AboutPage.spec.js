@@ -3,8 +3,9 @@
  */
 /******************************************************************************
  * The About section's layout: every About page is full width, and puts the
- * About menu in its own opening section, so the layout adds no menu of its
- * own.
+ * About menu in its own opening section, so the layout adds no menu at the
+ * top. It closes every page with the About footer: the menu again, under
+ * "Learn more".
  ******************************************************************************/
 
 import { act } from 'react'
@@ -55,7 +56,7 @@ describe('AboutPage', function() {
 
     const menus = () => container.querySelectorAll('nav[aria-label="About"]')
 
-    it('Should show each About page, full width, without a menu of its own', async function() {
+    it('Should show each About page, full width, without a menu of its own at the top', async function() {
         for (const [ path, id ] of [
             [ '/about', 'about-view' ],
             [ '/about/', 'about-view' ],
@@ -68,6 +69,22 @@ describe('AboutPage', function() {
 
             expect(container.querySelector(`#about-page > #${id}`)).not.toBeNull()
             expect(menus().length).toBe(0)
+        }
+    })
+
+    it('Should close each About page with the About footer, its menu named "Learn more"', async function() {
+        for (const [ path, active ] of [
+            [ '/about', 'About' ],
+            [ '/about/faq', 'FAQ' ],
+            [ '/about/contact', 'Contact' ],
+            [ '/about/news/a-post', 'News' ]
+        ]) {
+            await renderAt(path)
+
+            const footer = container.querySelector('#about-page > footer.about-footer')
+            expect(container.querySelector('#about-page').lastElementChild).toBe(footer)
+            expect(footer.querySelector('nav').getAttribute('aria-label')).toBe('Learn more')
+            expect(Array.from(footer.querySelectorAll('.about-menu__link--active')).map((link) => link.textContent)).toEqual([ active ])
         }
     })
 })

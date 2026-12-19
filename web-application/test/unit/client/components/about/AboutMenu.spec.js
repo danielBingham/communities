@@ -79,4 +79,16 @@ describe('AboutMenu', function() {
 
         expect(activeLinks().map((link) => link.textContent)).toEqual([ 'News' ])
     })
+
+    it('Should be named "About" for screen readers, unless it\'s given a name of its own', async function() {
+        await renderAt('/about')
+        expect(container.querySelector('nav').getAttribute('aria-label')).toBe('About')
+
+        await act(async () => root.render(
+            <MemoryRouter initialEntries={[ '/about' ]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                <AboutMenu label="Learn more" />
+            </MemoryRouter>
+        ))
+        expect(container.querySelector('nav').getAttribute('aria-label')).toBe('Learn more')
+    })
 })

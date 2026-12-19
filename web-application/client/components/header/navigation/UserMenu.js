@@ -33,7 +33,8 @@ import {
     ArrowRightOnRectangleIcon,
     AdjustmentsHorizontalIcon,
     MegaphoneIcon,
-    InformationCircleIcon
+    InformationCircleIcon,
+    ChatBubbleOvalLeftIcon
 } from '@heroicons/react/24/outline'
 
 import { deleteAuthentication } from '/state/authentication'
@@ -117,6 +118,7 @@ const UserMenu = function(props) {
                         <DropdownMenuItem href="/about"><InformationCircleIcon /> About the Platform</DropdownMenuItem>
                         <DropdownMenuItem href="/account/contribute"><CreditCardIcon /> Contribute</DropdownMenuItem>
                         <DropdownMenuItem href="/group/communities-feedback-and-discussion"><MegaphoneIcon /> Give Feedback</DropdownMenuItem>
+                        <DropdownMenuItem href="/about/contact"><ChatBubbleOvalLeftIcon /> Contact Us</DropdownMenuItem>
                     </DropdownMenuSection>
                     <DropdownMenuSection last={true}>
                         <DropdownMenuItem className="logout" onClick={handleLogout}><ArrowRightOnRectangleIcon/>Log Out</DropdownMenuItem>

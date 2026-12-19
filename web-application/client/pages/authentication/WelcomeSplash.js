@@ -17,7 +17,7 @@ import AboutSection from '/components/about/AboutSection'
 import AboutHeading from '/components/about/AboutHeading'
 import AboutButton from '/components/about/AboutButton'
 import AboutBallotBox from '/components/about/AboutBallotBox'
-import AboutMenu from '/components/about/AboutMenu'
+import AboutFooter from '/components/about/AboutFooter'
 
 import GoogleBadge from '/assets/get-it-on-google-play.png'
 import AppleBadge from '/assets/download-from-app-store.svg'
@@ -169,10 +169,7 @@ const WelcomeSplash = function() {
             </main>
 
             { /* ========== Learn more ========== */ }
-            <footer className="welcome-splash__menu">
-                <span className="welcome-splash__menu-label">Learn more</span>
-                <AboutMenu />
-            </footer>
+            <AboutFooter />
         </div>
     )
 }

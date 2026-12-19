@@ -19,13 +19,16 @@
  ******************************************************************************/
 import { Outlet } from 'react-router-dom'
 
+import AboutFooter from '/components/about/AboutFooter'
+
 import './AboutPage.css'
 
 /**
  * The layout for the About section's pages.
  *
  * Each About page is full width, and opens with an AboutMasthead, which holds
- * the About menu.
+ * the About menu. The layout closes every page with the AboutFooter, which
+ * holds the menu again, under "Learn more".
  *
  * The About section ignores Dark Mode: see RootLayout.
  *
@@ -35,6 +38,7 @@ const AboutPage = function() {
     return (
         <div id="about-page" className="about-page">
             <Outlet />
+            <AboutFooter />
         </div>
     )
 }
