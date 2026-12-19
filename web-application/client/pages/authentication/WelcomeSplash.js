@@ -1,4 +1,3 @@
-import React from 'react'
 import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 
@@ -55,55 +54,59 @@ const WelcomeSplash = function() {
             <Header transparent />
             <main className="welcome-splash__body">
                 <div className="welcome-splash__intro welcome-splash__section">
-                    <div className="welcome-splash__frame">
-                        <div className="welcome-splash__intro-heading">
-                            A social network
+                    <div className="welcome-splash__section__inner">
+                        <div className="welcome-splash__frame">
+                            <div className="welcome-splash__intro-heading">
+                                A social network
+                            </div>
+                            <div className="welcome-splash__intro-subheading">
+                                you can trust
+                            </div>
+                            <div className="welcome-splash__section-bullets">
+                                <div className="welcome-splash__section-bullet">
+                                    <span className="welcome-splash__icon"><DocumentTextIcon /></span><span><strong>Governed by users and workers</strong>. You can trust it because you will control it.</span>
+                                </div>
+                                <div className="welcome-splash__section-bullet">
+                                    <span className="welcome-splash__icon"><HeartIcon /></span><span><strong>Funded by user donations</strong>. You control it because you help fund it.</span>
+                                </div>
+                                <div className="welcome-splash__section-bullet">
+                                    <span className="welcome-splash__icon"><XCircleIcon /></span><span><strong>No ads and no tracking</strong>. No incentive to addict you.</span>
+                                </div>
+                                <div className="welcome-splash__section-bullet">
+                                    <span className="welcome-splash__icon"><CurrencyDollarIcon /></span><span><strong>No billionaire control</strong>. Never will be.</span>
+                                </div>
+                            </div>
                         </div>
-                        <div className="welcome-splash__intro-subheading">
-                            you can trust
+                        <div className="welcome-splash__frame welcome-splash__frame__image">
+                            <img className="welcome-splash__phone-app" src={phoneAppImage?.href} />
                         </div>
-                        <div className="welcome-splash__section-bullets">
-                            <div className="welcome-splash__section-bullet">
-                                <span className="welcome-splash__icon"><DocumentTextIcon /></span><span><strong>Governed by users and workers</strong>. You can trust it because you control it.</span>
-                            </div>
-                            <div className="welcome-splash__section-bullet">
-                                <span className="welcome-splash__icon"><HeartIcon /></span><span><strong>Funded by user donations</strong>. You control it because you help fund it.</span>
-                            </div>
-                            <div className="welcome-splash__section-bullet">
-                                <span className="welcome-splash__icon"><XCircleIcon /></span><span><strong>No ads and no tracking</strong>. No incentive to addict you.</span>
-                            </div>
-                            <div className="welcome-splash__section-bullet">
-                                <span className="welcome-splash__icon"><CurrencyDollarIcon /></span><span><strong>No billionaire control</strong>. Never will be.</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="welcome-splash__frame welcome-splash__frame__image">
-                        <img className="welcome-splash__phone-app" src={phoneAppImage?.href} />
                     </div>
                 </div>
                 <div className="welcome-splash__section">
-                    <div className="welcome-splash__frame welcome-splash__frame__image">
-                        <img className="welcome-splash__phone-app-group" src={phoneAppGroupImage?.href} />
-                    </div>
-                    <div className="welcome-splash__frame">
-                        <div className="welcome-splash__section-heading">
-                            Built for Connection
+                    <div className="welcome-splash__section__inner">
+                        <div className="welcome-splash__frame welcome-splash__frame__image">
+                            <img className="welcome-splash__phone-app-group" src={phoneAppGroupImage?.href} />
                         </div>
-                        <div className="welcome-splash__section-subheading">
-                            not distraction
-                        </div>
-                        <div className="welcome-splash__section-bullets">
-                            <div className="welcome-splash__section-bullet">
-                                <span className="welcome-splash__icon"><UsersIcon /></span><span><strong>Friends not followers</strong> to connect you with people you actually know.</span>
+                        <div className="welcome-splash__frame">
+                            <div className="welcome-splash__section-heading">
+                                Built for Connection
                             </div>
-                            <div className="welcome-splash__section-bullet">
-                                <span className="welcome-splash__icon"><QueueListIcon/></span><span><strong>Long form posts</strong> let you fully express yourself.</span>
+                            <div className="welcome-splash__section-subheading">
+                                not distraction
                             </div>
-                            <div className="welcome-splash__section-bullet">
-                                <span className="welcome-splash__icon"><UserGroupIcon /></span><span><strong>Groups</strong> let you build community and organize.</span>
-                            </div>
-                            <div className="welcome-splash__section-bullet">
-                                <span className="welcome-splash__icon"><CalendarIcon /></span><span><strong>Events</strong> to help you gather in the real world. (<em>Coming soon!</em>)</span>
+                            <div className="welcome-splash__section-bullets">
+                                <div className="welcome-splash__section-bullet">
+                                    <span className="welcome-splash__icon"><UsersIcon /></span><span><strong>Friends not followers</strong> to connect you with people you actually know.</span>
+                                </div>
+                                <div className="welcome-splash__section-bullet">
+                                    <span className="welcome-splash__icon"><QueueListIcon/></span><span><strong>Long form posts</strong> let you fully express yourself.</span>
+                                </div>
+                                <div className="welcome-splash__section-bullet">
+                                    <span className="welcome-splash__icon"><UserGroupIcon /></span><span><strong>Groups</strong> let you build community and organize.</span>
+                                </div>
+                                <div className="welcome-splash__section-bullet">
+                                    <span className="welcome-splash__icon"><CalendarIcon /></span><span><strong>Events</strong> to help you gather in the real world. (<em>Coming soon!</em>)</span>
+                                </div>
                             </div>
                         </div>
                     </div>

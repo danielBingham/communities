@@ -17,6 +17,12 @@ div.welcome-splash header {
     box-sizing: border-box;
     padding: 200px 5px 0px 5px;
     min-height: 600px;
+}
+.welcome-splash__section__inner {
+    box-sizing: border-box;
+
+    max-width: 1280px;
+    margin: 0 auto;
 
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -185,10 +191,7 @@ div.welcome-splash header {
 
 }
 @media (1000px < width < 1500px) {
-    .welcome-splash__intro {
-        grid-template-columns: 1fr;
-    }
-    .welcome-splash__section {
+    .welcome-splash__section__inner {
         grid-template-columns: 1fr;
     }
     .welcome-splash__frame__image {
@@ -197,10 +200,7 @@ div.welcome-splash header {
 
 }
 @media (width <= 1000px) {
-    .welcome-splash__intro {
-        grid-template-columns: 1fr;
-    }
-    .welcome-splash__section {
+    .welcome-splash__section__inner {
         grid-template-columns: 1fr;
     }
     .welcome-splash__frame__image {
@@ -214,10 +214,7 @@ div.welcome-splash header {
     }
 }
 @media (width <= 600px) {
-    .welcome-splash__intro {
-        grid-template-columns: 1fr;
-    }
-    .welcome-splash__section {
+    .welcome-splash__section_inner {
         grid-template-columns: 1fr;
     }
     .welcome-splash__phone-app {
