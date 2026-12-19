@@ -2,8 +2,9 @@
  * @jest-environment jsdom
  */
 /******************************************************************************
- * The welcome page closes with a navy band: sign up, find out how it works,
- * get the app, or log in.
+ * The welcome page: an opening with ways in, who it's accountable to, what
+ * it's built for, a call to join (sign up, log in, or get the app), and the
+ * About menu to close. It has no login form of its own.
  ******************************************************************************/
 
 jest.mock('/logger', () => ({
@@ -11,8 +12,7 @@ jest.mock('/logger', () => ({
     default: { error: jest.fn(), warn: jest.fn(), info: jest.fn(), debug: jest.fn(), verbose: jest.fn() }
 }))
 
-// The login request, and the site header, aren't part of what's tested here.
-jest.mock('/state/authentication', () => ({ postAuthentication: jest.fn() }))
+// The site header isn't part of what's tested here.
 jest.mock('/components/header/Header', () => ({ __esModule: true, default: () => null }))
 
 // The store badges are images, which Jest can't import.
@@ -25,7 +25,8 @@ import { Provider } from 'react-redux'
 import { MemoryRouter } from 'react-router-dom'
 import { configureStore } from '@reduxjs/toolkit'
 
-import WelcomeSplash from '/pages/authentication/WelcomeSplash'
+import WelcomeSplash, { GOOGLE_PLAY_URL, APP_STORE_URL } from '/pages/authentication/WelcomeSplash'
+import { ABOUT_MENU_ITEMS } from '/components/about/AboutMenu/AboutMenu'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -60,45 +61,97 @@ describe('WelcomeSplash', function() {
         container.remove()
     })
 
-    const closing = () => container.querySelector('.welcome-splash__closing')
+    /**
+     * The text and address of every link in `element`.
+     *
+     * @param {Element} element
+     *
+     * @returns {string[][]}
+     */
+    const links = (element) => Array.from(element.querySelectorAll('a')).map((link) => [ link.textContent, link.getAttribute('href') ])
 
-    it('Should close with a navy band, named by its heading', async function() {
-        expect(closing().tagName).toBe('SECTION')
-        expect(closing().classList.contains('about-section--navy')).toBe(true)
-        expect(closing().getAttribute('aria-labelledby')).toBe('welcome-splash-closing-heading')
+    const heading = (id) => container.querySelector(`#${id}`)
 
-        const heading = container.querySelector('#welcome-splash-closing-heading')
-        expect(heading.tagName).toBe('H2')
-        expect(heading.textContent).toBe('Social media we govern together')
-
-        // It's the last thing on the page.
-        expect(container.querySelector('main').lastElementChild).toBe(closing())
-    })
-
-    it('Should offer to sign up, or to find out how it works', async function() {
-        const buttons = Array.from(closing().querySelectorAll('.welcome-splash__closing-buttons a'))
-            .map((link) => [ link.textContent, link.getAttribute('href') ])
-        expect(buttons).toEqual([
-            [ 'Sign up', '/register' ],
-            [ 'How it works', '/about' ]
+    it('Should have one h1, then a heading for each section after it, in order', async function() {
+        const headings = Array.from(container.querySelectorAll('h1, h2')).map((h) => [ h.tagName, h.textContent ])
+        expect(headings).toEqual([
+            [ 'H1', 'A social network you can trust' ],
+            [ 'H2', 'Accountable to you' ],
+            [ 'H2', 'Built for Connection not distraction' ],
+            [ 'H2', 'Join us and help shape it' ]
         ])
-        expect(closing().querySelector('a[href="/about"]').classList.contains('about-button--inverse')).toBe(true)
     })
 
-    it('Should link to the app in each store, with badges named for screen readers', async function() {
-        const badges = Array.from(closing().querySelectorAll('.welcome-splash__store-badges a'))
+    it('Should name each section by its heading', async function() {
+        for (const id of [ 'welcome-splash-heading', 'welcome-splash-accountable-heading', 'welcome-splash-features-heading', 'welcome-splash-join-heading' ]) {
+            const section = container.querySelector(`section[aria-labelledby="${id}"]`)
+            expect(section).not.toBeNull()
+            expect(section.contains(heading(id))).toBe(true)
+        }
+    })
+
+    it('Should open with the case for Communities, and ways to sign up or log in', async function() {
+        const hero = container.querySelector('.welcome-splash__hero')
+        expect(hero.querySelector('.welcome-splash__lede').textContent.replace(/\s+/g, ' ').trim())
+            .toBe('Social media was built to connect us. Then ads, algorithms, and billionaires took it over. Communities is built so that can\'t happen again.')
+        expect(links(hero)).toEqual([
+            [ 'Sign up', '/register' ],
+            [ 'Log in', '/login' ]
+        ])
+    })
+
+    it('Should show the app in the opening, and in the section on what it\'s built for, from the smaller copies in public/about', async function() {
+        const phone = container.querySelector('.welcome-splash__hero img')
+        expect(phone.getAttribute('src')).toBe('https://communities.social/about/phone-app-image.png')
+        expect(phone.getAttribute('alt')).toBe('The Communities app on a phone, showing a friend\'s post.')
+
+        const groups = container.querySelector('.welcome-splash__features img')
+        expect(groups.getAttribute('src')).toBe('https://communities.social/about/phone-app-group-image.png')
+        expect(groups.getAttribute('alt')).toBe('The Communities app on a phone, showing a list of groups.')
+    })
+
+    it('Should show who it\'s accountable to, with the ballot box', async function() {
+        const section = container.querySelector('.welcome-splash__accountable')
+        const points = Array.from(section.querySelectorAll('.welcome-splash__section-bullet strong')).map((point) => point.textContent)
+        expect(points).toEqual([
+            'Governed by users and workers',
+            'Funded by user donations',
+            'No ads and no tracking',
+            'No billionaire control'
+        ])
+        expect(section.querySelector('svg.about-ballot-box')).not.toBeNull()
+    })
+
+    it('Should ask them to join on a navy band: sign up, log in, or get the app', async function() {
+        const join = container.querySelector('.welcome-splash__join')
+        expect(join.tagName).toBe('SECTION')
+        expect(join.classList.contains('about-section--navy')).toBe(true)
+
+        expect(links(join.querySelector('.welcome-splash__join-buttons'))).toEqual([
+            [ 'Sign up', '/register' ],
+            [ 'Log in', '/login' ]
+        ])
+        expect(join.querySelector('a[href="/login"]').classList.contains('about-button--inverse')).toBe(true)
+
+        const badges = Array.from(join.querySelectorAll('.welcome-splash__store-badges a'))
             .map((link) => [ link.getAttribute('href'), link.querySelector('img').getAttribute('alt') ])
         expect(badges).toEqual([
-            [ 'https://play.google.com/store/apps/details?id=social.communities', 'Get it on Google Play' ],
-            [ 'https://apps.apple.com/app/communities-social/id6751424847', 'Download on the App Store' ]
+            [ GOOGLE_PLAY_URL, 'Get it on Google Play' ],
+            [ APP_STORE_URL, 'Download on the App Store' ]
         ])
+        expect(GOOGLE_PLAY_URL).toBe('https://play.google.com/store/apps/details?id=social.communities')
+        expect(APP_STORE_URL).toBe('https://apps.apple.com/app/communities-social/id6751424847')
     })
 
-    it('Should hold the login form in a raised card, named "Log in to Communities"', async function() {
-        const card = closing().querySelector('.welcome-splash__login-card')
-        expect(card.classList.contains('about-card--raised')).toBe(true)
-        expect(card.querySelector('h3').textContent).toBe('Log in to Communities')
-        expect(card.querySelector('h3 + .login-form form')).not.toBeNull()
-        expect(container.querySelectorAll('.login-form').length).toBe(1)
+    it('Should close with the About menu, after <main>, for anyone who wants to learn more', async function() {
+        const footer = container.querySelector('footer.welcome-splash__menu')
+        expect(container.querySelector('main').nextElementSibling).toBe(footer)
+        expect(footer.querySelector('.welcome-splash__menu-label').textContent).toBe('Learn more')
+        expect(links(footer.querySelector('nav.about-menu'))).toEqual(ABOUT_MENU_ITEMS.map((item) => [ item.text, item.to ]))
+    })
+
+    it('Should leave logging in to the login page: there\'s no login form', async function() {
+        expect(container.querySelector('.login-form')).toBeNull()
+        expect(container.querySelector('input[type="password"]')).toBeNull()
     })
 })

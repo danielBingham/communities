@@ -21,7 +21,7 @@ News posts themselves are covered in [Read News](documentation/testing/test-case
 - [ ] As a visitor without an account, a page that needs an account shows the welcome page.
     - As an unauthenticated visitor:
         - Go to `/friends`.
-            - **Confirm the welcome page shows, with the login form.**
+            - **Confirm the welcome page shows, opening with "A social network you can trust".**
 
 - [ ] As a user, an address that isn't a page shows the not-found page.
     - As User1:
@@ -35,19 +35,40 @@ News posts themselves are covered in [Read News](documentation/testing/test-case
 
 #### The welcome page
 
-- [ ] As a visitor without an account, the welcome page closes with ways to sign up, get the app, or log in.
+- [ ] As a visitor without an account, the welcome page opens with ways to sign up or log in.
+    - As an unauthenticated visitor:
+        - Go to the site's root.
+            - **Confirm the page opens with "A social network you can trust", with Sign up and Log in buttons, and the app on a phone below them.**
+            - **Confirm the page has no login form.**
+        - Click "Sign up".
+            - **Confirm the registration page shows.**
+        - Go back, and click "Log in".
+            - **Confirm the login page shows.**
+
+- [ ] As a visitor without an account, the welcome page shows who Communities is accountable to and what it's built for.
+    - As an unauthenticated visitor:
+        - Go to the site's root, and scroll down.
+            - **Confirm a white section headed "Accountable to you" shows its four points, with a ballot box.**
+            - **Confirm an aqua section headed "Built for Connection, not distraction" shows its four points, with the app's groups on a phone.**
+        - Repeat at a phone's width, and at 1500px wide or more.
+            - **Confirm on a phone each section shows its picture, then its heading, then its points, and nothing runs off the side of the screen.**
+            - **Confirm at 1500px or more each section's picture and points sit side by side.**
+
+- [ ] As a visitor without an account, the welcome page closes with ways to join, get the app, or learn more.
     - As an unauthenticated visitor:
         - Go to the site's root, and scroll to the bottom.
-            - **Confirm the page closes with a navy band headed "Social media, we govern together".**
-            - **Confirm the login form shows in a white card headed "Log in to Communities", beside the band's heading on a wide screen, and under the app badges on a phone.**
-        - Click "How it works".
-            - **Confirm the About page shows.**
-        - Go back, and click "Sign up".
+            - **Confirm a navy band headed "Join us and help shape it" shows Sign up and Log in buttons, and the app store badges.**
+            - **Confirm the page ends with a thin aqua band: "Learn more", then the About menu's links.**
+        - Click "Sign up" in the navy band.
             - **Confirm the registration page shows.**
+        - Go back, and click "Log in" in the navy band.
+            - **Confirm the login page shows.**
         - Go back, and click the Google Play badge.
             - **Confirm Communities' page on Google Play shows.**
         - Go back, and click the App Store badge.
             - **Confirm Communities' page on the App Store shows.**
+        - Go back, and click "FAQ" in the About menu.
+            - **Confirm the FAQ page shows.**
 
 #### The login, registration and password reset pages
 

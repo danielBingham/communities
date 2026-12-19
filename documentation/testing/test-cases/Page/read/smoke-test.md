@@ -17,7 +17,7 @@ None.
 - [ ] As a visitor without an account, I can open the welcome page and the about pages.
     - As an unauthenticated visitor:
         - Go to the site's root.
-            - **Confirm the welcome page shows, with the login form.**
+            - **Confirm the welcome page shows, opening with "A social network you can trust".**
         - Go to `/about`.
             - **Confirm the About page shows.**
         - Open each page from the About menu: News, FAQ, Team, Terms, Privacy,

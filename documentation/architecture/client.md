@@ -82,7 +82,8 @@ and the form in a card under it. So `RootLayout` leaves Dark Mode off on
 them too (`ignoresDarkMode()`); a new page that uses `AboutFormPage` needs
 adding there. The forms themselves are the app's, and have no headings of
 their own: the page that holds one names it. The welcome page, which only
-someone logged out sees, uses About components for its closing band.
+someone logged out sees, is built from About components too. It has no
+login form: its Log in buttons go to the login page.
 
 `AboutPage` lays out the About section. Each About page is full width, and
 opens with an `AboutMasthead`, which holds the About menu and runs up behind

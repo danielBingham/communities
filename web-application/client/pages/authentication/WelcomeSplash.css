@@ -13,10 +13,44 @@ div.welcome-splash header {
     left: 0;
 }
 
+.welcome-splash__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+/* ========== Opening ==========
+ * Starts under the transparent header, on the aqua gradient, with the app
+ * below the buttons, cut off by the band's lower edge. */
+.welcome-splash__hero {
+    box-sizing: border-box;
+    padding: 96px 24px 0 24px;
+    overflow: hidden;
+    text-align: center;
+    background: var(--about-gradient);
+}
+.welcome-splash__lede {
+    max-width: 640px;
+    margin: 24px auto 0 auto;
+    font-family: var(--about-display-font);
+    font-size: 21px;
+    line-height: 1.6;
+    color: var(--about-text-dim);
+}
+img.welcome-splash__phone-app {
+    display: block;
+    width: min(560px, 90vw);
+    margin: 56px auto -140px auto;
+}
+
+/* ========== The two sections ==========
+ * Their heading and points on one side, a picture on the other: side by
+ * side from 1500px, and one over the other, the picture first, below. */
 .welcome-splash__section {
     box-sizing: border-box;
-    padding: 200px 5px 0px 5px;
-    min-height: 600px;
+    padding: 120px 5px 0px 5px;
 }
 .welcome-splash__section__inner {
     box-sizing: border-box;
@@ -38,7 +72,12 @@ div.welcome-splash header {
     max-width: 700px;
     margin-bottom: -3px;
 }
+.welcome-splash__heading {
+    margin: 0;
+    font-weight: normal;
+}
 .welcome-splash__section-heading {
+    display: block;
     text-align: center;
     font-family: Roboto, sans-serif;
     font-weight: 800;
@@ -46,6 +85,7 @@ div.welcome-splash header {
     color: #0f0f7a;
 }
 .welcome-splash__section-subheading {
+    display: block;
     text-align: center;
     font-family: Georgia, serif;
     font-style: italic;
@@ -82,59 +122,55 @@ div.welcome-splash header {
     font-size: 20px;
     font-weight: 800;
 }
-/* Heroicons render with a viewBox but no width or height, so without an
- * explicit size the svg takes the width of its container -- and collapses
- * to 0 whenever that container is sized to its content. */
 .welcome-splash__icon svg {
     display: block;
     width: 50px;
     height: 50px;
 }
 
-.welcome-splash__intro {
-    background: linear-gradient(315deg, #d2f9fc, #ffffff);
+/* Accountable to you: on white, with the ballot box. */
+.welcome-splash__accountable {
+    padding-bottom: 110px;
 }
-.welcome-splash__intro-heading {
-    text-align: center;
-    font-family: Roboto, sans-serif;
-    font-weight: 800;
-    font-size: min(100px, 25vw);
-    color: #0f0f7a;
+.welcome-splash__accountable .welcome-splash__frame__image {
+    align-self: center;
 }
-.welcome-splash__intro-subheading {
-    text-align: center;
-    font-family: Georgia, serif;
-    font-style: italic;
-    font-size: min(75px, 20vw);
-    color: #0f0f7a;
+svg.welcome-splash__ballot-box {
+    width: min(400px, 80vw);
 }
 
-
-/* The closing band: the pitch to sign up or get the app beside the login
- * form, one over the other on narrower screens. */
-.about-section .welcome-splash__closing-inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 440px;
-    gap: 64px;
-    align-items: center;
-    max-width: 1144px;
-    padding: 100px 32px 110px 32px;
+/* Built for connection: on the aqua gradient, with the app cut off by the
+ * band's lower edge. */
+.welcome-splash__features {
+    background: var(--about-gradient-reverse);
 }
-.welcome-splash__closing-text {
-    margin: 18px 0 0 0;
+
+/* ========== Join us ==========
+ * Sign up, log in, or get the app. */
+.about-section .welcome-splash__join-inner {
+    padding: 104px 24px 112px 24px;
+    text-align: center;
+}
+.welcome-splash__join-text {
+    max-width: 560px;
+    margin: 20px auto 0 auto;
     font-family: var(--about-display-font);
-    font-size: 19px;
-    line-height: 1.6;
+    font-size: 21px;
+    line-height: 1.5;
     color: var(--about-navy-text);
 }
-.welcome-splash__closing-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 28px;
+.welcome-splash__join-buttons {
+    margin-top: 36px;
 }
-.welcome-splash__closing-label {
-    margin: 34px 0 0 0;
+.welcome-splash__join-buttons .about-button {
+    min-width: 180px;
+}
+.welcome-splash__join-label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: 420px;
+    margin: 44px auto 0 auto;
     font-family: var(--about-display-font);
     font-size: 14px;
     font-weight: 700;
@@ -142,12 +178,18 @@ div.welcome-splash header {
     text-transform: uppercase;
     color: var(--about-sky);
 }
+.welcome-splash__join-label::before,
+.welcome-splash__join-label::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid rgba(166, 236, 255, 0.35);
+}
 .welcome-splash__store-badges {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 12px;
-    align-items: center;
-    margin-top: 12px;
+    margin-top: 16px;
 }
 .welcome-splash__store-badge {
     display: block;
@@ -158,38 +200,30 @@ div.welcome-splash header {
     height: 44px;
 }
 
-.welcome-splash__login-heading {
-    margin: 0 0 8px 0;
+/* ========== Learn more ==========
+ * The About menu, in a thin aqua band. It's a <footer>, so it undoes the
+ * app footer's styles (components/header/Footer.css). */
+footer.welcome-splash__menu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 14px;
+    padding: 20px 24px;
+    border-top: 1px solid var(--about-border);
+    background: var(--about-gradient);
+    color: var(--about-text);
+    font-style: normal;
+}
+.welcome-splash__menu-label {
     font-family: var(--about-display-font);
-    font-size: 26px;
-    font-weight: 800;
-    color: var(--about-navy);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--about-blue);
 }
 
-@media (width <= 960px) {
-    .about-section .welcome-splash__closing-inner {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 32px;
-        padding: 64px 24px 72px 24px;
-    }
-    .welcome-splash__login-card {
-        width: 100%;
-        max-width: 480px;
-    }
-}
-@media (width <= 700px) {
-    .about-section .welcome-splash__closing-inner {
-        padding: 64px 16px 72px 16px;
-    }
-    .welcome-splash__closing-text {
-        font-size: 17px;
-    }
-}
-
-
-@media (width >= 1500px) {
-
-}
 @media (1000px < width < 1500px) {
     .welcome-splash__section__inner {
         grid-template-columns: 1fr;
@@ -213,15 +247,49 @@ div.welcome-splash header {
         justify-content: center;
     }
 }
-@media (width <= 600px) {
-    .welcome-splash__section_inner {
-        grid-template-columns: 1fr;
-    }
-    .welcome-splash__phone-app {
-        max-width: 100%;
-    }
-    .welcome-splash__frame__image {
-        grid-row: 1/2;
+@media (width <= 860px) {
+    img.welcome-splash__phone-app {
+        margin-bottom: -90px;
     }
 }
+@media (width <= 700px) {
+    .welcome-splash__hero {
+        padding-top: 80px;
+    }
+    .welcome-splash__lede {
+        font-size: 18px;
+    }
 
+    .welcome-splash__section {
+        padding-top: 80px;
+    }
+    .welcome-splash__accountable {
+        padding-bottom: 72px;
+    }
+    /* The headings scale with the screen, so they break cleanly and fit. */
+    .welcome-splash__section-heading {
+        font-size: min(75px, 15vw);
+    }
+    .welcome-splash__section-subheading {
+        font-size: min(50px, 11vw);
+    }
+
+    .about-section .welcome-splash__join-inner {
+        padding: 80px 18px 88px 18px;
+    }
+    .welcome-splash__join-text {
+        font-size: 18px;
+    }
+    .welcome-splash__join-buttons {
+        flex-direction: column;
+        align-items: stretch;
+        max-width: 360px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    footer.welcome-splash__menu {
+        flex-direction: column;
+        padding: 22px 12px 26px 12px;
+    }
+}
