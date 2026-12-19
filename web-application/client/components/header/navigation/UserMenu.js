@@ -1,7 +1,7 @@
 /******************************************************************************
  *
- *  Communities -- Non-profit, cooperative social media 
- *  Copyright (C) 2022 - 2024 Daniel Bingham 
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Affero General Public License as published
@@ -20,7 +20,7 @@
 import { useSelector } from 'react-redux'
 import { Link, useNavigate } from 'react-router-dom'
 
-import { 
+import {
     UserCircleIcon,
     EnvelopeIcon,
     LockClosedIcon,
@@ -32,7 +32,8 @@ import {
     PencilIcon,
     ArrowRightOnRectangleIcon,
     AdjustmentsHorizontalIcon,
-    MegaphoneIcon
+    MegaphoneIcon,
+    InformationCircleIcon
 } from '@heroicons/react/24/outline'
 
 import { deleteAuthentication } from '/state/authentication'
@@ -50,7 +51,7 @@ import UserProfileImage from '/components/users/UserProfileImage'
 import './UserMenu.css'
 
 /**
- * Provides an Authentication component to be used in navigation menus.  
+ * Provides an Authentication component to be used in navigation menus.
  *
  * @param {object} props    Standard React props object - empty.
  */
@@ -85,7 +86,7 @@ const UserMenu = function(props) {
     }
 
     // ============= Render =======================
-    
+
     if ( currentUser ) {
         return (
             <DropdownMenu className="user-menu user-menu__authenticated" autoClose={true} >
@@ -113,10 +114,11 @@ const UserMenu = function(props) {
                         <DropdownMenuItem href="/admin"><AdjustmentsHorizontalIcon/>Admin</DropdownMenuItem>
                     </DropdownMenuSection> }
                     <DropdownMenuSection>
+                        <DropdownMenuItem href="/about"><InformationCircleIcon /> About the Platform</DropdownMenuItem>
                         <DropdownMenuItem href="/account/contribute"><CreditCardIcon /> Contribute</DropdownMenuItem>
                         <DropdownMenuItem href="/group/communities-feedback-and-discussion"><MegaphoneIcon /> Give Feedback</DropdownMenuItem>
                     </DropdownMenuSection>
-                    <DropdownMenuSection last={true}> 
+                    <DropdownMenuSection last={true}>
                         <DropdownMenuItem className="logout" onClick={handleLogout}><ArrowRightOnRectangleIcon/>Log Out</DropdownMenuItem>
                     </DropdownMenuSection>
                 </DropdownMenuBody>
@@ -133,4 +135,4 @@ const UserMenu = function(props) {
 
 }
 
-export default UserMenu 
+export default UserMenu

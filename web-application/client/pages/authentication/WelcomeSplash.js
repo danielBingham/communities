@@ -59,8 +59,9 @@ const WelcomeSplash = function() {
                         subtitle="you can trust"
                     />
                     <p className="welcome-splash__lede">
-                        Social media was built to connect us. Then ads, algorithms, and
-                        billionaires took it over. Communities is built so that can't
+                        Social media was built to connect us. Then ads,
+                        algorithms, and billionaires took it over. We're
+                        building Communities into a cooperative so that can't
                         happen again.
                     </p>
                     <div className="welcome-splash__buttons">
@@ -151,7 +152,7 @@ const WelcomeSplash = function() {
                         size="large"
                         align="center"
                         inverse={true}
-                        title="Join us"
+                        title="Come join us"
                         subtitle="and help shape it"
                     />
                     <p className="welcome-splash__join-text">The cooperative is just getting started. Be part of it.</p>

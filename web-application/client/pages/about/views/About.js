@@ -159,14 +159,9 @@ const About = function() {
 
             { /* ========== Opening ========== */ }
             <AboutMasthead size="hero" headingId="about-heading" title="Here's why" subtitle="you can trust it">
-                <p className="about-view__lede">
-                    Social media was built to connect us. Then ads, algorithms, and
-                    billionaires took it over. Communities is built so that can't
-                    happen again.
-                </p>
                 <nav className="about-view__jump" aria-label="On this page">
                     <a href="#governed-not-owned"><ScaleIcon aria-hidden="true" />Governed, not owned</a>
-                    <a href="#it-cant-be-sold"><LockClosedIcon aria-hidden="true" />It can't be sold</a>
+                    <a href="#it-cant-be-sold"><LockClosedIcon aria-hidden="true" />It won't be sold</a>
                     <a href="#funded-by-you"><HeartIcon aria-hidden="true" />Funded by you</a>
                     <a href="#made-for-people"><UsersIcon aria-hidden="true" />Made for connection</a>
                     <a href="#open-by-default"><CodeBracketIcon aria-hidden="true" />Open by default</a>
@@ -210,12 +205,14 @@ const About = function() {
             <AboutSection id="it-cant-be-sold" background="aqua-reverse" labelledBy="it-cant-be-sold-heading">
                 <div className="about-view__claim about-view__claim--flip">
                     <div className="about-view__claim-text">
-                        <AboutHeading id="it-cant-be-sold-heading" title="It can't" subtitle="be sold" />
+                        <AboutHeading id="it-cant-be-sold-heading" title="It won't" subtitle="be sold" />
                         <p>
-                            Until the cooperative exists, Communities is a small company
-                            owned by its founder. Its operating agreement forbids selling
-                            it, and legally requires converting it to a cooperative once it
-                            can pay its bills.
+                            Until the cooperative exists, Communities is a
+                            small company owned by its founder. Its operating
+                            agreement forbids selling it, and legally requires
+                            converting it to a cooperative. We're working to
+                            build the cooperative in a nonprofit shell, so no
+                            one will own it and no one can sell it.
                         </p>
                         <Link className="about-view__more" to="/about/operating-agreement">
                             Read the operating agreement <ArrowRightIcon aria-hidden="true" />
@@ -330,14 +327,14 @@ const About = function() {
                             <li>
                                 <AboutCard className="about-view__open-item" href={GITHUB_URL}>
                                     <span className="about-view__open-icon"><CodeBracketIcon aria-hidden="true" /></span>
-                                    <span className="about-view__open-text"><strong>The code</strong>Open source under the AGPL-3.0, on GitHub</span>
+                                    <span className="about-view__open-text"><strong>The code</strong>Open source under AGPL-3.0</span>
                                     <ArrowRightIcon className="about-view__open-arrow" aria-hidden="true" />
                                 </AboutCard>
                             </li>
                             <li>
                                 <AboutCard className="about-view__open-item" to="/about/operating-agreement">
                                     <span className="about-view__open-icon"><DocumentTextIcon aria-hidden="true" /></span>
-                                    <span className="about-view__open-text"><strong>The rules</strong>The operating agreement we're bound by, in full</span>
+                                    <span className="about-view__open-text"><strong>The rules</strong>The operating agreement we're bound by</span>
                                     <ArrowRightIcon className="about-view__open-arrow" aria-hidden="true" />
                                 </AboutCard>
                             </li>
@@ -355,7 +352,7 @@ const About = function() {
 
             { /* ========== Where we are ========== */ }
             <AboutSection id="where-we-are" background="aqua-reverse" labelledBy="where-we-are-heading">
-                <AboutHeading align="center" id="where-we-are-heading" title="Where we are" subtitle="in progress" />
+                <AboutHeading align="center" id="where-we-are-heading" title="Building with you" subtitle="not for you" />
                 <div className="about-view__status">
                     <AboutCard className="about-view__status-card">
                         <h3 className="about-view__status-when">Today</h3>
@@ -372,9 +369,9 @@ const About = function() {
                         <h3 className="about-view__status-when">Next</h3>
                         <p className="about-view__status-summary">A cooperative you help govern.</p>
                         <ul>
-                            <li><ArrowRightIcon aria-hidden="true" /><span>Write the cooperative's constitution, with you.</span></li>
-                            <li><ArrowRightIcon aria-hidden="true" /><span>Ratify it in a vote, here on the platform.</span></li>
-                            <li><ArrowRightIcon aria-hidden="true" /><span>Elect the first board: half users, half workers.</span></li>
+                            <li><ArrowRightIcon aria-hidden="true" /><span>We write the cooperative's constitution, together.</span></li>
+                            <li><ArrowRightIcon aria-hidden="true" /><span>The constitution is ratified in a vote on the platform.</span></li>
+                            <li><ArrowRightIcon aria-hidden="true" /><span>Then we elect the first board: half users, half workers.</span></li>
                         </ul>
                         <p className="about-view__status-help">
                             Want to help shape it? <Link to="/about/team#join-the-advisory-board">Join the advisory board <ArrowRightIcon aria-hidden="true" /></Link>

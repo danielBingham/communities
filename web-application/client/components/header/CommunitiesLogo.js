@@ -1,7 +1,7 @@
 /******************************************************************************
  *
- *  Communities -- Non-profit, cooperative social media 
- *  Copyright (C) 2022 - 2024 Daniel Bingham 
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Affero General Public License as published
@@ -17,6 +17,8 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  ******************************************************************************/
+import { NavLink } from 'react-router-dom'
+
 import logo from '/assets/communities-logo.svg'
 import marque from '/assets/communities-marque.svg'
 
@@ -32,9 +34,9 @@ const CommunitiesLogo = function({ type, className }) {
     }
 
     return (
-        <a className={`communities-logo ${ typeClass } ${ className ? className : ''}`} href="/" aria-label="Communities">
+        <NavLink className={`communities-logo ${ typeClass } ${ className ? className : ''}`} to="/" aria-label="Communities">
             <img className="communities-logo__logo" src={logo} alt="" aria-hidden="true" /><img className="communities-logo__marque" src={marque} alt="" aria-hidden="true" />
-        </a>
+        </NavLink>
     )
 
 }
