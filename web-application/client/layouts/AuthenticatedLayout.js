@@ -18,12 +18,15 @@
  *
  ******************************************************************************/
 import { useSelector } from 'react-redux'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 
 import { useAuthentication } from '/lib/hooks/useAuthentication'
 import { useNotifications } from '/lib/hooks/useNotifications'
 import { useHistoryTracking } from '/lib/hooks/useHistoryTracking'
 import { isNativePlatform } from '/lib/native'
+
+import HeaderlessLayout from '/layouts/HeaderlessLayout'
+import FooterlessLayout from '/layouts/FooterlessLayout'
 
 import Header from '/components/header/Header'
 import Footer from '/components/header/Footer'
@@ -32,6 +35,7 @@ import WelcomeNotice from '/components/notices/WelcomeNotice'
 import WelcomeSplash from '/pages/authentication/WelcomeSplash'
 import MobileWelcomeSplash from '/pages/authentication/MobileWelcomeSplash'
 import MultifactorAuthenticationPage from '/pages/authentication/MultifactorAuthenticationPage'
+import LoginPage from '/pages/authentication/LoginPage'
 
 import './AuthenticatedLayout.css'
 
@@ -43,6 +47,7 @@ const State = {
 
 const AuthenticatedLayout = function() {
     const pendingUserId = useSelector((state) => state.authentication.pendingUserId)
+    const location = useLocation()
     const currentUser = useAuthentication()
     useNotifications()
     useHistoryTracking()
@@ -72,11 +77,9 @@ const AuthenticatedLayout = function() {
         )
     } else if ( state === State.PendingMultifactor ) {
         return (
-            <>
-                <main>
-                    <MultifactorAuthenticationPage />
-                </main>
-            </>
+            <HeaderlessLayout>
+                <MultifactorAuthenticationPage />
+            </HeaderlessLayout>
         )
     }
 
@@ -92,11 +95,19 @@ const AuthenticatedLayout = function() {
         )
 
     } else {
-        return (
-            <>
-                <WelcomeSplash />
-            </>
-        )
+        if ( location.pathname === '/' ) {
+            return (
+                <>
+                    <WelcomeSplash />
+                </>
+            )
+        } else {
+            return (
+                <FooterlessLayout>
+                    <LoginPage />
+                </FooterlessLayout>
+            )
+        }
     }
 }
 

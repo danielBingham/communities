@@ -443,7 +443,7 @@ const About = function() {
             </AboutSection>
 
             { /* ========== Call to action ========== */ }
-            <AboutSection background="aqua-reverse" innerClassName="about-view__cta">
+            <AboutSection background="white" innerClassName="about-view__cta">
                 <AboutHeading align="center" size="large" title="Social media" subtitle="we govern together" />
                 <p className="about-view__cta-text">Come help build it.</p>
                 { isLoggedIn

@@ -146,7 +146,27 @@ We'll be developing the democratic structure in the open and in collaboration
 with the membership and workers when we get there. So if you stick around, you
 can help us design and develop it!
 `
-            }
+            },
+            {
+                id: 'when-does-it-become-a-cooperative',
+                question: 'When does it become a cooperative, and how close are we?',
+                shortAnswer: "The operating agreement requires we begin the transition upon achieving financial sustainability and gives us 30 months to complete it. We're starting the transition now, and will complete it as quickly as we can with the resources we have.",
+                answer: `
+The Operating Agreement legally requires us to start the cooperative conversion
+when we achieve financial sustainability, defined as enough to cover our costs
+and a full time software engineering salary for the founder. Once we achieve
+financial sustainability, we have 6 months to begin the transition and 24
+months after that to complete it.  It's defined that way to ensure we aren't
+legally bound to a commitment we can't keep and to ensure we have the breathing
+room to get the transition right.
+
+We spent the last two years building the platform. As of December we have five
+member volunteer Advisory Board. The Advisory Board is going to be starting the
+transition: writing the constitution, researching nonprofit law to determine if
+we can fit the multi-stakeholder structure in a nonprofit, getting community
+feedback on all of it.
+`
+           }
         ]
     },
     {

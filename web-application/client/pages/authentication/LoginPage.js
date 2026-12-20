@@ -1,7 +1,7 @@
 /******************************************************************************
  *
- *  Communities -- Non-profit, cooperative social media 
- *  Copyright (C) 2022 - 2024 Daniel Bingham 
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Affero General Public License as published
@@ -19,7 +19,7 @@
  ******************************************************************************/
 import { useEffect } from 'react'
 import { useSelector } from 'react-redux'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 
 import AboutFormPage from '/components/about/AboutFormPage'
 
@@ -33,13 +33,17 @@ import LoginForm from '/components/authentication/LoginForm'
  */
 const LoginPage = function(props) {
 
+    const location = useLocation()
+
     const currentUser = useSelector((state) => state.authentication.currentUser)
     const pendingUserId = useSelector((state) => state.authentication.pendingUserId)
 
     const navigate = useNavigate()
 
     useEffect(function() {
-        if ( currentUser || pendingUserId ) {
+        // Only redirect when they're on the actual login page. Otherwise, let
+        // the layouts render the URL they are waiting at.
+        if ( location.pathname === '/login' && ( currentUser || pendingUserId ) ) {
             navigate('/')
         }
     }, [ currentUser, pendingUserId ])
