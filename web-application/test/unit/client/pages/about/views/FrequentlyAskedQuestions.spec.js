@@ -116,7 +116,7 @@ describe('FrequentlyAskedQuestions', function() {
         const button = container.querySelector('#how-is-it-funded button')
         await act(async () => button.click())
         expect(isOpen('how-is-it-funded')).toBe(true)
-        expect(isOpen('who-owns-this')).toBe(false)
+        expect(isOpen('what-is-a-cooperative')).toBe(false)
         expect(container.querySelector('#how-is-it-funded-answer').textContent).toContain('sliding scale subscription')
 
         await act(async () => button.click())
@@ -127,17 +127,17 @@ describe('FrequentlyAskedQuestions', function() {
         await renderAt('/about/faq#is-it-open-source')
 
         expect(isOpen('is-it-open-source')).toBe(true)
-        expect(isOpen('who-owns-this')).toBe(false)
+        expect(isOpen('what-is-a-cooperative')).toBe(false)
     })
 
     it('Should open the question a link points to on the same page, and keep the others open', async function() {
         await renderAt('/about/faq')
-        await act(async () => container.querySelector('#who-owns-this button').click())
+        await act(async () => container.querySelector('#what-is-a-cooperative button').click())
 
         await act(async () => navigate('/about/faq#why-non-profit'))
 
         expect(isOpen('why-non-profit')).toBe(true)
-        expect(isOpen('who-owns-this')).toBe(true)
+        expect(isOpen('what-is-a-cooperative')).toBe(true)
     })
 
     it('Should ignore a link to something that is not a question', async function() {
@@ -154,7 +154,7 @@ describe('FrequentlyAskedQuestions', function() {
         // The question.
         await search('open source')
         expect(shownIds()).toEqual([ 'is-it-open-source' ])
-        expect(status()).toBe('1 of 10 questions matches.')
+        expect(status()).toBe(`1 of ${QUESTIONS.length} questions matches.`)
 
         // The short answer, ignoring case.
         await search('ENSHITTIFICATION')
@@ -179,8 +179,8 @@ describe('FrequentlyAskedQuestions', function() {
     it('Should match questions that have all of the words, in any order', async function() {
         await renderAt('/about/faq')
 
-        // "board" comes before "workers" in the answer.
-        await search('workers board')
+        // "facilitator" comes after "workers" in the answer.
+        await search('facilitator workers')
         expect(shownIds()).toEqual([ 'how-will-it-be-governed' ])
 
         await search('workers zebra')
@@ -202,7 +202,7 @@ describe('FrequentlyAskedQuestions', function() {
 
         await search('quantum zebra')
         expect(shownIds()).toEqual([])
-        expect(status()).toBe('0 of 10 questions match.')
+        expect(status()).toBe(`0 of ${QUESTIONS.length} questions match.`)
         expect(container.querySelector('.faq-view__empty').textContent).toContain('No questions match \u201cquantum zebra\u201d.')
 
         await search('   ')
@@ -213,13 +213,13 @@ describe('FrequentlyAskedQuestions', function() {
 
     it('Should keep a question open while a search hides it', async function() {
         await renderAt('/about/faq')
-        await act(async () => container.querySelector('#who-owns-this button').click())
+        await act(async () => container.querySelector('#what-is-a-cooperative button').click())
 
         await search('enshittification')
-        expect(container.querySelector('#who-owns-this')).toBeNull()
+        expect(container.querySelector('#what-is-a-cooperative')).toBeNull()
 
         await search('')
-        expect(isOpen('who-owns-this')).toBe(true)
+        expect(isOpen('what-is-a-cooperative')).toBe(true)
     })
 
     it('Should point to where to ask anything else', async function() {

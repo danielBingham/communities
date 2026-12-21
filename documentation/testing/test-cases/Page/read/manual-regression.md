@@ -160,7 +160,7 @@ News posts themselves are covered in [Read News](documentation/testing/test-case
 - [ ] As anyone, I can search the FAQ.
     - As an unauthenticated visitor:
         - Go to `/about/faq`, and type `enshittification` in the search.
-            - **Confirm only "Is it federated or decentralized with an open protocol?" shows, under its topic, and the page says 1 of 10 questions matches.**
+            - **Confirm only "Is it federated or decentralized with an open protocol?" shows, under its topic, and the page says 1 of the FAQ's questions matches.**
         - Search for `sliding scale`, which is only in a full answer.
             - **Confirm only "How is it funded?" shows.**
         - Search for `quantum zebra`.
@@ -189,7 +189,7 @@ News posts themselves are covered in [Read News](documentation/testing/test-case
 
 - [ ] As anyone, a link to a person on the Team page lands on them.
     - As an unauthenticated visitor:
-        - Go to `/about/faq`, open "Who owns this?", and click "Daniel Bingham".
+        - Go to `/about/team#daniel-bingham`.
             - **Confirm the Team page shows, scrolled to Daniel Bingham.**
 
 #### The legal pages
