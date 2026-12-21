@@ -32,10 +32,6 @@
 .news-form .news-form__errors {
     color: var(--error-text-color);
 }
-.news-form .news-form__author {
-    font-size: 14px;
-    color: var(--main-text-color-dim);
-}
 .news-form .news-form__errors {
     padding: 10px;
     text-align: center;

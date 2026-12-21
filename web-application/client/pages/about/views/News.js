@@ -33,12 +33,19 @@ import { FOUNDER, ADVISORY_BOARD } from './TeamContent'
 import './News.css'
 
 /**
- * The paths of the people on the Team page's photos, by name, for the
- * bylines of the posts they write.  These are the small square photos in
- * public/about/team, which are named by each person's id.
+ * The people who write News posts: the people on the Team page.  NewsForm
+ * offers them as a post's author, and their photos go in the bylines of the
+ * posts they write.
+ */
+export const NEWS_AUTHORS = [ FOUNDER, ...ADVISORY_BOARD ]
+
+/**
+ * The paths of the authors' photos, by name, for their posts' bylines.
+ * These are the small square photos in public/about/team, which are named by
+ * each person's id.
  */
 export const AUTHOR_PHOTOS = Object.fromEntries(
-    [ FOUNDER, ...ADVISORY_BOARD ].map((person) => [ person.name, `/about/team/${person.id}.jpg` ])
+    NEWS_AUTHORS.map((person) => [ person.name, `/about/team/${person.id}.jpg` ])
 )
 
 /**

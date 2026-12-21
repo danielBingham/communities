@@ -26,7 +26,7 @@ import { ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/24/solid'
 import { PencilIcon } from '@heroicons/react/24/outline'
 
 import can, { Actions, Entities } from '/lib/permission'
-import { formatNewsDate, getNewsDateTime, getNewsExcerpt, getReadingMinutes, isLongNewsPost } from '/lib/news'
+import { formatNewsDate, getNewsDateTime, getNewsExcerpt, getReadingMinutes, isLongNewsPost, getNameKey } from '/lib/news'
 import { usePublicUrl } from '/lib/hooks/usePublicUrl'
 
 import { useNews } from '/lib/hooks/News'
@@ -127,6 +127,26 @@ const NewsPostByline = function({ news, photo, showDate }) {
 }
 
 /**
+ * The path of `author`'s photo in `authorPhotos`.  Names are matched by
+ * getNameKey(), so a byline still gets its photo when the post writes the
+ * name a little differently from the Team page.
+ *
+ * @param {Object} [authorPhotos] The paths of authors' photos, by name.
+ * @param {string} author The post's author.
+ *
+ * @returns {string|null} The path, or null when there's no photo for them.
+ */
+export const getAuthorPhotoPath = function(authorPhotos, author) {
+    const key = getNameKey(author)
+    if ( ! authorPhotos || key === '' ) {
+        return null
+    }
+
+    const name = Object.keys(authorPhotos).find((name) => getNameKey(name) === key)
+    return name !== undefined ? authorPhotos[name] : null
+}
+
+/**
  * A News post, with its content rendered from Markdown.
  *
  * As an 'entry', on the News page: its date, its title linking to its page,
@@ -143,7 +163,7 @@ const NewsPostByline = function({ news, photo, showDate }) {
  * @param {string} props.slug The post's slug.
  * @param {string} [props.variant='entry'] 'entry' or 'page'.
  * @param {Object} [props.authorPhotos] The paths in public/ of authors'
- * photos, by their names.
+ * photos, by their names, matched as getAuthorPhotoPath() does.
  * @param {boolean} [props.showEditButton] Give site admins an Edit Post
  * button, which opens the post in NewsForm.
  *
@@ -174,7 +194,7 @@ const NewsPost = function({ slug, variant, authorPhotos, showEditButton }) {
 
     const path = `/about/news/${encodeURIComponent(news.slug)}`
     const titleId = `news-post-${news.slug}`
-    const photoPath = authorPhotos && Object.hasOwn(authorPhotos, news.author) ? authorPhotos[news.author] : null
+    const photoPath = getAuthorPhotoPath(authorPhotos, news.author)
     const photo = photoPath ? publicUrl(photoPath) : null
 
     const editButton = showEditButton === true && canAdminSite && (

@@ -20,6 +20,7 @@
 import { useParams, useSearchParams } from 'react-router-dom'
 
 import NewsForm from '/components/about/NewsForm'
+import { NEWS_AUTHORS } from '/pages/about/views/News'
 
 import './NewsFormView.css'
 
@@ -35,7 +36,7 @@ const NewsFormView = function() {
     return (
         <div className="news-form-view">
             <h2>{ slug ? 'Edit News Post' : 'New News Post' }</h2>
-            <NewsForm slug={slug} origin={searchParams.get('origin')} />
+            <NewsForm slug={slug} origin={searchParams.get('origin')} authors={NEWS_AUTHORS} />
         </div>
     )
 }

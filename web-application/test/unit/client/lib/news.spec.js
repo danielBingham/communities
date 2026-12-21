@@ -1,6 +1,6 @@
 /******************************************************************************
  * Helpers for showing News posts: their dates, how long they take to read,
- * and the opening of a long post.
+ * the opening of a long post, and who wrote them.
  ******************************************************************************/
 
 import {
@@ -12,6 +12,9 @@ import {
     getNewsExcerpt,
     parseNewsDate,
     LONG_POST_WORDS
+,
+    getNameKey,
+    findPersonByName
 } from '/lib/news'
 
 const words = (count) => Array.from({ length: count }, (_, i) => `word${i}`).join(' ')
@@ -85,6 +88,45 @@ describe('lib/news', function() {
 
         it('Should give nothing for no content', function() {
             expect(getNewsExcerpt(undefined)).toBe('')
+        })
+    })
+
+    describe('getNameKey()', function() {
+        it('Should give names that differ only in capitals, accents or spaces the same key', function() {
+            expect(getNameKey('Daniel Bingham')).toBe('daniel bingham')
+            expect(getNameKey('  daniel   BINGHAM ')).toBe('daniel bingham')
+            expect(getNameKey('Daniel\u00a0Bingham')).toBe('daniel bingham')
+            expect(getNameKey('Nathalie Maréchal')).toBe(getNameKey('Nathalie Marechal'))
+            // An é written as e and a combining accent.
+            expect(getNameKey('Nathalie Mare\u0301chal')).toBe(getNameKey('Nathalie Maréchal'))
+        })
+
+        it('Should keep different names apart', function() {
+            expect(getNameKey('Daniel Bingham')).not.toBe(getNameKey('Dan Bingham'))
+            expect(getNameKey('Nate Johnson')).not.toBe(getNameKey('Nathalie Maréchal'))
+        })
+
+        it('Should give anything that isn\'t a name an empty key', function() {
+            expect(getNameKey(undefined)).toBe('')
+            expect(getNameKey(null)).toBe('')
+            expect(getNameKey(42)).toBe('')
+            expect(getNameKey('   ')).toBe('')
+        })
+    })
+
+    describe('findPersonByName()', function() {
+        const people = [ { name: 'Daniel Bingham' }, { name: 'Nathalie Maréchal' } ]
+
+        it('Should find the person with the name, however it\'s written', function() {
+            expect(findPersonByName(people, 'Daniel Bingham')).toBe(people[0])
+            expect(findPersonByName(people, 'daniel bingham ')).toBe(people[0])
+            expect(findPersonByName(people, 'Nathalie Marechal')).toBe(people[1])
+        })
+
+        it('Should find no one for a name none of them has, or for no name at all', function() {
+            expect(findPersonByName(people, 'Dark Mode Tester')).toBeNull()
+            expect(findPersonByName(people, '')).toBeNull()
+            expect(findPersonByName(people, undefined)).toBeNull()
         })
     })
 })

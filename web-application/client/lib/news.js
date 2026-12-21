@@ -20,7 +20,7 @@
 
 /******************************************************************************
  * Helpers for showing News posts: their dates, how long they take to read,
- * and the opening of a long post, for the News page.
+ * the opening of a long post, for the News page, and who wrote them.
  *
  * A post's date is stored as MM/DD/YYYY, and its content as Markdown.
  ******************************************************************************/
@@ -188,4 +188,40 @@ export const getNewsExcerpt = function(markdown, words) {
     }
 
     return excerpt.join('\n\n')
+}
+
+/**
+ * A name, reduced to what tells it apart from other names: without capitals,
+ * accents or extra spaces.  "daniel  bingham" has the same key as "Daniel
+ * Bingham", and "Nathalie Marechal" the same as "Nathalie Maréchal".
+ *
+ * @param {string} name The name.
+ *
+ * @return {string} Its key, or '' for anything that isn't a name.
+ */
+export const getNameKey = function(name) {
+    if ( typeof name !== 'string' ) {
+        return ''
+    }
+
+    return name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ').trim().toLowerCase()
+}
+
+/**
+ * The one of `people` named `name`, matching names by getNameKey(), so a
+ * name written a little differently still finds its person.
+ *
+ * @param {Object[]} people People, each with a `name`.
+ * @param {string} name The name to find.
+ *
+ * @return {Object|null} The person, or null if none of them has that name.
+ */
+export const findPersonByName = function(people, name) {
+    const key = getNameKey(name)
+    if ( key === '' ) {
+        return null
+    }
+
+    return people.find((person) => getNameKey(person.name) === key) ?? null
 }

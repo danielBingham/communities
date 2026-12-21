@@ -22,6 +22,13 @@ Cases covering News: the posts site admins publish on the public News page at
             - **Confirm the post's URL hasn't changed.**
             - **Confirm the post still names its original author.**
 
+- [ ] As a site admin, I can change a post's author, to give its byline a Team page photo.
+    - As the site admin:
+        - Edit a post whose author isn't on the Team page.
+            - **Confirm its author is chosen, after the people on the Team page, saying the byline won't have a photo.**
+        - Choose one of the people on the Team page, and save.
+            - **Confirm the post's byline shows that person's name and photo.**
+
 - [ ] As a site admin, cancelling an edit takes me back to the post.
     - As the site admin:
         - Edit the post without changing anything, and choose "Cancel".

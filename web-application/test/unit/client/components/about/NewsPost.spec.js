@@ -36,6 +36,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { configureStore } from '@reduxjs/toolkit'
 
 import NewsPost from '/components/about/NewsPost'
+import { getAuthorPhotoPath } from '/components/about/NewsPost/NewsPost'
 import { LONG_POST_WORDS } from '/lib/news'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -135,6 +136,13 @@ describe('NewsPost', function() {
             expect(container.querySelector('.news-post__body h3').textContent).toBe('Heading')
         })
 
+        it('Should find the author\'s photo when the post writes their name a little differently', async function() {
+            mockNews.current = { ...SHORT, author: 'daniel  bingham ' }
+            await renderPost({ variant: 'entry', authorPhotos: { 'Daniel Bingham': '/about/team/daniel-bingham.jpg' } })
+
+            expect(container.querySelector('.news-post__avatar').getAttribute('src')).toBe(`${HOST}about/team/daniel-bingham.jpg`)
+        })
+
         it('Should leave out the photo of an author it has none for', async function() {
             mockNews.current = { ...SHORT, author: 'Someone Else' }
             await renderPost({ variant: 'entry', authorPhotos: { 'Daniel Bingham': '/about/team/daniel-bingham.jpg' } })
@@ -193,6 +201,22 @@ describe('NewsPost', function() {
 
             expect(container.textContent).toContain('Not Found')
             expect(container.querySelector('article.news-post')).toBeNull()
+        })
+    })
+
+    describe('getAuthorPhotoPath()', function() {
+        const photos = { 'Daniel Bingham': '/about/team/daniel-bingham.jpg', 'Nathalie Maréchal': '/about/team/nathalie-marechal.jpg' }
+
+        it('Should find the photo by the author\'s name, however it\'s written', function() {
+            expect(getAuthorPhotoPath(photos, 'Daniel Bingham')).toBe('/about/team/daniel-bingham.jpg')
+            expect(getAuthorPhotoPath(photos, 'DANIEL BINGHAM')).toBe('/about/team/daniel-bingham.jpg')
+            expect(getAuthorPhotoPath(photos, 'Nathalie Marechal')).toBe('/about/team/nathalie-marechal.jpg')
+        })
+
+        it('Should find none for someone else, for no author, or with no photos', function() {
+            expect(getAuthorPhotoPath(photos, 'Dark Mode Tester')).toBeNull()
+            expect(getAuthorPhotoPath(photos, undefined)).toBeNull()
+            expect(getAuthorPhotoPath(undefined, 'Daniel Bingham')).toBeNull()
         })
     })
 })

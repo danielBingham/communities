@@ -28,6 +28,7 @@ import * as shared from '@communities/shared'
 import logger from '/logger'
 
 import { isLocalStorageAvailable } from '/lib/localStorage'
+import { findPersonByName } from '/lib/news'
 
 import { useLocalStorage } from '/lib/hooks/useLocalStorage'
 import { useRequest } from '/lib/hooks/useRequest'
@@ -38,6 +39,7 @@ import { postNews, patchNews, deleteNews } from '/state/News'
 import AreYouSure from '/components/AreYouSure'
 import Button from '/components/ui/Button'
 import Input from '/components/ui/Input'
+import { Radio, RadioOption } from '/components/ui/Radio'
 import { TextBox } from '/components/ui/TextBox'
 import Spinner from '/components/Spinner'
 import Error404 from '/components/errors/Error404'
@@ -86,7 +88,7 @@ const removeDraft = function(slug) {
         return
     }
 
-    for(const field of [ 'title', 'date', 'summary', 'content' ]) {
+    for(const field of [ 'title', 'date', 'summary', 'content', 'author' ]) {
         try {
             localStorage.removeItem(getDraftKey(slug, field))
         } catch (error) {
@@ -108,24 +110,60 @@ const getCancelPath = function(origin, fallback) {
 }
 
 /**
+ * The authors a post can be given: `authors`, the people with photos for
+ * their bylines, then anyone else the post could be from without being one
+ * of them (the author of the post being edited, or the admin writing a new
+ * one), who'd have no photo.
+ *
+ * @param {Object[]} authors    The people with photos, each with a `name` and
+ * `role`.
+ * @param {string[]} others     Other names the post could be from.
+ *
+ * @return {Object[]} The choices, each with a `name` and an `explanation`.
+ */
+const getAuthorChoices = function(authors, others) {
+    const choices = authors.map((person) => ({ name: person.name, explanation: person.role }))
+
+    for(const name of others) {
+        if ( typeof name === 'string' && name !== '' && ! choices.some((choice) => choice.name === name) ) {
+            choices.push({ name: name, explanation: `Not on the Team page, so the byline won't have a photo.` })
+        }
+    }
+
+    return choices
+}
+
+/**
  * The form itself.  Rendered by NewsForm once the post being edited, if
  * there is one, has loaded, so the draft can start from its values.
  *
  * @param {object} news     The post being edited, or null for a new post.
+ * @param {Object[]} authors    The people who can be a post's author, with
+ * photos for their bylines.
  * @param {string} origin   (Optional) Where to go if the form is cancelled.
  * @param {function} onDelete   (Optional) Deletes the post being edited,
  * once the admin has confirmed it.
  */
-const NewsFormFields = function({ news, origin, onDelete }) {
+const NewsFormFields = function({ news, authors, origin, onDelete }) {
     const isEdit = news !== null
 
     const currentUser = useSelector((state) => state.authentication.currentUser)
+
+    // A new post starts out from whoever of `authors` the admin is, by their
+    // account's name, or from that name when they aren't one of them.  An
+    // edit starts from the post's author.
+    const accountName = currentUser?.name ?? ''
+    const accountAuthor = findPersonByName(authors, accountName)
+    const startingAuthor = isEdit ? news.author : (accountAuthor ? accountAuthor.name : accountName)
 
     const [ title, setTitle ] = useLocalStorage(getDraftKey(news?.slug, 'title'), isEdit ? news.title : '')
     const [ date, setDate ] = useLocalStorage(getDraftKey(news?.slug, 'date'), isEdit ? news.date : getToday())
     // Posts written before posts had summaries don't have one.
     const [ summary, setSummary ] = useLocalStorage(getDraftKey(news?.slug, 'summary'), isEdit ? (news.summary ?? '') : '')
     const [ content, setContent ] = useLocalStorage(getDraftKey(news?.slug, 'content'), isEdit ? news.content : '')
+    const [ author, setAuthor ] = useLocalStorage(getDraftKey(news?.slug, 'author'), startingAuthor)
+
+    const authorChoices = getAuthorChoices(authors, [ startingAuthor, author ])
 
     const [ titleErrors, setTitleErrors ] = useState(null)
     const [ dateErrors, setDateErrors ] = useState(null)
@@ -227,9 +265,11 @@ const NewsFormFields = function({ news, origin, onDelete }) {
         if ( isEdit ) {
             return title !== news.title || date !== news.date
                 || summary !== (news.summary ?? '') || content !== news.content
+                || author !== news.author
         }
 
         return title !== '' || date !== getToday() || summary !== '' || content !== ''
+            || author !== startingAuthor
     }
 
     /**
@@ -240,6 +280,7 @@ const NewsFormFields = function({ news, origin, onDelete }) {
         setDate('')
         setSummary('')
         setContent('')
+        setAuthor('')
 
         setTitleErrors(null)
         setDateErrors(null)
@@ -258,11 +299,11 @@ const NewsFormFields = function({ news, origin, onDelete }) {
         }
 
         if ( isEdit ) {
-            // The author stays whoever wrote the post.
             makeRequest(patchNews({
                 slug: news.slug,
                 title: title,
                 date: date,
+                author: author,
                 summary: summary,
                 content: content
             }))
@@ -271,7 +312,7 @@ const NewsFormFields = function({ news, origin, onDelete }) {
                 title: title,
                 slug: slug,
                 date: date,
-                author: currentUser.name,
+                author: author,
                 summary: summary,
                 content: content
             }))
@@ -358,9 +399,24 @@ const NewsFormFields = function({ news, origin, onDelete }) {
                     onChange={onChange('content', setContent, contentErrors !== null)}
                     error={contentErrors}
                 />
-                <div className="news-form__author">
-                    { isEdit ? `Posted by ${news.author}.` : `Posting as ${currentUser?.name}.` }
-                </div>
+                <Radio
+                    name="author"
+                    title="Author"
+                    className="news-form__author"
+                    explanation="Who wrote the post.  The people on the Team page get their photo in the byline."
+                >
+                    { authorChoices.map((choice) => (
+                        <RadioOption
+                            key={choice.name}
+                            name="author"
+                            label={choice.name}
+                            value={choice.name}
+                            current={author}
+                            explanation={choice.explanation}
+                            onClick={(event) => setAuthor(choice.name)}
+                        />
+                    )) }
+                </Radio>
                 <div className="news-form__errors">{ baseError }</div>
                 { inProgress && <Spinner /> }
                 { ! inProgress && <div className="news-form__controls">
@@ -403,7 +459,10 @@ const NewsFormFields = function({ news, origin, onDelete }) {
  * form goes to the post.
  *
  * A new post's slug, which is its URL, is generated from its date and title,
- * and its author is the current user.  Editing a post changes neither.
+ * and editing the post doesn't change it.  Its author is one of `authors`,
+ * the people on the Team page, whose photos go in the bylines: a new post
+ * starts out from whichever of them the admin's account is named for, or
+ * from the account's own name if it's none of them.
  *
  * When editing, the form can also delete the post, after asking, and then
  * goes to the News page.
@@ -411,8 +470,10 @@ const NewsFormFields = function({ news, origin, onDelete }) {
  * @param {string} slug     (Optional) The slug of the post to edit.
  * @param {string} origin   (Optional) Where to go if the form is cancelled.
  * Defaults to the post being edited, or to /admin for a new post.
+ * @param {Object[]} authors    (Optional) The people who can be a post's
+ * author, each with a `name` and `role`.
  */
-const NewsForm = function({ slug, origin }) {
+const NewsForm = function({ slug, origin, authors }) {
     // Deleting is done here rather than in NewsFormFields: a deleted post is
     // removed from state, which unmounts NewsFormFields before its request
     // could finish.
@@ -456,6 +517,7 @@ const NewsForm = function({ slug, origin }) {
             <NewsFormFields
                 key={slug ?? ''}
                 news={slug ? news : null}
+                authors={authors ?? []}
                 origin={origin}
                 onDelete={ slug ? () => makeDeleteRequest(deleteNews(news)) : undefined }
             />
