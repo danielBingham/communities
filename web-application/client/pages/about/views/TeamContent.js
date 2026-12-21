@@ -40,25 +40,22 @@ export const FOUNDER = {
     photo: '/about/team/daniel-bingham-portrait.jpg',
     bio: `
 [Daniel Bingham](https://theroadgoeson.com) is an experienced software
-engineer, engineering leader, activist, and cooperator. He learned to code
-at age 13 and has been a full stack software engineer for over 16 years.
-He's worked at companies as diverse as GE, EllisLab, Ceros, and Flexa. At
-EllisLab, he worked on [ExpressionEngine](https://expressionengine.com/), a
-highly flexible CMS system. At [Ceros](https://www.ceros.com/), he joined a
-venture funded startup building a powerful creative design platform as
-Engineer #4, eventually becoming Director of DevOps after founding and
-leading their DevOps team.
+engineer, engineering leader, activist, and cooperator. He learned to code at
+age 13 and has been a full stack software engineer for over 17 years. He's
+worked at companies as diverse as GE, EllisLab, Ceros, and Flexa. At EllisLab,
+he worked on [ExpressionEngine](https://expressionengine.com/), a highly
+flexible CMS system. At [Ceros](https://www.ceros.com/), he joined a venture
+funded startup as Engineer #4, helped build a powerful creative design
+platform, and eventually became Director of DevOps.
 
 When not writing code, Daniel is an activist, municipal policy advocate, and
-cooperator. He has been an activist going back to Occupy and has
-participated in multiple local activism campaigns. He's an experienced
-cooperator, having helped to organize a reform movement in support of a
-union drive in his local [grocery cooperative](https://bloomingfoods.coop/),
-and serving as Board President of a 501(c)3 [housing
-cooperative](https://bloomingtoncooperative.org/) for three years. He's been
-deeply involved in his municipal government, serving on the transition team
-of former mayor John Hamilton, acting as Co-chair of Bloomington's Task
-Force on Government Innovation, and running for [Bloomington City
+cooperator. He's helped to organize a reform movement in his local [grocery
+cooperative](https://bloomingfoods.coop/) and served as Board President of
+Bloomington Cooperative Living, a 501(c)(3) [affordable housing
+cooperative](https://bloomingtoncooperative.org/), for three years. He's been
+deeply involved in his municipal government, serving on the transition team of
+former mayor John Hamilton, acting as Co-chair of Bloomington's Task Force on
+Government Innovation, and running for [Bloomington City
 Council](https://bsquarebulletin.com/2019-bloomington-primary-council-candidate-district-2-daniel-bingham/).
 `
 }
@@ -144,6 +141,47 @@ Hollie advocates for the regenerative societies as well as addresses the
 ever widening wealth gap through ecosystem building for worker-run co-ops
 and shared equity co-housing. Hollie lives and works in the rolling hills
 and forests of Southern Indiana.
+`
+    },
+    {
+        id: 'liz-stolz-elias',
+        name: 'Liz Stolz-Elias',
+        role: 'Advisory Board',
+        photo: '/team/liz-stolz-elias.jpg',
+        bio: `
+Liz Stolz-Elias is a non-profit development, grants, and finance professional
+specializing deeply in cooperative operations. For the past five years, she has
+immersed herself in the co-operative housing movement both personally and
+professionally, living in co-operative communities while serving in pivotal
+financial roles from the grassroots level to the organizational board.
+
+Liz has served as the Development Director of the Indiana Recovery Alliance and
+the Limestone Post, the Treasurer for Bloomington Cooperative Living, and the
+Treasurer for Avalon Community Land Trust. In these roles, she has
+anchored organizations' fiscal health by engineering foundational
+bookkeeping, budgeting, and fundraising architecture as well as
+managing non-profit tax filings. Her track record in community
+development includes securing and administering major renovation grants
+for local housing assets as well as grants for organizations' staff,
+programs, and overhead. She has run numerous fundraisers for non-profit
+projects, assets, and programs.
+`
+    },
+    {
+        id: 'barry-herbers',
+        name: 'Barry Herbers',
+        role: 'Advisory Board',
+        photo: '/team/barry-herbers.jpg',
+        bio: `
+Barry Herbers designs and programs video games professionally, alongside
+writing and editing video essays about game design and graphics technology in
+his spare time. He also organizes with Bloomington Homes For All to grow
+affordable, cooperative housing in Bloomington, Indiana.
+
+Barry joined Communities' advisory board out of a belief that online public
+spaces could be a genuine social good if they were cooperatively governed.
+Outside tech, he also teaches parkour from time to time and has contra
+danced for over 10 years.
 `
     }
 ]

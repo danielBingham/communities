@@ -39,31 +39,31 @@ export const FAQ_TOPICS = [
         icon: 'scale',
         questions: [
             {
-                id: 'who-owns-this',
-                question: 'Who owns this?',
-                shortAnswer: 'Our founder, Daniel Bingham, for now. The goal is a nonprofit cooperative that no one owns.',
+                id: 'what-is-a-cooperative',
+                question: 'What is a cooperative?',
+                shortAnswer: 'A cooperative is a democratically governed business.',
                 answer: `
-At the moment, Communities is owned by our founder, [Daniel
-Bingham](/about/team#daniel-bingham), with an Operating Agreement that bars a
-sale and requires a cooperative conversion. In the long run, the goal is to
-make it a nonprofit, multi-stakeholder cooperative. That means no one will own
-it and we will democratically govern it.
-`
-            },
-            {
-                id: 'how-is-it-structured',
-                question: 'How is it currently structured?',
-                shortAnswer: 'As an LLC with Daniel as its only member, under an operating agreement that forbids selling it and requires converting it to a cooperative.',
-                answer: `
-Communities is currently incorporated as Communities Social LLC with Daniel
-Bingham as the sole member. The LLC is a temporary legal structure allowing us
-to operate during our bootstrap phase. Our goal is to convert it to a
-multi-stakeholder cooperative as soon as we can afford to do so.
+Cooperatives are democratically governed business structures. They've been
+around for hundreds of years and come in a bunch of different flavors.
 
-Communities Social LLC is governed by an [operating agreement](/about/operating-agreement)
-that prevents Daniel from selling it and legally requires us to convert
-Communities into a cooperative as soon as we achieve financial sustainability,
-defined as being able to pay our bills including a full time salary.
+The most common type is the Consumer Cooperative, where consumers own and
+govern the business. You might have a local grocery cooperative or credit
+union. These are consumer cooperatives. In many parts of the country, electric
+utilities are actually consumer cooperatives though their customers often don't
+even realize it.
+
+Another type is the Worker Cooperative, where workers own and govern the
+business.  This is distinct from an employee owned business. To be an employee
+owned business, a company just needs to be owned by a subset of employees and
+not by investors. To be a worker cooperative, it need to be governed by its
+workers.
+
+Another form you might be familiar with is the Producer Cooperative, where a
+bunch of businesses form a distribution cooperative to distribute their
+products under a single label.
+
+The key feature that makes it a cooperative is that it is democratically
+governed.
 `
             },
             {
@@ -74,20 +74,10 @@ defined as being able to pay our bills including a full time salary.
 A multi-stakeholder cooperative is a cooperative that is governed by multiple
 different classes of stakeholders.
 
-Cooperatives are democratically governed businesses. They come in several
-flavors.
+Cooperatives are democratically governed businesses. They are often formed
+around a single stakeholder class: consumers, workers, or producers.
 
-The most common is the Consumer Cooperative. In consumer cooperatives, the
-consumers purchase shares and democratically govern the cooperative through
-their shares. Usually one share per person and one vote per share.
-
-Grocery cooperatives and credit unions are two common forms of consumer
-cooperatives.
-
-Another common type is the Worker Cooperative, which is a business
-democratically governed by its workers. Often one worker, one vote.
-
-A multi-stakeholder cooperative defines different classes of member who
+A multi-stakeholder cooperative allows different classes of member to
 collaborate to govern the cooperative. Often some combination of workers,
 consumers, and investors.
 
@@ -98,35 +88,37 @@ and consumers (users).
             {
                 id: 'why-non-profit',
                 question: 'Why non-profit?',
-                shortAnswer: 'It only needs to be sustainable, and we want an institution we govern together, not property to be bought and sold.',
+                shortAnswer: `We want an institution we govern together, not property to be bought and sold. We may not be able to fit the multi-stakeholder cooperative into a nonprofit under US law, in which case we'll look at other possibilities.`,
                 answer: `
-We aren't building this to make a profit. It just needs to be sustainable.
+One of the ways both consumer and worker cooperatives fail and enshittify is
+their membership decide to sell out, or in some cases the board has even sold
+the cooperative out from under them. We want to prevent that
+possibility and nonprofits can't be sold.
 
-That means we need to cover the infrastructure costs and support a good living
-for those who dedicate themselves to building and maintaining it full time.
+We also aren't trying to make a profit for any investors. We're trying to build
+an institution that will work to make the world better by building software
+that helps people. We just need to be sustainable, not profitable, and any
+surplus we generate is going to be used to build additional cooperative
+platforms.
 
-We also don't want to deal with equity shares. We don't want people to have
-buy-in to vote. We don't want people to be able to buy and sell shares.
+If we want to bar a sale and we don't need to make a profit, that suggests a
+nonprofit structure. But we need to do legal research to see if our
+planned multistakeholder cooperative even fits in US 501(c)
+nonprofit structures. If it doesn't, we may look at European
+nonprofit structures or there are also some explicit
+cooperative structures (Colorado has the LCA, for instance).
 
-We want it to be an institution that we all govern together, not property to be
-bought and sold.
-
-Given that, a nonprofit structure makes the most sense.
-
-However, we'll have to see what is actually possible when we dig into the legal
-research. Our goal is to form one of the 501(c) nonprofits, but we may discover
-we need a multi-entity structure or that there isn't actually an applicable
-501(c) structure we can fit into.
-
-We'll work collaboratively and transparently with the community when we get
-there, and ensure the community has a strong voice in the structure we wind up
-with.
+Our goal is a cooperative structure, governed by workers and users that isn't
+owned by anyone (so it can't be sold) and that allows us to add legally
+enforcable directly democratic accountability mechanisms. We'll keep you all in
+the loop on our research and include you in decision making as we form the
+cooperative.
 `
             },
             {
                 id: 'how-will-it-be-governed',
                 question: 'How will it be governed?',
-                shortAnswer: "Democratically: half the board elected by workers and half by users. We'll work out the details in the open, with you.",
+                shortAnswer: "As a respresentative democracy with half the board elected by the workers and half the board elected by the users. We'll add directly democratic accountability mechanisms: recall elections, referenda, and ratification.",
                 answer: `
 It will be governed democratically. We're still working out the exact
 structure.
@@ -148,6 +140,23 @@ with the membership and workers when we get there. So if you stick around, you
 can help us design and develop it!
 `
             },
+
+            {
+                id: 'how-is-it-structured',
+                question: 'How is it currently structured, while the cooperative is being built?',
+                shortAnswer: 'As an LLC with our founder, Daniel Bingham, as its only member, under an operating agreement that forbids selling it and requires converting it to a cooperative.',
+                answer: `
+Communities is currently incorporated as Communities Social LLC with Daniel
+Bingham as the sole member. The LLC is a temporary legal structure allowing us
+to operate during our bootstrap phase. Our goal is to convert it to a
+multi-stakeholder cooperative as soon as we can afford to do so.
+
+Communities Social LLC is governed by an [operating agreement](/about/operating-agreement)
+that prevents Daniel from selling it and legally requires us to convert
+Communities into a cooperative as soon as we achieve financial sustainability,
+defined as being able to pay our bills including a full time salary.
+`
+            },
             {
                 id: 'when-does-it-become-a-cooperative',
                 question: 'When does it become a cooperative, and how close are we?',
@@ -167,6 +176,25 @@ transition: writing the constitution, researching nonprofit law to determine if
 we can fit the multi-stakeholder structure in a nonprofit, getting community
 feedback on all of it.
 `
+           },
+            {
+                id: 'how-strong-are-the-current-protections-against-a-sale',
+                question: 'How strong are the current protections against a sale?',
+                shortAnswer: `The Operating Agreement forbids a sale, requires a cooperative transition, and doesn't allow amendments that undermine the transition requirement. It's still not as strong as we'd like.`,
+                answer: `
+The LLC's Operating Agreement forbids a sale (except as part of the cooperative
+conversion), requires conversion to a cooperative, and doesn't allow any
+amendments that conflict with the cooperative conversion requirement. We did
+our best with the resources available to us to make it "can't", but it's an
+Operating Agreement. It's unclear just how legally binding those clauses are.
+So the honest answer right now is "won't" be sold. We're committed to building
+the cooperative, this is our life's work, and we will see it through.
+
+As we build the cooperative, we'll be doing our best to ensure that the
+structure we build cannot be sold. We'll be limited by what's actually possible
+with in corporate and contract law, but we'll work to make the protections as
+strong as we can make them with in the law.
+`
            }
         ]
     },
@@ -182,7 +210,7 @@ feedback on all of it.
                 answer: `
 By you. We're asking everyone who uses the platform to [contribute](/about/contribute)
 to its upkeep, if you can. Think of it less as a donation and more as a "pay
-what you can", sliding scale subscription.
+what you can", sliding scale subscription. (Though one time donations are also welcome!)
 
 **You don't have to contribute to use the platform.** The scale goes to zero if
 you need it to, but this will only work if enough people do their part and
@@ -192,10 +220,47 @@ We're aiming for at least 10% of users to contribute an average of $10/month.
 If we achieve that, we'll have a comfortable amount of breathing room and can
 ensure that we can moderate this platform to the standard we all desire.
 
-Currently about 6% of users are contributing an average of just under
-$8/month. We can make that work, but it might be a little tight.
-
 Not everyone can contribute, but if you can, please do!
+`
+            },
+            {
+                id: 'where-did-your-start-up-funding-come-from',
+                question: 'Where did your startup funding come from?',
+                shortAnswer: "The funding for our initial development has come from Daniel Bingham, the Ah HAH! Foundation, and our community.",
+                answer: `
+So far, our startup funding has come from Daniel Bingham ($87k), the Ah HAH!
+Foundation ($20k), and community contributions ($42k).
+`
+            },
+            {
+                id: 'will-you-raise-additional-funding',
+                question: 'Will you raise additional funding from outside the community?',
+                shortAnswer: "We might need to, yes. If we do, we will seek grants or loans that do not undermine or threaten the community's control of the cooperative.",
+                answer: `
+Our ideal is for 100% of the platform's funding to come from our community.
+However, we're not there yet and it may not be possible to reach that point
+without additional growth capital.
+
+So we are currently exploring fundraising from aligned foundations and lenders.
+A foundation grant or non-extractive loan from a cooperative lender would be
+the next best thing to 100% community financing. One of the tasks for the
+Advisory Board is going to be raising additional growth capital. Whatever
+capital we do raise, we will ensure that it does not in any way threaten the
+community's future control of the platform.
+`
+            },
+            {
+                id: 'what-is-the-funding-used-for',
+                question: 'What is the funding used for?',
+                shortAnswer: "Developing and maintaining the platform, funding the infrastructure it runs on, marketing and growing the platform, moderating the platform, and legal research to build the cooperative.",
+                answer: `
+The funding raised goes towards running the platform's infrastructure,
+maintaining, securing and upgrading it. It goes towards development the
+platform and building new features. It goes towards marketing the platform to
+spread it and grow it. And it goes towards the legal fees required to form the
+cooperative.
+
+
 `
             }
         ]
@@ -234,6 +299,32 @@ many people.
 
 So we're trying a different approach to solving for enshittification:
 cooperative governance.
+`
+            },
+            {
+                id: 'what-about-interoperability-and-right-to-exit',
+                question: 'What about interoperability and Right to Exit?',
+                shortAnswer: "We plan to support interoperability with an old school Public API and Right to Exit with structured downloads of user's data. There are privacy issues we need to navigate in both.",
+                answer: `
+We do want to maintain an open platform, support interoperability (and allow
+people to build on top of Communities), and we heartily support the Right to
+Exit.
+
+Currently, we plan to support interoperability with an old school Public API
+that anyone can build on, but that still allows us to maintain strict privacy
+standards for our users. Similarly, we plan to support Right to Exit with
+structured data exports that allow people to take their data with them.
+
+In both cases, there are privacy challenges. To give an example, if the
+administrators of a private group want to export their group so they can import
+it on another platform that poses privacy issues for every member of the group.
+Our ideal would be every member of the group consents to the export in some
+way, but that may not be practical. As we build these features, we'll work with
+the community figure out where the right balance of interoperability, Right to
+Exit, and privacy is.
+
+Both the Public API and Data Export are on the long term Roadmap, but we need
+prioritize features that let us reach sustainability first.
 `
             },
             {
