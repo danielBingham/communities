@@ -58,6 +58,8 @@ import CommunitiesMarque from '/assets/communities-marque.svg'
 import GoogleBadge from '/assets/get-it-on-google-play.png'
 import AppleBadge from '/assets/download-from-app-store.svg'
 
+import { FOUNDER, ADVISORY_BOARD } from './TeamContent'
+
 import './About.css'
 
 const GITHUB_URL = 'https://github.com/danielbingham/communities'
@@ -66,14 +68,9 @@ const APP_STORE_URL = 'https://apps.apple.com/app/communities-social/id675142484
 
 /**
  * The people building Communities, as the Team page introduces them.  Their
- * photos are cut down to the size they're shown at, in public/about/team.
+ * photos here are the small squares in public/about/team, named by their ids.
  */
-const TEAM = [
-    { name: 'Daniel Bingham', role: 'Founder, Lead Developer', photo: '/about/team/daniel-bingham.jpg' },
-    { name: 'Nathalie Maréchal', role: 'Advisory Board', photo: '/about/team/nathalie-marechal.jpg' },
-    { name: 'Nate Johnson', role: 'Advisory Board', photo: '/about/team/nate-johnson.jpg' },
-    { name: 'Hollie Hirst', role: 'Advisory Board', photo: '/about/team/hollie-hirst.jpg' }
-]
+const TEAM = [ FOUNDER, ...ADVISORY_BOARD ]
 
 /**
  * How many news posts the page shows.
@@ -386,8 +383,8 @@ const About = function() {
                     <h2 className="about-view__minor-heading">The people <em>building it</em></h2>
                     <ul className="about-view__people">
                         { TEAM.map((person) => (
-                            <li key={person.name} className="about-view__person">
-                                <img src={publicUrl(person.photo)} alt="" loading="lazy" />
+                            <li key={person.id} className="about-view__person">
+                                <img src={publicUrl(`/about/team/${person.id}.jpg`)} alt="" loading="lazy" />
                                 <span>
                                     <strong>{ person.name }</strong>
                                     <span>{ person.role }</span>

@@ -19,7 +19,8 @@
  ******************************************************************************/
 
 /******************************************************************************
- * The people on the Team page.
+ * The people on the Team page.  The About page's list of people and the
+ * authors of News posts come from here too.
  *
  * Each person has:
  *  - id: their anchor, for links to them (/about/team#daniel-bingham).  Keep
@@ -28,7 +29,9 @@
  *  - role: their role.
  *  - photo: their photo's path in public/.  The founder's is a 4:5 portrait,
  *    640x800; the advisors' are squares, 400x400: twice the size they're
- *    shown at, for sharp screens.
+ *    shown at, for sharp screens.  Everyone also needs a smaller square,
+ *    252x252, at public/about/team/{id}.jpg, for the About page and News
+ *    bylines.
  *  - bio: their bio, in Markdown.  Each bio describes a real person, so
  *    check with them before changing it.
  ******************************************************************************/
@@ -147,7 +150,7 @@ and forests of Southern Indiana.
         id: 'liz-stolz-elias',
         name: 'Liz Stolz-Elias',
         role: 'Advisory Board',
-        photo: '/team/liz-stolz-elias.jpg',
+        photo: '/about/team/liz-stolz-elias-square.jpg',
         bio: `
 Liz Stolz-Elias is a non-profit development, grants, and finance professional
 specializing deeply in cooperative operations. For the past five years, she has
@@ -171,7 +174,7 @@ projects, assets, and programs.
         id: 'barry-herbers',
         name: 'Barry Herbers',
         role: 'Advisory Board',
-        photo: '/team/barry-herbers.jpg',
+        photo: '/about/team/barry-herbers-square.jpg',
         bio: `
 Barry Herbers designs and programs video games professionally, alongside
 writing and editing video essays about game design and graphics technology in

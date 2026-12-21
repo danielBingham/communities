@@ -84,7 +84,7 @@ describe('Team', function() {
         expect(board.querySelector('h2 .about-heading__title').textContent).toBe('Advisory Board')
 
         const ids = Array.from(board.querySelectorAll('.about-profile')).map((element) => element.id)
-        expect(ids).toEqual([ 'nathalie-marechal', 'nate-johnson', 'hollie-hirst' ])
+        expect(ids).toEqual([ 'nathalie-marechal', 'nate-johnson', 'hollie-hirst', 'liz-stolz-elias', 'barry-herbers' ])
         for (const profile of board.querySelectorAll('.about-profile')) {
             expect(profile.classList.contains('about-profile--standard')).toBe(true)
             expect(profile.querySelector('h3')).not.toBeNull()
@@ -113,7 +113,7 @@ describe('Team', function() {
     })
 
     describe('TeamContent', function() {
-        it('Should give every person a unique id, a name, a bio, and a photo that exists', function() {
+        it('Should give every person a unique id, a name, a bio, and photos that exist', function() {
             const ids = PEOPLE.map((person) => person.id)
             expect(new Set(ids).size).toBe(ids.length)
 
@@ -122,8 +122,11 @@ describe('Team', function() {
                 expect(person.name.trim()).not.toBe('')
                 expect(person.bio.trim()).not.toBe('')
 
-                const file = path.join(__dirname, '../../../../../../public', person.photo)
-                expect(fs.existsSync(file)).toBe(true)
+                // The Team page's photo, and the About page and News' small one.
+                for (const photo of [ person.photo, `/about/team/${person.id}.jpg` ]) {
+                    expect(photo).toMatch(/^\/about\/team\//)
+                    expect(fs.existsSync(path.join(__dirname, '../../../../../../public', photo))).toBe(true)
+                }
             }
         })
     })

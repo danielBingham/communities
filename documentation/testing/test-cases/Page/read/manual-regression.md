@@ -108,6 +108,13 @@ News posts themselves are covered in [Read News](documentation/testing/test-case
         - Open one of the posts.
             - **Confirm the post shows.**
 
+- [ ] As anyone, the About page shows everyone on the Team page.
+    - As an unauthenticated visitor:
+        - Go to `/about`.
+            - **Confirm "The people building it" shows Daniel Bingham, then each member of the Advisory Board, in the Team page's order, each with their photo and role.**
+        - Click "Meet the team".
+            - **Confirm the Team page shows.**
+
 - [ ] As anyone, the About page's links go where they say.
     - As an unauthenticated visitor:
         - Go to `/about`, and click each of the links under the opening heading.
