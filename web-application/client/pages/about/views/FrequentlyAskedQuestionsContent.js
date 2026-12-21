@@ -43,10 +43,11 @@ export const FAQ_TOPICS = [
                 question: 'Who owns this?',
                 shortAnswer: 'Our founder, Daniel Bingham, for now. The goal is a nonprofit cooperative that no one owns.',
                 answer: `
-At the moment, Communities is owned by our founder, [Daniel Bingham](/about/team#daniel-bingham).
-In the long run, the goal is to make it a nonprofit, multi-stakeholder
-cooperative. That means no one will own it and we will democratically govern
-it.
+At the moment, Communities is owned by our founder, [Daniel
+Bingham](/about/team#daniel-bingham), with an Operating Agreement that bars a
+sale and requires a cooperative conversion. In the long run, the goal is to
+make it a nonprofit, multi-stakeholder cooperative. That means no one will own
+it and we will democratically govern it.
 `
             },
             {
