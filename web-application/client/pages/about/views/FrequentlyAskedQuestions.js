@@ -24,7 +24,8 @@ import {
     ChatBubbleLeftRightIcon,
     DevicePhoneMobileIcon,
     HeartIcon,
-    ScaleIcon
+    ScaleIcon,
+    ShieldExclamationIcon
 } from '@heroicons/react/24/solid'
 
 import AboutMasthead from '/components/about/AboutMasthead'
@@ -39,7 +40,8 @@ import './FrequentlyAskedQuestions.css'
 const TOPIC_ICONS = {
     'scale': ScaleIcon,
     'heart': HeartIcon,
-    'device-phone-mobile': DevicePhoneMobileIcon
+    'device-phone-mobile': DevicePhoneMobileIcon,
+    'shield-exclamation': ShieldExclamationIcon
 }
 
 /**

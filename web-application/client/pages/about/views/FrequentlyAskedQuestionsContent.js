@@ -33,6 +33,8 @@
  ******************************************************************************/
 
 export const FAQ_TOPICS = [
+
+    // ---------------------- OWNERSHIP AND GOVERNANCE ------------------------
     {
         id: 'ownership-and-governance',
         title: 'Ownership & governance',
@@ -48,14 +50,12 @@ around for hundreds of years and come in a bunch of different flavors.
 
 The most common type is the Consumer Cooperative, where consumers own and
 govern the business. You might have a local grocery cooperative or credit
-union. These are consumer cooperatives. In many parts of the country, electric
-utilities are actually consumer cooperatives though their customers often don't
-even realize it.
+union. These are consumer cooperatives.
 
 Another type is the Worker Cooperative, where workers own and govern the
-business.  This is distinct from an employee owned business. To be an employee
-owned business, a company just needs to be owned by a subset of employees and
-not by investors. To be a worker cooperative, it need to be governed by its
+business. Some worker cooperatives are essentially traditional businesses where
+workers own all the stocks. Some are one worker, one vote. Some require a
+buy-in, some don't. The common feature is that they are governed by their
 workers.
 
 Another form you might be familiar with is the Producer Cooperative, where a
@@ -63,7 +63,8 @@ bunch of businesses form a distribution cooperative to distribute their
 products under a single label.
 
 The key feature that makes it a cooperative is that it is democratically
-governed.
+governed by a group of stakeholders directly involved in the business in some
+way.
 `
             },
             {
@@ -123,24 +124,25 @@ cooperative.
 It will be governed democratically. We're still working out the exact
 structure.
 
-The current thinking is that half the board will be elected by and from the
+The current plan is that half the board will be elected by and from the
 workers and the other half will be elected by and from the users. With the
 Executive Director serving as board facilitator and tie breaker.
 
-We're also thinking about provisions for elements of direct democracy:
-potentially a system of referenda. And ensuring any major decisions, including
-modifying the by-laws, must be ratified by super-majorities of both the
-membership and the workers.
+We're also planning to add elements of direct democracy: recall elections to
+allow a corrupted board to be pulled back, referenda to allow the community to
+directly write policy, and ratification of major decisions to ensure the board
+can't modify the constitution without community approval.
 
-Things like board size, board term, and how the elections will be run are still
-being determined.
+We're planning to build tooling to run the democracy directly into the platform itself.
+
+Things like board size, board term, and how we will ensure one member one vote
+are still being worked out.
 
 We'll be developing the democratic structure in the open and in collaboration
-with the membership and workers when we get there. So if you stick around, you
-can help us design and develop it!
+with the membership and workers. So if you stick around, you can help us design
+and develop it!
 `
             },
-
             {
                 id: 'how-is-it-structured',
                 question: 'How is it currently structured, while the cooperative is being built?',
@@ -148,13 +150,21 @@ can help us design and develop it!
                 answer: `
 Communities is currently incorporated as Communities Social LLC with Daniel
 Bingham as the sole member. The LLC is a temporary legal structure allowing us
-to operate during our bootstrap phase. Our goal is to convert it to a
-multi-stakeholder cooperative as soon as we can afford to do so.
+to operate during our bootstrap and development phase. Our goal is to convert
+it to a multi-stakeholder cooperative as soon as we can afford to do so.
 
-Communities Social LLC is governed by an [operating agreement](/about/operating-agreement)
-that prevents Daniel from selling it and legally requires us to convert
-Communities into a cooperative as soon as we achieve financial sustainability,
-defined as being able to pay our bills including a full time salary.
+We've had limited resources to work with, and there is very little funding
+available for tech cooperatives. So we chose to build the platform first, then
+work to build the community around the platform, and then work to build the
+cooperative with the community. While we do that, we formed the LLC to give
+basic corporate legal protections and to allow us to put such restrictions on
+sale as we could.
+
+Communities Social LLC is governed by an [operating
+agreement](/about/operating-agreement) that prevents Daniel from selling it and
+legally requires us to convert Communities into a cooperative as soon as we
+achieve financial sustainability, defined as being able to pay our bills
+including a full time salary.
 `
             },
             {
@@ -164,40 +174,117 @@ defined as being able to pay our bills including a full time salary.
                 answer: `
 The Operating Agreement legally requires us to start the cooperative conversion
 when we achieve financial sustainability, defined as enough to cover our costs
-and a full time software engineering salary for the founder. Once we achieve
-financial sustainability, we have 6 months to begin the transition and 24
-months after that to complete it.  It's defined that way to ensure we aren't
-legally bound to a commitment we can't keep and to ensure we have the breathing
-room to get the transition right.
+and a full time software engineering salary for the founder.
 
-We spent the last two years building the platform. As of December we have five
-member volunteer Advisory Board. The Advisory Board is going to be starting the
+Once we achieve financial sustainability, we have 6 months to begin the
+transition and 24 months after that to complete it.  It's defined that way to
+ensure we aren't legally bound to a commitment we can't keep and to ensure we
+have the breathing room to get the transition right.
+
+That said, we aren't waiting for financial sustainability to begin the
+transition. We're starting it right now. As of December 2026, we have a five member
+volunteer Advisory Board. The Advisory Board is starting the
 transition: writing the constitution, researching nonprofit law to determine if
 we can fit the multi-stakeholder structure in a nonprofit, getting community
 feedback on all of it.
+
+We're still recruiting additional members to the Advisory Board to help. If you
+have knowledge of cooperatives, nonprofits, democratic structures, dialogue and
+deliberation, social media health and ethics, or you just believe in the
+project and want to help, then please reach out!
 `
            },
-            {
+           {
                 id: 'how-strong-are-the-current-protections-against-a-sale',
                 question: 'How strong are the current protections against a sale?',
                 shortAnswer: `The Operating Agreement forbids a sale, requires a cooperative transition, and doesn't allow amendments that undermine the transition requirement. It's still not as strong as we'd like.`,
                 answer: `
 The LLC's Operating Agreement forbids a sale (except as part of the cooperative
 conversion), requires conversion to a cooperative, and doesn't allow any
-amendments that conflict with the cooperative conversion requirement. We did
-our best with the resources available to us to make it "can't", but it's an
-Operating Agreement. It's unclear just how legally binding those clauses are.
-So the honest answer right now is "won't" be sold. We're committed to building
-the cooperative, this is our life's work, and we will see it through.
+amendments that conflict with the cooperative conversion requirement.
 
-As we build the cooperative, we'll be doing our best to ensure that the
-structure we build cannot be sold. We'll be limited by what's actually possible
-with in corporate and contract law, but we'll work to make the protections as
-strong as we can make them with in the law.
+We did our best with the resources available to us to make it so the platform
+can't be sold, but it's only an Operating Agreement. It's unclear just how
+legally binding those clauses are. So the honest answer right now is that we
+won't sell it. We're committed to building the cooperative, this is our life's
+work, and we will see it through.
 `
-           }
+          },
+          {
+                id: 'who-will-count-as-a-member',
+                question: 'Who will count as a member? Will I have to pay to vote?',
+                shortAnswer: "This will be defined with community feedback in the constitution. Our current plan is anyone employed by the organization will count as a worker, any active user will count as a user, and no one has to pay to vote.",
+                answer: `
+This is one of the things we'll need to write into the constitution and may
+change depending on the result of the legal research and community feedback.
+Our current plan is that it will be one member, one vote. Any worker employed
+at the organization will count as a worker member. That will include contract
+workers, part time workers, and anyone currently receiving a paycheck from the
+cooperative organization. There will be no worker buy-in. One of the ways
+worker cooperatives fail is by restricting the franchise so that they develop
+class heirarchy among workers: those with the vote and those without it. We
+want to avoid that.
+
+Similarly, our current plan is that any active user will count as a member for
+voting purposes. No buy-in will be required and you will not have to contribute
+to vote.
+
+We may have to require some sort of verification for voting, in order to
+enforce one member one vote. We recognize that there are lots of valid reasons
+users may have for not wanting their account tied to their RL identity in any
+way, so if we do need to require verification for voting we will seek to setup
+a system that allows users to maintain separate, verified accounts for just for
+voting.
+
+How we make that work with the active membership requirement is an open
+question, and this is part of why we want to develop the cooperative in
+collaboration with the community. We may have to go with some sort of
+compromise solution that balances multiple, incompatiable ideals. We want the
+community to have a voice in which solutions we pick and which compromises we
+make.
+`
+            },
+            {
+                id: 'how-will-you-stop-fake-accounts-from-voting',
+                question: 'How will you stop fake accounts from voting?',
+                shortAnswer: "We may have to require some sort of user verification in order to vote.",
+                answer: `
+We will probably have to require some form of identify verification in order
+for accounts to be able to vote. We will definitely spend some time researching
+alternatives, but this is the fallback plan if we can't come up
+with something workable.
+
+If we have to go the verification route, then we will encourage maintaining
+separate profiles for people who need to maintain anonymity on their primary
+profile. One verified profile for voting, and an anonymous
+primary profile for everyday use.
+
+This is one of the things we will need to figure out as we write the
+constitution, one of the challenges the Advisory Board will be tackling, and
+one of the things we are eager for community feedback on as we explore
+potential solutions.
+`
+            },
+            {
+                id: 'how-do-i-help-write-the-constitution',
+                question: 'How do I help write the constitution?',
+                shortAnswer: "Keep Info and Announcement posts turned on. Join the Communities Feedback and Discussion group. If you really want to get into it, apply to join the Advisory Board.",
+                answer: `
+We'll be sharing progress updates and requests for feedback in Info or
+Announcement posts and though the Communities Feedback and Discussion group. If
+you want to make sure to have a voice in the process, keep those posts turned
+on and join the Feedback and Discussion group.
+
+You can also apply to join the Advisory Board to help write it directly! If you
+have experience in cooperatives and nonprofits, legal expertise, or knowledge
+of dialogue and deliberation, social media ethics and health, or democracy
+system design, then we definitely want to hear from you.
+`
+            },
         ]
     },
+
+    // -------------------------- FUNDING -------------------------------------
     {
         id: 'funding',
         title: 'Funding',
@@ -224,12 +311,27 @@ Not everyone can contribute, but if you can, please do!
 `
             },
             {
+                id: 'is-my-contribution-tax-deductible',
+                question: 'Is my contribution tax-deductible?',
+                shortAnswer: "Not right now. Communities is currently structured as an LLC.",
+                answer: `
+Communities currently structured as an LLC, so contributions are not currently
+tax-deductible. It's similar to contributing to a project through a
+crowdfunding platform.
+
+However, we're working towards forming a nonprofit for it as part of the
+cooperative conversion. If we succeed, they may be tax-deductible in the
+future.
+`
+            },
+            {
                 id: 'where-did-your-start-up-funding-come-from',
                 question: 'Where did your startup funding come from?',
                 shortAnswer: "The funding for our initial development has come from Daniel Bingham, the Ah HAH! Foundation, and our community.",
                 answer: `
-So far, our startup funding has come from Daniel Bingham ($87k), the Ah HAH!
-Foundation ($20k), and community contributions ($42k).
+So far, Communities has been built with just under $150k. Our startup funding
+has come from Daniel Bingham ($87k), the Ah HAH! Foundation ($20k), and
+community contributions ($42k).
 `
             },
             {
@@ -241,12 +343,14 @@ Our ideal is for 100% of the platform's funding to come from our community.
 However, we're not there yet and it may not be possible to reach that point
 without additional growth capital.
 
-So we are currently exploring fundraising from aligned foundations and lenders.
-A foundation grant or non-extractive loan from a cooperative lender would be
-the next best thing to 100% community financing. One of the tasks for the
-Advisory Board is going to be raising additional growth capital. Whatever
-capital we do raise, we will ensure that it does not in any way threaten the
-community's future control of the platform.
+So we are currently exploring fundraising from aligned foundations and lenders,
+which is one of the tasks the Advisory Board is taking on. Whatever capital we
+do raise, we will ensure that it does not threaten the community's future
+control of the platform.
+
+Of course, if we can scale to sustainability with just community contributions,
+then that could make the growth capital unnecessary and that would be our
+preferred path by far!
 `
             },
             {
@@ -255,16 +359,76 @@ community's future control of the platform.
                 shortAnswer: "Developing and maintaining the platform, funding the infrastructure it runs on, marketing and growing the platform, moderating the platform, and legal research to build the cooperative.",
                 answer: `
 The funding raised goes towards running the platform's infrastructure,
-maintaining, securing and upgrading it. It goes towards development the
-platform and building new features. It goes towards marketing the platform to
-spread it and grow it. And it goes towards the legal fees required to form the
-cooperative.
+maintaining, securing and upgrading it. It goes towards developing the platform
+and building new features. It goes towards marketing the platform to spread it
+and grow it. It goes towards moderating the platform and providing human
+support. And it goes towards the legal fees required to form the cooperative.
 
-
+We're working towards a system that provides a high level of financial
+transparency so you can see exactly what the money is being spent on: how much
+the infrastructure costs, what salaries we're paying for which roles, and how
+many people are employed in each role (which tells you how much we're spending
+on development vs support vs moderation, etc). We haven't built it yet, but
+it's on the roadmap!
 `
             }
         ]
     },
+
+    // ---------------------- MODERATION AND SAFETY  --------------------------
+    {
+        id: 'moderation-and-safety',
+        title: 'Moderation and Safety',
+        icon: 'shield-exclamation',
+        questions: [
+            {
+                id: 'who-moderates-and-what-are-the-rules',
+                question: 'How will the platform be moderated?',
+                shortAnswer: "Right now, Daniel Bingham is the moderator and the rules are defined in the Terms of Service. In the long term, we will form a team of human moderators and the rules will be defined by the community.",
+                answer: `
+Right now, we have a team of one full time worker: Daniel Bingham. So he's been
+taking on the moderation duties on top of everything else. So far it's been
+pretty light and manageable. The rules and community standards are defined in
+our Terms of Service, and could be summed up: no hate, no disinformation, no
+spam, no slop, no abuse, and (for now) no sexual or graphic content. The appeal
+process is to email contact@communities.social and make your case.
+
+Once the cooperative is built and the democracy in place, it will be up to the
+community to define the rules. We full expect moderation to be an evergreen
+topic of board elections, and the subject of occassional referenda. And that's
+how it should be. Moderation is one of the hardest challenges on the internet,
+with many hard problems, wide grey areas, and tons of compromises to be made.
+The community should be who ultimately decides which compromises we make. We
+fully expect moderation policy to be one of those things that the community is
+continually tweaking trying to find the sweet spot.
+`
+            },
+            {
+                id: 'how-do-i-report-a-post-or-comment',
+                question: 'How do I report a post or comment?',
+                shortAnswer: "Select 'Flag for Site Moderators' from the dots menu in the upper right corner.",
+                answer: `
+You can report a post or comment by selecting "Flag for Site Moderators" from
+the dots menu ('...') in the upper right corner of the post or comment. You can
+report a group or user profile by selecting "Flag for Site Moderators" from the
+"More..." menu in the group or profile navigation menu at the top (on mobile)
+or right side (on desktop) of your screen.
+`
+            },
+            {
+                id: 'how-do-i-repeal-a-moderation-decision',
+                question: 'How do a repeal a moderation decision?',
+                shortAnswer: "Email contact@communities.social and make your case.",
+                answer: `
+Right now, appeals are through email. Email contact@communities.social and make
+the case for why or how we made the wrong decision. We'll definitely listen,
+but we can promise to change the decision.
+`
+            }
+        ]
+    },
+
+    // ---------------------- THE PLATFORM ------------------------------------
     {
         id: 'the-platform',
         title: 'The platform',
