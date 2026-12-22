@@ -51,10 +51,18 @@ const components = {
  *
  * @param {Object} props
  * @param {string} props.children The Markdown.
+ * @param {boolean} [props.inline=false] Whether to leave out the paragraph
+ * around the text, to put it inside of an element that can't hold one.
  *
  * @returns {JSX.Element}
  */
-const AboutMarkdown = function({ children }) {
+const AboutMarkdown = function({ children, inline }) {
+    if ( inline ) {
+        return (
+            <ReactMarkdown components={components} disallowedElements={[ 'p' ]} unwrapDisallowed>{ children }</ReactMarkdown>
+        )
+    }
+
     return (
         <ReactMarkdown components={components}>{ children }</ReactMarkdown>
     )

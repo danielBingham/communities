@@ -19,7 +19,7 @@ import { FAQ_TOPICS } from '/pages/about/views/FrequentlyAskedQuestionsContent'
 // react-markdown only ships as an ES module, which Jest doesn't transform.
 // The answers' Markdown is rendered as plain text.
 jest.mock('react-markdown', () => function ReactMarkdown({ children }) {
-    return <div className="markdown">{ children }</div>
+    return <span className="markdown">{ children }</span>
 })
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -170,7 +170,7 @@ describe('FrequentlyAskedQuestions', function() {
     it('Should only show the topics with a matching question', async function() {
         await renderAt('/about/faq')
 
-        await search('contribute')
+        await search('tax-deductible')
 
         const topics = Array.from(container.querySelectorAll('h2.faq-view__topic-title')).map((element) => element.textContent)
         expect(topics).toEqual([ 'Funding' ])
@@ -258,11 +258,11 @@ describe('FrequentlyAskedQuestions', function() {
         it('Should keep a link\'s text and drop its address and the Markdown', function() {
             const text = getSearchText({
                 question: 'Q?',
-                shortAnswer: 'Short.',
+                shortAnswer: 'Short, in the [Terms](/about/tos).',
                 answer: 'Read the **[operating agreement](/about/operating-agreement)**.'
             })
 
-            expect(text).toBe('q short read the operating agreement')
+            expect(text).toBe('q short in the terms read the operating agreement')
         })
     })
 })

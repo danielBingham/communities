@@ -156,6 +156,10 @@ News posts themselves are covered in [Read News](documentation/testing/test-case
             - **Confirm its full answer closes, and the second stays open.**
         - Open "How is it currently structured?", and click "operating agreement" in its answer.
             - **Confirm the Operating Agreement page shows.**
+        - Go back to `/about/faq`, and without opening it, find "How do I appeal a moderation decision?".
+            - **Confirm the email address in its short answer is an underlined link, and the short answer reads as one paragraph.**
+        - Click "apply to join the Advisory Board" in the short answer to "How do I help write the constitution?".
+            - **Confirm the Team page shows, scrolled to "Join our Advisory Board".**
 
 - [ ] As anyone, I can search the FAQ.
     - As an unauthenticated visitor:

@@ -27,7 +27,7 @@ import './AboutQuestion.css'
  * opens beneath it.
  *
  * Only the question is the button, so a screen reader announces a short
- * label, and the short answer stays ordinary text.  The full answer is
+ * label, and the short answer can hold links.  The full answer is
  * always in the page, hidden while closed, so it's there for search engines
  * and the page's own search.
  *
@@ -35,7 +35,8 @@ import './AboutQuestion.css'
  * @param {string} props.id The question's id, which a link can point to
  * (`#id`).
  * @param {string} props.question The question.
- * @param {string} props.shortAnswer A one or two sentence answer.
+ * @param {JSX.Element|string} props.shortAnswer A one or two sentence
+ * answer: text and links, since it shows in a paragraph.
  * @param {boolean} props.isOpen Whether the full answer shows.
  * @param {Function} props.onToggle Called when the question is clicked, to
  * open or close it.

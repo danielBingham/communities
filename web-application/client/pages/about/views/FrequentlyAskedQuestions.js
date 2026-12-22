@@ -73,11 +73,11 @@ export const normalizeForSearch = function(text) {
  * @returns {string} The question's text, normalized.
  */
 export const getSearchText = function(question) {
-    const answer = question.answer
+    const answers = `${question.shortAnswer} ${question.answer}`
         .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
         .replace(/[*_#>`]/g, ' ')
 
-    return normalizeForSearch(`${question.question} ${question.shortAnswer} ${answer}`)
+    return normalizeForSearch(`${question.question} ${answers}`)
 }
 
 /**
@@ -164,7 +164,7 @@ const FrequentlyAskedQuestions = function() {
                             key={question.id}
                             id={question.id}
                             question={question.question}
-                            shortAnswer={question.shortAnswer}
+                            shortAnswer={<AboutMarkdown inline>{ question.shortAnswer }</AboutMarkdown>}
                             isOpen={openIds.has(question.id)}
                             onToggle={() => toggle(question.id)}
                         >

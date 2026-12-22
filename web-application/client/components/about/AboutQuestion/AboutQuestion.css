@@ -141,6 +141,9 @@ button.about-question__button:focus-visible {
 .about-question .about-question__answer > :last-child {
     margin-bottom: 0;
 }
+.about-question .about-question__short a:link,
+.about-question .about-question__short a:visited,
+.about-question .about-question__short a:active,
 .about-question .about-question__answer a:link,
 .about-question .about-question__answer a:visited,
 .about-question .about-question__answer a:active {
@@ -149,6 +152,7 @@ button.about-question__button:focus-visible {
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
 }
+.about-question .about-question__short a:hover,
 .about-question .about-question__answer a:hover {
     color: var(--about-navy);
     text-decoration: underline;
