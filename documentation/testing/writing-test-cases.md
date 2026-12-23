@@ -44,8 +44,9 @@ still in the Smoke Test, which are in `permissions.md` too.
 
 Once an action's cases are automated, it has no `manual-regression.md`. So
 far that's the create, read, update and delete actions of Post and
-PostComment, every action of Group, GroupMember and GroupModeration, and the
-read and query actions of User. An action with cases the automated tests
+PostComment, every action of Group, GroupMember and GroupModeration, the
+read and query actions of User, and the read, query, update and delete
+actions of UserRelationship. An action with cases the automated tests
 can't run keeps a `manual-regression.md` with just those, as User's create,
 update and delete do (cases that need an email inbox, a phone or a Stripe
 sandbox). A case that's partly automated stays there, marked
