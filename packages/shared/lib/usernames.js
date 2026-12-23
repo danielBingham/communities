@@ -1,7 +1,7 @@
 /******************************************************************************
  *
- *  Communities -- Non-profit, cooperative social media 
- *  Copyright (C) 2022 - 2024 Daniel Bingham 
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Affero General Public License as published
@@ -288,7 +288,7 @@ const RESERVED_USERNAMES = [
  * @returns {boolean} True when it's reserved.
  */
 const isReservedUsername = function(username) {
-    return RESERVED_USERNAMES.includes(username.toLowerCase())
+    return RESERVED_USERNAMES.includes(username.trim().toLowerCase())
 }
 
 module.exports = {
