@@ -1131,7 +1131,8 @@ const notificationSettings = function(channels) {
 
 /**
  * Record every desktop notification the app makes in `context`'s windows,
- * from the next page they load: its title and body.
+ * from the next page they load: its title and body, and the notification
+ * itself, for clickDesktopNotification().
  *
  * The app only makes one when `Notification.permission` is 'granted'.
  * Headless Chromium says 'denied' there whatever the window's been allowed,
@@ -1164,7 +1165,7 @@ const recordDesktopNotifications = async function(context) {
 
             constructor(title, options) {
                 super(title, options)
-                window.recordedDesktopNotifications.push({ title: title, body: options?.body ?? '' })
+                window.recordedDesktopNotifications.push({ title: title, body: options?.body ?? '', notification: this })
             }
         }
         window.Notification = RecordedNotification
@@ -1181,11 +1182,33 @@ const recordDesktopNotifications = async function(context) {
  * @returns {Promise<string[]>}
  */
 const getDesktopNotifications = async function(page) {
-    const recorded = await page.evaluate(() => window.recordedDesktopNotifications)
-    if ( recorded === undefined ) {
+    const bodies = await page.evaluate(() => window.recordedDesktopNotifications?.map((recorded) => recorded.body))
+    if ( bodies === undefined ) {
         throw new Error(`The window isn't recording desktop notifications: call recordDesktopNotifications() before it loads the page.`)
     }
-    return recorded.map((notification) => notification.body)
+    return bodies
+}
+
+/**
+ * Click the desktop notification the app made on `page` whose body is `body`,
+ * from getDesktopNotifications(). The operating system shows desktop
+ * notifications, out of the browser's reach, so this tells the app it was
+ * clicked, as the browser would. It doesn't bring the window to the front,
+ * which is up to the browser.
+ *
+ * @param {Page} page
+ * @param {string} body
+ *
+ * @returns {Promise<void>}
+ */
+const clickDesktopNotification = async function(page, body) {
+    await page.evaluate((clickedBody) => {
+        const clicked = window.recordedDesktopNotifications.find((recorded) => recorded.body === clickedBody)
+        if ( clicked === undefined ) {
+            throw new Error(`The app hasn't shown a desktop notification saying '${clickedBody}'.`)
+        }
+        clicked.notification.dispatchEvent(new Event('click'))
+    }, body)
 }
 
 // ============================================================================
@@ -1830,6 +1853,7 @@ module.exports = {
 
     recordDesktopNotifications: recordDesktopNotifications,
     getDesktopNotifications: getDesktopNotifications,
+    clickDesktopNotification: clickDesktopNotification,
 
     getMultifactorSecretField: getMultifactorSecretField,
     getMultifactorQRCode: getMultifactorQRCode,

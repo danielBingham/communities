@@ -66,7 +66,8 @@ User's create, update and delete keep a `manual-regression.md` with only the
 cases that still need a person: those that need an email inbox, a phone or
 a Stripe sandbox. So does Authentication's read, with those that need
 the mobile apps. UserRelationship's create keeps one for two people adding each
-other at the same moment.
+other at the same moment, and Notification's query keeps one for desktop
+notifications, which the operating system shows.
 
 ## Full Regressions with Migrations
 

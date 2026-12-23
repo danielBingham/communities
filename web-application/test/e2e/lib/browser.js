@@ -89,11 +89,20 @@ const stopBrowser = async function() {
 }
 
 /**
- * Open a new browser context on BASE_URL. `viewport` is one of
- * config.VIEWPORTS (desktop by default); `storageState` is a session to open
- * it with; `label` names it in the results of a failed test.
+ * Open a new browser context on BASE_URL.
+ *
+ * @param {Object} options
+ * @param {Object} [options.viewport] One of config.VIEWPORTS. Desktop by
+ * default.
+ * @param {Object} [options.storageState] A session to open it with.
+ * @param {string} options.label Names it in the results of a failed test.
+ * @param {boolean} [options.allowNotifications=true] Whether the browser has
+ * already allowed the site to show desktop notifications. If not, it hasn't
+ * been asked.
+ *
+ * @returns {Promise<BrowserContext>}
  */
-const newContext = async function({ viewport, storageState, label }) {
+const newContext = async function({ viewport, storageState, label, allowNotifications = true }) {
     if ( browser === null ) {
         throw new Error(`There's no browser: call startBrowser() in the test file's before().`)
     }
@@ -105,8 +114,9 @@ const newContext = async function({ viewport, storageState, label }) {
         storageState: storageState,
         // As if the user had already answered the client's "Show desktop
         // notifications?" prompt, which otherwise opens under the header's
-        // notification menu on every page.
-        permissions: [ 'notifications' ]
+        // notification menu on every page. Left undefined for a browser that
+        // hasn't been asked: an empty list would deny them.
+        permissions: allowNotifications ? [ 'notifications' ] : undefined
     })
     context.setDefaultTimeout(config.TIMEOUT)
     context.setDefaultNavigationTimeout(config.TIMEOUT)
@@ -167,6 +177,9 @@ const logIn = async function(context, fixture) {
  * default.
  * @param {boolean} options.fresh   Log in with a session of its own rather
  * than the one this file shares for this user. For tests that log out.
+ * @param {boolean} options.allowNotifications False for a browser that hasn't
+ * been asked whether to show desktop notifications, so the app asks. The
+ * session keeps the answer, so it needs `fresh` too. True by default.
  */
 const openAs = async function(key, options = {}) {
     const fixture = getFixture(key)
@@ -175,7 +188,8 @@ const openAs = async function(key, options = {}) {
     const context = await newContext({
         viewport: options.viewport,
         storageState: shared ? sessions.get(key) : undefined,
-        label: key
+        label: key,
+        allowNotifications: options.allowNotifications
     })
 
     if ( ! shared || ! sessions.has(key) ) {

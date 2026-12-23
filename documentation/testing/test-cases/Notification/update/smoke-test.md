@@ -11,7 +11,7 @@ Cases covering marking notifications read, one at a time or all at once.
 
 #### Cases
 
-- [ ] As a user, opening a notification takes me to what it's about and marks it read.
+- [ ] As a user, opening a notification takes me to what it's about and marks it read. (covered: e2e)
     - As User2:
         - Comment on User1's post.
     - As User1:
@@ -21,7 +21,7 @@ Cases covering marking notifications read, one at a time or all at once.
         - Open the notification menu again.
             - **Confirm the notification now shows as read.**
 
-- [ ] As a user, I can mark all my notifications read.
+- [ ] As a user, I can mark all my notifications read. (covered: e2e)
     - As User2:
         - Comment on User1's post three times.
     - As User1:
