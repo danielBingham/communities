@@ -1,17 +1,19 @@
 import React from 'react'
 
+import AboutFormPage from '/components/about/AboutFormPage'
+
 import RegistrationForm from '/components/authentication/RegistrationForm'
 
-import CommunitiesLogo from '/components/header/CommunitiesLogo'
-
-import './RegistrationPage.css'
-
+/**
+ * The registration page, where someone signs up for an account.
+ *
+ * @returns {JSX.Element}
+ */
 const RegistrationPage = function(props) {
     return (
-        <div id="registration-page">
-            <div className="logo"><CommunitiesLogo type="logo" /></div>
+        <AboutFormPage id="registration-page" title="Sign up" subtitle="for Communities" width="wide">
             <RegistrationForm />
-        </div>
+        </AboutFormPage>
     )
 
 }

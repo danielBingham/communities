@@ -22,15 +22,36 @@ import { useParams, Link } from 'react-router-dom'
 
 import { useNewsQuery } from '/lib/hooks/News'
 
+import AboutMasthead from '/components/about/AboutMasthead'
+import AboutPager from '/components/about/AboutPager'
 import NewsPost from '/components/about/NewsPost'
-import PaginationControls from '/components/PaginationControls'
 import Spinner from '/components/Spinner'
 import { RequestErrorContent } from '/components/errors/RequestError'
+
+import { FOUNDER, ADVISORY_BOARD } from './TeamContent'
 
 import './News.css'
 
 /**
+ * The people who write News posts: the people on the Team page.  NewsForm
+ * offers them as a post's author, and their photos go in the bylines of the
+ * posts they write.
+ */
+export const NEWS_AUTHORS = [ FOUNDER, ...ADVISORY_BOARD ]
+
+/**
+ * The paths of the authors' photos, by name, for their posts' bylines.
+ * These are the small square photos in public/about/team, which are named by
+ * each person's id.
+ */
+export const AUTHOR_PHOTOS = Object.fromEntries(
+    NEWS_AUTHORS.map((person) => [ person.name, `/about/team/${person.id}.jpg` ])
+)
+
+/**
  * A page of News posts, newest first, with the page from `?page=`.
+ *
+ * @returns {JSX.Element}
  */
 const NewsList = function() {
     const [ query, request ] = useNewsQuery()
@@ -38,7 +59,15 @@ const NewsList = function() {
     let content = null
     if ( query !== null && query !== undefined ) {
         if ( query.list.length > 0 ) {
-            content = query.list.map((slug) => <NewsPost key={slug} slug={slug} />)
+            content = query.list.map((slug) => (
+                <NewsPost key={slug} slug={slug} variant="entry" authorPhotos={AUTHOR_PHOTOS} />
+            ))
+        } else if ( query.meta?.count > 0 ) {
+            content = (
+                <p className="news-view__empty">
+                    There's no news on this page. <Link to="/about/news">See the latest news.</Link>
+                </p>
+            )
         } else {
             content = ( <p className="news-view__empty">There's no news yet.</p> )
         }
@@ -50,20 +79,39 @@ const NewsList = function() {
 
     return (
         <div className="news-view">
-            { content }
-            <PaginationControls meta={query?.meta} />
+            <AboutMasthead headingId="news-heading" title="News" subtitle="from the people building Communities" />
+            <div className="news-view__stream">
+                { content }
+                { query?.meta && query.list.length > 0 && (
+                    <AboutPager
+                        page={query.meta.page}
+                        numberOfPages={query.meta.numberOfPages}
+                        label="Pages of news"
+                        previousText="Newer"
+                        nextText="Older"
+                    />
+                )}
+            </div>
         </div>
     )
 }
 
-const News = function({}) {
+/**
+ * The News page: a page of posts, or one post on its own page, at
+ * /about/news/:url.
+ *
+ * @returns {JSX.Element}
+ */
+const News = function() {
     const { url } = useParams()
 
     if ( url !== undefined && url !== null ) {
         return (
             <div className="news-view">
-                <div className="news-view__back"><Link to="/about/news">&lt;- Back to News</Link></div>
-                <NewsPost slug={url} showEditButton={true} />
+                <AboutMasthead size="slim" />
+                <div className="news-view__article">
+                    <NewsPost slug={url} variant="page" authorPhotos={AUTHOR_PHOTOS} showEditButton={true} />
+                </div>
             </div>
         )
     }

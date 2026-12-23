@@ -58,4 +58,9 @@ metadata is the `<title>` tag and the `og:` and `twitter:` `<meta>` tags.
         - Open the app.
             - **Confirm the Communities logo and the login form show.**
 
+- [ ] As a user on a mobile app, the About pages clear the header.
+    - As User1 on the Android or iOS app:
+        - Open "about" from the footer, then open each page from the About menu.
+            - **Confirm the About menu and the page under it start below the header, not under it.**
+
 ### [Permissions](documentation/testing/test-cases/Page/read/permissions.md)

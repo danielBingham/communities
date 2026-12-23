@@ -1,7 +1,7 @@
 /******************************************************************************
  *
- *  Communities -- Non-profit, cooperative social media 
- *  Copyright (C) 2022 - 2024 Daniel Bingham 
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Affero General Public License as published
@@ -19,9 +19,9 @@
  ******************************************************************************/
 import './Card.css'
 
-const Card = function({ id, className, children }) {
+const Card = function({ id, className, children, noMobileFullscreen }) {
     return (
-        <div id={id} className={`card ${className ? className : ''}`}>
+        <div id={id} className={`card ${className ? className : ''} ${ noMobileFullscreen ? '' : 'card__mobile-fullscreen' }`}>
             { children }
         </div>
     )

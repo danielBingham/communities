@@ -1,27 +1,87 @@
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
+
+/*
+ * The News page: posts one after another in a single reading column.  Its
+ * colors come from components/about/theme.css, so it looks the same
+ * whatever the theme.
+ */
 .news-view {
     box-sizing: border-box;
-    max-width: 700px;
     width: 100%;
-    padding: 20px;
+    max-width: 100vw;
+    min-height: 100vh;
 
-    font-size: 16px;
-    line-height: 1.7em;
+    /* Clip sideways only: the masthead runs up behind the header. */
+    overflow-x: clip;
+
+    background-color: white;
+    font-family: var(--about-display-font);
+    color: var(--about-text);
+}
+
+.news-view__stream {
+    box-sizing: border-box;
+    max-width: 728px;
     margin: 0 auto;
+    padding: 72px 24px 96px 24px;
+}
+.news-view__stream .news-post + .news-post {
+    margin-top: 64px;
+    padding-top: 64px;
+    border-top: 1px solid var(--about-border);
+}
+.news-view__stream .about-pager {
+    margin-top: 64px;
+    padding-top: 28px;
+    border-top: 1px solid var(--about-border);
 }
 
-@media (700px < width <= 1220px) {
-    .news-view {
-        padding: 10px;
-        max-width: 700px;
-    }
+.news-view__article {
+    box-sizing: border-box;
+    max-width: 728px;
+    margin: 0 auto;
+    padding: 40px 24px 96px 24px;
 }
-@media (width <= 700px) {
-    .news-view {
-        padding: 5px;
-        max-width: 100vw;
-    }
-}
-.news-view .news-view__empty {
+
+.news-view p.news-view__empty {
+    margin: 0;
     text-align: center;
-    color: var(--main-text-color-dim);
+    font-size: 18px;
+    color: var(--about-text-dim);
+}
+.news-view .news-view__empty a:link,
+.news-view .news-view__empty a:visited {
+    color: #1162b2;
+    text-decoration: underline;
+}
+
+@media (width <= 700px) {
+    .news-view__stream {
+        padding: 44px 20px 64px 20px;
+    }
+    .news-view__stream .news-post + .news-post {
+        margin-top: 48px;
+        padding-top: 48px;
+    }
+    .news-view__article {
+        padding: 28px 20px 64px 20px;
+    }
 }

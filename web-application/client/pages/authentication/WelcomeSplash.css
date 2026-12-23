@@ -3,7 +3,8 @@ div.welcome-splash {
     top: 0;
     left: 0;
     min-height: 100vh;
-    width: 100vw;
+    width: 100%;
+    max-width: 100vw;
     background-color: white;
 }
 div.welcome-splash header {
@@ -12,10 +13,50 @@ div.welcome-splash header {
     left: 0;
 }
 
+.welcome-splash__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+/* ========== Opening ==========
+ * Starts under the transparent header, on the aqua gradient, with the app
+ * below the buttons, cut off by the band's lower edge. */
+.welcome-splash__hero {
+    box-sizing: border-box;
+    padding: 96px 24px 0 24px;
+    overflow: hidden;
+    text-align: center;
+    background: var(--about-gradient);
+}
+.welcome-splash__lede {
+    max-width: 640px;
+    margin: 24px auto 0 auto;
+    font-family: var(--about-display-font);
+    font-size: 21px;
+    line-height: 1.6;
+    color: var(--about-text-dim);
+}
+img.welcome-splash__phone-app {
+    display: block;
+    width: min(560px, 90vw);
+    margin: 56px auto -140px auto;
+}
+
+/* ========== The two sections ==========
+ * Their heading and points on one side, a picture on the other: side by
+ * side from 1500px, and one over the other, the picture first, below. */
 .welcome-splash__section {
     box-sizing: border-box;
-    padding: 200px 5px 0px 5px;
-    min-height: 600px;
+    padding: 120px 5px 0px 5px;
+}
+.welcome-splash__section__inner {
+    box-sizing: border-box;
+
+    max-width: 1280px;
+    margin: 0 auto;
 
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -31,7 +72,12 @@ div.welcome-splash header {
     max-width: 700px;
     margin-bottom: -3px;
 }
+.welcome-splash__heading {
+    margin: 0;
+    font-weight: normal;
+}
 .welcome-splash__section-heading {
+    display: block;
     text-align: center;
     font-family: Roboto, sans-serif;
     font-weight: 800;
@@ -39,6 +85,7 @@ div.welcome-splash header {
     color: #0f0f7a;
 }
 .welcome-splash__section-subheading {
+    display: block;
     text-align: center;
     font-family: Georgia, serif;
     font-style: italic;
@@ -55,7 +102,8 @@ div.welcome-splash header {
     row-gap: 40px;
     max-width: 800px;
     align-items: center;
-    justify-items: center;
+    /* justify-items is left at its default, stretch, so every bullet fills
+     * its track and the icons line up whatever the length of the text. */
 }
 .welcome-splash__section-bullet {
     box-sizing: border-box;
@@ -74,73 +122,86 @@ div.welcome-splash header {
     font-size: 20px;
     font-weight: 800;
 }
-
-.welcome-splash__intro {
-    background: linear-gradient(315deg, #d2f9fc, #ffffff);
-}
-.welcome-splash__intro-heading {
-    text-align: center;
-    font-family: Roboto, sans-serif;
-    font-weight: 800;
-    font-size: min(100px, 25vw);
-    color: #0f0f7a;
-}
-.welcome-splash__intro-subheading {
-    text-align: center;
-    font-family: Georgia, serif;
-    font-style: italic;
-    font-size: min(75px, 20vw);
-    color: #0f0f7a;
+.welcome-splash__icon svg {
+    display: block;
+    width: 50px;
+    height: 50px;
 }
 
-
-.welcome-splash__login {
-    padding: 100px 0;
-    width: 100vw;
-    background: linear-gradient(135deg, #d2f9fc, #ffffff);
+/* Accountable to you: on white, with the ballot box. */
+.welcome-splash__accountable {
+    padding-bottom: 110px;
 }
-.welcome-splash__login-wrapper {
-    margin: 0 auto;
-    max-width: 500px;
+.welcome-splash__accountable .welcome-splash__frame__image {
+    align-self: center;
+}
+svg.welcome-splash__ballot-box {
+    width: min(400px, 80vw);
 }
 
-.welcome-splash__store-badges {
-    box-sizing: border-box;
-    margin: auto;
-    width: 100%;
-    max-width: 600px;
-    padding: 20px;
+/* Built for connection: on the aqua gradient, with the app cut off by the
+ * band's lower edge. */
+.welcome-splash__features {
+    background: var(--about-gradient-reverse);
+}
+
+/* ========== Join us ==========
+ * Sign up, log in, or get the app. */
+.about-section .welcome-splash__join-inner {
+    padding: 104px 24px 112px 24px;
     text-align: center;
 }
-.welcome-splash__store-badge-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+.welcome-splash__join-text {
+    max-width: 560px;
+    margin: 20px auto 0 auto;
+    font-family: var(--about-display-font);
+    font-size: 21px;
+    line-height: 1.5;
+    color: var(--about-navy-text);
+}
+.welcome-splash__join-buttons {
+    margin-top: 36px;
+}
+.welcome-splash__join-buttons .about-button {
+    min-width: 180px;
+}
+.welcome-splash__join-label {
+    display: flex;
     align-items: center;
-    justify-items: center;
+    gap: 14px;
+    max-width: 420px;
+    margin: 44px auto 0 auto;
+    font-family: var(--about-display-font);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--about-sky);
 }
-
-.welcome-splash__google-store {
+.welcome-splash__join-label::before,
+.welcome-splash__join-label::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid rgba(166, 236, 255, 0.35);
+}
+.welcome-splash__store-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+}
+.welcome-splash__store-badge {
     display: block;
 }
-.welcome-splash__google-store img {
-    width: 150px;
-}
-.welcome-splash__apple-store {
+.welcome-splash__store-badge img {
     display: block;
-}
-.welcome-splash__apple-store img {
-    width: 150px;
+    width: auto;
+    height: 44px;
 }
 
-
-@media (width >= 1500px) {
-
-}
 @media (1000px < width < 1500px) {
-    .welcome-splash__intro {
-        grid-template-columns: 1fr;
-    }
-    .welcome-splash__section {
+    .welcome-splash__section__inner {
         grid-template-columns: 1fr;
     }
     .welcome-splash__frame__image {
@@ -149,40 +210,57 @@ div.welcome-splash header {
 
 }
 @media (width <= 1000px) {
-    .welcome-splash__intro {
-        grid-template-columns: 1fr;
-    }
-    .welcome-splash__section {
+    .welcome-splash__section__inner {
         grid-template-columns: 1fr;
     }
     .welcome-splash__frame__image {
         grid-row: 1/2;
     }
+    /* One column, as wide as the widest bullet up to 400px, centered. The
+     * bullets stretch to fill it, so their icons share a left edge. */
     .welcome-splash__section-bullets {
-        grid-template-columns: 1fr;
-    }
-    .welcome-splash__section-bullet {
-        max-width: 400px;
+        grid-template-columns: fit-content(400px);
+        justify-content: center;
     }
 }
-@media (width <= 600px) {
-    .welcome-splash__intro {
-        grid-template-columns: 1fr;
-    }
-    .welcome-splash__section {
-        grid-template-columns: 1fr;
-    }
-    .welcome-splash__phone-app {
-        max-width: 100%;
-    }
-    .welcome-splash__frame__image {
-        grid-row: 1/2;
-    }
-    .welcome-splash__section-bullets {
-        grid-template-columns: 1fr;
-    }
-    .welcome-splash__section-bullet {
-        max-width: 400px;
+@media (width <= 860px) {
+    img.welcome-splash__phone-app {
+        margin-bottom: -90px;
     }
 }
+@media (width <= 700px) {
+    .welcome-splash__hero {
+        padding-top: 80px;
+    }
+    .welcome-splash__lede {
+        font-size: 18px;
+    }
 
+    .welcome-splash__section {
+        padding-top: 80px;
+    }
+    .welcome-splash__accountable {
+        padding-bottom: 72px;
+    }
+    /* The headings scale with the screen, so they break cleanly and fit. */
+    .welcome-splash__section-heading {
+        font-size: min(75px, 15vw);
+    }
+    .welcome-splash__section-subheading {
+        font-size: min(50px, 11vw);
+    }
+
+    .about-section .welcome-splash__join-inner {
+        padding: 80px 18px 88px 18px;
+    }
+    .welcome-splash__join-text {
+        font-size: 18px;
+    }
+    .welcome-splash__join-buttons {
+        flex-direction: column;
+        align-items: stretch;
+        max-width: 360px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}

@@ -1,3 +1,22 @@
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
 .mobile-welcome-splash {
     display: grid;
     grid-template-rows: 1fr 1fr 1fr;
@@ -10,5 +29,22 @@
     text-align: center;
 }
 .mobile-welcome-splash__login {
+    box-sizing: border-box;
     width: 80vw;
+    padding: 10px;
+}
+/* An h1, for the page's title, at the size of an h2. */
+.mobile-welcome-splash__heading {
+    margin: 0.83em 0;
+    font-size: 1.5em;
+}
+
+/* On a tablet, the login form sits on a card. */
+@media (width >= 700px) {
+    .mobile-welcome-splash__login {
+        max-width: 500px;
+        padding: 20px;
+        border-radius: 10px;
+        background-color: white;
+    }
 }

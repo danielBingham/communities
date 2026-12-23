@@ -2,11 +2,11 @@ import { Outlet } from 'react-router-dom'
 
 import './HeaderlessLayout.css'
 
-const HeaderlessLayout = function() {
+const HeaderlessLayout = function({ children }) {
 
     return (
         <main id="headerless">
-            <Outlet />
+            { children ?? <Outlet /> }
         </main>
     )
 }

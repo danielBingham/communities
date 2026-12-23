@@ -40,6 +40,23 @@ Cases covering News: the posts site admins publish on the public News page at
         - Start another post with the same title and date, and publish it.
             - **Confirm the app shows an error and doesn't publish the second post, and the first post is unchanged.**
 
+- [ ] As a site admin, a new post's author starts out as me, and its byline gets my Team page photo.
+    - As the site admin, named on their account as one of the people on the Team page:
+        - Start a news post.
+            - **Confirm the Author choices are the people on the Team page, with their roles, and the admin's Team page name is chosen.**
+        - Publish it.
+            - **Confirm the post's byline shows the admin's name and Team page photo.**
+
+- [ ] As a site admin who isn't on the Team page, I'm told my posts won't have a photo.
+    - As a site admin whose account's name isn't one of the Team page's:
+        - Start a news post.
+            - **Confirm the Author choices are the people on the Team page, then the admin's own name, chosen, saying the byline won't have a photo.**
+
+- [ ] As a site admin, I can post on behalf of someone on the Team page.
+    - As the site admin:
+        - Start a news post, choose another person on the Team page as its author, and publish it.
+            - **Confirm the post's byline shows that person's name and photo.**
+
 - [ ] As a site admin, the summary's length is counted as I type.
     - As the site admin:
         - Type a summary.

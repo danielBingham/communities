@@ -1,7 +1,3 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
-import { useSelector } from 'react-redux'
-
 import {
     CurrencyDollarIcon,
     DocumentTextIcon,
@@ -13,104 +9,167 @@ import {
     CalendarIcon
 } from '@heroicons/react/24/solid'
 
-import logger from '/logger'
+import { usePublicUrl } from '/lib/hooks/usePublicUrl'
 
 import Header from '/components/header/Header'
 
-import LoginForm from '/components/authentication/LoginForm'
-import Card from '/components/ui/Card'
+import AboutSection from '/components/about/AboutSection'
+import AboutHeading from '/components/about/AboutHeading'
+import AboutButton from '/components/about/AboutButton'
+import AboutBallotBox from '/components/about/AboutBallotBox'
+import AboutFooter from '/components/about/AboutFooter'
 
 import GoogleBadge from '/assets/get-it-on-google-play.png'
 import AppleBadge from '/assets/download-from-app-store.svg'
 
 import './WelcomeSplash.css'
 
-const WelcomeSplash = function() {
-    const host = useSelector((state) => state.system.host)
+export const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=social.communities'
+export const APP_STORE_URL = 'https://apps.apple.com/app/communities-social/id6751424847'
 
-    let phoneAppImage = null
-    let phoneAppGroupImage = null
-    try {
-        phoneAppImage = new URL('./phone-app-image.png', host)
-        phoneAppGroupImage = new URL('./phone-app-group-image.png', host)
-    } catch (error) {
-        logger.error(error)
-    }
+/**
+ * The welcome page: what the web shows someone who isn't logged in.
+ *
+ * It opens with the case for Communities, shows who it's accountable to and
+ * what it's built for, then asks them to join: sign up, log in, or get the
+ * app. The About menu closes the page, for anyone who wants to learn more.
+ * Logging in happens on the login page.
+ *
+ * @returns {JSX.Element}
+ */
+const WelcomeSplash = function() {
+    const publicUrl = usePublicUrl()
 
     // The site header goes outside <main>, as in the other layouts, so it's
-    // the page's banner landmark; <main> holds the page's own content.
+    // the page's banner landmark; <main> holds the page's own content, and
+    // the About menu after it is the page's footer.
     return (
         <div id="welcome" className="welcome-splash">
             <Header transparent />
             <main className="welcome-splash__body">
-                <div className="welcome-splash__intro welcome-splash__section">
-                    <div className="welcome-splash__frame">
-                        <div className="welcome-splash__intro-heading">
-                            A social network
+
+                { /* ========== Opening ========== */ }
+                <section className="welcome-splash__hero" aria-labelledby="welcome-splash-heading">
+                    <AboutHeading
+                        id="welcome-splash-heading"
+                        level={1}
+                        size="hero"
+                        align="center"
+                        title="A social network"
+                        subtitle="you can trust"
+                    />
+                    <p className="welcome-splash__lede">
+                        Social media was built to connect us. Then ads,
+                        algorithms, and billionaires took it over. We're
+                        building Communities into a cooperative so that can't
+                        happen again.
+                    </p>
+                    <div className="welcome-splash__buttons">
+                        <AboutButton to="/register" size="big">Sign up</AboutButton>
+                        <AboutButton to="/login" type="outline" size="big">Log in</AboutButton>
+                    </div>
+                    <img
+                        className="welcome-splash__phone-app"
+                        src={publicUrl('/about/phone-app-image.png')}
+                        alt="The Communities app on a phone, showing a friend's post."
+                    />
+                </section>
+
+                { /* ========== Accountable to you ========== */ }
+                <section className="welcome-splash__section welcome-splash__accountable" aria-labelledby="welcome-splash-accountable-heading">
+                    <div className="welcome-splash__section__inner">
+                        <div className="welcome-splash__frame">
+                            <h2 id="welcome-splash-accountable-heading" className="welcome-splash__heading">
+                                <span className="welcome-splash__section-heading">Accountable</span>
+                                { ' ' }
+                                <span className="welcome-splash__section-subheading">to you</span>
+                            </h2>
+                            <div className="welcome-splash__section-bullets">
+                                <div className="welcome-splash__section-bullet">
+                                    <span className="welcome-splash__icon"><DocumentTextIcon /></span><span><strong>Governed by users and workers</strong>. You can trust it because you will control it.</span>
+                                </div>
+                                <div className="welcome-splash__section-bullet">
+                                    <span className="welcome-splash__icon"><HeartIcon /></span><span><strong>Funded by user donations</strong>. You control it because you help fund it.</span>
+                                </div>
+                                <div className="welcome-splash__section-bullet">
+                                    <span className="welcome-splash__icon"><XCircleIcon /></span><span><strong>No ads and no tracking</strong>. No incentive to addict you.</span>
+                                </div>
+                                <div className="welcome-splash__section-bullet">
+                                    <span className="welcome-splash__icon"><CurrencyDollarIcon /></span><span><strong>No billionaire control</strong>. Never will be.</span>
+                                </div>
+                            </div>
                         </div>
-                        <div className="welcome-splash__intro-subheading">
-                            you can trust
+                        <div className="welcome-splash__frame welcome-splash__frame__image">
+                            <AboutBallotBox className="welcome-splash__ballot-box" />
                         </div>
-                        <div className="welcome-splash__section-bullets">
-                            <div className="welcome-splash__section-bullet">
-                                <span className="welcome-splash__icon"><DocumentTextIcon /></span><span><strong>Governed by users and workers</strong>. You can trust it because you control it.</span>
-                            </div>
-                            <div className="welcome-splash__section-bullet">
-                                <span className="welcome-splash__icon"><HeartIcon /></span><span><strong>Funded by user donations</strong>. You control it because you help fund it.</span>
-                            </div>
-                            <div className="welcome-splash__section-bullet">
-                                <span className="welcome-splash__icon"><XCircleIcon /></span><span><strong>No ads and no tracking</strong>. No incentive to addict you.</span>
-                            </div>
-                            <div className="welcome-splash__section-bullet">
-                                <span className="welcome-splash__icon"><CurrencyDollarIcon /></span><span><strong>No billionaire control</strong>. Never will be.</span>
+                    </div>
+                </section>
+
+                { /* ========== Built for connection ========== */ }
+                <section className="welcome-splash__section welcome-splash__features" aria-labelledby="welcome-splash-features-heading">
+                    <div className="welcome-splash__section__inner">
+                        <div className="welcome-splash__frame welcome-splash__frame__image">
+                            <img
+                                className="welcome-splash__phone-app-group"
+                                src={publicUrl('/about/phone-app-group-image.png')}
+                                alt="The Communities app on a phone, showing a list of groups."
+                            />
+                        </div>
+                        <div className="welcome-splash__frame">
+                            <h2 id="welcome-splash-features-heading" className="welcome-splash__heading">
+                                <span className="welcome-splash__section-heading">Built for Connection</span>
+                                { ' ' }
+                                <span className="welcome-splash__section-subheading">not distraction</span>
+                            </h2>
+                            <div className="welcome-splash__section-bullets">
+                                <div className="welcome-splash__section-bullet">
+                                    <span className="welcome-splash__icon"><UsersIcon /></span><span><strong>Friends not followers</strong> to connect you with people you actually know.</span>
+                                </div>
+                                <div className="welcome-splash__section-bullet">
+                                    <span className="welcome-splash__icon"><QueueListIcon/></span><span><strong>Long form posts</strong> let you fully express yourself.</span>
+                                </div>
+                                <div className="welcome-splash__section-bullet">
+                                    <span className="welcome-splash__icon"><UserGroupIcon /></span><span><strong>Groups</strong> let you build community and organize.</span>
+                                </div>
+                                <div className="welcome-splash__section-bullet">
+                                    <span className="welcome-splash__icon"><CalendarIcon /></span><span><strong>Events</strong> to help you gather in the real world. (<em>Coming soon!</em>)</span>
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div className="welcome-splash__frame welcome-splash__frame__image">
-                        <img className="welcome-splash__phone-app" src={phoneAppImage?.href} />
+                </section>
+
+                { /* ========== Join us ========== */ }
+                <AboutSection
+                    background="navy"
+                    className="welcome-splash__join"
+                    innerClassName="welcome-splash__join-inner"
+                    labelledBy="welcome-splash-join-heading"
+                >
+                    <AboutHeading
+                        id="welcome-splash-join-heading"
+                        level={2}
+                        size="large"
+                        align="center"
+                        inverse={true}
+                        title="Come join us"
+                        subtitle="and help shape it"
+                    />
+                    <p className="welcome-splash__join-text">The cooperative is just getting started. Be part of it.</p>
+                    <div className="welcome-splash__buttons welcome-splash__join-buttons">
+                        <AboutButton to="/register" size="big">Sign up</AboutButton>
+                        <AboutButton to="/login" type="inverse" size="big">Log in</AboutButton>
                     </div>
-                </div>
-                <div className="welcome-splash__section">
-                    <div className="welcome-splash__frame welcome-splash__frame__image">
-                        <img className="welcome-splash__phone-app-group" src={phoneAppGroupImage?.href} />
-                    </div>
-                    <div className="welcome-splash__frame">
-                        <div className="welcome-splash__section-heading">
-                            Built for Connection
-                        </div>
-                        <div className="welcome-splash__section-subheading">
-                            not distraction
-                        </div>
-                        <div className="welcome-splash__section-bullets">
-                            <div className="welcome-splash__section-bullet">
-                                <span className="welcome-splash__icon"><UsersIcon /></span><span><strong>Friends not followers</strong> to connect you with people you actually know.</span>
-                            </div>
-                            <div className="welcome-splash__section-bullet">
-                                <span className="welcome-splash__icon"><QueueListIcon/></span><span><strong>Long form posts</strong> let you fully express yourself.</span>
-                            </div>
-                            <div className="welcome-splash__section-bullet">
-                                <span className="welcome-splash__icon"><UserGroupIcon /></span><span><strong>Groups</strong> let you build community and organize.</span>
-                            </div>
-                            <div className="welcome-splash__section-bullet">
-                                <span className="welcome-splash__icon"><CalendarIcon /></span><span><strong>Events</strong> to help you gather in the real world. (<em>Coming soon!</em>)</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div className="welcome-splash__login">
-                    <div className="welcome-splash__login-wrapper">
-                        <Card className="welcome-splash__login-card">
-                            <LoginForm />
-                        </Card>
-                    </div>
+                    <p className="welcome-splash__join-label">Or get the app</p>
                     <div className="welcome-splash__store-badges">
-                        <div className="welcome-splash__store-badge-grid">
-                            <a href="https://play.google.com/store/apps/details?id=social.communities" className="welcome-splash__google-store"><img src={GoogleBadge} /></a>
-                            <a href="https://apps.apple.com/app/communities-social/id6751424847" className="welcome-splash__apple-store"><img src={AppleBadge} /></a>
-                        </div>
+                        <a href={GOOGLE_PLAY_URL} className="welcome-splash__store-badge"><img src={GoogleBadge} alt="Get it on Google Play" /></a>
+                        <a href={APP_STORE_URL} className="welcome-splash__store-badge"><img src={AppleBadge} alt="Download on the App Store" /></a>
                     </div>
-                </div>
+                </AboutSection>
             </main>
+
+            { /* ========== Learn more ========== */ }
+            <AboutFooter />
         </div>
     )
 }

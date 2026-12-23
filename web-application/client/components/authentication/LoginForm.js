@@ -17,6 +17,9 @@ import './LoginForm.css'
 /**
  * A login form allowing the user to postAuthentication using an email and a password.
  *
+ * It has no heading or card of its own: the page that holds it names it and
+ * frames it, so it fits wherever it's used.
+ *
  * @param {object} props - An empty object, takes no props.
  */
 const LoginForm = function(props) { 
@@ -129,7 +132,6 @@ const LoginForm = function(props) {
     return (
         <div className='login-form'>
             <form onSubmit={onSubmit}>
-                <h2>Log in to Communities</h2>
                 <div className="error"> { errorView } </div>
                 <Input
                     name="email"

@@ -15,4 +15,4 @@ Cases covering News: the posts site admins publish on the public News page at
     - As an unauthenticated visitor:
         - Open `/about/news`.
             - **Confirm the five most recent posts are listed, newest first.**
-            - **Confirm there are controls to page to older posts.**
+            - **Confirm there's a link to older posts.**

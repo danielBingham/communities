@@ -1,37 +1,45 @@
-import React from 'react'
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
 import { Outlet } from 'react-router-dom'
 
-import { NavigationMenu, NavigationMenuLink, NavigationSubmenu, NavigationSubmenuLink } from '/components/ui/NavigationMenu'
-import { Page, PageBody, PageLeftGutter, PageRightGutter } from '/components/generic/Page'
+import AboutFooter from '/components/about/AboutFooter'
+
 import './AboutPage.css'
 
+/**
+ * The layout for the About section's pages.
+ *
+ * Each About page is full width, and opens with an AboutMasthead, which holds
+ * the About menu. The layout closes every page with the AboutFooter, which
+ * holds the menu again, under "Learn more".
+ *
+ * The About section ignores Dark Mode: see RootLayout.
+ *
+ * @returns {JSX.Element}
+ */
 const AboutPage = function() {
     return (
-        <Page id="about-page">
-            <PageLeftGutter>
-                <NavigationMenu className="about-page__menu" ariaLabel="About">
-                    <NavigationSubmenu id="About" icon="InformationCircle" title="About" pinLeft={true}>
-                        <NavigationSubmenuLink to="/about" icon="InformationCircle" text="About" />
-                        <NavigationSubmenuLink to="/about/news" icon="Newspaper" text="News" />
-                        <NavigationSubmenuLink to="/about/faq" icon="QuestionMarkCircle" text="FAQ" />
-                        <NavigationSubmenuLink to="/about/team" icon="UserGroup" text="Team" />
-                    </NavigationSubmenu>
-                    <NavigationMenuLink to="/about/roadmap" icon="BookOpen" text="Roadmap" />
-                    <NavigationMenuLink to="/about/contribute" icon="Heart" text="Contribute" />
-                    <NavigationSubmenu id="AboutLegal" icon="ClipboardDocumentList" title="Legal">
-                        <NavigationSubmenuLink to="/about/tos" icon="ClipboardDocumentCheck" text="Terms" />
-                        <NavigationSubmenuLink to="/about/privacy" icon="ShieldCheck" text="Privacy" />
-                        <NavigationSubmenuLink to="/about/operating-agreement" icon="ClipboardDocumentList" text="Operating Agreement" />
-                    </NavigationSubmenu>
-                    <NavigationMenuLink to="/about/contact" icon="Envelope" text="Contact" />
-                </NavigationMenu>
-            </PageLeftGutter>
-            <PageBody className="content">
-                <Outlet /> 
-            </PageBody>
-            <PageRightGutter>
-            </PageRightGutter>
-        </Page>
+        <div id="about-page" className="about-page">
+            <Outlet />
+            <AboutFooter />
+        </div>
     )
 }
 

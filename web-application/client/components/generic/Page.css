@@ -8,7 +8,6 @@
 .page .page-body {
     box-sizing: border-box;
     max-width: 100vw;
-    background-color: var(--main-background-color);
     color: var(--main-text-color);
     width: 100%;
 }

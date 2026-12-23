@@ -50,8 +50,8 @@ const Header = function({ transparent }) {
 
     } else {
         return (
-            <header>
-                <div className="header__authenticated">
+            <header className={`${ transparent ? 'header__transparent' : '' }`}>
+                <div className={`header__authenticated`}>
                     <CommunitiesLogo className="header__logo" />
                     <NavigationButton to="/" icon="QueueList" text="Feeds" />
                     <NavigationButton to="/friends" icon="Users" text="Friends" />

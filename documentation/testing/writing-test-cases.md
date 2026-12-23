@@ -127,9 +127,9 @@ Cases covering logging in.
 
 #### Log in
 
-- [ ] As a user, I can log in through the splash page.
+- [ ] As a user, I can log in from the splash page.
     - As an unauthenticated user:
-        - Go to the root `/` page.
+        - Go to the root `/` page, and click "Log in".
         - Enter User1's email and password into the login form.
             - **Confirm you're logged in by navigating and viewing posts.**
 ```

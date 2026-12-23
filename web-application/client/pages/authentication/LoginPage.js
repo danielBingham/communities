@@ -1,7 +1,7 @@
 /******************************************************************************
  *
- *  Communities -- Non-profit, cooperative social media 
- *  Copyright (C) 2022 - 2024 Daniel Bingham 
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Affero General Public License as published
@@ -19,16 +19,21 @@
  ******************************************************************************/
 import { useEffect } from 'react'
 import { useSelector } from 'react-redux'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 
-import { Page, PageLeftGutter, PageRightGutter, PageBody } from '/components/generic/Page'
-import Card from '/components/ui/Card'
+import AboutFormPage from '/components/about/AboutFormPage'
 
 import LoginForm from '/components/authentication/LoginForm'
 
-import './LoginPage.css'
-
+/**
+ * The login page.  Someone who's already logged in, or who's part way
+ * through logging in, is sent to the home page.
+ *
+ * @returns {JSX.Element}
+ */
 const LoginPage = function(props) {
+
+    const location = useLocation()
 
     const currentUser = useSelector((state) => state.authentication.currentUser)
     const pendingUserId = useSelector((state) => state.authentication.pendingUserId)
@@ -36,21 +41,17 @@ const LoginPage = function(props) {
     const navigate = useNavigate()
 
     useEffect(function() {
-        if ( currentUser || pendingUserId ) {
+        // Only redirect when they're on the actual login page. Otherwise, let
+        // the layouts render the URL they are waiting at.
+        if ( location.pathname === '/login' && ( currentUser || pendingUserId ) ) {
             navigate('/')
         }
     }, [ currentUser, pendingUserId ])
 
     return (
-        <Page id="login-page">
-            <PageLeftGutter></PageLeftGutter>
-            <PageBody>
-                <Card className="login-page__card">
-                    <LoginForm /> 
-                </Card>
-           </PageBody>
-            <PageRightGutter></PageRightGutter>
-        </Page>
+        <AboutFormPage id="login-page" title="Log in" subtitle="to Communities">
+            <LoginForm />
+        </AboutFormPage>
     )
 }
 

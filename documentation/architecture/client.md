@@ -63,6 +63,35 @@ increase `currentVersion`. `App` runs them after initialization. Logging
 out clears local storage. Nothing sensitive goes there; the apps keep the
 session ID in secure storage.
 
+## Themes
+
+`app.css` defines the palette as CSS variables, and Dark Mode overrides
+them under `.dark`, which `RootLayout` puts on the page for a user who has
+turned it on. Components use the variables, so they follow the theme.
+
+The About pages (`/about` and everything under it) are the exception:
+they're the platform's public face, designed for the light theme only, so
+`RootLayout` leaves Dark Mode off there. Their own components, in
+`components/about/`, use fixed colors from `components/about/theme.css`
+rather than the theme's variables, so they look the same whatever the
+theme.
+
+The login, registration and password reset request pages share the About
+pages' design: each is an `AboutFormPage`, a band with the page's heading
+and the form in a card under it. So `RootLayout` leaves Dark Mode off on
+them too (`ignoresDarkMode()`); a new page that uses `AboutFormPage` needs
+adding there. The forms themselves are the app's, and have no headings of
+their own: the page that holds one names it. The welcome page, which only
+someone logged out sees, is built from About components too. It has no
+login form: its Log in buttons go to the login page.
+
+`AboutPage` lays out the About section. Each About page is full width, and
+opens with an `AboutMasthead`, which holds the About menu and runs up behind
+the header; a news post's page uses its slim size, which holds the menu
+alone. A new About page needs one too, or it will have no menu. `AboutPage`
+closes every page with an `AboutFooter`, which holds the menu again under
+"Learn more"; the welcome page closes with it too.
+
 ## Build
 
 Webpack (`web-application/webpack.config.js`) builds the client for one

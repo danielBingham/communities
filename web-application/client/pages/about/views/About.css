@@ -1,39 +1,807 @@
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
+
+/*
+ * The About page.  Its colors come from components/about/theme.css, so it
+ * looks the same whatever the theme.
+ */
 .about-view {
     box-sizing: border-box;
-    max-width: 700px;
-    min-width: 340px;
     width: 100%;
+    max-width: 100vw;
+
+    /* Clip what's tilted past the edges (the operating agreement), without
+     * clipping the opening, which runs up behind the header.  `hidden`
+     * would, since it makes the page a scroll container in both directions. */
+    overflow-x: clip;
+
+    font-family: var(--about-display-font);
+    color: var(--about-text);
+}
+
+.about-view a {
+    color: var(--about-blue);
+    text-decoration: none;
+}
+.about-view a:hover {
+    color: var(--about-navy);
+}
+
+.about-view p {
+    margin: 0;
+}
+
+/* Links with an arrow after them: "Read the operating agreement ->" */
+.about-view a.about-view__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 26px;
+    font-size: 17px;
+    font-weight: 500;
+}
+.about-view__more svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* ========== Opening ========== */
+
+/* The opening is an AboutMasthead, which runs up behind the header. */
+
+.about-view .about-view__lede {
+    max-width: 800px;
+    margin: 34px auto 0 auto;
+    font-size: 23px;
+    line-height: 1.5;
+    color: var(--about-navy);
+    text-wrap: balance;
+}
+
+.about-view__jump {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 48px;
+}
+.about-view .about-view__jump a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+
+    background-color: white;
+    border: 1px solid #c9dcef;
+    border-radius: 999px;
+    box-shadow: 0 2px 8px -4px rgba(15, 15, 122, 0.25);
 
     font-size: 16px;
-    line-height: 1.7em;
-    margin: 0 auto;
+    font-weight: 500;
+    color: var(--about-navy);
 }
-.about-view h1 {
+.about-view .about-view__jump a:hover {
+    border-color: var(--about-navy);
+}
+.about-view__jump svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* ========== The claims: text beside a picture of it ========== */
+
+.about-view__claim {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 70px;
+    align-items: center;
+}
+.about-view__claim--flip .about-view__claim-text {
+    order: 2;
+}
+.about-view__claim-text p {
+    max-width: 520px;
+    margin-top: 22px;
+    font-size: 19px;
+    line-height: 1.6;
+    color: var(--about-text);
+}
+.about-view__claim-text p.about-view__note {
+    margin-top: 18px;
+    font-size: 14px;
+    color: var(--about-text-muted);
+}
+.about-view__claim-visual {
+    justify-self: center;
+    width: 100%;
+}
+
+.about-view__ticks {
+    display: grid;
+    gap: 14px;
+    margin: 26px 0 0 0;
+    padding: 0;
+    list-style: none;
+}
+.about-view__ticks li {
+    display: grid;
+    grid-template-columns: 34px auto;
+    align-items: start;
+    font-size: 18px;
+    line-height: 1.45;
+    color: var(--about-navy);
+}
+.about-view__ticks svg {
+    width: 26px;
+    height: 26px;
+    margin-top: 1px;
+    color: var(--about-navy);
+}
+.about-view__ticks strong {
+    font-weight: 800;
+}
+
+/* Governed, not owned: the board. */
+.about-view .about-view__board {
+    padding: 34px 30px 28px 30px;
     text-align: center;
 }
-.about-view h2 {
-    margin-top: 2em;
+.about-view__powers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 18px 0 0 0;
+    padding: 0;
+    list-style: none;
 }
-.about-view h3 {
-    margin-top: 1.5em;
+.about-view__powers li {
+    padding: 14px 10px;
+    background-color: #f4f7ff;
+    border-radius: 10px;
+    text-align: center;
 }
-.about-view h4 {
-    margin-top: 1em;
+.about-view__powers svg {
+    width: 30px;
+    height: 30px;
+    color: var(--about-navy);
 }
-.about-view li {
-    padding: 0.25em 0;
+.about-view__powers strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--about-navy);
+}
+.about-view__powers span {
+    display: block;
+    margin-top: 3px;
+    font-size: 13.5px;
+    line-height: 1.35;
+    color: var(--about-text-dim);
 }
 
-.about-view .beta {
-    font-size: 14px;
+/* It can't be sold: the operating agreement. */
+.about-view__agreement {
+    position: relative;
+    box-sizing: border-box;
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 44px 46px 40px 46px;
+
+    background-color: #fffdf8;
+    border: 1px solid #e8e2d4;
+    border-radius: 4px;
+    box-shadow: 0 24px 50px -24px rgba(15, 15, 122, 0.35), 0 2px 6px rgba(0, 0, 0, 0.06);
+    transform: rotate(-1.6deg);
+
+    font-family: Georgia, serif;
+    color: #2b2b2b;
+}
+.about-view__agreement-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.45;
+    text-align: center;
+    text-transform: uppercase;
+}
+.about-view__agreement-subtitle {
+    margin-top: 6px;
+    font-size: 13px;
     font-style: italic;
+    text-align: center;
+    color: #666666;
+}
+.about-view__agreement-text {
+    margin: 22px 0 0 0;
+    padding: 22px 0 0 0;
+    border-top: 1px solid #dddddd;
+}
+.about-view .about-view__agreement-text p {
+    margin: 0 0 14px 0;
+    font-size: 15.5px;
+    line-height: 1.65;
+}
+.about-view__agreement mark {
+    padding: 0 2px;
+    background: linear-gradient(180deg, transparent 52%, #fff07a 52%);
+    color: inherit;
+}
+.about-view__agreement-stamp {
+    position: absolute;
+    right: -26px;
+    bottom: -24px;
+    padding: 12px 18px;
+
+    background-color: var(--about-navy);
+    border-radius: 6px;
+    box-shadow: 0 10px 20px -10px rgba(15, 15, 122, 0.6);
+    transform: rotate(9deg);
+
+    font-family: var(--about-display-font);
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: white;
 }
 
-.about-view h2 a:link, .about-view h2 a:active, .about-view h2 a:visited {
-    color: #333;
-    text-decoration: none;
+/* Funded by you: pay what you can.  The scale is a picture, not a control:
+ * it has no handle to suggest you could drag it. */
+.about-view .about-view__pay {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 40px 40px 34px 40px;
 }
-.about-view h2 a:hover {
-    color: #666;
-    text-decoration: none;
+.about-view__pay-label {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--about-text-muted);
+}
+.about-view__pay-amount {
+    margin-top: 8px;
+    font-size: 72px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--about-navy);
+}
+.about-view__pay-amount span {
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--about-text-dim);
+}
+.about-view__pay-scale {
+    margin-top: 34px;
+}
+.about-view__pay-track {
+    position: relative;
+    height: 10px;
+    margin: 0 6px 14px 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #d2f9fc 0%, #6daff2 60%, #0f0f7a 100%);
+}
+.about-view__pay-marker {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 0;
+    height: 0;
+    margin: 0 0 4px -10px;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-top: 14px solid var(--about-navy);
+}
+.about-view__pay-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--about-text-dim);
+}
+.about-view__pay-free {
+    font-weight: 800;
+    color: #11b211;
+}
+.about-view__nos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 18px;
+    margin: 30px 0 0 0;
+    padding: 24px 0 0 0;
+    border-top: 1px solid var(--about-border);
+    list-style: none;
+}
+.about-view__nos li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--about-navy);
+}
+.about-view__nos svg {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    color: #d14b4b;
+}
+
+/* Made for people: the phone sits on the bottom of its band, as on the
+ * welcome page. */
+.about-view .about-view__phone-inner {
+    padding-bottom: 0;
+}
+.about-view__claim--phone {
+    align-items: end;
+}
+.about-view__claim--phone .about-view__claim-text {
+    align-self: center;
+    padding-bottom: 120px;
+}
+.about-view__phone img {
+    display: block;
+    width: 100%;
+    max-width: 620px;
+    margin: 0 auto -3px auto;
+}
+
+/* Open by default: where to read it all. */
+.about-view__open {
+    display: grid;
+    gap: 16px;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+}
+.about-view .about-view__open-item {
+    display: grid;
+    grid-template-columns: 56px auto 20px;
+    gap: 16px;
+    align-items: center;
+    padding: 20px 22px;
+}
+.about-view__open-icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    background-color: #eef4ff;
+}
+.about-view__open-icon svg {
+    width: 30px;
+    height: 30px;
+    color: var(--about-navy);
+}
+.about-view__open-text {
+    font-size: 15px;
+    color: var(--about-text-dim);
+}
+.about-view__open-text strong {
+    display: block;
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--about-navy);
+}
+.about-view__open-arrow {
+    width: 20px;
+    height: 20px;
+    color: var(--about-blue);
+}
+
+/* ========== Where we are ========== */
+
+.about-view__status {
+    display: grid;
+    grid-template-columns: 1fr 70px 1fr;
+    align-items: stretch;
+    margin-top: 60px;
+}
+.about-view .about-view__status-card {
+    padding: 34px 36px;
+    border-radius: 8px;
+}
+.about-view__status-when {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--about-blue);
+}
+.about-view .about-view__status-summary {
+    margin: 10px 0 18px 0;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--about-navy);
+    text-wrap: balance;
+}
+.about-view__status-card ul {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.about-view__status-card li {
+    display: grid;
+    grid-template-columns: 30px auto;
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--about-text);
+}
+.about-view__status-card li svg {
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    color: var(--about-navy);
+}
+.about-view__status-card--next {
+    background-color: var(--about-navy);
+}
+.about-view__status-card--next .about-view__status-when {
+    color: #8fd8ff;
+}
+.about-view .about-view__status-card--next .about-view__status-summary,
+.about-view__status-card--next li {
+    color: white;
+}
+.about-view__status-card--next li svg {
+    color: #8fd8ff;
+}
+.about-view .about-view__status-help {
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 16px;
+    color: #cfe9ff;
+}
+.about-view .about-view__status-help a {
+    font-weight: 700;
+    color: white;
+}
+.about-view .about-view__status-help a:hover {
+    color: var(--about-sky);
+}
+.about-view__status-help svg {
+    width: 16px;
+    height: 16px;
+    vertical-align: -2px;
+}
+.about-view__status-arrow {
+    display: grid;
+    place-items: center;
+}
+.about-view__status-arrow svg {
+    width: 40px;
+    height: 40px;
+    color: var(--about-navy);
+}
+
+/* ========== The people building it, and the latest news ========== */
+
+.about-view .about-view__people-news {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 70px;
+    padding-top: 110px;
+    padding-bottom: 110px;
+}
+.about-view__minor-heading {
+    margin: 0 0 28px 0;
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--about-navy);
+}
+.about-view__minor-heading em {
+    font-family: var(--about-italic-font);
+    font-weight: 400;
+}
+.about-view__people {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.about-view__person {
+    display: grid;
+    grid-template-columns: 84px auto;
+    gap: 14px;
+    align-items: center;
+}
+.about-view__person img {
+    width: 84px;
+    height: 84px;
+    border: 3px solid white;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    object-fit: cover;
+}
+.about-view__person strong {
+    display: block;
+    font-size: 18px;
+    color: var(--about-navy);
+}
+.about-view__person span span {
+    font-size: 15px;
+    color: var(--about-text-dim);
+}
+.about-view__news-list {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.about-view .about-view__news-item {
+    display: grid;
+    grid-template-columns: auto 20px;
+    align-items: center;
+    padding: 18px 22px;
+}
+.about-view__news-date {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--about-blue);
+}
+.about-view__news-title {
+    display: block;
+    margin-top: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--about-navy);
+}
+.about-view__news-arrow {
+    width: 18px;
+    height: 18px;
+    color: var(--about-blue);
+}
+.about-view .about-view__news-message {
+    font-size: 16px;
+    color: var(--about-text-dim);
+}
+
+/* ========== Where we want to go ========== */
+
+.about-view__vision {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 70px;
+    align-items: center;
+    margin-top: 60px;
+}
+.about-view .about-view__vision p {
+    justify-self: end;
+    max-width: 500px;
+    font-size: 21px;
+    line-height: 1.6;
+    color: var(--about-navy-text);
+}
+.about-view__platforms {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+}
+
+/* Each tile is a container, so its icon and name scale with the tile and
+ * always fit inside it, however narrow the screen.  The fixed sizes before
+ * each clamp() are for browsers without container units. */
+.about-view__platform {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    aspect-ratio: 1;
+    min-width: 0;
+    padding: 8px 6px;
+
+    border: 2px dashed rgba(166, 236, 255, 0.45);
+    border-radius: 14px;
+    container-type: inline-size;
+
+    font-weight: 700;
+    text-align: center;
+    color: #b9cdf2;
+}
+.about-view__platform .about-view__platform-icon {
+    flex: none;
+    width: 24px;
+    width: clamp(22px, 24cqi, 32px);
+    height: 24px;
+    height: clamp(22px, 24cqi, 32px);
+    margin-bottom: 6px;
+    margin-bottom: clamp(4px, 6cqi, 8px);
+}
+/* The marque fills its whole box, where the heroicons leave a margin
+ * around theirs, so it's drawn a little smaller to look the same size. */
+.about-view__platform img.about-view__platform-icon {
+    width: 21px;
+    width: clamp(19px, 21cqi, 28px);
+    height: 21px;
+    height: clamp(19px, 21cqi, 28px);
+}
+.about-view__platform-name {
+    max-width: 100%;
+    font-size: 12px;
+    font-size: clamp(11px, 10.5cqi, 15px);
+    line-height: 1.2;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+}
+.about-view__platform--live {
+    background-color: white;
+    border: none;
+    box-shadow: 0 16px 30px -16px rgba(0, 0, 0, 0.5);
+    color: var(--about-navy);
+}
+.about-view__platform--hub {
+    background-color: rgba(166, 236, 255, 0.16);
+    border: none;
+    color: white;
+}
+
+/* ========== Call to action ========== */
+
+.about-view .about-view__cta {
+    padding-top: 110px;
+    padding-bottom: 100px;
+    text-align: center;
+}
+.about-view .about-view__cta-text {
+    margin: 26px 0 34px 0;
+    font-size: 20px;
+    color: var(--about-navy);
+}
+.about-view .about-view__cta-fine {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--about-text-dim);
+}
+.about-view__stores {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-top: 26px;
+}
+/* Both badges are the same height, as the stores' guidelines ask. */
+.about-view__store img {
+    display: block;
+    width: auto;
+    height: 44px;
+}
+
+/* ========== Narrow screens ========== */
+
+@media (width <= 900px) {
+    .about-view .about-view__lede {
+        font-size: 19px;
+    }
+
+    .about-view__claim,
+    .about-view__vision,
+    .about-view .about-view__people-news {
+        grid-template-columns: 1fr;
+        gap: 44px;
+    }
+    .about-view__claim--flip .about-view__claim-text {
+        order: 0;
+    }
+    .about-view__claim--phone .about-view__claim-text {
+        padding-bottom: 0;
+    }
+
+    /* In one column, each section's headings are centered, and its text and
+     * pictures sit in a column centered on the screen.  The text in that
+     * column stays left aligned. */
+    .about-view__claim-text,
+    .about-view .about-view__people-news > div,
+    .about-view .about-view__vision p {
+        justify-self: center;
+        width: 100%;
+        max-width: 560px;
+    }
+    .about-view__claim-text .about-heading,
+    .about-view__minor-heading {
+        text-align: center;
+    }
+    .about-view__claim-text p {
+        max-width: none;
+        font-size: 17px;
+    }
+    .about-view .about-view__vision p {
+        font-size: 17px;
+    }
+    .about-view .about-view__board {
+        max-width: 520px;
+        margin: 0 auto;
+    }
+    .about-view .about-view__people-news {
+        padding-top: 72px;
+        padding-bottom: 72px;
+    }
+
+    .about-view__status {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        margin-top: 40px;
+    }
+    .about-view__status > * {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 560px;
+    }
+    .about-view__status-arrow svg {
+        margin: 10px 0;
+        transform: rotate(90deg);
+    }
+}
+
+@media (width <= 600px) {
+    .about-view__powers {
+        grid-template-columns: 1fr;
+    }
+    .about-view__agreement {
+        padding: 30px 26px;
+    }
+    .about-view__agreement-stamp {
+        right: -4px;
+    }
+    .about-view .about-view__pay {
+        padding: 30px 24px;
+    }
+    .about-view__pay-amount span {
+        display: block;
+        margin-top: 4px;
+        font-size: 18px;
+    }
+    .about-view__nos {
+        grid-template-columns: 1fr;
+    }
+    .about-view .about-view__status-card {
+        padding: 28px 24px;
+    }
+    .about-view .about-view__status-summary {
+        font-size: 26px;
+    }
+    .about-view__people {
+        grid-template-columns: 1fr;
+    }
+    .about-view__minor-heading {
+        font-size: 32px;
+    }
 }

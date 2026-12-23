@@ -195,14 +195,15 @@ const getLogInButton = function(page) {
 }
 
 /**
- * Get the login page's form.
+ * Get the login page's form. Found by its "Log In" button: its heading is the
+ * page's, outside the form, and the header's "Log In" button isn't in a form.
  *
  * @param {Page} page
  *
  * @returns {Locator}
  */
 const getLogInForm = function(page) {
-    return page.locator('form').filter({ has: page.getByRole('heading', { name: 'Log in to Communities' }) })
+    return page.locator('form').filter({ has: page.getByRole('button', { name: 'Log In', exact: true }) })
 }
 
 /**

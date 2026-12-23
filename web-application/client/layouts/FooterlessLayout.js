@@ -4,15 +4,15 @@ import Header from '/components/header/Header'
 
 import './FooterlessLayout.css'
 
-const FooterlessLayout = function() {
+const FooterlessLayout = function({ children }) {
 
     return (
-        <>
-        <Header />
-        <main id="footerless">
-            <Outlet />
-        </main>
-        </>
+        <div className="footerless-layout">
+            <Header transparent />
+            <main id="footerless">
+                { children ?? <Outlet /> }
+            </main>
+        </div>
     )
 }
 

@@ -1,0 +1,53 @@
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
+
+/*
+ * The About pages' palette and type.  These are fixed values, rather than
+ * the theme variables in app.css, so the About components look the same
+ * whatever the theme: the About pages are the platform's public face, and
+ * are only designed for the light theme.  Every component in
+ * components/about imports this file.
+ */
+:root {
+    --about-navy: #0f0f7a;
+    --about-navy-text: #dbe7ff;
+    --about-sky: #a6ecff;
+    --about-aqua: #d2f9fc;
+
+    --about-blue: #398fe5;
+    --about-blue-light: #6daff2;
+    --about-blue-tint: #eef4ff;
+
+    --about-green: #3fcc3f;
+    --about-green-light: #6df26d;
+
+    --about-text: #2c2f33;
+    --about-text-dim: #44484c;
+    --about-text-muted: #797c7f;
+
+    --about-border: #e6ecf2;
+    --about-shadow: rgba(0, 0, 0, 0.25);
+
+    --about-gradient: linear-gradient(315deg, #d2f9fc, #ffffff);
+    --about-gradient-reverse: linear-gradient(135deg, #d2f9fc, #ffffff);
+
+    --about-display-font: Roboto, Arial, sans-serif;
+    --about-italic-font: Georgia, serif;
+}

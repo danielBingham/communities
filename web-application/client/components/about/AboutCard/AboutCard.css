@@ -1,0 +1,65 @@
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
+.about-card {
+    box-sizing: border-box;
+    display: block;
+
+    background-color: white;
+    border: 1px solid var(--about-border);
+    border-radius: 8px;
+    box-shadow: 0 0 5px -3px var(--about-shadow);
+
+    color: var(--about-text);
+}
+
+/* Only the link's colors here: its layout is left to .about-card, so the
+ * page using it can lay it out. */
+a.about-card,
+a.about-card:link,
+a.about-card:visited,
+a.about-card:hover {
+    color: var(--about-text);
+    text-decoration: none;
+}
+
+a.about-card--link {
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+a.about-card--link:hover {
+    border-color: #c9dcef;
+    box-shadow: 0 6px 18px -10px rgba(15, 15, 122, 0.45);
+}
+a.about-card--link:focus-visible {
+    outline: 3px solid var(--about-blue);
+    outline-offset: 2px;
+}
+
+.about-card--raised {
+    padding: 30px 36px 28px 36px;
+    border-radius: 18px;
+    box-shadow: 0 24px 48px -28px rgba(15, 15, 122, 0.45);
+}
+
+@media (width <= 700px) {
+    .about-card--raised {
+        padding: 22px 18px 20px 18px;
+        border-radius: 14px;
+    }
+}

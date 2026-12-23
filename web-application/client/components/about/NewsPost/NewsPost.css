@@ -1,76 +1,287 @@
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
+
+/*
+ * A News post, set for reading: Georgia, in one column, as a book's page.
+ * Its colors come from theme.css, so it looks the same whatever the theme.
+ */
 .news-post {
-    margin-bottom: 80px;
+    font-family: var(--about-display-font);
+    color: #1f2328;
 }
-h1.news-post__title {
-    margin-bottom: 5px;
-    padding-bottom: 0;
-}
-.news-post__controls {
-    text-align: center;
-}
-.news-post__byline {
-    text-align: center;
-    padding: 0 0 5px 0;
+
+/* The date over a post's title, in the list. */
+.news-post p.news-post__date {
     margin: 0;
     font-size: 14px;
-    font-style: italics;
-    color: var(--main-text-color-dim);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #1162b2;
 }
-.news-post h1 a:link, .news-post h1 a:active, .news-post h1 a:visited {
-    color: var(--main-text-color-dim);
+
+.news-post .news-post__title {
+    margin: 10px 0 18px 0;
+    font-family: var(--about-display-font);
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    color: var(--about-navy);
+    text-wrap: balance;
+}
+.news-post--page .news-post__title {
+    margin: 34px 0 20px 0;
+    font-size: 52px;
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+}
+.news-post .news-post__title a:link,
+.news-post .news-post__title a:visited {
+    color: var(--about-navy);
     text-decoration: none;
 }
-.news-post h1 a:hover {
-    color: #666;
+.news-post .news-post__title a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+}
+
+.news-post .news-post__back:link,
+.news-post .news-post__back:visited {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 16px;
+    font-weight: 500;
+    color: #1162b2;
     text-decoration: none;
 }
-.news-post h1 {
-    text-align: center;
+.news-post .news-post__back:hover {
+    color: var(--about-navy);
+    text-decoration: underline;
 }
-.news-post h2 {
-    margin-top: 2em;
+.news-post__back svg {
+    width: 16px;
+    height: 16px;
 }
-.news-post h3 {
-    margin-top: 1.5em;
+
+/* Who wrote it, when, and how long it takes to read. */
+.news-post__byline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 30px;
 }
-.news-post h4 {
-    margin-top: 1em;
+.news-post--page .news-post__byline {
+    margin-bottom: 40px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--about-border);
 }
-.news-post li {
-    padding: 0.25em 0;
+.news-post__avatar {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
 }
-.news-post__body img {
+.news-post p.news-post__byline-text {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.35;
+}
+.news-post__author {
+    display: block;
+    font-weight: 500;
+    color: #1f2328;
+}
+.news-post__meta {
+    display: block;
+    margin-top: 1px;
+    font-size: 14px;
+    color: var(--about-text-muted);
+}
+.news-post__dot {
+    margin: 0 6px;
+}
+
+.news-post__controls {
+    margin: -12px 0 30px 0;
+}
+
+/* The post's content. */
+.news-post__body {
+    font-family: var(--about-italic-font);
+    font-size: 20px;
+    line-height: 1.7;
+    overflow-wrap: break-word;
+}
+.news-post .news-post__body p {
+    margin: 0 0 1.1em 0;
+}
+.news-post .news-post__body > :last-child {
+    margin-bottom: 0;
+}
+.news-post .news-post__body h2,
+.news-post .news-post__body h3,
+.news-post .news-post__body h4,
+.news-post .news-post__body h5,
+.news-post .news-post__body h6 {
+    margin: 1.8em 0 0.6em 0;
+    font-family: var(--about-display-font);
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--about-navy);
+}
+.news-post .news-post__body h2 {
+    font-size: 28px;
+}
+.news-post .news-post__body h3 {
+    font-size: 22px;
+}
+.news-post .news-post__body h4,
+.news-post .news-post__body h5,
+.news-post .news-post__body h6 {
+    font-size: 19px;
+}
+.news-post .news-post__body a:link,
+.news-post .news-post__body a:visited {
+    color: #1162b2;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+.news-post .news-post__body a:hover {
+    color: var(--about-navy);
+    text-decoration-thickness: 2px;
+}
+.news-post .news-post__body ul,
+.news-post .news-post__body ol {
+    margin: 0 0 1.1em 0;
+    padding-left: 1.3em;
+}
+.news-post .news-post__body li {
+    margin: 0.35em 0;
+}
+.news-post .news-post__body blockquote {
+    margin: 1.4em 0;
+    padding: 0.2em 0 0.2em 1.1em;
+    border-left: 4px solid var(--about-navy);
+    font-style: italic;
+    color: var(--about-text-dim);
+}
+.news-post .news-post__body img {
     max-width: 100%;
     height: auto;
 }
-.news-post__body blockquote {
-    margin: 1em 0;
-    padding: 0 1em;
-    border-left: 4px solid var(--main-border-color);
-    color: var(--main-text-color-dim);
-}
-.news-post__body code {
+.news-post .news-post__body code {
     padding: 0.1em 0.3em;
+    border: 1px solid var(--about-border);
     border-radius: 3px;
-    background-color: var(--card-header-background-color);
-    border: thin solid var(--main-border-color);
-    font-size: 0.9em;
+    background-color: #f6f8fb;
+    font-size: 0.85em;
 }
-.news-post__body pre {
+.news-post .news-post__body pre {
     overflow-x: auto;
-    padding: 0.75em;
-    border-radius: 5px;
-    background-color: var(--card-header-background-color);
-    border: thin solid var(--main-border-color);
-    line-height: 1.4em;
+    padding: 0.75em 1em;
+    border: 1px solid var(--about-border);
+    border-radius: 6px;
+    background-color: #f6f8fb;
+    font-size: 16px;
+    line-height: 1.45;
 }
-.news-post__body pre code {
+.news-post .news-post__body pre code {
     padding: 0;
     border: none;
     background-color: transparent;
 }
-.news-post__body hr {
-    border: none;
-    border-top: thin solid var(--main-border-color);
+.news-post .news-post__body hr {
     margin: 2em 0;
+    border: none;
+    border-top: 1px solid var(--about-border);
+}
+
+/* A long post's opening, in the list: it fades out, and a link reads on. */
+.news-post__body--excerpt {
+    position: relative;
+    max-height: 15.5em;
+    overflow: hidden;
+}
+.news-post__body--excerpt::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 5em;
+    background: linear-gradient(rgba(255, 255, 255, 0), white);
+}
+.news-post p.news-post__keep-reading {
+    margin: 18px 0 0 0;
+}
+.news-post .news-post__keep-reading a:link,
+.news-post .news-post__keep-reading a:visited {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border: 2px solid var(--about-navy);
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--about-navy);
+    text-decoration: none;
+}
+.news-post .news-post__keep-reading a:hover {
+    background-color: var(--about-navy);
+    color: white;
+}
+.news-post__keep-reading svg {
+    width: 16px;
+    height: 16px;
+}
+.news-post__visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (width <= 700px) {
+    .news-post .news-post__title {
+        font-size: 30px;
+    }
+    .news-post--page .news-post__title {
+        margin-top: 24px;
+        font-size: 36px;
+    }
+    .news-post__body {
+        font-size: 18px;
+        line-height: 1.65;
+    }
+    .news-post .news-post__body h2 {
+        font-size: 24px;
+    }
+    .news-post .news-post__body h3 {
+        font-size: 20px;
+    }
 }

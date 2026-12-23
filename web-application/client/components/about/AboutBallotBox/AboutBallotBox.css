@@ -1,0 +1,63 @@
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
+svg.about-ballot-box {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+    margin: 0 auto;
+}
+
+.about-ballot-box__glow {
+    fill: var(--about-aqua);
+    opacity: 0.6;
+}
+
+.about-ballot-box__ballot {
+    fill: white;
+    stroke: var(--about-sky);
+    stroke-width: 4;
+}
+.about-ballot-box__choice {
+    fill: none;
+    stroke: #9aa3ad;
+    stroke-width: 3;
+}
+.about-ballot-box__check {
+    fill: none;
+    stroke: var(--about-green);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.about-ballot-box__line {
+    fill: var(--about-sky);
+}
+
+.about-ballot-box__lid {
+    fill: var(--about-blue);
+}
+.about-ballot-box__slot,
+.about-ballot-box__box {
+    fill: var(--about-navy);
+}
+.about-ballot-box__marque {
+    fill: white;
+}

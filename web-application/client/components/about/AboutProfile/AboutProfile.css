@@ -1,0 +1,178 @@
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
+
+/*
+ * A person: their photo, then their name, role and bio.  The photo column
+ * is the same width in both sizes, so their text columns line up.
+ */
+.about-profile {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    column-gap: 64px;
+    font-family: var(--about-display-font);
+    color: #1f2328;
+}
+
+.about-profile__photo img {
+    display: block;
+    object-fit: cover;
+}
+
+/* The lead person: a large portrait. */
+.about-profile--feature .about-profile__photo img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 18px;
+    box-shadow: 0 24px 48px -28px rgba(15, 15, 122, 0.55);
+}
+
+/* Everyone else: a round photo at the top right of its column. */
+.about-profile--standard .about-profile__photo {
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+}
+.about-profile--standard .about-profile__photo img {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+}
+
+.about-profile .about-profile__name {
+    margin: 0;
+    font-family: var(--about-display-font);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    color: var(--about-navy);
+}
+.about-profile--feature .about-profile__name {
+    font-size: 44px;
+}
+.about-profile--standard .about-profile__name {
+    font-size: 30px;
+}
+
+.about-profile p.about-profile__role {
+    margin: 6px 0 0 0;
+    font-family: var(--about-italic-font);
+    font-style: italic;
+    font-size: 22px;
+    line-height: 1.3;
+    color: var(--about-navy);
+}
+
+.about-profile .about-profile__bio {
+    margin-top: 22px;
+    font-size: 18px;
+    line-height: 1.68;
+}
+.about-profile--standard .about-profile__bio {
+    margin-top: 16px;
+}
+
+/* Scoped under .about-profile, so a page's own resets and the app's link
+ * colors don't win on load order. */
+.about-profile .about-profile__bio p {
+    margin: 0 0 1em 0;
+}
+.about-profile .about-profile__bio > :last-child {
+    margin-bottom: 0;
+}
+.about-profile .about-profile__bio a:link,
+.about-profile .about-profile__bio a:visited,
+.about-profile .about-profile__bio a:active {
+    color: #1162b2;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+.about-profile .about-profile__bio a:hover {
+    color: var(--about-navy);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+}
+
+/* One column: the photo goes above the text. */
+@media (width <= 960px) {
+    .about-profile {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 28px;
+        max-width: 680px;
+        margin: 0 auto;
+    }
+    .about-profile--feature .about-profile__photo img {
+        max-width: 360px;
+        margin: 0 auto;
+    }
+    .about-profile--standard .about-profile__photo {
+        justify-content: flex-start;
+    }
+    .about-profile--standard .about-profile__photo img {
+        position: static;
+        width: 120px;
+        height: 120px;
+    }
+}
+
+/* A phone: a standard profile's photo goes beside its name and role, and
+ * the bio runs the full width under both. */
+@media (width <= 700px) {
+    .about-profile--feature .about-profile__name {
+        font-size: 36px;
+    }
+    .about-profile p.about-profile__role {
+        font-size: 20px;
+    }
+    .about-profile .about-profile__bio {
+        font-size: 17px;
+    }
+
+    .about-profile--standard {
+        grid-template-columns: 88px minmax(0, 1fr);
+        column-gap: 18px;
+        row-gap: 0;
+    }
+    .about-profile--standard .about-profile__text {
+        display: contents;
+    }
+    .about-profile--standard .about-profile__photo {
+        grid-column: 1;
+        grid-row: 1;
+    }
+    .about-profile--standard .about-profile__photo img {
+        width: 88px;
+        height: 88px;
+    }
+    .about-profile--standard .about-profile__header {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: center;
+    }
+    .about-profile--standard .about-profile__name {
+        font-size: 25px;
+    }
+    .about-profile--standard .about-profile__bio {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        margin-top: 18px;
+    }
+}
