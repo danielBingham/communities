@@ -26,7 +26,7 @@ import {
     LockClosedIcon,
     LockOpenIcon,
     ShieldCheckIcon,
-    CreditCardIcon,
+    HeartIcon,
     BellIcon,
     ExclamationTriangleIcon,
     PencilIcon,
@@ -116,7 +116,7 @@ const UserMenu = function(props) {
                     </DropdownMenuSection> }
                     <DropdownMenuSection>
                         <DropdownMenuItem href="/about"><InformationCircleIcon /> About the Platform</DropdownMenuItem>
-                        <DropdownMenuItem href="/account/contribute"><CreditCardIcon /> Contribute</DropdownMenuItem>
+                        <DropdownMenuItem href="/account/contribute"><HeartIcon /> Contribute</DropdownMenuItem>
                         <DropdownMenuItem href="/group/communities-feedback-and-discussion"><MegaphoneIcon /> Give Feedback</DropdownMenuItem>
                         <DropdownMenuItem href="/about/contact"><ChatBubbleOvalLeftIcon /> Contact Us</DropdownMenuItem>
                     </DropdownMenuSection>
