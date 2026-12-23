@@ -26,8 +26,8 @@ Example:
 status: backlog
 labels: Contribution,bug
 code:
-  - `packages/backend/services/ContributionService.js`,
-  - `packages/backend/daos/StripeCustomerDAO.js`
+  - packages/backend/services/ContributionService.js
+  - packages/backend/daos/StripeCustomerDAO.js
 ---
 
 ## Stored Contribution Amounts Go Stale

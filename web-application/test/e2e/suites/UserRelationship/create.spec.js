@@ -158,8 +158,7 @@ describe('Create UserRelationship', function() {
     // Both windows are open before either adds the other, so neither knows of
     // the other's request, but User1's reaches the server first. When both
     // reach it together, it can keep two requests and confirm neither: see
-    // "Friend Requests Sent at the Same Moment Aren't Confirmed" in
-    // documentation/known-issues.md.
+    // documentation/issues/UserRelationship/bug/friend-requests-sent-at-the-same-moment-arent-confirmed.md.
     it('As two users, we can simultaneously add each other and the request is auto-approved.', { tags: [ 'full-regression' ] }, async function() {
         const first = await openAs('user1')
         const second = await openAs('user2')

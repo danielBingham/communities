@@ -2,10 +2,10 @@
 status: backlog
 labels: GroupModeration,question
 code:
-  - `web-application/client/components/posts/Post/Post.js`,
-  - `web-application/client/components/posts/PostComment/PostComment.js`,
-  - `web-application/server/controllers/PostController.js`,
-  - `web-application/server/controllers/GroupModerationController.js`
+  - web-application/client/components/posts/Post/Post.js
+  - web-application/client/components/posts/PostComment/PostComment.js
+  - web-application/server/controllers/PostController.js
+  - web-application/server/controllers/GroupModerationController.js
 ---
 
 ## Who Should See Why a Post Was Removed?

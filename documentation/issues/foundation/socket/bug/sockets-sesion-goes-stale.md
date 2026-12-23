@@ -2,9 +2,9 @@
 status: backlog
 labels: Contribution,bug
 code:
-  - `web-application/server/wsServer.js`,
-  - `packages/backend/events.js`
-  - `packages/backend/services/SessionService.js`
+  - web-application/server/wsServer.js
+  - packages/backend/events.js
+  - packages/backend/services/SessionService.js
 ---
 
 ## The Socket's Session Goes Stale

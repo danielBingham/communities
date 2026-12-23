@@ -19,7 +19,7 @@ Cases covering sending friend requests and blocking users.
     - NOTE: The end-to-end test has both profiles open before either user
       adds the other, but sends one request after the other. When both reach
       the server at the same moment this can fail: see
-      `documentation/known-issues.md`.
+      `documentation/issues/UserRelationship/bug/friend-requests-sent-at-the-same-moment-arent-confirmed.md`.
     - As User1 and User2 together:
         - With two browser windows open, one as User1 and one as User2, send
           each other simultaneous friend requests.

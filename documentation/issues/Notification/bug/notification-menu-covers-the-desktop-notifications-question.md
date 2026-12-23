@@ -2,8 +2,8 @@
 status: backlog
 labels: Notification,bug
 code:
-  - `web-application/client/components/notifications/NotificationMenu/NotificationMenu.js`,
-  - `web-application/client/components/notifications/NotificationMenu/NotificationMenu.css`
+  - web-application/client/components/notifications/NotificationMenu/NotificationMenu.js
+  - web-application/client/components/notifications/NotificationMenu/NotificationMenu.css
 ---
 
 ## The Notification Menu Covers the Desktop Notifications Question

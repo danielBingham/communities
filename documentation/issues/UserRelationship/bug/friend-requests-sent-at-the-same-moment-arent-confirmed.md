@@ -2,8 +2,8 @@
 status: backlog
 labels: UserRelationship,bug
 code:
-  - `web-application/server/controllers/UserRelationshipController.js`,
-  - `packages/backend/daos/UserRelationshipDAO.js`
+  - web-application/server/controllers/UserRelationshipController.js
+  - packages/backend/daos/UserRelationshipDAO.js
 ---
 
 ## Friend Requests Sent at the Same Moment Aren't Confirmed

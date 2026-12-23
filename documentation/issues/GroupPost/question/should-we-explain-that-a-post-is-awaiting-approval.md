@@ -2,8 +2,8 @@
 status: backlog
 labels: GroupPost,question
 code:
-  - `web-application/client/components/groups/moderation/ModerateForGroup/ModerateForGroup.js`,
-  - `web-application/client/components/posts/PostForm/PostForm.js`
+  - web-application/client/components/groups/moderation/ModerateForGroup/ModerateForGroup.js
+  - web-application/client/components/posts/PostForm/PostForm.js
 ---
 
 ## Should We Explain That a Post Is Awaiting Approval?
