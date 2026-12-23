@@ -196,9 +196,15 @@ the same one, its name says so: `openUser1sPublicPost(page)`, not
   request.") could be left from another test. Mark the user's notifications
   read first (`markNotificationsRead()`), then look for an unread one
   (`getUnreadNotifications()`), both in `lib/app.js`.
+- **Counting a user's notifications** needs a fixture nothing else notifies,
+  like `user-notification-menu`: the worker may still be sending another
+  test's. Making friends notifies both users, so a test that counts doesn't.
 - **Desktop notifications** are checked by recording each one the app makes
   (`recordDesktopNotifications()`, `lib/users.js`) in a window that stays on
-  its page while the notification arrives.
+  its page while the notification arrives. `clickDesktopNotification()` tells
+  the app one was clicked. The windows have already allowed them;
+  `openAs(key, { fresh: true, allowNotifications: false })` opens one that
+  hasn't been asked.
 
 ## Finishing Up
 

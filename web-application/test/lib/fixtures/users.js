@@ -581,6 +581,33 @@ const dictionary = {
     name: 'Test User MFA Limit Both',
     multifactor: 'enabled',
     notices: NOTICES_SEEN,
+  },
+
+  // ==========================================================================
+  // The end-to-end Notification tests' accounts
+  //
+  // The tests count what's in these users' notification menus, so nothing but
+  // the tests named for each may notify them: no friend requests, and no
+  // comments from other tests.
+  // ==========================================================================
+
+  // Gets the notifications most of the tests send, read and unread.
+  'user-notification-menu': {
+    name: 'Test User Notification Menu',
+    notices: NOTICES_SEEN,
+  },
+
+  // Never gets a notification.
+  'user-notification-none': {
+    name: 'Test User Notification None',
+    notices: NOTICES_SEEN,
+  },
+
+  // Gets the notifications of a single test, which checks that its menu holds
+  // exactly those.
+  'user-notification-list': {
+    name: 'Test User Notification List',
+    notices: NOTICES_SEEN,
   }
 }
 

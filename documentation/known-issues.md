@@ -91,3 +91,20 @@ Possible fixes:
   `.deleted` webhooks, and refresh the Customer's amount (and link new
   Customers by email) when they arrive.
 - Refresh every linked Customer on a schedule, with a worker job.
+
+## The Notification Menu Covers the Desktop Notifications Question
+
+**Code:**
+`web-application/client/components/notifications/NotificationMenu/NotificationMenu.js`,
+`web-application/client/components/notifications/NotificationMenu/NotificationMenu.css`
+
+In a browser that hasn't been asked before, the app asks "Show desktop
+notifications?" under the notification bell as soon as a page loads. Opening
+the notification menu draws the menu over the question, in the same place. For
+a user with a notification or more, that hides its "No" and "Yes" buttons, and
+they can't be clicked until the menu closes.
+
+Possible fixes:
+
+- Hide the question while the menu is open.
+- Show the question inside the menu, above the notifications.

@@ -57,6 +57,44 @@ const getNotificationsButton = function(page) {
 }
 
 /**
+ * Get the number on the notification menu's button, which counts what's
+ * unread. It's only there when something is. Found by class: it's hidden from
+ * screen readers, which get the count from the button's name.
+ *
+ * @param {Page} page
+ *
+ * @returns {Locator}
+ */
+const getUnreadIndicator = function(page) {
+    return getNotificationsButton(page).locator('.unread-indicator')
+}
+
+/**
+ * Get the question the app asks under the notification menu's button, in a
+ * browser that hasn't been asked yet (openAs()'s `allowNotifications: false`):
+ * 'Show desktop notifications?', with "No" and "Yes" buttons.
+ *
+ * @param {Page} page
+ *
+ * @returns {Locator}
+ */
+const getDesktopNotificationsQuestion = function(page) {
+    return page.getByRole('banner').getByRole('dialog').filter({ hasText: 'Show desktop notifications?' })
+}
+
+/**
+ * Get the "Mark All Read" link at the top of the header's notification menu,
+ * once it's open.
+ *
+ * @param {Page} page
+ *
+ * @returns {Locator}
+ */
+const getMarkAllReadLink = function(page) {
+    return page.getByRole('banner').getByRole('menuitem', { name: 'Mark All Read', exact: true })
+}
+
+/**
  * Get the notifications in the header's notification menu, once it's open,
  * whose text includes `text` (a string or a RegExp). Each says what happened,
  * like 'Test User2 mentioned you in their comment, "...", on a post by Test
@@ -82,11 +120,38 @@ const getUnreadNotifications = function(page, text) {
 }
 
 /**
+ * Get every notification in the header's notification menu, once it's open,
+ * newest first. Found by class, to leave out the menu's "Mark All Read".
+ *
+ * @param {Page} page
+ *
+ * @returns {Locator}
+ */
+const getAllNotifications = function(page) {
+    return page.getByRole('banner').getByRole('menuitem').and(page.locator('.notification'))
+}
+
+/**
  * Open `path` and wait for the app to have loaded it, logged in.
  */
 const openPage = async function(page, path) {
     await page.goto(path)
     await getAccountMenuButton(page).waitFor()
+}
+
+/**
+ * Open the header's notification menu on the page as it is, without loading
+ * it again. For a test that checks what the menu shows after something the
+ * test did on the page; to open the menu on a fresh page, use
+ * openNotifications().
+ *
+ * @param {Page} page
+ *
+ * @returns {Promise<void>}
+ */
+const openNotificationMenu = async function(page) {
+    await getNotificationsButton(page).click()
+    await getMarkAllReadLink(page).waitFor()
 }
 
 /**
@@ -100,8 +165,7 @@ const openNotifications = async function(page, path = '/') {
         && new URL(response.url()).pathname.endsWith('/notifications'))
     await openPage(page, path)
     await loaded
-    await getNotificationsButton(page).click()
-    await page.getByRole('banner').getByRole('menuitem', { name: 'Mark All Read', exact: true }).waitFor()
+    await openNotificationMenu(page)
 }
 
 /**
@@ -120,7 +184,7 @@ const markNotificationsRead = async function(page) {
         return
     }
 
-    await page.getByRole('banner').getByRole('menuitem', { name: 'Mark All Read', exact: true }).click()
+    await getMarkAllReadLink(page).click()
     await eventually(async () => {
         const label = await buttonLocator.getAttribute('aria-label')
         if ( label !== 'Notifications' ) {
@@ -307,11 +371,18 @@ const getErrorDialog = function(page, action) {
 }
 
 module.exports = {
+    NOTIFICATION_TIMEOUT: NOTIFICATION_TIMEOUT,
+
     getAccountMenuButton: getAccountMenuButton,
     getNotificationsButton: getNotificationsButton,
+    getUnreadIndicator: getUnreadIndicator,
+    getDesktopNotificationsQuestion: getDesktopNotificationsQuestion,
+    getMarkAllReadLink: getMarkAllReadLink,
     getNotifications: getNotifications,
     getUnreadNotifications: getUnreadNotifications,
+    getAllNotifications: getAllNotifications,
     openPage: openPage,
+    openNotificationMenu: openNotificationMenu,
     openNotifications: openNotifications,
     markNotificationsRead: markNotificationsRead,
     waitForNotificationSubscription: waitForNotificationSubscription,

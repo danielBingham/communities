@@ -16,7 +16,7 @@ action. Notification settings are covered in
 
 #### Cases
 
-- [ ] As a user, a new notification arrives without refreshing the page.
+- [ ] As a user, a new notification arrives without refreshing the page. (covered: e2e)
     - As User1:
         - Open the Feed page, and leave it open.
     - As User2:
@@ -27,7 +27,7 @@ action. Notification settings are covered in
         - Open the notification menu.
             - **Confirm the newest notification says User2 commented on User1's post.**
 
-- [ ] As a user, the notification menu lists my notifications, newest first.
+- [ ] As a user, the notification menu lists my notifications, newest first. (covered: e2e)
     - As User2:
         - Comment on User1's post twice more.
     - As User1:
