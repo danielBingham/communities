@@ -611,6 +611,19 @@ const removedPostNotificationText = function(group, content) {
 }
 
 /**
+ * The text of the notification a post's author gets when the group's
+ * moderators approve it, after holding it for their approval. Unlike a
+ * removal's, it doesn't quote the post.
+ *
+ * @param {Group} group
+ *
+ * @returns {string}
+ */
+const approvedPostNotificationText = function(group) {
+    return `Moderators of ${group.title} approved your post.`
+}
+
+/**
  * The text of the notification a comment's author gets when the group's
  * moderators remove it.
  *
@@ -662,5 +675,6 @@ module.exports = {
     flaggedPostNotificationText: flaggedPostNotificationText,
     flaggedCommentNotificationText: flaggedCommentNotificationText,
     removedPostNotificationText: removedPostNotificationText,
+    approvedPostNotificationText: approvedPostNotificationText,
     removedCommentNotificationText: removedCommentNotificationText
 }
