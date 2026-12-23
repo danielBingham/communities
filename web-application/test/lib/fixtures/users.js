@@ -192,6 +192,9 @@ const dictionary = {
   //
   // The account is left LOCKED once the test has run.  Nothing else depends on
   // it being unlocked, and the run deletes it at the end.
+  //
+  // The end-to-end log in tests lock it out through the login page, in runs of
+  // their own.
   // ==========================================================================
   'user-lockout': {
     name: 'Test User Lockout',
@@ -542,6 +545,42 @@ const dictionary = {
   'user-welcome': {
     name: 'Test User Welcome',
     notices: { termsOfService: true, welcomeNotice: false },
+  },
+
+  // ==========================================================================
+  // The end-to-end Authentication tests' accounts
+  // ==========================================================================
+
+  // Hasn't accepted the Terms of Service, until it logs in and does.
+  'user-terms-of-service': {
+    name: 'Test User Terms Of Service',
+    notices: { termsOfService: false, welcomeNotice: true },
+  },
+
+  // Logs in with Multifactor Authentication. Each test that uses a recovery
+  // code up uses one of its own.
+  'user-mfa-log-in': {
+    name: 'Test User MFA Log In',
+    multifactor: 'enabled',
+    notices: NOTICES_SEEN,
+  },
+
+  // Each enters too many wrong codes, recovery codes, or both, and has to
+  // wait before it can log in.
+  'user-mfa-limit-codes': {
+    name: 'Test User MFA Limit Codes',
+    multifactor: 'enabled',
+    notices: NOTICES_SEEN,
+  },
+  'user-mfa-limit-recovery-codes': {
+    name: 'Test User MFA Limit Recovery Codes',
+    multifactor: 'enabled',
+    notices: NOTICES_SEEN,
+  },
+  'user-mfa-limit-both': {
+    name: 'Test User MFA Limit Both',
+    multifactor: 'enabled',
+    notices: NOTICES_SEEN,
   }
 }
 

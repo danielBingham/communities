@@ -44,13 +44,14 @@ still in the Smoke Test, which are in `permissions.md` too.
 
 Once an action's cases are automated, it has no `manual-regression.md`. So
 far that's the create, read, update and delete actions of Post and
-PostComment, every action of Group, GroupMember and GroupModeration, and the
-read and query actions of User. An action with cases the automated tests
-can't run keeps a `manual-regression.md` with just those, as User's create,
-update and delete do (cases that need an email inbox, a phone or a Stripe
-sandbox). A case that's partly automated stays there, marked
-`(partially covered: e2e)` (or `integration`), with a note saying what the
-test checks. See
+PostComment, every action of Group, GroupMember and GroupModeration, the
+read and query actions of User, and the create, update and delete actions of
+Authentication. An action with cases the automated tests can't run keeps a
+`manual-regression.md` with just those, as User's create, update and delete
+do (cases that need an email inbox, a phone or a Stripe sandbox), and
+Authentication's read (cases that need the mobile apps). A case that's
+partly automated stays there, marked `(partially covered: e2e)` (or
+`integration`), with a note saying what the test checks. See
 [Testing Strategy](strategy.md).
 
 ## The Suites
@@ -127,7 +128,7 @@ Cases covering logging in.
 
 #### Log in
 
-- [ ] As a user, I can log in from the splash page.
+- [ ] As a user, I can log in from the splash page. (covered: e2e)
     - As an unauthenticated user:
         - Go to the root `/` page, and click "Log in".
         - Enter User1's email and password into the login form.
@@ -151,7 +152,7 @@ Cases covering logging in.
 
 #### Log in
 
-- [ ] As a user, I can only log in with the correct password. (covered: integration)
+- [ ] As a user, I can only log in with the correct password. (covered: e2e, integration)
     - As an unauthenticated user:
         - Attempt to log in with User1's email and an incorrect password.
             - **Confirm login fails.**

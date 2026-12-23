@@ -345,6 +345,53 @@ const getMultifactorLogInError = function(page) {
 }
 
 /**
+ * Get the alert the log in's Multifactor Authentication page shows when
+ * there have been too many wrong codes, and the server won't check another
+ * for a while.
+ *
+ * @param {Page} page
+ *
+ * @returns {Locator}
+ */
+const getMultifactorLimitError = function(page) {
+    return page.getByRole('alert').filter({ hasText: 'Too many attempts.' })
+}
+
+/**
+ * Get the field that takes a recovery code, on the log in's Multifactor
+ * Authentication page once it's switched to entering one.
+ *
+ * @param {Page} page
+ *
+ * @returns {Locator}
+ */
+const getRecoveryCodeField = function(page) {
+    return page.getByLabel('Enter Your Recovery Code', { exact: true })
+}
+
+/**
+ * Wait for the server to answer the code or recovery code entered on the log
+ * in's Multifactor Authentication page.
+ *
+ * @param {Page} page
+ *
+ * @returns {Promise<Object>} A promise to await after the action that enters
+ * it, of `{ status, errorType }`. `errorType` is null when it was accepted.
+ */
+const waitForVerification = function(page) {
+    return page.waitForResponse((response) => response.request().method() === 'PATCH'
+        && new URL(response.url()).pathname.endsWith('/authentication')
+    ).then(async (response) => {
+        if ( response.ok() ) {
+            return { status: response.status(), errorType: null }
+        }
+
+        const body = await response.json()
+        return { status: response.status(), errorType: body.error.type }
+    })
+}
+
+/**
  * On the log in's Multifactor Authentication page, enter `code` and click
  * "Confirm", without waiting to see whether it's accepted.
  *
@@ -359,6 +406,47 @@ const submitMultifactorCode = async function(page, code) {
 }
 
 /**
+ * On the log in's Multifactor Authentication page, switch from entering a
+ * code to entering a recovery code.
+ *
+ * @param {Page} page
+ *
+ * @returns {Promise<void>}
+ */
+const switchToRecoveryCode = async function(page) {
+    await page.getByRole('link', { name: 'recovery code', exact: true }).click()
+    await getRecoveryCodeField(page).waitFor()
+}
+
+/**
+ * On the log in's Multifactor Authentication page, switch back from entering
+ * a recovery code to entering a code.
+ *
+ * @param {Page} page
+ *
+ * @returns {Promise<void>}
+ */
+const switchToMultifactorCode = async function(page) {
+    await page.getByRole('link', { name: 'MFA token', exact: true }).click()
+    await getMultifactorCodeField(page).waitFor()
+}
+
+/**
+ * On the log in's Multifactor Authentication page, already switched to
+ * entering a recovery code, enter `code` and click "Confirm", without waiting
+ * to see whether it's accepted.
+ *
+ * @param {Page} page
+ * @param {string} code
+ *
+ * @returns {Promise<void>}
+ */
+const enterRecoveryCode = async function(page, code) {
+    await getRecoveryCodeField(page).fill(code)
+    await page.getByRole('button', { name: 'Confirm', exact: true }).click()
+}
+
+/**
  * On the log in's Multifactor Authentication page, switch to entering a
  * recovery code, enter `code` and click "Confirm", without waiting to see
  * whether it's accepted.
@@ -369,9 +457,8 @@ const submitMultifactorCode = async function(page, code) {
  * @returns {Promise<void>}
  */
 const submitRecoveryCode = async function(page, code) {
-    await page.getByRole('link', { name: 'recovery code', exact: true }).click()
-    await page.getByLabel('Enter Your Recovery Code', { exact: true }).fill(code)
-    await page.getByRole('button', { name: 'Confirm', exact: true }).click()
+    await switchToRecoveryCode(page)
+    await enterRecoveryCode(page, code)
 }
 
 /**
@@ -1626,6 +1713,29 @@ const closeWelcomeNotice = async function(page) {
 }
 
 /**
+ * Get the sections of the Terms of Service on the page that asks a new user
+ * to accept them, in order. A value, read from the page.
+ *
+ * @param {Page} page
+ *
+ * @returns {Promise<Object[]>} `[ { letter, title, hasShortVersion } ]`
+ */
+const getTermsOfServiceSections = async function(page) {
+    const headingsLocator = page.getByRole('article').getByRole('heading', { level: 2 })
+    return await headingsLocator.evaluateAll((headings) => headings.map((heading) => {
+        const [ letter, title ] = heading.innerText.split('. ')
+        // Its short version, if it has one, is the paragraph right after its
+        // heading.
+        const next = heading.nextElementSibling
+        return {
+            letter: letter,
+            title: title ?? '',
+            hasShortVersion: next !== null && next.innerText.startsWith('Short version:')
+        }
+    }))
+}
+
+/**
  * On the page that asks a new user to accept the Terms of Service, accept
  * them, and wait for the app to let the user in.
  *
@@ -1669,7 +1779,13 @@ module.exports = {
 
     getMultifactorCodeField: getMultifactorCodeField,
     getMultifactorLogInError: getMultifactorLogInError,
+    getMultifactorLimitError: getMultifactorLimitError,
+    getRecoveryCodeField: getRecoveryCodeField,
+    waitForVerification: waitForVerification,
     submitMultifactorCode: submitMultifactorCode,
+    switchToRecoveryCode: switchToRecoveryCode,
+    switchToMultifactorCode: switchToMultifactorCode,
+    enterRecoveryCode: enterRecoveryCode,
     submitRecoveryCode: submitRecoveryCode,
     logInWithMultifactor: logInWithMultifactor,
 
@@ -1747,5 +1863,6 @@ module.exports = {
 
     getWelcomeNotice: getWelcomeNotice,
     closeWelcomeNotice: closeWelcomeNotice,
+    getTermsOfServiceSections: getTermsOfServiceSections,
     acceptTermsOfService: acceptTermsOfService
 }
