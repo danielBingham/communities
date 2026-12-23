@@ -12,7 +12,7 @@ Cases covering accepting friend requests.
 
 #### Cases
 
-- [ ] As a user, I can accept a friend request and later remove the friend.
+- [ ] As a user, I can accept a friend request and later remove the friend. (covered: e2e)
     - As User1:
         - Send User2 a friend request.
     - As User2:
