@@ -16,6 +16,6 @@ Cases covering logging in.
 - [ ] A visitor **can** log in with the correct email and password. (covered: integration)
 - [ ] A visitor **cannot** log in with an incorrect password. (covered: integration)
 - [ ] A banned user **cannot** log in. (covered: integration)
-- [ ] An invited user who hasn't registered **cannot** log in.
+- [ ] An invited user who hasn't registered **cannot** log in. (covered: e2e)
 - [ ] A user locked out after too many failed attempts **cannot** log in until the lockout ends. (covered: integration)
 - [ ] A user with Multifactor Authentication enabled **cannot** finish logging in with only their email and password. (covered: integration)

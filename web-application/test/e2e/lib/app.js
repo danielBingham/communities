@@ -67,6 +67,21 @@ const getNotifications = function(page, text) {
 }
 
 /**
+ * Get the notifications getNotifications() does that are unread. For one
+ * whose text doesn't say which test it's from ('Test User1 sent you a friend
+ * request.'): mark what's there read first (markNotificationsRead()), and an
+ * unread one is new. Found by class: nothing else says one is read.
+ *
+ * @param {Page} page
+ * @param {string|RegExp} text
+ *
+ * @returns {Locator}
+ */
+const getUnreadNotifications = function(page, text) {
+    return getNotifications(page, text).and(page.locator('.notification:not(.read)'))
+}
+
+/**
  * Open `path` and wait for the app to have loaded it, logged in.
  */
 const openPage = async function(page, path) {
@@ -87,6 +102,31 @@ const openNotifications = async function(page, path = '/') {
     await loaded
     await getNotificationsButton(page).click()
     await page.getByRole('banner').getByRole('menuitem', { name: 'Mark All Read', exact: true }).waitFor()
+}
+
+/**
+ * Mark every notification the user has read, from the header's notification
+ * menu on a fresh page, and wait for the menu's button to say none are
+ * unread.
+ *
+ * @param {Page} page
+ *
+ * @returns {Promise<void>}
+ */
+const markNotificationsRead = async function(page) {
+    await openNotifications(page)
+    const buttonLocator = getNotificationsButton(page)
+    if ( await buttonLocator.getAttribute('aria-label') === 'Notifications' ) {
+        return
+    }
+
+    await page.getByRole('banner').getByRole('menuitem', { name: 'Mark All Read', exact: true }).click()
+    await eventually(async () => {
+        const label = await buttonLocator.getAttribute('aria-label')
+        if ( label !== 'Notifications' ) {
+            throw new Error(`The notification menu's button still says '${label}'.`)
+        }
+    })
 }
 
 /**
@@ -270,8 +310,10 @@ module.exports = {
     getAccountMenuButton: getAccountMenuButton,
     getNotificationsButton: getNotificationsButton,
     getNotifications: getNotifications,
+    getUnreadNotifications: getUnreadNotifications,
     openPage: openPage,
     openNotifications: openNotifications,
+    markNotificationsRead: markNotificationsRead,
     waitForNotificationSubscription: waitForNotificationSubscription,
     openLiveNotifications: openLiveNotifications,
     waitForNotification: waitForNotification,

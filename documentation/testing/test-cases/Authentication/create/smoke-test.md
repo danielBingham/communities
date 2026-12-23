@@ -13,14 +13,14 @@ Cases covering logging in.
 
 #### Log in
 
-- [ ] As a user, I can log in from the splash page.
+- [ ] As a user, I can log in from the splash page. (covered: e2e)
     - As unauthenticated user:
         - Go to the root `/` page, and click "Log in".
         - Enter User1's email and password into the login form.
             - **Confirm authentication by navigating, posting, viewing some posts.**
         - Log out.
 
-- [ ] As a user, I can log in through the Login page.
+- [ ] As a user, I can log in through the Login page. (covered: e2e)
     - As unauthenticated user:
         - Go to the `/login` page.
         - Enter User1's email and password.

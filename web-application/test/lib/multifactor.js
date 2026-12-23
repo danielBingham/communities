@@ -61,6 +61,38 @@ const wrongToken = async function(secret) {
 }
 
 /**
+ * The token an authenticator app showed just before the one it shows now: a
+ * right one, but out of date.
+ *
+ * @param {string} secret
+ *
+ * @returns {Promise<string>}
+ */
+const previousToken = async function(secret) {
+    await waitForFreshStep()
+    const now = Math.floor(Date.now() / 1000)
+    return await generate({ secret: secret, epoch: now - STEP_SECONDS })
+}
+
+/**
+ * Finish logging in with Multifactor Authentication, as the login page does
+ * once the user enters a token or a recovery code: PATCH /authentication from
+ * a session that has logged in with an email and password (loginAs(key)). The
+ * server gives the session a new id when it succeeds, so `session` is kept on
+ * it. Doesn't throw on a non-2xx.
+ *
+ * @param {Object} session  The user's session, part way through logging in.
+ * @param {Object} body     `{ token }` or `{ recoveryCode }`.
+ *
+ * @returns {Promise<Object>} `{ status, ok, content, raw }`
+ */
+const verifyMultifactorLogIn = async function(session, body) {
+    const response = await fetchEndpoint('PATCH', '/authentication', { session: session, body: body })
+    useAuthHeader(response, session)
+    return response
+}
+
+/**
  * Finish setting up Multifactor Authentication, as the setup form does once
  * the user enters the token their authenticator app shows: PATCH
  * /authentication from the logged-in session, after PATCH /user/:id started
@@ -83,5 +115,7 @@ const verifyMultifactorSetup = async function(session, token) {
 module.exports = {
     currentToken: currentToken,
     wrongToken: wrongToken,
+    previousToken: previousToken,
+    verifyMultifactorLogIn: verifyMultifactorLogIn,
     verifyMultifactorSetup: verifyMultifactorSetup
 }

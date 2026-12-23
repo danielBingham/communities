@@ -13,7 +13,7 @@ Cases covering completing a log in with Multifactor Authentication.
 
 #### Multifactor Authentication
 
-- [ ] As a user with MFA enabled, I should be required to enter a TOPT token when logging in. (covered: integration)
+- [ ] As a user with MFA enabled, I should be required to enter a TOPT token when logging in. (covered: e2e, integration)
     - As User1:
         - Log out.
         - Log in with username and password.
@@ -21,7 +21,9 @@ Cases covering completing a log in with Multifactor Authentication.
         - Enter current MFA token.
             - **Confirm log in success.**
 
-- [ ] As a user with MFA enabled, I should be able to use one of my recovery codes in place of a TOPT token.
+- [ ] As a user with MFA enabled, I should be able to use one of my recovery codes in place of a TOPT token. (partially covered: e2e)
+    - NOTE: The end-to-end test checks the log in. The email about the
+      recovery code needs a person.
     - As User1:
         - Log out.
         - Log in with username and password.
@@ -33,7 +35,7 @@ Cases covering completing a log in with Multifactor Authentication.
             - **Confirm log in success.**
             - **Confirm email notification of recovery code usage recieved.**
 
-- [ ] As a user who has entered my password but not my MFA token, I cannot access authenticated content. (covered: integration)
+- [ ] As a user who has entered my password but not my MFA token, I cannot access authenticated content. (covered: e2e, integration)
     - As User1:
         - Log out, then log in with email and password so the MFA screen is shown.
         - Without entering a token, attempt to navigate directly to an authenticated page (e.g. the home feed or a group URL).
