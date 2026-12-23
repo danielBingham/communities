@@ -12,7 +12,7 @@ Cases covering rejecting and cancelling friend requests, and removing friends.
 
 #### Cases
 
-- [ ] As a user, I can reject a friend request.
+- [ ] As a user, I can reject a friend request. (covered: e2e)
     - As User1:
         - Send User2 a friend request.
     - As User2:

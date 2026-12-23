@@ -192,6 +192,10 @@ the same one, its name says so: `openUser1sPublicPost(page)`, not
   (`lib/app.js`) opens the notification menu and waits for that, so a test
   triggers the notification after it. `waitForNotification()` doesn't need
   it: it loads the page again until the notification's there.
+- **Notifications that all read alike** ("Test User1 sent you a friend
+  request.") could be left from another test. Mark the user's notifications
+  read first (`markNotificationsRead()`), then look for an unread one
+  (`getUnreadNotifications()`), both in `lib/app.js`.
 - **Desktop notifications** are checked by recording each one the app makes
   (`recordDesktopNotifications()`, `lib/users.js`) in a window that stays on
   its page while the notification arrives.

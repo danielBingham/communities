@@ -46,8 +46,9 @@ until there are only the Smoke Test and Full Regression (with the permission
 matrices), and running a Full Regression mostly means running the automated
 tests. Where some cases can't be automated (User's create, update and delete
 have cases that need an email inbox, a phone or a Stripe sandbox, and
-Authentication's read has cases that need the mobile apps),
-`manual-regression.md` stays, with just those.
+Authentication's read has cases that need the mobile apps), or are only
+automated in part (UserRelationship's create has one), `manual-regression.md`
+stays, with just those.
 
 ## What a Change Needs
 
