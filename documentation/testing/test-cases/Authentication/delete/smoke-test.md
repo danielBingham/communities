@@ -13,7 +13,7 @@ Cases covering logging out.
 
 #### Log out
 
-- [ ] As a user, I can log out. (covered: integration)
+- [ ] As a user, I can log out. (covered: e2e, integration)
     - As User1:
         - Make a draft post, but don't post it.
         - Select UserMenu -> Logout
@@ -21,7 +21,7 @@ Cases covering logging out.
         - Log in.
             - **Confirm draft post has been cleared.**
 
-- [ ] As a user, actions in a stale tab are rejected after I have logged out and back in.
+- [ ] As a user, actions in a stale tab are rejected after I have logged out and back in. (covered: e2e)
     - As User1:
         - Log in and open the app in two tabs (Tab A and Tab B).
         - In Tab A, log out and then log back in.

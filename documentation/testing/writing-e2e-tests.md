@@ -20,6 +20,13 @@ read alike and say plainly what they check. Running them is in
   per file, through the API as the client does, and later windows reuse that
   session. A test that logs out asks for its own session,
   `openAs(key, { fresh: true })`, so it doesn't end the shared one.
+- **Rate limits.** The browser's requests count against the API's rate
+  limits, but requests from the helpers in `test/lib` don't. So a test that
+  needs many failed log ins, or many wrong Multifactor Authentication codes,
+  makes most of them through the API, and only the ones it checks in the
+  browser. Where a file's tests still enter many codes in the browser, each
+  first calls `waitForVerificationRoom()` (`lib/rateLimits.js`), which waits
+  if the server wouldn't take them yet.
 
 ## Organization
 

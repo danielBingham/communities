@@ -47,6 +47,7 @@ const path = require('node:path')
 const playwright = require('playwright')
 
 const config = require('./config')
+const { recordVerifications } = require('./rateLimits')
 
 const { isProduction } = require('../../lib/production')
 const { getFixture } = require('../../lib/fixtures')
@@ -109,6 +110,10 @@ const newContext = async function({ viewport, storageState, label }) {
     })
     context.setDefaultTimeout(config.TIMEOUT)
     context.setDefaultNavigationTimeout(config.TIMEOUT)
+
+    // So tests can stay under the rate limit on Multifactor Authentication
+    // codes.
+    recordVerifications(context)
 
     // Whatever the page asks for, a link it follows or an image it loads,
     // never reaches production.

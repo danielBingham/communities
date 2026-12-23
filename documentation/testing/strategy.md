@@ -41,13 +41,14 @@ As an action's cases are automated, its `manual-regression.md` goes away:
 whatever isn't in the Smoke Test moves to Full Regression, marked covered.
 Post's and PostComment's create, read, update and delete actions, all of
 Group's, GroupMember's and GroupModeration's, User's read and query, and
-UserRelationship's read, query, update and delete, are done; the others will
-follow, until there are only the Smoke Test and Full Regression (with the
-permission matrices), and running a Full Regression mostly means running the
-automated tests. Where some cases can't be automated (User's create, update
-and delete have cases that need an email inbox, a phone or a Stripe sandbox),
-or are only automated in part (UserRelationship's create has one),
-`manual-regression.md` stays, with just those.
+Authentication's create, update and delete, are done; the others will follow,
+until there are only the Smoke Test and Full Regression (with the permission
+matrices), and running a Full Regression mostly means running the automated
+tests. Where some cases can't be automated (User's create, update and delete
+have cases that need an email inbox, a phone or a Stripe sandbox, and
+Authentication's read has cases that need the mobile apps), or are only
+automated in part (UserRelationship's create has one), `manual-regression.md`
+stays, with just those.
 
 ## What a Change Needs
 
