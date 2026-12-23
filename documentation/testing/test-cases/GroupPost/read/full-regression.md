@@ -2,7 +2,7 @@
 
 Cases covering GroupPost reading.  Who can view the posts in a group?
 
-### [Manual Regression](documentation/testing/test-cases/GroupPost/read/manual-regression.md)
+### [Smoke Test](documentation/testing/test-cases/GroupPost/read/smoke-test.md)
 
 ### Full Regression
 
@@ -38,6 +38,48 @@ Cases covering GroupPost reading.  Who can view the posts in a group?
 - [ ] User8 has been created, has a pending invitation to each group, and has not accepted.
 - [ ] User9 has been created and has been banned from each group.
 - [ ] A site moderator has been created.
+
+- [ ] Besides those, for the cases under Removed posts:
+    - [ ] A Public Group has been created with User3 and User5 as plain
+          members, and a post of User3's in it that was flagged and rejected
+          by the group's moderators, with a reason.
+    - [ ] A Private Group has been created with User3 and User6 as members,
+          and a post of User3's in it that was removed by site moderators.
+
+#### Cases
+
+- [ ] As a user, a group post I cannot see is not reachable by permalink. (covered: e2e)
+    - As User3:
+        - Copy the permalink of a post in Private Group.
+    - As User7:
+        - Open the permalink.
+            - **Confirm a not found page renders.**
+
+- [ ] As a member, group posts appear in my feed. (covered: e2e)
+    - As User3:
+        - Note a recent post in Public Group.
+        - Go to your feed.
+            - **Confirm the group post appears, attributed to the group.**
+        - Leave the group and reload your feed.
+            - **Confirm the group's posts no longer appear.**
+
+#### Removed posts
+
+- [ ] As a member, a group post the group's moderators rejected is hidden from me, even by its link. (covered: e2e)
+    - As User5:
+        - Open the rejected post's link.
+            - **Confirm the post's content isn't shown, only that it was removed by a Group moderator.**
+    - As User3:
+        - Open the rejected post's link.
+            - **Confirm it shows "Post removed by a Group moderator", with the reason.**
+
+- [ ] As a member, a group post site moderators removed isn't found by its link, except by its author. (covered: e2e)
+    - As User6:
+        - Open the removed post's link.
+            - **Confirm the app says the post doesn't seem to exist.**
+    - As User3:
+        - Open the removed post's link.
+            - **Confirm it shows "Post removed by a Site moderator".**
 
 #### Basics
 

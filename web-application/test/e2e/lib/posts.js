@@ -29,7 +29,8 @@
  * media.js.
  *
  * For creating posts as a test's starting point, without the UI, use
- * test/lib/posts.js.
+ * test/lib/posts.js. Opening the form to post in a group, or to edit a post in
+ * one, is in groups.js.
  ******************************************************************************/
 
 const crypto = require('node:crypto')
@@ -176,6 +177,20 @@ const getPostType = function(postLocator) {
 }
 
 /**
+ * Get the link to the group `postLocator` is in, which it shows beside its
+ * author's name: 'posted in <the group's title>'. A post that isn't in a group
+ * doesn't have it. Found by class, to tell it from the header's other links:
+ * its author's, and its own.
+ *
+ * @param {Locator} postLocator From getPostById() or getPostByText().
+ *
+ * @returns {Locator}
+ */
+const getPostGroupLink = function(postLocator) {
+    return postLocator.locator(':scope > .post__header .group-tag').getByRole('link')
+}
+
+/**
  * Get the link that shows the rest of a post longer than 1,000 characters.
  */
 const getShowMoreLink = function(postLocator) {
@@ -213,6 +228,18 @@ const getCreatePostLink = function(page) {
 }
 
 /**
+ * Get the post form. Found by class: it's a plain block of its page, with no
+ * role or name.
+ *
+ * @param {Page} page
+ *
+ * @returns {Locator}
+ */
+const getPostForm = function(page) {
+    return page.locator('.post-form')
+}
+
+/**
  * Get the post form's text box.
  */
 const getPostFormTextbox = function(page) {
@@ -227,6 +254,19 @@ const getPostFormTextbox = function(page) {
  */
 const getFormVisibility = function(page) {
     return page.locator('.post-form .post-visibility-control')
+}
+
+/**
+ * Get the buttons in the post form that open a menu to choose something about
+ * the post: who it's for, and, for site admins, its type. The form for a post
+ * in a group has neither, since the group decides both.
+ *
+ * @param {Page} page
+ *
+ * @returns {Locator}
+ */
+const getFormMenuButtons = function(page) {
+    return getPostForm(page).locator('[role="button"][aria-haspopup="menu"]')
 }
 
 /**
@@ -438,6 +478,18 @@ const react = async function(postLocator, reaction) {
 }
 
 /**
+ * Get the button that counts a post's reactions and opens the list of who
+ * made them. A post nobody has reacted to doesn't have it.
+ *
+ * @param {Page|Locator} scope A page, or a post, from getPostById().
+ *
+ * @returns {Locator}
+ */
+const getReactionsButton = function(scope) {
+    return scope.getByRole('button', { name: 'View reactions', exact: true })
+}
+
+/**
  * Comment on `postLocator`, and wait for the comment to show.
  */
 const comment = async function(postLocator, text) {
@@ -458,6 +510,26 @@ const share = async function(page, postLocator, text) {
     await submitPost(page, origin)
 }
 
+// ============================================================================
+// Notifications about posts
+// ============================================================================
+
+/**
+ * The text of the notification a user gets when they're mentioned in a post,
+ * as the server words it.
+ *
+ * It quotes the post's first 20 characters, so a test that looks for one
+ * starts its post with a short uniqueText(), which is unique in its first 20.
+ *
+ * @param {string} author The name of the post's author.
+ * @param {string} content The post's content, as it was written.
+ *
+ * @returns {string}
+ */
+const mentionNotificationText = function(author, content) {
+    return `${author} mentioned you in their post, "${content.substring(0, 20)}...".`
+}
+
 module.exports = {
     uniqueText: uniqueText,
 
@@ -473,13 +545,16 @@ module.exports = {
     getPermalink: getPermalink,
     getPostVisibility: getPostVisibility,
     getPostType: getPostType,
+    getPostGroupLink: getPostGroupLink,
     getShowMoreLink: getShowMoreLink,
     getShareButton: getShareButton,
     getPostNotFoundError: getPostNotFoundError,
 
     getCreatePostLink: getCreatePostLink,
+    getPostForm: getPostForm,
     getPostFormTextbox: getPostFormTextbox,
     getFormVisibility: getFormVisibility,
+    getFormMenuButtons: getFormMenuButtons,
     getSharedPostInForm: getSharedPostInForm,
     getVisibilityButton: getVisibilityButton,
     chooseVisibility: chooseVisibility,
@@ -499,6 +574,9 @@ module.exports = {
     deletePost: deletePost,
     flagPost: flagPost,
     react: react,
+    getReactionsButton: getReactionsButton,
     comment: comment,
-    share: share
+    share: share,
+
+    mentionNotificationText: mentionNotificationText
 }

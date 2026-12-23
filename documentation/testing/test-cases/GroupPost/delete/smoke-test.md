@@ -16,7 +16,7 @@ Removing a post as a moderation action is covered in
 
 #### Cases
 
-- [ ] As a post author, I can delete my own group post.
+- [ ] As a post author, I can delete my own group post. (covered: e2e)
     - As User3:
         - Create a post in Public Group and have another member comment on it.
         - Delete the post.
@@ -25,7 +25,7 @@ Removing a post as a moderation action is covered in
         - Attempt to open the post permalink.
             - **Confirm a not found page renders.**
 
-- [ ] A non-author **cannot** delete a group post. (covered: integration)
+- [ ] A non-author **cannot** delete a group post. (covered: e2e, integration)
     - As User2, a group moderator:
         - Open User3's post in Public Group.
             - **Confirm no delete option is offered.**

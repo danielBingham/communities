@@ -5,7 +5,7 @@ Cases covering GroupPost deletion.  Who can delete the posts in a group?
 Removing a post as a moderation action is covered in
 [Update GroupModeration](documentation/testing/test-cases/GroupModeration/update/).
 
-### [Manual Regression](documentation/testing/test-cases/GroupPost/delete/manual-regression.md)
+### [Smoke Test](documentation/testing/test-cases/GroupPost/delete/smoke-test.md)
 
 ### Full Regression
 
@@ -19,6 +19,17 @@ Removing a post as a moderation action is covered in
 - [ ] A subgroup has been created containing a post by User3, with a parent
       member who can view it and a non-member who cannot.
 - [ ] A site moderator has been created.
+- [ ] A Public Group, Public Group, has been created with User3 as a member
+      and other members who can comment on and react to posts.
+
+#### Cases
+
+- [ ] As a post author, deleting a group post removes its comments and reactions. (covered: e2e)
+    - As User3:
+        - Create a post in Public Group, have members comment on and react to it.
+        - Delete the post.
+            - **Confirm the post, its comments and its reactions are all gone.**
+            - **Confirm the group's post count updates.**
 
 #### Basics
 

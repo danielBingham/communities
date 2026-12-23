@@ -21,7 +21,7 @@ covered in [Create Post](documentation/testing/test-cases/Post/create/).
 
 #### Cases
 
-- [ ] As a member, I can post into a group and the post appears to other members.
+- [ ] As a member, I can post into a group and the post appears to other members. (covered: e2e)
     - As User3:
         - Visit Public Group and create a post.
             - **Confirm the post is created and appears in the group.**
@@ -29,7 +29,7 @@ covered in [Create Post](documentation/testing/test-cases/Post/create/).
         - Visit Public Group.
             - **Confirm User3's post is visible.**
 
-- [ ] As a group admin, Posting Permissions control who may post.
+- [ ] As a group admin, Posting Permissions control who may post. (covered: e2e)
     - As User1:
         - Set Public Group's Posting Permissions to 'Members'.
     - As User7, a non-member:
@@ -44,7 +44,7 @@ covered in [Create Post](documentation/testing/test-cases/Post/create/).
         - Post into Public Group.
             - **Confirm the post is created.**
 
-- [ ] As a member of a group set to 'Requires Approval', my post is held pending.
+- [ ] As a member of a group set to 'Requires Approval', my post is held pending. (covered: e2e)
     - As User1:
         - Set Public Group's Posting Permissions to 'Requires Approval'.
     - As User3:
