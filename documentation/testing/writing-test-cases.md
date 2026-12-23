@@ -44,11 +44,11 @@ still in the Smoke Test, which are in `permissions.md` too.
 
 Once an action's cases are automated, it has no `manual-regression.md`. So
 far that's the create, read, update and delete actions of Post and
-PostComment, every action of Group, GroupMember and GroupModeration, and the
-read and query actions of User. An action with cases the automated tests
-can't run keeps a `manual-regression.md` with just those, as User's create,
-update and delete do (cases that need an email inbox, a phone or a Stripe
-sandbox). A case that's partly automated stays there, marked
+PostComment, every action of Group, GroupMember, GroupPost and
+GroupModeration, and the read and query actions of User. An action with cases
+the automated tests can't run keeps a `manual-regression.md` with just those,
+as User's create, update and delete do (cases that need an email inbox, a
+phone or a Stripe sandbox). A case that's partly automated stays there, marked
 `(partially covered: e2e)` (or `integration`), with a note saying what the
 test checks. See
 [Testing Strategy](strategy.md).

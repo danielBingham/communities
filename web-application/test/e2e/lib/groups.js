@@ -28,7 +28,8 @@
  * read from the page) and do nothing to the page; the rest are actions.
  *
  * Posting in a group uses the post form, in posts.js, opened from the
- * group's menu with openGroupPostForm(). A group's member lists, and inviting
+ * group's menu with openGroupPostForm(), or, to edit a post in the group, from
+ * the post's with editGroupPost(). A group's member lists, and inviting
  * friends to it, are in groupMembers.js; its moderation (flagging, the
  * moderation queue, what a post waiting on its moderators shows) is in
  * groupModerations.js. For creating groups, members and group posts as a
@@ -40,6 +41,7 @@ const crypto = require('node:crypto')
 
 const config = require('./config')
 const { openPage } = require('./app')
+const { choosePostAction } = require('./posts')
 const { eventually } = require('./wait')
 
 const RUN = crypto.randomBytes(3).toString('hex')
@@ -465,6 +467,18 @@ const rejectInvitation = async function(page) {
 }
 
 /**
+ * Get the group menu's "Create" button, which opens the post form to post in
+ * the group. Only someone who may post in the group is offered it.
+ *
+ * @param {Page} page
+ *
+ * @returns {Locator}
+ */
+const getCreateButton = function(page) {
+    return getGroupMenu(page).getByRole('button', { name: 'Create', exact: true })
+}
+
+/**
  * Open the post form, to post in the group, from the group menu's "Create"
  * button. Post what's in it with postLib.submitPost(page,
  * `/group/${group.slug}`): the form goes back to the group.
@@ -475,7 +489,7 @@ const rejectInvitation = async function(page) {
  * @returns {Promise<void>}
  */
 const openGroupPostForm = async function(page, group) {
-    await getGroupMenu(page).getByRole('button', { name: 'Create', exact: true }).click()
+    await getCreateButton(page).click()
     await page.waitForURL((url) => url.pathname === '/create' && url.searchParams.get('groupId') === group.id)
     await getGroupPostFormTextbox(page, group).waitFor()
 }
@@ -492,6 +506,54 @@ const openGroupPostForm = async function(page, group) {
  */
 const getGroupPostFormTextbox = function(page, group) {
     return page.getByRole('combobox', { name: `Write a post in ${group.title}...`, exact: true })
+}
+
+/**
+ * Open the post form to edit `postLocator`, a post in `group`, from its menu.
+ * Save the edit with postLib.saveEdit(), as for any other post.
+ *
+ * @param {Page} page
+ * @param {Group} group The group the post is in.
+ * @param {Locator} postLocator From postLib.getPostById() or
+ * postLib.getPostByText().
+ *
+ * @returns {Promise<void>}
+ */
+const editGroupPost = async function(page, group, postLocator) {
+    const id = await postLocator.getAttribute('id')
+    await choosePostAction(postLocator, 'Edit')
+    await page.waitForURL((url) => url.pathname === '/create' && url.searchParams.get('postId') === id)
+    await getGroupPostFormTextbox(page, group).waitFor()
+}
+
+/**
+ * Open the post form, to post in `group`, by its address rather than from the
+ * group's page, which only links to it for someone who may post. Wait for the
+ * form, or for what it says instead to someone who may not
+ * (getPostingRefusal()).
+ *
+ * @param {Page} page
+ * @param {Group} group
+ *
+ * @returns {Promise<void>}
+ */
+const openGroupPostFormByAddress = async function(page, group) {
+    const query = new URLSearchParams({ groupId: group.id, origin: `/group/${group.slug}` })
+    await openPage(page, `/create?${query.toString()}`)
+    await getGroupPostFormTextbox(page, group).or(getPostingRefusal(page, group)).first().waitFor()
+}
+
+/**
+ * Get what the post form says, in place of the form, to someone who may not
+ * post in `group`.
+ *
+ * @param {Page} page
+ * @param {Group} group
+ *
+ * @returns {Locator}
+ */
+const getPostingRefusal = function(page, group) {
+    return page.getByText(`You don't have permission to post in ${group.title}.`, { exact: true })
 }
 
 // ============================================================================
@@ -969,8 +1031,12 @@ module.exports = {
     cancelMembershipRequest: cancelMembershipRequest,
     acceptInvitation: acceptInvitation,
     rejectInvitation: rejectInvitation,
+    getCreateButton: getCreateButton,
     openGroupPostForm: openGroupPostForm,
     getGroupPostFormTextbox: getGroupPostFormTextbox,
+    editGroupPost: editGroupPost,
+    openGroupPostFormByAddress: openGroupPostFormByAddress,
+    getPostingRefusal: getPostingRefusal,
 
     openGroupForm: openGroupForm,
     openSubgroupForm: openSubgroupForm,

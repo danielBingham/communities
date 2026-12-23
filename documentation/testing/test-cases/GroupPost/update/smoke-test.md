@@ -16,7 +16,7 @@ The composition of an edit (text, images, links, drafts) is covered in
 
 #### Cases
 
-- [ ] As a post author, I can edit my own group post.
+- [ ] As a post author, I can edit my own group post. (covered: e2e)
     - As User3:
         - Create a post in Public Group.
         - Edit the post and change the text.  Save the edit.
@@ -25,7 +25,7 @@ The composition of an edit (text, images, links, drafts) is covered in
         - View the post in Public Group.
             - **Confirm the edited text is shown.**
 
-- [ ] A non-author **cannot** edit a group post. (covered: integration)
+- [ ] A non-author **cannot** edit a group post. (covered: e2e, integration)
     - As User2, a group moderator:
         - Open User3's post in Public Group.
             - **Confirm no edit option is offered.**
