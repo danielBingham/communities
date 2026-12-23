@@ -398,9 +398,15 @@ const getPostMenuItems = function(postLocator) {
 
 /**
  * Open `postLocator`'s menu, if it isn't already.
+ *
+ * @param {Locator} postLocator From getPostById().
+ *
+ * @returns {Promise<void>}
  */
 const openPostMenu = async function(postLocator) {
-    const buttonLocator = postLocator.getByRole('button', { name: 'More options' })
+    // By class, too: the comments a post shows are inside it, and their menus
+    // have buttons with the same name.
+    const buttonLocator = postLocator.locator('.post-dots-menu').getByRole('button', { name: 'More options' })
     if ( await buttonLocator.getAttribute('aria-expanded') !== 'true' ) {
         await buttonLocator.click()
     }
@@ -466,6 +472,26 @@ const flagPost = async function(postLocator) {
         throw new Error(`Flagging the post for Site moderators failed: ${response.status()} ${await response.text()}`)
     }
     await questionLocator.waitFor({ state: 'detached' })
+}
+
+/**
+ * Subscribe to `postLocator`, from "Subscribe" in its menu, to be notified of
+ * its comments, and wait for the subscription to be saved.
+ *
+ * @param {Locator} postLocator From getPostById().
+ *
+ * @returns {Promise<void>}
+ */
+const subscribeToPost = async function(postLocator) {
+    const page = postLocator.page()
+    const subscribed = page.waitForResponse((response) => response.request().method() === 'POST'
+        && /\/post\/[^/]+\/subscriptions$/.test(new URL(response.url()).pathname))
+    await choosePostAction(postLocator, 'Subscribe')
+
+    const response = await subscribed
+    if ( ! response.ok() ) {
+        throw new Error(`Subscribing to the post failed: ${response.status()} ${await response.text()}`)
+    }
 }
 
 /**
@@ -573,6 +599,7 @@ module.exports = {
     saveEdit: saveEdit,
     deletePost: deletePost,
     flagPost: flagPost,
+    subscribeToPost: subscribeToPost,
     react: react,
     getReactionsButton: getReactionsButton,
     comment: comment,
