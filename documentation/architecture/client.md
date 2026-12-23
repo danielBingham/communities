@@ -10,7 +10,7 @@ points to.
 | Path | What's there |
 | ---- | ------------ |
 | `index.js` | The entry point: loads entities the server preloaded into the page, sets up logging, renders `App`. |
-| `App.js` | Initialization (`GET /system/initialization`, then `GET /authentication`), and every route. |
+| `App.js` | Initialization (`GET /system/initialization`, then `GET /authentication`), and every route. A new page at the root of the site needs its name reserved, so nobody registers it as their username: see `packages/shared/lib/usernames.js`. |
 | `layouts/`, `pages/` | The layouts routes render inside, and one component per route or group of routes, by area. |
 | `components/` | Everything else that renders, by domain (`posts/`, `groups/`, ...), plus the `ui/` kit. `generic/` is the previous kit: it's deprecated and being migrated into `ui/`, so use and add to `ui/`. Each component's CSS file sits beside it. |
 | `state/` | The Redux store: a slice and thunks per entity (`state/Post/`), system slices, and `state/lib/` (`makeRequest`, relations, reset). |

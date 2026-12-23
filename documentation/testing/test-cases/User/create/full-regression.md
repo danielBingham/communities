@@ -33,6 +33,13 @@ Cases covering the User Registration flow.
           years ago.
             - **Confirm registration succeeds, since the email isn't taken.**
 
+- [ ] As a new user, I cannot register with a reserved username. (covered: e2e, integration)
+    - As unauthenticated user:
+        - Go to the registration form and register with the username `admin`.
+            - **Confirm validation error, saying the username is reserved.**
+        - Change the username to one that isn't reserved or taken and submit.
+            - **Confirm registration succeeds.**
+
 - [ ] As a banned user, I can't register again with my email. (covered: e2e, integration)
     - As unauthenticated user:
         - Register with User4's email address and a new username.

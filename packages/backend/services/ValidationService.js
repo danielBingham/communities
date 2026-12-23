@@ -20,7 +20,7 @@
 
 const uuid = require('uuid')
 
-const { util, validation } = require('@communities/shared')
+const { lib, util, validation } = require('@communities/shared')
 
 const ServiceError = require('../errors/ServiceError')
 
@@ -494,6 +494,14 @@ module.exports = class ValidationService {
                         type: 'username:invalid',
                         log: `Username is invalid.`,
                         message: `Username must start with a letter and only contain letters, numbers, '-', or '_'.`
+                    })
+                }
+
+                if ( lib.usernames.isReservedUsername(user.username) ) {
+                    errors.push({
+                        type: 'username:reserved',
+                        log: `Username '${user.username}' is reserved.`,
+                        message: `That username is reserved.  Please choose another.`
                     })
                 }
 
