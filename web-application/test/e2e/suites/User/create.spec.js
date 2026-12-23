@@ -199,6 +199,25 @@ describe('Create User', function() {
             assert.equal(new URL(page.url()).pathname, '/email-confirmation')
         })
 
+        it('As a new user, I cannot register with a reserved username.', { tags: [ 'full-regression' ] }, async function() {
+            const account = newAccount('reserved')
+            const { page } = await openLoggedOut({ label: 'reserved' })
+
+            // The form refuses it without asking the server.
+            await userLib.openRegistrationForm(page)
+            await userLib.fillRegistrationForm(page, { ...account, username: 'admin' })
+            await userLib.submitRegistrationForm(page)
+            const messageLocator = userLib.getRegistrationForm(page).getByText('That username is reserved.')
+            await messageLocator.waitFor()
+            assert.equal(new URL(page.url()).pathname, '/register')
+
+            // Another is accepted.
+            await userLib.getRegistrationField(page, 'Username').fill(account.username)
+            await messageLocator.waitFor({ state: 'hidden' })
+            await userLib.submitRegistration(page)
+            assert.equal(new URL(page.url()).pathname, '/email-confirmation')
+        })
+
         it(`As someone under 18, I can't register, and nothing is kept.`, { tags: [ 'full-regression' ] }, async function() {
             const account = newAccount('young-doe')
             const { page } = await openLoggedOut({ label: 'young-doe' })

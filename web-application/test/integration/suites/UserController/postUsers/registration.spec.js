@@ -229,6 +229,17 @@ describe('POST /users (registration)', function() {
         await assertNothingKept(visitor, registration.email)
     })
 
+    it(`Should refuse a username that's reserved for a page, and keep nothing`, async function() {
+        const visitor = await initialize()
+        // Registering lowercases the username, so this is `admin`.
+        const registration = newRegistration('reserved', { username: 'Admin' })
+
+        const response = await registerUser(visitor, registration)
+
+        assertRefusedFor(response, 'username:reserved')
+        await assertNothingKept(visitor, registration.email)
+    })
+
     it(`Should refuse a visitor who gives themselves a site role, and keep nothing`, async function() {
         const visitor = await initialize()
         const registration = newRegistration('site-role', { siteRole: 'admin' })

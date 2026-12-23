@@ -1,5 +1,5 @@
 import * as shared from '@communities/shared'
-const validation = shared.validation
+const { lib, validation } = shared
 
 /**
  * Validate an email.
@@ -35,7 +35,14 @@ export const validateName = function(name, required) {
 }
 
 /**
- * Validate a User's username.
+ * Validate a User's username, as they're choosing it.  Doesn't check whether
+ * it's taken: only the server can.
+ *
+ * @param {string} username The username to validate.
+ * @param {boolean} [required=false] Whether it's an error to leave it empty.
+ *
+ * @returns {string[]} What's wrong with it, to show the user.  Empty when it's
+ * valid.
  */
 export const validateUsername = function(username, required) {
     const errors = []
@@ -50,6 +57,10 @@ export const validateUsername = function(username, required) {
 
     if ( username.match(/^[a-zA-Z][a-zA-Z0-9\-_]+$/) === null ) {
         errors.push(`Username must start with a letter, be at least 2 characters long, and only contain letters, numbers, -, or _.`)
+    }
+
+    if ( lib.usernames.isReservedUsername(username) ) {
+        errors.push('That username is reserved.  Please choose another.')
     }
 
     return errors

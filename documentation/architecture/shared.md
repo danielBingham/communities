@@ -12,7 +12,7 @@ It must not depend on anything that only runs in one of them.
 | `validation/types/`, `cleaning/types/` | The type validators and cleaners Schemas are built from. |
 | `validation/entities/`, `cleaning/entities/` | Per-entity validators and cleaners, **deprecated** in favor of Schemas. |
 | `permissions/` | The permission rules for `Group`, `GroupMember`, `GroupPost` and `Post`, which the server's permission classes and the client's `can()` both use. |
-| `lib/` | Helpers both sides need: mentions, dates, News, page metadata, preloaded entities. |
+| `lib/` | Helpers both sides need: mentions, dates, News, page metadata, preloaded entities, reserved usernames. |
 
 ## Validation Is Moving to Schemas
 

@@ -276,6 +276,28 @@ describe('ValidationService.validateUser()', function() {
 
             expect(errors.length).toBe(0)
         })
+
+        it('Should not let you take a reserved username, whatever its case', async function() {
+            const service = new ValidationService(core)
+
+            for(const username of [ 'admin', 'Admin' ]) {
+                const user = {
+                    birthdate: '1990-01-01',
+                    email: 'test@test.com',
+                    name: 'User Name',
+                    username: username,
+                    password: 'passwordpassword'
+                }
+
+                core.database.query.mockReturnValue(undefined)
+                    .mockReturnValueOnce({ rowCount: 0, rows: []})
+                    .mockReturnValueOnce({ rowCount: 0, rows: []})
+
+                const errors = await service.validateUser(user, null, 'registration')
+
+                expect(errors.map((error) => error.type)).toEqual([ 'username:reserved' ])
+            }
+        })
     })
 
     describe('an invitation acceptance', function() {
@@ -399,6 +421,31 @@ describe('ValidationService.validateUser()', function() {
             const errors = await service.validateUser(user, existing, 'invitation-acceptance')
 
             expect(errors.length).toBe(0)
+        })
+
+        it('Should not let you take a reserved username, whatever its case', async function() {
+            const service = new ValidationService(core)
+
+            for(const username of [ 'admin', 'Admin' ]) {
+                const user = {
+                    birthdate: '1990-01-01',
+                    id: '032563a3-1a0d-42f2-ad85-aef588b81ebe',
+                    email: 'test@test.com',
+                    name: 'User Name',
+                    username: username,
+                    password: 'passwordpassword'
+                }
+
+                const existing = entities['users'].dictionary['032563a3-1a0d-42f2-ad85-aef588b81ebe']
+
+                core.database.query.mockReturnValue(undefined)
+                    .mockReturnValueOnce({ rowCount: 0, rows: []})
+                    .mockReturnValueOnce({ rowCount: 0, rows: []})
+
+                const errors = await service.validateUser(user, existing, 'invitation-acceptance')
+
+                expect(errors.map((error) => error.type)).toEqual([ 'username:reserved' ])
+            }
         })
 
     })
