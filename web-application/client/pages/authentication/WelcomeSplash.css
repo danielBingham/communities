@@ -118,6 +118,15 @@ img.welcome-splash__phone-app {
     font-weight: 400;
     color: #0f0f7a;
 }
+/* Only the link's colors here: its layout is left to .about-card, so the
+ * page using it can lay it out. */
+a.welcome-splash__section-bullet,
+a.welcome-splash__section-bullet:link,
+a.welcome-splash__section-bullet:visited,
+a.welcome-splash__section-bullet:hover {
+    color: #0f0f7a;
+    text-decoration: none;
+}
 .welcome-splash__section-bullet strong {
     font-size: 20px;
     font-weight: 800;

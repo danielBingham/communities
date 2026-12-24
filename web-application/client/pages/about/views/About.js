@@ -171,9 +171,9 @@ const About = function() {
                     <div className="about-view__claim-text">
                         <AboutHeading id="governed-not-owned-heading" title="Governed," subtitle="not owned" />
                         <p>
-                            Communities is becoming a cooperative. Users will elect half
-                            the board and workers will elect the other half, so no owner
-                            can turn it against you.
+                            Communities is becoming a cooperative. Users will
+                            elect half the board and workers will elect the
+                            other half, so no one can turn it against us.
                         </p>
                         <ul className="about-view__ticks">
                             <li><CheckCircleIcon aria-hidden="true" /><span><strong>Recall</strong> a board that goes off the rails.</span></li>
@@ -181,8 +181,10 @@ const About = function() {
                             <li><CheckCircleIcon aria-hidden="true" /><span><strong>Ratify</strong> every major decision.</span></li>
                         </ul>
                         <p className="about-view__note">
-                            This is the plan. We'll all write the cooperative's constitution
-                            together. Users will ratify it. Then we'll hold the first board election.
+                            This is the plan. The Advisory Board will write the
+                            constitution with iterative community feedback.
+                            Users will ratify it. Then we'll hold the first
+                            board election.
                         </p>
                     </div>
                     <div className="about-view__claim-visual">
@@ -248,9 +250,9 @@ const About = function() {
                     <div className="about-view__claim-text">
                         <AboutHeading id="funded-by-you-heading" title="Funded by you," subtitle="not advertisers" />
                         <p>
-                            Whoever pays for a platform controls it. So the people who use
-                            Communities pay for it: pay what you can, all the way down to
-                            $0. Nobody has to pay to use it.
+                            Platforms are controlled by those who pay for them.
+                            Communities is user funded: pay what you can, all
+                            the way down to $0.
                         </p>
                         <Link className="about-view__more" to={contributeLink.to}>
                             { contributeLink.text } <ArrowRightIcon aria-hidden="true" />
@@ -289,8 +291,8 @@ const About = function() {
                     <div className="about-view__claim-text">
                         <AboutHeading id="made-for-people-heading" title="Made for people," subtitle="not engagement" />
                         <p>
-                            Nobody here profits from your screen time, so it's built to help
-                            you connect, then let you go.
+                            Nobody here profits from your screen time. It's built to help
+                            you connect on your terms.
                         </p>
                         <ul className="about-view__ticks">
                             <li><CheckCircleIcon aria-hidden="true" /><span><strong>Friends, not followers.</strong> People you actually know.</span></li>
@@ -406,9 +408,9 @@ const About = function() {
                 <AboutHeading align="center" inverse={true} id="where-we-want-to-go-heading" title="Where we want to go" subtitle="a cooperative web" />
                 <div className="about-view__vision">
                     <p>
-                        Communities is the first step. When it brings in more than it needs,
-                        we want to put the surplus toward building more cooperative
-                        platforms, each governed by the people who use and build it.
+                        Communities is the first step. When there's a surplus,
+                        we'll use it to build more cooperative platforms, each
+                        governed by the people who use and build it.
                     </p>
                     <ul className="about-view__platforms" aria-label="Platforms a cooperative web could include">
                         <li className="about-view__platform about-view__platform--live">

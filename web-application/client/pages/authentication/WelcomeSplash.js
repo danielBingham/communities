@@ -1,3 +1,23 @@
+/******************************************************************************
+ *
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Affero General Public License as published
+ *  by the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Affero General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Affero General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ ******************************************************************************/
+import { Link } from 'react-router-dom'
 import {
     CurrencyDollarIcon,
     DocumentTextIcon,
@@ -60,9 +80,8 @@ const WelcomeSplash = function() {
                     />
                     <p className="welcome-splash__lede">
                         Social media was built to connect us. Then ads,
-                        algorithms, and billionaires took it over. We're
-                        building Communities into a cooperative so that can't
-                        happen again.
+                        algorithms, and billionaires came between us. We're
+                        building Communities into a cooperative to keep it in <em>your</em> hands.
                     </p>
                     <div className="welcome-splash__buttons">
                         <AboutButton to="/register" size="big">Sign up</AboutButton>
@@ -85,18 +104,18 @@ const WelcomeSplash = function() {
                                 <span className="welcome-splash__section-subheading">to you</span>
                             </h2>
                             <div className="welcome-splash__section-bullets">
-                                <div className="welcome-splash__section-bullet">
+                                <Link className="welcome-splash__section-bullet" to="/about#governed-not-owned">
                                     <span className="welcome-splash__icon"><DocumentTextIcon /></span><span><strong>Governed by users and workers</strong>. You can trust it because you will control it.</span>
-                                </div>
-                                <div className="welcome-splash__section-bullet">
+                                </Link>
+                                <Link className="welcome-splash__section-bullet" to="/about#funded-by-you">
                                     <span className="welcome-splash__icon"><HeartIcon /></span><span><strong>Funded by user donations</strong>. You control it because you help fund it.</span>
-                                </div>
-                                <div className="welcome-splash__section-bullet">
+                                </Link>
+                                <Link className="welcome-splash__section-bullet" to="/about#made-for-people">
                                     <span className="welcome-splash__icon"><XCircleIcon /></span><span><strong>No ads and no tracking</strong>. No incentive to addict you.</span>
-                                </div>
-                                <div className="welcome-splash__section-bullet">
+                                </Link>
+                                <Link className="welcome-splash__section-bullet" to="/about#it-cant-be-sold">
                                     <span className="welcome-splash__icon"><CurrencyDollarIcon /></span><span><strong>No billionaire control</strong>. Never will be.</span>
-                                </div>
+                                </Link>
                             </div>
                         </div>
                         <div className="welcome-splash__frame welcome-splash__frame__image">
