@@ -32,7 +32,13 @@ If you run the web application without Docker, Node has to trust its
 certificate: see [Running Without Docker](../getting-started/running-without-docker.md).
 
 Files run one at a time (`--test-concurrency 1`), since they share the
-fixture users.
+fixture users. The `PostCommentController` suites make their own instead (see
+[Suites That Run in Parallel](writing-integration-tests.md#suites-that-run-in-parallel)),
+so they can run at the same time:
+
+```
+npm run test:integration:single -- --test-concurrency 4 "test/integration/suites/PostCommentController/**/*.spec.js"
+```
 
 ### Staging
 
@@ -51,7 +57,8 @@ local secret is never sent to staging.
 ## Organization
 
 The suites are organized by controller and route handler
-(`suites/PostController/patchPost.spec.js` tests `PATCH /post/:id`). The
+(`suites/PostController/patchPost.spec.js` tests `PATCH /post/:id`), or a
+directory of suites for a handler with many cases. The
 test cases they automate are marked `(covered: integration)` in
 [the manual test cases](test-cases); endpoints without a suite yet are
 still covered by those.

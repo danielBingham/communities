@@ -38,6 +38,9 @@ Possible fixes:
 
 Once it's fixed, take the `todo` off the end-to-end test of it ("As a member,
 my pending post can't be seen by other members, even by its link.", in
-`web-application/test/e2e/suites/GroupPost/create.spec.js`), and the note off
-its case in
+`web-application/test/e2e/suites/GroupPost/create.spec.js`), and off the
+integration tests of its comments (in the `moderation.spec.js` of
+`getPostComments` and `postPostComments`, in
+`web-application/test/integration/suites/PostCommentController/`), and the note
+off its case in
 `documentation/testing/test-cases/GroupPost/create/full-regression.md`.

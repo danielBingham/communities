@@ -17,16 +17,16 @@ Cases covering editing comments on posts.
 
 #### Comments on feed posts
 
-- [ ] An unauthenticated visitor **cannot** edit a comment.
-- [ ] The comment's author **can** edit their comment.
-- [ ] The post's author **cannot** edit another user's comment on their post.
-- [ ] Another user **cannot** edit a user's comment.
-- [ ] A site moderator **cannot** edit another user's comment.
-- [ ] The comment's author **cannot** edit their comment once they can no longer view the post (for example, after the post's author blocks them).
+- [ ] An unauthenticated visitor **cannot** edit a comment. (covered: integration)
+- [ ] The comment's author **can** edit their comment. (covered: integration)
+- [ ] The post's author **cannot** edit another user's comment on their post. (covered: integration)
+- [ ] Another user **cannot** edit a user's comment. (covered: integration)
+- [ ] A site moderator **cannot** edit another user's comment. (covered: integration)
+- [ ] The comment's author **cannot** edit their comment once they can no longer view the post (for example, after the post's author blocks them). (covered: integration)
 
 #### Comments on group posts
 
-- [ ] The comment's author **can** edit their comment.
-- [ ] A Group Moderator **cannot** edit another user's comment.
-- [ ] A Group Admin **cannot** edit another user's comment.
-- [ ] The comment's author **cannot** edit their comment after being banned from the group.
+- [ ] The comment's author **can** edit their comment. (covered: integration)
+- [ ] A Group Moderator **cannot** edit another user's comment. (covered: integration)
+- [ ] A Group Admin **cannot** edit another user's comment. (covered: integration)
+- [ ] The comment's author **cannot** edit their comment after being banned from the group. (covered: integration)

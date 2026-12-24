@@ -36,4 +36,7 @@ Possible fixes:
   cover comments or shares.
 
 The end-to-end tests only check what the page shows, so whichever it is, it
-needs integration tests of the responses.
+needs integration tests of the responses. The comment endpoints have them: take
+the `todo` off the ones that refer to this issue, in the `moderation.spec.js` of
+`getPostComments` and `getPostComment` in
+`web-application/test/integration/suites/PostCommentController/`.

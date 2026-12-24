@@ -20,23 +20,23 @@ Cases covering deleting comments on posts.
 
 #### Comments on feed posts
 
-- [ ] An unauthenticated visitor **cannot** delete a comment.
-- [ ] The comment's author **can** delete their comment.
-- [ ] The post's author **cannot** delete another user's comment on their post.
-- [ ] Another user **cannot** delete a user's comment.
-- [ ] A site moderator **cannot** delete another user's comment on a feed post.
-- [ ] The comment's author **cannot** delete their comment once they can no longer view the post (for example, after the post's author blocks them).
+- [ ] An unauthenticated visitor **cannot** delete a comment. (covered: integration)
+- [ ] The comment's author **can** delete their comment. (covered: integration)
+- [ ] The post's author **cannot** delete another user's comment on their post. (covered: integration)
+- [ ] Another user **cannot** delete a user's comment. (covered: integration)
+- [ ] A site moderator **cannot** delete another user's comment on a feed post. (covered: integration)
+- [ ] The comment's author **cannot** delete their comment once they can no longer view the post (for example, after the post's author blocks them). (covered: integration)
 
 #### Comments on group posts
 
-- [ ] The comment's author **can** delete their comment.
-- [ ] A Group Moderator **can** delete another user's comment.
-- [ ] A Group Admin **can** delete another user's comment.
-- [ ] A Member **cannot** delete another user's comment.
-- [ ] A site moderator **can** delete another user's comment on a group post.
+- [ ] The comment's author **can** delete their comment. (covered: integration)
+- [ ] A Group Moderator **can** delete another user's comment. (covered: integration)
+- [ ] A Group Admin **can** delete another user's comment. (covered: integration)
+- [ ] A Member **cannot** delete another user's comment. (covered: integration)
+- [ ] A site moderator **can** delete another user's comment on a group post. (covered: integration)
 
 #### Comments on subgroup posts
 
-- [ ] A Parent Group Admin **can** delete another user's comment.
-- [ ] A Parent Group Moderator **cannot** delete another user's comment.
-- [ ] A Parent Group Member **cannot** delete another user's comment.
+- [ ] A Parent Group Admin **can** delete another user's comment. (covered: integration)
+- [ ] A Parent Group Moderator **cannot** delete another user's comment. (covered: integration)
+- [ ] A Parent Group Member **cannot** delete another user's comment. (covered: integration)

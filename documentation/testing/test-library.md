@@ -30,6 +30,13 @@ user as active, which the stats tests read through `stats.js`. Locally they
 check the counts exactly; on a shared server like staging, where real users
 are active too, only that they went up (`isSharedServer()`).
 
+## Notifications
+
+`notifications.js` reads a user's notifications. The worker makes them after
+the request that causes them has been answered, so
+`waitForNotificationLinkingTo(session, text)` waits for one, by an id in its
+link. It needs the worker running.
+
 ## The Fixture Users
 
 `setup.js` runs once before the first test file and once after the last
@@ -49,6 +56,20 @@ has their passwords.
 
 Fixtures are shared by every file in a run, so a test starts from a known
 state in `before()` and cleans up what it made in `after()`.
+
+### A Suite's Own Users
+
+A suite that shares nothing with the others can run in parallel with them.
+`createSuiteUsers({ author: {}, siteModerator: { siteRole: 'moderator' } })`
+(`suiteUsers.js`) creates users for one suite, by the role each plays in it,
+and logs them in: each is `{ session, user, fixture }`, as from `loginAs()`.
+Call it in `before()`, and `deleteSuiteUsers(users)` in `after()`, which
+deletes everything they made too, except groups: delete those first.
+
+They go through the same test endpoints as the fixtures (`testUsers.js` holds
+what the two share), so a test process that uses them reads the test secret
+as `setup.js` does. A run that's killed leaves them behind like the fixtures.
+Their emails start with `communities-test-<run>-suite-`.
 
 ### Accounts the Tests Make
 
@@ -81,7 +102,7 @@ runs in development or on staging with a `test.secret` configured
 (confirmed, banned, an admin, with MFA). `DELETE /test/user/:id` only
 deletes accounts whose email follows the fixture pattern.
 
-Locally, `setup.js` reads the secret from the same `.env` the server uses.
+Locally, `testUsers.js` reads the secret from the same `.env` the server uses.
 For staging, pass it in the environment; see
 [Integration Tests](integration-tests.md#staging).
 
