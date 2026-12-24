@@ -476,7 +476,8 @@ const flagPost = async function(postLocator) {
 
 /**
  * Subscribe to `postLocator`, from "Subscribe" in its menu, to be notified of
- * its comments, and wait for the subscription to be saved.
+ * its comments, and wait for the subscription to be saved and the menu to
+ * close.
  *
  * @param {Locator} postLocator From getPostById().
  *
@@ -492,6 +493,29 @@ const subscribeToPost = async function(postLocator) {
     if ( ! response.ok() ) {
         throw new Error(`Subscribing to the post failed: ${response.status()} ${await response.text()}`)
     }
+    await getPostMenuItems(postLocator).first().waitFor({ state: 'hidden' })
+}
+
+/**
+ * Unsubscribe from `postLocator`, from "Unsubscribe" in its menu, to stop
+ * being notified of its comments, and wait for the subscription to be deleted
+ * and the menu to close.
+ *
+ * @param {Locator} postLocator From getPostById().
+ *
+ * @returns {Promise<void>}
+ */
+const unsubscribeFromPost = async function(postLocator) {
+    const page = postLocator.page()
+    const unsubscribed = page.waitForResponse((response) => response.request().method() === 'DELETE'
+        && /\/post\/[^/]+\/subscription$/.test(new URL(response.url()).pathname))
+    await choosePostAction(postLocator, 'Unsubscribe')
+
+    const response = await unsubscribed
+    if ( ! response.ok() ) {
+        throw new Error(`Unsubscribing from the post failed: ${response.status()} ${await response.text()}`)
+    }
+    await getPostMenuItems(postLocator).first().waitFor({ state: 'hidden' })
 }
 
 /**
@@ -600,6 +624,7 @@ module.exports = {
     deletePost: deletePost,
     flagPost: flagPost,
     subscribeToPost: subscribeToPost,
+    unsubscribeFromPost: unsubscribeFromPost,
     react: react,
     getReactionsButton: getReactionsButton,
     comment: comment,
