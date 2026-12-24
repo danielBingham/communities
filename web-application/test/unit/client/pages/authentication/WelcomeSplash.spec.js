@@ -93,7 +93,7 @@ describe('WelcomeSplash', function() {
     it('Should open with the case for Communities, and ways to sign up or log in', async function() {
         const hero = container.querySelector('.welcome-splash__hero')
         expect(hero.querySelector('.welcome-splash__lede').textContent.replace(/\s+/g, ' ').trim())
-            .toBe('Social media was built to connect us. Then ads, algorithms, and billionaires took it over. We\'re building Communities into a cooperative so that can\'t happen again.')
+            .toBe('Social media was built to connect us. Then ads, algorithms, and billionaires came between us. We\'re building Communities into a cooperative to keep it in your hands.')
         expect(links(hero)).toEqual([
             [ 'Sign up', '/register' ],
             [ 'Log in', '/login' ]

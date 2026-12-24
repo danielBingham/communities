@@ -12,7 +12,7 @@ Cases covering a member's notification setting for a group: "Posts",
 
 #### Cases
 
-- [ ] As a member, I can get notified of every new post in a group.
+- [ ] As a member, I can get notified of every new post in a group. (covered: e2e)
     - As User1:
         - Open Public Group's profile, open the notification bell, and choose "Posts".
             - **Confirm the bell now shows "Posts".**
@@ -21,7 +21,7 @@ Cases covering a member's notification setting for a group: "Posts",
     - As User1:
         - **Confirm a notification of User2's new post is received.**
 
-- [ ] As a member, I can unsubscribe from a group.
+- [ ] As a member, I can unsubscribe from a group. (covered: e2e)
     - As User1:
         - Choose "Unsubscribe" from Public Group's notification bell.
             - **Confirm the bell now shows "Unsubscribe".**
