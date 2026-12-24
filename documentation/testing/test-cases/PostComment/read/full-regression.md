@@ -12,9 +12,6 @@ Cases covering who can and cannot see post comments.
 - [ ] User2 has been created and is friends with User1.
 - [ ] User3 has been created and is friends with User2, but not User1.
 
-The post comment endpoints aren't covered by the integration tests yet, so
-these cases are covered by the end-to-end tests alone.
-
 #### Cases
 
 - [ ] As a user, I lose visibility of comments when a post's visibility changes to private. (covered: e2e)
@@ -57,7 +54,7 @@ these cases are covered by the end-to-end tests alone.
         - Open the post's page.
             - **Confirm its comments show without having to ask.**
 
-- [ ] As a user, I don't see the comments of users I've blocked, or who have blocked me. (covered: e2e)
+- [ ] As a user, I don't see the comments of users I've blocked, or who have blocked me. (covered: e2e, integration)
     - As User1:
         - Create a public post.
     - As User2:
@@ -86,7 +83,7 @@ these cases are covered by the end-to-end tests alone.
         - Click through the notification.
             - **Confirm comment is visible.**
 
-- [ ] As a user, I am not notified when mentioned on a post I cannot see. (covered: e2e)
+- [ ] As a user, I am not notified when mentioned on a post I cannot see. (covered: e2e, integration)
     - As User1:
         - Create a private post.
     - As User2:

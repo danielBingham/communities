@@ -16,6 +16,30 @@ a directory of files by concern (`suites/PostController/getPosts/permissions.spe
 Name the top-level `describe` for the route, as the API sees it:
 `describe('DELETE /post/:postId/comment/:commentId/reaction', ...)`.
 
+### Suites That Run in Parallel
+
+`suites/PostCommentController/` tries out a layout whose files can all run at
+the same time. Every handler is a directory, with a file per suite:
+
+| File | Holds |
+| ---- | ----- |
+| `main.spec.js` | What the endpoint is for, and anything that doesn't belong in another suite. |
+| `validation.spec.js` | The ids in the route, and the body. |
+| `permissions.spec.js`, or `permissions/` | The permission matrix. A big one is a directory, with a file for each part of it (`feedPosts.spec.js`, `privateGroups.spec.js`). |
+| `<feature>.spec.js` | One part of what the endpoint does: `blocks`, `moderation`, `notifications`, `activity`. |
+
+Each suite is isolated: it makes its own users with `createSuiteUsers()` (see
+[A Suite's Own Users](test-library.md#a-suites-own-users)) and everything else
+as them, and never uses the shared fixtures. So there's nothing to clear in
+`before()`, and in `after()` it deletes its groups and then its users, which
+takes the rest with them. Don't check anything site-wide, such as a feed's
+whole contents or a total, that another suite could change.
+
+Aim for a suite that runs in seconds, and never more than a few minutes. Setup
+that suites share goes in a file beside them that isn't a spec
+(`feedMatrix.js`, `groupMatrix.js`), and each suite calls it for a copy of its
+own.
+
 ## The Shape of a Spec
 
 `suites/CommentReactionController/deleteCommentReaction.spec.js` is a good
@@ -67,6 +91,14 @@ The server answers 404 (`not-found`) when a user isn't allowed to see
 something, so its existence doesn't leak, and 403 (`not-authorized`) when
 they can see it but can't do what they asked. Test for exactly the status
 and type it should give.
+
+## Known Bugs
+
+A test of behavior that's broken checks what it should do, and has the `todo`
+option, saying what's wrong. It runs, and reports how it went, without failing
+the run. Point to the bug's file in [`documentation/issues`](../issues/README.md)
+in a comment above it, and say in the issue which tests to take the `todo` off
+once it's fixed.
 
 ## Feature Flags
 

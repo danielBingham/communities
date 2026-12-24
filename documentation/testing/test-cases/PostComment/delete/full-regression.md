@@ -19,10 +19,8 @@ Cases covering deleting comments on posts.
 - [ ] User6 has been created, is a member of Public Group, and has commented
       on its post.
 
-The post comment endpoints aren't covered by the integration tests yet, so
-these cases are covered by the end-to-end tests alone. The cases with no
-coverage marker are run by hand. The app only offers "Delete" on your own
-comments, so a group moderator deleting someone else's comment uses the API.
+The app only offers "Delete" on your own comments, so a group moderator
+deleting someone else's comment uses the API.
 
 #### Cases
 
@@ -44,7 +42,8 @@ comments, so a group moderator deleting someone else's comment uses the API.
 
 #### Activity
 
-- [ ] As a user, deleting comments lowers the post's activity for sorting.
+- [ ] As a user, deleting comments lowers the post's activity for sorting. (partially covered: integration)
+    - The integration tests check the post's activity. The order of the feed is still checked by hand.
     - As User3:
         - Sort your feed by "Most Activity".
             - **Confirm the older post comes before the newer one.**
@@ -56,8 +55,9 @@ comments, so a group moderator deleting someone else's comment uses the API.
 
 #### Group posts
 
-- [ ] As a group moderator, I can delete a member's comment on a group post, and its author is notified.
-    - NOTE: This case covers a current bug.
+- [ ] As a group moderator, I can delete a member's comment on a group post, and its author is notified. (covered: integration)
+    - NOTE: This case covers a current bug: the notification is never sent.
+      Its test runs as a to-do until the bug is fixed.
     - As User5:
         - Request to delete User6's comment.
             - **Confirm the comment is deleted.**
