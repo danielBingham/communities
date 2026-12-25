@@ -31,7 +31,7 @@
 
 const config = require('./config')
 const { getAccountMenuButton, getLogInButton, getErrorDialog, submitLogIn } = require('./app')
-const { eventually } = require('./wait')
+const { eventually, checkListsLoaded, waitForPageToCatchUp } = require('./wait')
 
 const { currentToken } = require('../../lib/multifactor')
 
@@ -94,6 +94,7 @@ const waitForUserPatch = function(page) {
         if ( ! response.ok() ) {
             throw new Error(`Saving the change failed: ${response.status()} ${await response.text()}`)
         }
+        await waitForPageToCatchUp(page, response)
         return response
     })
 }
@@ -798,8 +799,8 @@ const waitForUserListQuery = function(page, matches = () => true) {
 
 /**
  * Wait for the list on the page to show the users its header counts on this
- * page. Wait for the list's request first (waitForUserListQuery()): until it
- * comes back, the list on the page is the old one.
+ * page. Wait for the list's request first (waitForUserListQuery()): until it's
+ * made, the list on the page is the old one.
  *
  * @param {Page} page
  * @param {string} descriptor   As getUserListCount() takes it.
@@ -810,6 +811,7 @@ const waitForUserList = async function(page, descriptor) {
     const headerLocator = getUserListCount(page, descriptor)
     await headerLocator.waitFor()
     await eventually(async () => {
+        await checkListsLoaded(page)
         const range = /^(\d+) to (\d+)/.exec(await headerLocator.innerText())
         const expected = range === null ? 0 : Number(range[2]) - Number(range[1]) + 1
         // By class, as getUserBadge() finds them.
@@ -1546,19 +1548,29 @@ const waitForAdminUserQuery = function(page, matches = () => true) {
 }
 
 /**
- * Wait for the admin user list to show the users its header counts on this
- * page. Wait for the list's request first (waitForAdminUserQuery()): until it
- * comes back, the list on the page is the old one.
+ * Wait for the admin user list to show what `response`, its request for the
+ * list, brought back: its header counts them, and each one on this page has a
+ * row. While it loads, the header counts '0 users', as it does when there are
+ * none, and nothing else says which it is, so this checks it against the
+ * response.
  *
  * @param {Page} page
+ * @param {Response} response From waitForAdminUserQuery().
  *
  * @returns {Promise<void>}
  */
-const waitForAdminUserList = async function(page) {
+const waitForAdminUserList = async function(page, response) {
+    const { meta } = await response.json()
     const headerLocator = getAdminUserListCount(page)
     await headerLocator.waitFor()
     await eventually(async () => {
-        const range = /(\d+) to (\d+)/.exec(await headerLocator.innerText())
+        const header = await headerLocator.innerText()
+        const total = Number(/of (\d+) Users$/.exec(header)?.[1] ?? 0)
+        if ( total !== Number(meta.count) ) {
+            throw new Error(`The list's header counts ${total} of the ${meta.count} users it loaded.`)
+        }
+
+        const range = /(\d+) to (\d+)/.exec(header)
         const expected = range === null ? 0 : Number(range[2]) - Number(range[1]) + 1
         // Every row but the header has a link to the user's admin page.
         const shown = await page.getByRole('row').filter({ has: page.getByRole('link') }).count()
@@ -1582,8 +1594,7 @@ const openAdminUserList = async function(page) {
     const loaded = waitForAdminUserQuery(page)
     await page.getByRole('link', { name: 'Users', exact: true }).click()
     await page.waitForURL((url) => url.pathname === '/admin/users')
-    await loaded
-    await waitForAdminUserList(page)
+    await waitForAdminUserList(page, await loaded)
 }
 
 /**
@@ -1613,8 +1624,7 @@ const searchAdminUserList = async function(page, field, text) {
 
     const searched = waitForAdminUserQuery(page, (query) => query.get(parameter) === text)
     await page.getByRole('searchbox', { name: 'Search People', exact: true }).fill(text)
-    await searched
-    await waitForAdminUserList(page)
+    await waitForAdminUserList(page, await searched)
 }
 
 /**
@@ -1700,6 +1710,7 @@ const takeAdminUserAction = async function(rowLocator, action) {
     if ( ! response.ok() ) {
         throw new Error(`'${action}' failed: ${response.status()} ${await response.text()}`)
     }
+    await waitForPageToCatchUp(page, response)
 }
 
 // ============================================================================

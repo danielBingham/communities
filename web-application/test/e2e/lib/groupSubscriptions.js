@@ -34,6 +34,7 @@
  ******************************************************************************/
 
 const { getGroupProfile } = require('./groups')
+const { waitForPageToCatchUp } = require('./wait')
 
 // The settings: what the bell's accessible name calls each, and what its menu
 // does.
@@ -139,6 +140,7 @@ const chooseSetting = async function(page, setting) {
     if ( ! response.ok() ) {
         throw new Error(`Changing the group's notification setting to '${setting}' failed: ${response.status()} ${await response.text()}`)
     }
+    await waitForPageToCatchUp(page, response)
 }
 
 /**

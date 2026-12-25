@@ -21,6 +21,7 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { initialize, logout, loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const { fetchEndpoint } = require('../../../lib/fetchEndpoint')
 const {
     getGroup,
@@ -36,6 +37,24 @@ const {
     setGroupMemberRole
 } = require('../../../lib/groups')
 const { isFeatureEnabled } = require('../../../lib/system')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user2': { name: 'Test User2' },
+        'user3': { name: 'Test User3' },
+        'user4': { name: 'Test User4' },
+        'user5': { name: 'Test User5' },
+        'user7': { name: 'Test User7' },
+        'user8': { name: 'Test User8' },
+        'user-site-moderator': { name: 'Test User Site Moderator', siteRole: 'moderator' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // Subgroups (`parentId` and the compound group types) are gated behind this
 // feature flag; the subgroup describes below skip themselves when it is off.

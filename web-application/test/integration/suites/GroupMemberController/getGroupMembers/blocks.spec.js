@@ -22,6 +22,7 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { logout, loginAs } = require('../../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 const {
     createGroup,
     deleteGroup,
@@ -31,6 +32,22 @@ const {
     setGroupMemberRole
 } = require('../../../../lib/groups')
 const { blockUser, clearRelationships } = require('../../../../lib/relationships')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user2': { name: 'Test User2' },
+        'user3': { name: 'Test User3' },
+        'user4': { name: 'Test User4' },
+        'user5': { name: 'Test User5' },
+        'user6': { name: 'Test User6' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // ============================================================================
 // Blocks in a group's member list.

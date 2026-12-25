@@ -24,11 +24,13 @@
  *
  *   BASE_URL        The site the browser opens. https://localhost:3000/ by
  *                   default; the npm scripts set it.
- *   API_ROOT        Where the fixture users are created and the tests seed
- *                   their data. Derived from BASE_URL, and if it's set, it
- *                   must be on the same server.
+ *   API_ROOT        Where the tests create their users and seed their data.
+ *                   Derived from BASE_URL, and if it's set, it must be on the
+ *                   same server.
  *   E2E_BROWSER     'chromium' (the default), 'firefox' or 'webkit'.
  *   E2E_HEADED      'true' to watch the browser instead of running headless.
+ *   E2E_CONCURRENCY How many spec files to run at once (see ../concurrency.js,
+ *                   which reads it).
  *   E2E_SLOW_MO     Milliseconds to pause between browser actions.
  *   E2E_TIMEOUT     Milliseconds to wait for the page before failing.
  *   E2E_MEDIA_TIMEOUT
@@ -56,8 +58,8 @@ if ( ! process.env.API_ROOT ) {
 const { API_ROOT } = require('../../lib/fetchEndpoint')
 refuseProduction(API_ROOT, 'API_ROOT')
 
-// The fixture users are created through API_ROOT and log in to BASE_URL, so
-// both have to be the same server.
+// The tests' users are created through API_ROOT and log in to BASE_URL, so both
+// have to be the same server.
 if ( new URL(API_ROOT).origin !== new URL(BASE_URL).origin ) {
     throw new Error(`BASE_URL (${BASE_URL}) and API_ROOT (${API_ROOT}) are different servers. `
         + `The end-to-end tests create their users through API_ROOT and log in to BASE_URL as them. `

@@ -21,6 +21,7 @@ const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { logout, loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const { getPost, createPost, deleteAllPostsForUser } = require('../../../lib/posts')
 const { addComment, getPostComments } = require('../../../lib/postComments')
 const { blockUser, clearRelationship } = require('../../../lib/relationships')
@@ -29,6 +30,21 @@ const {
     COMMENT_REACTIONS_FEATURE,
     addCommentReaction
 } = require('../../../lib/commentReactions')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user2': { name: 'Test User2' },
+        'user3': { name: 'Test User3' },
+        'user4': { name: 'Test User4' },
+        'user5': { name: 'Test User5' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // CommentReactions are sent to the client as `commentReactions` relations of
 // the PostComments they are on, by both GET /post/:id and

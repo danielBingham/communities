@@ -18,6 +18,8 @@
  *
  ******************************************************************************/
 
+const { isTestBrowser } = require('../testBrowser')
+
 // Calculate rate limits as requests per minute
 const PERIOD = 60 * 1000
 
@@ -37,8 +39,12 @@ const rateLimit = function(core, limit) {
         }
 
 
-        // Skip the rate limiting when we're on dev or staging and running the integration tests.
-        if ( ( process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'staging') && request.session?.platform === 'test' ) {
+        // Skip the rate limiting when we're on dev or staging and the request is
+        // from the integration or end-to-end tests: from their API helpers, or
+        // one of their browsers.
+        if ( ( process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'staging')
+            && ( request.session?.platform === 'test' || isTestBrowser(core, request) )
+        ) {
             next()
             return
         }

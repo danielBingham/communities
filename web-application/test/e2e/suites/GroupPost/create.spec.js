@@ -41,15 +41,16 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const {
     createGroup,
     deleteGroup,
     addConfirmedMember,
     setGroupMemberRole
 } = require('../../../lib/groups')
-const { createPost, createGroupPost, deletePost } = require('../../../lib/posts')
-const { makeFriends, clearRelationship } = require('../../../lib/relationships')
+const { createPost, createGroupPost } = require('../../../lib/posts')
+const { makeFriends } = require('../../../lib/relationships')
 
 const { startBrowser, stopBrowser, openAs, cleanUp } = require('../../lib/browser')
 const { checkSuite } = require('../../lib/suites')
@@ -80,6 +81,14 @@ describe('Create GroupPost', function() {
     before(async function() {
         await startBrowser()
 
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user2': { name: 'Test User2' },
+            'user3': { name: 'Test User3' },
+            'user7': { name: 'Test User7' },
+            'user8': { name: 'Test User8' }
+        })
+
         user1 = await loginAs('user1')
         user2 = await loginAs('user2')
         user3 = await loginAs('user3')
@@ -100,9 +109,7 @@ describe('Create GroupPost', function() {
                 await deleteGroup(user1.session, group.id)
             }
         }
-        for (const user of [ user1, user2, user3, user7, user8 ]) {
-            if ( user ) await logout(user.session)
-        }
+        await deleteSuiteUsers()
     })
 
     /**
@@ -539,19 +546,10 @@ describe('Create GroupPost', function() {
 
     describe('Mentions', function() {
 
-        // A post of User3's to their own feed, to delete when they're done.
-        let feedPost = null
-
         before(async function() {
             // User7 is User3's friend, so nothing but the group keeps User3's
             // mention from them.
-            await clearRelationship(user3.session, user3.user.id, user7.session, user7.user.id)
             await makeFriends(user3.session, user3.user.id, user7.session, user7.user.id)
-        })
-
-        after(async function() {
-            if ( feedPost ) await deletePost(user3.session, feedPost.id)
-            await clearRelationship(user3.session, user3.user.id, user7.session, user7.user.id)
         })
 
         it('As a member, mentioning someone in a group post only notifies them if they can see it.', { tags: [ 'full-regression' ] }, async function() {
@@ -583,7 +581,7 @@ describe('Create GroupPost', function() {
             // Then User3 mentions User7 in a post to their own feed. Once
             // User7 has been notified of that, the worker is done with the
             // group post's notifications, which it started on first.
-            feedPost = await createPost(user3.session, user3.user.id, {
+            const feedPost = await createPost(user3.session, user3.user.id, {
                 visibility: 'private',
                 content: `${postLib.uniqueText('Hi')} @${user7.fixture.username}, this one is for you.`
             })

@@ -27,9 +27,9 @@
  * show what the API allows. The groups and their members are set up through
  * the API.
  *
- * A list shows 20 members to a page, and a run has fewer fixture users than
- * that who can join a group, so paging through a list longer than a page is
- * left to a person (see the Smoke Test's case).
+ * A list shows 20 members to a page, more than the suite has, so paging
+ * through a list longer than a page is left to a person (see the Smoke Test's
+ * case).
  *
  * Each test is tagged with every suite it's in (see ../../lib/suites.js):
  * all of them 'full-regression', and the Smoke Test's cases 'smoke-test'
@@ -39,7 +39,8 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const {
     createGroup,
     deleteGroup,
@@ -71,10 +72,10 @@ describe('Query GroupMember', function() {
     // The groups, made through the API by User1, their admin. User2 is a
     // moderator of each, and User3 a member of each.
     //
-    // The Public Group's other members are User6 and the Privacy fixture,
-    // whose name ('Test User Privacy') is the only one the search finds for
-    // 'Privacy': the others' names are all 'Test User' and a number, which a
-    // search for one finds the others for too.
+    // The Public Group's other members are User6 and the Privacy user, whose
+    // name is the only one a search for 'Privacy' finds: the others' names
+    // are all 'Test User' and a number, so a search for one finds the others
+    // too.
     //
     // User8 has been invited to the Private Group, User7 has asked to join
     // it, and User9 has been banned from it.
@@ -83,6 +84,17 @@ describe('Query GroupMember', function() {
 
     before(async function() {
         await startBrowser()
+
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user2': { name: 'Test User2' },
+            'user3': { name: 'Test User3' },
+            'user6': { name: 'Test User6' },
+            'user7': { name: 'Test User7' },
+            'user8': { name: 'Test User8' },
+            'user9': { name: 'Test User9' },
+            'user-privacy': { name: 'Test User Privacy' }
+        })
 
         user1 = await loginAs('user1')
         user2 = await loginAs('user2')
@@ -131,11 +143,8 @@ describe('Query GroupMember', function() {
             for (const group of [ publicGroup, privateGroup ]) {
                 if ( group ) await deleteGroup(user1.session, group.id)
             }
-            await logout(user1.session)
         }
-        for (const user of [ user2, user3, user6, user7, user8, user9, userPrivacy ]) {
-            if ( user ) await logout(user.session)
-        }
+        await deleteSuiteUsers()
     })
 
     /**

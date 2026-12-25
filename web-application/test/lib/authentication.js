@@ -22,9 +22,9 @@ const { fetchEndpoint } = require('./fetchEndpoint')
 
 const { getFixture } = require('./fixtures')
 
-// Log in a fixture user by their key in fixtures/users.js and return the
-// session, the authenticated user record and the fixture as this run created
-// it (fixtures/index.js), password included.
+// Log in one of the suite's fixture users, by the key it created them with
+// (testUsers.js), and return the session, the authenticated user record and
+// the fixture (fixtures/index.js), password included.
 const loginAs = async function(key) {
     const fixture = getFixture(key)
     const session = await initialize()

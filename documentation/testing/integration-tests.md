@@ -1,7 +1,7 @@
 # Integration Tests
 
 The integration tests call the API of a running web application, logged in
-as the fixture users, and check what it does: responses, validation,
+as users they create, and check what it does: responses, validation,
 permissions, errors. They run on Node's own test runner (`node:test`),
 against your local stack or staging, never production. To write one, see
 [Writing Integration Tests](writing-integration-tests.md).
@@ -22,7 +22,7 @@ To run one file, from `web-application`:
 npm run test:integration:single -- test/integration/suites/UserController/getUser.spec.js
 ```
 
-Each run creates the fixture users it needs and deletes them again, through
+Each suite creates the users it needs and deletes them again, through
 endpoints that need the server's test secret (see
 [the test endpoints](test-library.md#the-test-endpoints)). Locally there's
 nothing to set up: the tests read `COMMUNITIES_TEST_SECRET` from the same
@@ -31,8 +31,8 @@ nothing to set up: the tests read `COMMUNITIES_TEST_SECRET` from the same
 If you run the web application without Docker, Node has to trust its
 certificate: see [Running Without Docker](../getting-started/running-without-docker.md).
 
-Files run one at a time (`--test-concurrency 1`), since they share the
-fixture users.
+Files run one at a time (`--test-concurrency 1`). Each has users of its own,
+but some check site-wide counts and lists, which the others would change.
 
 ### Staging
 

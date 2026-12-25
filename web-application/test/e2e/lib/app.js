@@ -33,7 +33,7 @@
  ******************************************************************************/
 
 const config = require('./config')
-const { eventually } = require('./wait')
+const { eventually, waitForPageToCatchUp } = require('./wait')
 
 // How long to wait for a notification to arrive: the worker sends them, on
 // its own time.
@@ -164,7 +164,7 @@ const openNotifications = async function(page, path = '/') {
     const loaded = page.waitForResponse((response) => response.request().method() === 'GET'
         && new URL(response.url()).pathname.endsWith('/notifications'))
     await openPage(page, path)
-    await loaded
+    await waitForPageToCatchUp(page, await loaded)
     await openNotificationMenu(page)
 }
 

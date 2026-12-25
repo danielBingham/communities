@@ -22,11 +22,30 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { logout, loginAs } = require('../../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 const { createGroup, deleteGroup } = require('../../../../lib/groups')
 const { addComment } = require('../../../../lib/postComments')
 const { createPost, createGroupPost, deleteAllPostsForUser } = require('../../../../lib/posts')
 const { makeFriends, blockUser, clearRelationships } = require('../../../../lib/relationships')
 const { getUsers } = require('../../../../lib/users')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user2': { name: 'Test User2' },
+        'user3': { name: 'Test User3' },
+        'user4': { name: 'Test User4' },
+        'user5': { name: 'Test User5' },
+        'user6': { name: 'Test User6' },
+        'user7': { name: 'Test User7' },
+        'user-site-moderator': { name: 'Test User Site Moderator', siteRole: 'moderator' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // GET /users?mention=... suggests the people a user can mention: in a new
 // feed post, their friends; in a comment on a post, the post's author, the

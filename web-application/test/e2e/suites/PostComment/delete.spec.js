@@ -34,10 +34,10 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
-const { createPost, deleteAllPostsForUser } = require('../../../lib/posts')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
+const { createPost } = require('../../../lib/posts')
 const { addComment } = require('../../../lib/postComments')
-const { clearRelationship } = require('../../../lib/relationships')
 
 const { startBrowser, stopBrowser, openAs, cleanUp } = require('../../lib/browser')
 const { checkSuite } = require('../../lib/suites')
@@ -57,14 +57,16 @@ describe('Delete PostComment', function() {
     before(async function() {
         await startBrowser()
 
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user2': { name: 'Test User2' }
+        })
+
         user1 = await loginAs('user1')
         user2 = await loginAs('user2')
 
         // User2 is a stranger to User1, and sees the post because it's
         // public.
-        await clearRelationship(user1.session, user1.user.id, user2.session, user2.user.id)
-
-        await deleteAllPostsForUser(user1.session, user1.user.id)
         post = await createPost(user1.session, user1.user.id, {
             visibility: 'public',
             content: postLib.uniqueText('A post to comment on')
@@ -78,13 +80,7 @@ describe('Delete PostComment', function() {
 
     after(async function() {
         await stopBrowser()
-
-        // Deleting the post deletes its comments.
-        if ( user1 ) {
-            await deleteAllPostsForUser(user1.session, user1.user.id)
-            await logout(user1.session)
-        }
-        if ( user2 ) await logout(user2.session)
+        await deleteSuiteUsers()
     })
 
     /**

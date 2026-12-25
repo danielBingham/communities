@@ -21,6 +21,7 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { initialize, login, logout, loginAs } = require('../../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 const { fetchEndpoint } = require('../../../../lib/fetchEndpoint')
 const { getPost, createPost, createGroupPost, deleteAllPostsForUser } = require('../../../../lib/posts')
 const {
@@ -38,6 +39,26 @@ const { makeFriends, sendFriendRequest, blockUser, deleteRelationship } = requir
 const { isFeatureEnabled } = require('../../../../lib/system')
 
 const { getFixture } = require('../../../../lib/fixtures')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user2': { name: 'Test User2' },
+        'user3': { name: 'Test User3' },
+        'user4': { name: 'Test User4' },
+        'user5': { name: 'Test User5' },
+        'user6': { name: 'Test User6' },
+        'user7': { name: 'Test User7' },
+        'user8': { name: 'Test User8' },
+        'user9': { name: 'Test User9' },
+        'user-site-moderator': { name: 'Test User Site Moderator', siteRole: 'moderator' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // Subgroups (and their compound types) are gated behind this feature flag; the
 // subgroup blocks skip themselves when it is off, exactly as in getPost.spec.js.

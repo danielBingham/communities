@@ -22,23 +22,33 @@
 // the guard clauses (not logged in, missing token, already logged in) and the
 // second step of logging in an MFA user, with a TOTP token or a recovery code.
 //
-// The 'user-mfa' fixture is created with a real TOTP secret and ten recovery
-// codes (see fixtures/users.js), so this suite generates tokens from the
-// secret, as an authenticator app would (lib/multifactor.js), and uses the
-// codes directly.  Recovery codes are single-use: each test takes its own.
+// A user with multi-factor authentication is created with a real TOTP secret
+// and ten recovery codes (see lib/testUsers.js), so this suite generates tokens
+// from the secret, as an authenticator app would (lib/multifactor.js), and uses
+// the codes directly.  The server counts an account's wrong codes, and takes
+// each recovery code once, so a test that sends either has a user of its own.
 
-const { describe, it } = require('node:test')
+const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { initialize, login, logout } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers, createTestUsers } = require('../../../lib/testUsers')
 const { fetchEndpoint } = require('../../../lib/fetchEndpoint')
 const { currentToken, wrongToken } = require('../../../lib/multifactor')
 
 const { getFixture } = require('../../../lib/fixtures')
 
-// Which of the fixture's recovery codes each test spends.
-const RECOVERY_CODE_FOR_LOGIN = 0
-const RECOVERY_CODE_FOR_REUSE = 1
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user-mfa': { name: 'Test User MFA', multifactor: 'enabled' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // Keep the session's auth header current: logging in regenerates the session.
 const useAuthHeader = function(response, session) {
@@ -47,10 +57,10 @@ const useAuthHeader = function(response, session) {
     }
 }
 
-// Log the MFA fixture in as far as its password goes.  The session is left
+// Log the fixture user in as far as their password goes.  The session is left
 // pending, waiting for a TOTP token or a recovery code.
-const beginMultifactorLogin = async function() {
-    const fixture = getFixture('user-mfa')
+const beginMultifactorLogin = async function(key) {
+    const fixture = getFixture(key)
     const session = await initialize()
 
     const response = await fetchEndpoint('POST', '/authentication', {
@@ -150,8 +160,14 @@ describe('PATCH /authentication', function() {
     })
 
     describe('for a user mid-MFA-login', function() {
+
+        // For createTestUsers(), in a test that needs a user of its own.
+        const OWN_USER = {
+            'user-mfa-own': { name: 'Test User MFA Own', multifactor: 'enabled' }
+        }
+
         it('Should complete login for a valid TOTP token', async function() {
-            const { session, fixture } = await beginMultifactorLogin()
+            const { session, fixture } = await beginMultifactorLogin('user-mfa')
 
             const response = await verify(session, { token: await currentToken(fixture.multifactorSecret) })
 
@@ -165,8 +181,9 @@ describe('PATCH /authentication', function() {
             await logout(session)
         })
 
-        it('Should reject an incorrect TOTP token', async function() {
-            const { session, fixture } = await beginMultifactorLogin()
+        it('Should reject an incorrect TOTP token', async function(t) {
+            await createTestUsers(t, OWN_USER)
+            const { session, fixture } = await beginMultifactorLogin('user-mfa-own')
 
             const response = await verify(session, { token: await wrongToken(fixture.multifactorSecret) })
 
@@ -182,7 +199,7 @@ describe('PATCH /authentication', function() {
         })
 
         it('Should reject a token that is not six characters', async function() {
-            const { session } = await beginMultifactorLogin()
+            const { session } = await beginMultifactorLogin('user-mfa')
 
             const response = await verify(session, { token: '12345' })
 
@@ -193,7 +210,7 @@ describe('PATCH /authentication', function() {
         })
 
         it('Should reject a request with neither a token nor a recovery code', async function() {
-            const { session } = await beginMultifactorLogin()
+            const { session } = await beginMultifactorLogin('user-mfa')
 
             const response = await verify(session, {})
 
@@ -203,11 +220,12 @@ describe('PATCH /authentication', function() {
             await logout(session)
         })
 
-        it('Should complete login for a valid recovery code', async function() {
-            const { session, fixture } = await beginMultifactorLogin()
+        it('Should complete login for a valid recovery code', async function(t) {
+            await createTestUsers(t, OWN_USER)
+            const { session, fixture } = await beginMultifactorLogin('user-mfa-own')
 
             const response = await verify(session, {
-                recoveryCode: fixture.recoveryCodes[RECOVERY_CODE_FOR_LOGIN]
+                recoveryCode: fixture.recoveryCodes[0]
             })
 
             assert.equal(response.status, 200)
@@ -219,8 +237,9 @@ describe('PATCH /authentication', function() {
             await logout(session)
         })
 
-        it('Should reject an invalid recovery code', async function() {
-            const { session } = await beginMultifactorLogin()
+        it('Should reject an invalid recovery code', async function(t) {
+            await createTestUsers(t, OWN_USER)
+            const { session } = await beginMultifactorLogin('user-mfa-own')
 
             const response = await verify(session, { recoveryCode: 'not-a-recovery-code' })
 
@@ -230,15 +249,16 @@ describe('PATCH /authentication', function() {
             await logout(session)
         })
 
-        it('Should accept a recovery code only once', async function() {
-            const code = getFixture('user-mfa').recoveryCodes[RECOVERY_CODE_FOR_REUSE]
+        it('Should accept a recovery code only once', async function(t) {
+            await createTestUsers(t, OWN_USER)
+            const code = getFixture('user-mfa-own').recoveryCodes[0]
 
-            const first = await beginMultifactorLogin()
+            const first = await beginMultifactorLogin('user-mfa-own')
             const used = await verify(first.session, { recoveryCode: code })
             assert.equal(used.status, 200)
             await logout(first.session)
 
-            const second = await beginMultifactorLogin()
+            const second = await beginMultifactorLogin('user-mfa-own')
             const reused = await verify(second.session, { recoveryCode: code })
             assert.equal(reused.status, 404)
             assert.equal(reused.content?.error?.type, 'not-found')

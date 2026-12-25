@@ -22,6 +22,7 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { logout, loginAs } = require('../../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 const {
     createGroup,
     deleteGroup,
@@ -29,6 +30,19 @@ const {
 } = require('../../../../lib/groups')
 const { createGroupPost } = require('../../../../lib/posts')
 const { flagForGroup, getGroupModerations } = require('../../../../lib/groupModerations')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user3': { name: 'Test User3' },
+        'user7': { name: 'Test User7' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // ============================================================================
 // Paging a group's moderation queue.

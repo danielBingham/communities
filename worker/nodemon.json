@@ -1,3 +1,4 @@
 {
-  "watch": ["./", "../packages/backend", "../packages/shared" ]
+  "watch": ["./", "../packages/backend", "../packages/shared" ],
+  "ignore": ["./tmp/"]
 }

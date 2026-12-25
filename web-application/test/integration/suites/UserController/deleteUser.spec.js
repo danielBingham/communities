@@ -22,17 +22,32 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { initialize, logout, loginAs, getSessionUser } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers, createTestUsers } = require('../../../lib/testUsers')
 const { createGroup, deleteGroup, getGroup, addConfirmedMember, removeGroupMember } = require('../../../lib/groups')
 const { createGroupPost } = require('../../../lib/posts')
 const { isFeatureEnabled } = require('../../../lib/system')
 const { deleteUser, getUser, findUserByEmail, setUserStatus } = require('../../../lib/users')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user-site-moderator': { name: 'Test User Site Moderator', siteRole: 'moderator' },
+        'user-site-admin': { name: 'Test User Site Admin', siteRole: 'admin' },
+        'user-delete-api-target': { name: 'Test User Delete API Target' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // The feature that keeps each group's member and post totals.
 const ACTIVE_GROUPS_FEATURE = 'feat-484-find-active-groups'
 
 describe('DELETE /user/:id', function() {
 
-    // Each test that deletes an account has its own fixture, and the refused
+    // Each test that deletes or bans an account creates it, and the refused
     // requests all try to delete user-delete-api-target.
     describe('Permissions', function() {
 
@@ -80,7 +95,8 @@ describe('DELETE /user/:id', function() {
             await assertTargetStillExists()
         })
 
-        it(`Should let a user delete their own account, ending their session`, async function() {
+        it(`Should let a user delete their own account, ending their session`, async function(t) {
+            await createTestUsers(t, { 'user-delete-api-self': { name: 'Test User Delete API Self' } })
             const self = await loginAs('user-delete-api-self')
 
             const response = await deleteUser(self.session, self.user.id)
@@ -116,7 +132,8 @@ describe('DELETE /user/:id', function() {
             }
         })
 
-        it(`Should let a site admin delete another user, ending their sessions`, async function() {
+        it(`Should let a site admin delete another user, ending their sessions`, async function(t) {
+            await createTestUsers(t, { 'user-delete-api-by-admin': { name: 'Test User Delete API By Admin' } })
             const deleted = await loginAs('user-delete-api-by-admin')
 
             const response = await deleteUser(admin.session, deleted.user.id)
@@ -131,7 +148,8 @@ describe('DELETE /user/:id', function() {
         // check (server/csrf.js) refuses it as expired before it reaches
         // UserController. (UserController also refuses a banned user's
         // session with a 403, in case one ever got through.)
-        it(`Should refuse to let a banned user delete their own account`, async function() {
+        it(`Should refuse to let a banned user delete their own account`, async function(t) {
+            await createTestUsers(t, { 'user-delete-api-banned': { name: 'Test User Delete API Banned' } })
             const banned = await loginAs('user-delete-api-banned')
             await setUserStatus(admin.session, banned.user.id, 'banned')
 
@@ -145,13 +163,12 @@ describe('DELETE /user/:id', function() {
         })
     })
 
-    // user1 makes two groups. user-delete-api-member joins both and posts in
-    // both, then leaves the second, and deletes their account.
+    // user1 makes two groups. Another user joins both and posts in both, then
+    // leaves the second, and deletes their account.
     describe('Group totals', function() {
 
         let enabled = false
         let owner = null
-        let member = null
 
         // The groups, to delete when the file is done.
         const groups = []
@@ -160,7 +177,6 @@ describe('DELETE /user/:id', function() {
             enabled = await isFeatureEnabled(ACTIVE_GROUPS_FEATURE)
 
             owner = await loginAs('user1')
-            member = await loginAs('user-delete-api-member')
         })
 
         after(async function() {
@@ -189,6 +205,9 @@ describe('DELETE /user/:id', function() {
 
         it(`Should take a deleted user out of the totals of the groups they were in, and posted in`, async function(t) {
             if ( ! enabled ) { t.skip(`${ACTIVE_GROUPS_FEATURE} feature is not enabled`); return }
+
+            await createTestUsers(t, { 'user-delete-api-member': { name: 'Test User Delete API Member' } })
+            const member = await loginAs('user-delete-api-member')
 
             // A group the user is still in, and has posted in.
             const joined = await createGroup(owner.session)
