@@ -35,9 +35,10 @@
 const { describe, it, before, beforeEach, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const { patchUser } = require('../../../lib/users')
-const { createPost, deletePost } = require('../../../lib/posts')
+const { createPost } = require('../../../lib/posts')
 const { makeFriends, sendFriendRequest, blockUser, clearRelationships } = require('../../../lib/relationships')
 
 const { startBrowser, stopBrowser, openAs, cleanUp } = require('../../lib/browser')
@@ -60,11 +61,21 @@ describe('Delete UserRelationship', function() {
     let user7 = null
 
     // Everyone whose relationships the tests change, to clear before each
-    // test and after the last.
+    // test.
     let everyone = []
 
     before(async function() {
         await startBrowser()
+
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user2': { name: 'Test User2' },
+            'user3': { name: 'Test User3' },
+            'user4': { name: 'Test User4' },
+            'user5': { name: 'Test User5' },
+            'user6': { name: 'Test User6' },
+            'user7': { name: 'Test User7' }
+        })
 
         user1 = await loginAs('user1')
         user2 = await loginAs('user2')
@@ -90,15 +101,7 @@ describe('Delete UserRelationship', function() {
 
     after(async function() {
         await stopBrowser()
-
-        if ( user5 ) {
-            await patchUser(user5.session, user5.user.id, { id: user5.user.id, privacyViewMutualFriends: user5.user.privacyViewMutualFriends })
-        }
-        if ( everyone.length > 0 ) await clearRelationships(everyone)
-
-        for (const user of everyone) {
-            await logout(user.session)
-        }
+        await deleteSuiteUsers()
     })
 
     /**
@@ -237,57 +240,48 @@ describe('Delete UserRelationship', function() {
 
         it(`As a user, unfriending someone ends our access to each other's private posts.`, { tags: [ 'full-regression' ] }, async function() {
             await makeFriends(user3.session, user3.user.id, user4.session, user4.user.id)
-            const posts = []
-            try {
-                const user3Post = await createPost(user3.session, user3.user.id, { visibility: 'private', content: postLib.uniqueText(`User3's private post`) })
-                posts.push({ author: user3, post: user3Post })
-                const user4Post = await createPost(user4.session, user4.user.id, { visibility: 'private', content: postLib.uniqueText(`User4's private post`) })
-                posts.push({ author: user4, post: user4Post })
+            const user3Post = await createPost(user3.session, user3.user.id, { visibility: 'private', content: postLib.uniqueText(`User3's private post`) })
+            const user4Post = await createPost(user4.session, user4.user.id, { visibility: 'private', content: postLib.uniqueText(`User4's private post`) })
 
-                const user3Window = await openAs('user3')
-                const user4Window = await openAs('user4')
+            const user3Window = await openAs('user3')
+            const user4Window = await openAs('user4')
 
-                /**
-                 * Assert whether the user can see `author`'s post, on its own
-                 * page and in their feed.
-                 *
-                 * @param {Page} page A window of the user's.
-                 * @param {Object} author As loginAs() returns them.
-                 * @param {Post} post
-                 * @param {boolean} expected
-                 *
-                 * @returns {Promise<void>}
-                 */
-                const assertSees = async function(page, author, post, expected) {
-                    const postLocator = postLib.getPostById(page, post.id)
+            /**
+             * Assert whether the user can see `author`'s post, on its own
+             * page and in their feed.
+             *
+             * @param {Page} page A window of the user's.
+             * @param {Object} author As loginAs() returns them.
+             * @param {Post} post
+             * @param {boolean} expected
+             *
+             * @returns {Promise<void>}
+             */
+            const assertSees = async function(page, author, post, expected) {
+                const postLocator = postLib.getPostById(page, post.id)
 
-                    await openPage(page, `/${author.user.username}/${post.id}`)
-                    await postLib.waitForPermalinkPage(page)
-                    if ( expected ) {
-                        assert.equal(await postLib.getPostContent(postLocator).innerText(), post.content)
-                    } else {
-                        assert.equal(await postLib.getPostNotFoundError(page).count(), 1, `Expected ${author.fixture.name}'s post not to be found.`)
-                        assert.equal(await page.getByText(post.content).count(), 0)
-                    }
-
-                    await openPage(page, '/')
-                    await postLib.waitForPostList(page)
-                    assert.equal(await postLocator.count(), expected ? 1 : 0, `Expected ${author.fixture.name}'s post ${expected ? 'in' : 'not in'} the feed.`)
+                await openPage(page, `/${author.user.username}/${post.id}`)
+                await postLib.waitForPermalinkPage(page)
+                if ( expected ) {
+                    assert.equal(await postLib.getPostContent(postLocator).innerText(), post.content)
+                } else {
+                    assert.equal(await postLib.getPostNotFoundError(page).count(), 1, `Expected ${author.fixture.name}'s post not to be found.`)
+                    assert.equal(await page.getByText(post.content).count(), 0)
                 }
 
-                await assertSees(user4Window.page, user3, user3Post, true)
-                await assertSees(user3Window.page, user4, user4Post, true)
-
-                // User4 removes User3, and neither can see the other's.
-                const profileLocator = await relationshipLib.openProfileButtons(user4Window.page, user3.user)
-                await relationshipLib.takeFriendAction(profileLocator, 'Remove')
-                await assertSees(user4Window.page, user3, user3Post, false)
-                await assertSees(user3Window.page, user4, user4Post, false)
-            } finally {
-                for (const { author, post } of posts) {
-                    await deletePost(author.session, post.id)
-                }
+                await openPage(page, '/')
+                await postLib.waitForPostList(page)
+                assert.equal(await postLocator.count(), expected ? 1 : 0, `Expected ${author.fixture.name}'s post ${expected ? 'in' : 'not in'} the feed.`)
             }
+
+            await assertSees(user4Window.page, user3, user3Post, true)
+            await assertSees(user3Window.page, user4, user4Post, true)
+
+            // User4 removes User3, and neither can see the other's.
+            const profileLocator = await relationshipLib.openProfileButtons(user4Window.page, user3.user)
+            await relationshipLib.takeFriendAction(profileLocator, 'Remove')
+            await assertSees(user4Window.page, user3, user3Post, false)
+            await assertSees(user3Window.page, user4, user4Post, false)
         })
 
         it('As a user, unfriending someone removes our mutual friends.', { tags: [ 'full-regression' ] }, async function() {

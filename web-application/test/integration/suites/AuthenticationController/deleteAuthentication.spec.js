@@ -17,13 +17,25 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  ******************************************************************************/
-const { describe, it } = require('node:test')
+const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { initialize, login, logout } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const { fetchEndpoint } = require('../../../lib/fetchEndpoint')
 
 const { getFixture } = require('../../../lib/fixtures')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 describe('DELETE /authentication', function() {
     it('Should log out an authenticated user', async function() {

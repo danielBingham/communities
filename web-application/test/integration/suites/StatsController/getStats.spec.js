@@ -21,6 +21,7 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { initialize, logout, loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const { isFeatureEnabled } = require('../../../lib/system')
 const { getUser, getUsers } = require('../../../lib/users')
 const { openSocket, ping, closeSocket } = require('../../../lib/socket')
@@ -32,7 +33,21 @@ const {
     waitFor
 } = require('../../../lib/stats')
 
-// user9 is the active user: fresh each run, so it hasn't been active today
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user9': { name: 'Test User9' },
+        'user-site-moderator': { name: 'Test User Site Moderator', siteRole: 'moderator' },
+        'user-site-admin': { name: 'Test User Site Admin', siteRole: 'admin' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
+
+// user9 is the active user: made for this suite, so it hasn't been active today
 // until these tests open its sockets.  Locally the counts are checked
 // exactly.  On a shared server like staging, real users can become active
 // between two reads, so the tests only check that the counts went up.

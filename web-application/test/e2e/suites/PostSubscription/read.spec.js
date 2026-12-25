@@ -35,9 +35,9 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
-const { createPost, deleteAllPostsForUser } = require('../../../lib/posts')
-const { clearRelationships } = require('../../../lib/relationships')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
+const { createPost } = require('../../../lib/posts')
 
 const { startBrowser, stopBrowser, openAs, cleanUp } = require('../../lib/browser')
 const { checkSuite } = require('../../lib/suites')
@@ -47,21 +47,21 @@ const { eventually } = require('../../lib/wait')
 
 describe('Read PostSubscription', function() {
 
-    // API sessions, for setting up and cleaning up.
+    // An API session, for setting up.
     let user1 = null
-    let user2 = null
-    let user3 = null
 
     before(async function() {
         await startBrowser()
 
-        user1 = await loginAs('user1')
-        user2 = await loginAs('user2')
-        user3 = await loginAs('user3')
+        // None of them are friends: User2 and User3 see User1's posts because
+        // they're public.
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user2': { name: 'Test User2' },
+            'user3': { name: 'Test User3' }
+        })
 
-        // User2 and User3 see User1's posts because they're public.
-        await clearRelationships([ user1, user2, user3 ])
-        await deleteAllPostsForUser(user1.session, user1.user.id)
+        user1 = await loginAs('user1')
     })
 
     afterEach(async function(t) {
@@ -71,13 +71,7 @@ describe('Read PostSubscription', function() {
 
     after(async function() {
         await stopBrowser()
-
-        // Deleting the posts deletes their subscriptions.
-        if ( user1 ) await deleteAllPostsForUser(user1.session, user1.user.id)
-
-        for (const user of [ user1, user2, user3 ]) {
-            if ( user ) await logout(user.session)
-        }
+        await deleteSuiteUsers()
     })
 
     /**

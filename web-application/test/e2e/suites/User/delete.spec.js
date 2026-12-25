@@ -21,10 +21,8 @@
 /******************************************************************************
  * Delete User: documentation/testing/test-cases/User/delete/
  *
- * Every case that doesn't need a Stripe sandbox. Each test deletes a fixture
- * of its own (test/lib/fixtures/users.js), where the cases register a new
- * account: the fixtures are accounts that exist only for this run, and the
- * run doesn't try to delete them again.
+ * Every case that doesn't need a Stripe sandbox. Where the cases register a
+ * new account to delete, each test creates a user of its own.
  *
  * Each test is tagged with every suite it's in (see ../../lib/suites.js):
  * all of them 'full-regression', and the Smoke Test's cases 'smoke-test'
@@ -34,8 +32,9 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
-const { createPost, createGroupPost, deletePost } = require('../../../lib/posts')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers, createTestUsers } = require('../../../lib/testUsers')
+const { createPost, createGroupPost } = require('../../../lib/posts')
 const { addComment } = require('../../../lib/postComments')
 const { addReaction } = require('../../../lib/postReactions')
 const { createGroup, deleteGroup, addConfirmedMember } = require('../../../lib/groups')
@@ -54,15 +53,19 @@ const { eventually } = require('../../lib/wait')
 
 describe('Delete User', function() {
 
-    // API sessions, for setting up and cleaning up.
+    // An API session, for setting up and cleaning up.
     let user1 = null
 
-    // What the tests make for User1, to delete when the file is done.
-    const posts = []
+    // The groups the tests make for User1, to delete when the file is done.
     const groups = []
 
     before(async function() {
         await startBrowser()
+
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user-site-admin': { name: 'Test User Site Admin', siteRole: 'admin' }
+        })
 
         user1 = await loginAs('user1')
     })
@@ -76,14 +79,11 @@ describe('Delete User', function() {
         await stopBrowser()
 
         if ( user1 ) {
-            for (const post of posts) {
-                await deletePost(user1.session, post.id)
-            }
             for (const group of groups) {
                 await deleteGroup(user1.session, group.id)
             }
-            await logout(user1.session)
         }
+        await deleteSuiteUsers()
     })
 
     /**
@@ -123,8 +123,9 @@ describe('Delete User', function() {
         assert.equal(await getLogInButton(page).isVisible(), true, `Expected to still be logged out.`)
     }
 
-    it('As a user, I can delete my account.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
-        const { page, fixture } = await openAs('user-delete', { fresh: true })
+    it('As a user, I can delete my account.', { tags: [ 'smoke-test', 'full-regression' ] }, async function(t) {
+        await createTestUsers(t, { 'user-delete': { name: 'Test User Delete' } })
+        const { page, fixture } = await openAs('user-delete')
 
         await openPage(page, '/')
         await userLib.openAccountPage(page, 'Danger Zone')
@@ -138,7 +139,8 @@ describe('Delete User', function() {
         await assertCantLogIn(fixture)
     })
 
-    it('As a user with MFA, I can delete my account.', { tags: [ 'full-regression' ] }, async function() {
+    it('As a user with MFA, I can delete my account.', { tags: [ 'full-regression' ] }, async function(t) {
+        await createTestUsers(t, { 'user-delete-mfa': { name: 'Test User Delete MFA', multifactor: 'enabled' } })
         const fixture = getFixture('user-delete-mfa')
         const { page } = await openLoggedOut({ label: fixture.key })
 
@@ -152,7 +154,8 @@ describe('Delete User', function() {
 
     describe('What deleting removes', function() {
 
-        it('As a user, deleting my account removes everything I made.', { tags: [ 'full-regression' ] }, async function() {
+        it('As a user, deleting my account removes everything I made.', { tags: [ 'full-regression' ] }, async function(t) {
+            await createTestUsers(t, { 'user-delete-content': { name: 'Test User Delete Content' } })
             const deleted = await loginAs('user-delete-content')
 
             // The user is User1's friend, commented on and liked User1's
@@ -160,7 +163,6 @@ describe('Delete User', function() {
             // their own, and joined and posted in User1's group.
             await makeFriends(user1.session, user1.user.id, deleted.session, deleted.user.id)
             const user1Post = await createPost(user1.session, user1.user.id, { visibility: 'public', content: postLib.uniqueText('A post to comment on') })
-            posts.push(user1Post)
             const comment = await addComment(deleted.session, user1Post.id, postLib.uniqueText('A comment to delete'))
             await addReaction(deleted.session, user1Post.id, 'like')
             await addReaction(user1.session, user1Post.id, 'like')
@@ -168,7 +170,7 @@ describe('Delete User', function() {
             const group = await createGroupWith(deleted)
             const groupPost = await createGroupPost(deleted.session, deleted.user.id, group.id, 'open', { content: postLib.uniqueText('A group post to delete') })
 
-            const user = await openAs('user-delete-content', { fresh: true })
+            const user = await openAs('user-delete-content')
             await openPage(user.page, '/')
             await userLib.openAccountPage(user.page, 'Danger Zone')
             await userLib.deleteAccount(user.page)
@@ -208,7 +210,8 @@ describe('Delete User', function() {
             assert.equal(await groupMemberLib.getMemberBadge(page, user1.fixture).count(), 1, `Expected User1 still to be a member.`)
         })
 
-        it('As a group member, someone who deleted their account is no longer counted in the group.', { tags: [ 'full-regression' ] }, async function() {
+        it('As a group member, someone who deleted their account is no longer counted in the group.', { tags: [ 'full-regression' ] }, async function(t) {
+            await createTestUsers(t, { 'user-delete-member': { name: 'Test User Delete Member' } })
             const member = await loginAs('user-delete-member')
             const group = await createGroupWith(member)
             await createGroupPost(member.session, member.user.id, group.id, 'open', { content: postLib.uniqueText('A group post to delete') })
@@ -231,7 +234,7 @@ describe('Delete User', function() {
             const { page } = await openAs('user1')
             assert.deepEqual(await getCounts(page), { members: 2, posts: 1 })
 
-            const user = await openAs('user-delete-member', { fresh: true })
+            const user = await openAs('user-delete-member')
             await openPage(user.page, '/')
             await userLib.openAccountPage(user.page, 'Danger Zone')
             await userLib.deleteAccount(user.page)
@@ -239,8 +242,9 @@ describe('Delete User', function() {
             assert.deepEqual(await getCounts(page), { members: 1, posts: 0 })
         })
 
-        it('As a site admin, I can delete another user from the admin user list, ending their sessions.', { tags: [ 'full-regression' ] }, async function() {
-            const user = await openAs('user-delete-by-admin', { fresh: true })
+        it('As a site admin, I can delete another user from the admin user list, ending their sessions.', { tags: [ 'full-regression' ] }, async function(t) {
+            await createTestUsers(t, { 'user-delete-by-admin': { name: 'Test User Delete By Admin' } })
+            const user = await openAs('user-delete-by-admin')
             const fixture = user.fixture
             await openPage(user.page, '/')
 

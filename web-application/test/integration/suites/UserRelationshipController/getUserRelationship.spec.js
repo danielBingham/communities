@@ -21,6 +21,7 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { initialize, logout, loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const {
     getUserRelationship,
     sendFriendRequest,
@@ -28,6 +29,21 @@ const {
     blockUser,
     clearRelationship
 } = require('../../../lib/relationships')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user2': { name: 'Test User2' },
+        'user3': { name: 'Test User3' },
+        'user-unconfirmed': { name: 'Test User Unconfirmed', status: 'unconfirmed' },
+        'user-site-moderator': { name: 'Test User Site Moderator', siteRole: 'moderator' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // ===========================================================================
 // About this suite
@@ -549,8 +565,6 @@ describe('GET /user/:userId/relationship/:relationId', function() {
         // runs, so they cannot read even a relationship they are a participant
         // in.  The control case immediately below pins the difference to the
         // account status and nothing else.
-        //
-        // See fixtures/users.js -> 'user-unconfirmed'.
         // ------------------------------------------------------------------
         describe("for a user who has not confirmed their email", function() {
             let requester, unconfirmed, confirmedControl

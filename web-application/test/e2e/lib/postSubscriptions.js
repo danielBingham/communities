@@ -35,6 +35,7 @@
 
 const { openPage, getNotifications } = require('./app')
 const { waitForPermalinkPage, getPostById, getPostMenuItems } = require('./posts')
+const { waitForPageToCatchUp } = require('./wait')
 
 // ============================================================================
 // The post's menu
@@ -79,8 +80,7 @@ const openPost = async function(page, author, post) {
     const { relations } = await postResponse.json()
     const subscriptions = Object.values(relations.postSubscriptions)
     if ( ! subscriptions.some((subscription) => subscription.postId === post.id) ) {
-        const subscriptionResponse = await subscriptionAnswered
-        await subscriptionResponse.finished()
+        await waitForPageToCatchUp(page, await subscriptionAnswered)
     }
 
     await waitForPermalinkPage(page)

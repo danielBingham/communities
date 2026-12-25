@@ -23,6 +23,7 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { initialize, logout, loginAs, getSessionUser } = require('../../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 const { addBlocklistDomain, deleteBlocklistDomain } = require('../../../../lib/blocklists')
 const { getFixture } = require('../../../../lib/fixtures')
 const {
@@ -35,6 +36,20 @@ const {
     findUserByEmail,
     deleteUserByEmail
 } = require('../../../../lib/users')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user2': { name: 'Test User2' },
+        'user-banned': { name: 'Test User Banned', status: 'banned' },
+        'user-site-admin': { name: 'Test User Site Admin', siteRole: 'admin' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // POST /users from a session that isn't logged in registers a new account.
 // (From a logged-in session it's an invitation: see invitations.spec.js.)

@@ -21,6 +21,7 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { initialize, logout, loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const { createPost, deleteAllPostsForUser } = require('../../../lib/posts')
 const { addComment } = require('../../../lib/postComments')
 const { clearRelationship } = require('../../../lib/relationships')
@@ -30,6 +31,19 @@ const {
     deleteCommentReaction,
     addCommentReaction
 } = require('../../../lib/commentReactions')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user2': { name: 'Test User2' },
+        'user3': { name: 'Test User3' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // user1 writes the post, user2 comments on it, and user3 reacts to the
 // comment.

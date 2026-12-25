@@ -39,10 +39,11 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
-const { createPost, deleteAllPostsForUser } = require('../../../lib/posts')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
+const { createPost } = require('../../../lib/posts')
 const { subscribeToPost } = require('../../../lib/postSubscriptions')
-const { makeFriends, clearRelationships } = require('../../../lib/relationships')
+const { makeFriends } = require('../../../lib/relationships')
 
 const { startBrowser, stopBrowser, openAs, cleanUp } = require('../../lib/browser')
 const { checkSuite } = require('../../lib/suites')
@@ -62,17 +63,20 @@ describe('Delete PostSubscription', function() {
     before(async function() {
         await startBrowser()
 
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user2': { name: 'Test User2' },
+            'user3': { name: 'Test User3' }
+        })
+
         user1 = await loginAs('user1')
         user2 = await loginAs('user2')
         user3 = await loginAs('user3')
 
         // User2 is User1's friend, and User3 is User2's friend, but not
         // User1's.
-        await clearRelationships([ user1, user2, user3 ])
         await makeFriends(user1.session, user1.user.id, user2.session, user2.user.id)
         await makeFriends(user2.session, user2.user.id, user3.session, user3.user.id)
-
-        await deleteAllPostsForUser(user1.session, user1.user.id)
     })
 
     afterEach(async function(t) {
@@ -82,14 +86,7 @@ describe('Delete PostSubscription', function() {
 
     after(async function() {
         await stopBrowser()
-
-        // Deleting the posts deletes their comments and subscriptions.
-        if ( user1 ) await deleteAllPostsForUser(user1.session, user1.user.id)
-        if ( user1 && user2 && user3 ) await clearRelationships([ user1, user2, user3 ])
-
-        for (const user of [ user1, user2, user3 ]) {
-            if ( user ) await logout(user.session)
-        }
+        await deleteSuiteUsers()
     })
 
     /**

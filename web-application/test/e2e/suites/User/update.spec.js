@@ -27,10 +27,10 @@
  * for an email or a push notification, the test checks the rest of it, and
  * the case is marked partially covered.
  *
- * Most tests change their account for good (its password, its email, its
- * Multifactor Authentication, its status), so each has a fixture of its own
- * (see test/lib/fixtures/users.js), and opens its windows with fresh
- * sessions.
+ * Most tests change their account (its profile, settings, password, email,
+ * Multifactor Authentication or status), so each creates a user of its own,
+ * which is deleted when the test ends. The suite's users are the ones they
+ * deal with, whose accounts no test changes.
  *
  * Each test is tagged with every suite it's in (see ../../lib/suites.js):
  * all of them 'full-regression', and the Smoke Test's cases 'smoke-test'
@@ -40,11 +40,12 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers, createTestUsers } = require('../../../lib/testUsers')
 const { createPost, deletePost } = require('../../../lib/posts')
 const { addComment } = require('../../../lib/postComments')
-const { makeFriends, sendFriendRequest, clearRelationships } = require('../../../lib/relationships')
-const { patchUser, setUserSetting, setUserSettings, setUserStatus, restoreUserSettings } = require('../../../lib/users')
+const { makeFriends, sendFriendRequest } = require('../../../lib/relationships')
+const { patchUser, setUserSetting, setUserSettings } = require('../../../lib/users')
 const { uploadMedia } = require('../../../lib/files')
 const { getMedia } = require('../../../lib/fixtures/media')
 const { getFixture } = require('../../../lib/fixtures')
@@ -73,6 +74,24 @@ describe('Update User', function() {
 
     before(async function() {
         await startBrowser()
+
+        await createSuiteUsers({
+            // For the Preferences, Reset Password and Site Admin tests.
+            'user1': { name: 'Test User1' },
+            'user-site-admin': { name: 'Test User Site Admin', siteRole: 'admin' },
+            'user-site-moderator': { name: 'Test User Site Moderator', siteRole: 'moderator' },
+
+            // For the Notifications tests, to notify their user.
+            'sender': { name: 'Test User Sender' },
+            'requester': { name: 'Test User Requester' },
+            'mentioned': { name: 'Test User Mentioned' },
+
+            // For the Privacy tests, to look at their user's profile.
+            'user2': { name: 'Test User2' },
+            'user3': { name: 'Test User3' },
+            'user4': { name: 'Test User4' },
+            'user5': { name: 'Test User5' }
+        })
     })
 
     afterEach(async function(t) {
@@ -82,13 +101,13 @@ describe('Update User', function() {
 
     after(async function() {
         await stopBrowser()
+        await deleteSuiteUsers()
     })
 
     /**
      * Open a window for the fixture `key` with a session of its own, on its
-     * feed. A fixture's session keeps the account as it was when it logged
-     * in, so a test that sets the account up through the API first, or
-     * changes it for good, opens it fresh.
+     * feed. A session keeps the account as it was when it logged in, so a
+     * test that sets the account up through the API opens it after that.
      *
      * @param {string} key
      *
@@ -106,41 +125,22 @@ describe('Update User', function() {
 
     describe('Profile', function() {
 
-        let profileUser = null
-
-        before(async function() {
-            profileUser = await loginAs('user-profile')
-        })
-
-        after(async function() {
-            if ( profileUser ) {
-                await resetProfile()
-                await logout(profileUser.session)
-            }
-        })
-
         /**
-         * Put the profile back as it started, through the API, with any
-         * `fields` changed: the fixture's name, no "About You" and no image.
+         * Create the test's user, with a new account's profile: a name, no
+         * "About You" and no image.
          *
-         * @param {Object} [fields]
+         * @param {TestContext} t The test's context.
          *
-         * @returns {Promise<void>}
+         * @returns {Promise<Object>} The user, as loginAs() returns them.
          */
-        const resetProfile = async function(fields = {}) {
-            const response = await patchUser(profileUser.session, profileUser.user.id, {
-                id: profileUser.user.id,
-                name: profileUser.fixture.name,
-                about: '',
-                fileId: null,
-                ...fields
-            })
-            assert.equal(response.status, 200, `Couldn't reset the profile: ${JSON.stringify(response.content)}`)
+        const createProfileUser = async function(t) {
+            await createTestUsers(t, { 'user-profile': { name: 'Test User Profile' } })
+            return await loginAs('user-profile')
         }
 
         /**
-         * Open the Edit Profile form, from the account menu, in a fresh
-         * window.
+         * Open the Edit Profile form of the test's user, from the account
+         * menu, in a fresh window.
          *
          * @returns {Promise<Object>} `{ fixture, context, page }`
          */
@@ -151,18 +151,19 @@ describe('Update User', function() {
         }
 
         /**
-         * Assert that the profile on `page` shows the image with `fileId`,
-         * cropped square, at the width a profile shows it. The crop scales
-         * each side on its own, and rounds, so one side can come out a pixel
-         * longer.
+         * Assert that `user`'s profile, on `page`, shows the image with
+         * `fileId`, cropped square, at the width a profile shows it. The crop
+         * scales each side on its own, and rounds, so one side can come out a
+         * pixel longer.
          *
          * @param {Page} page
+         * @param {User} user
          * @param {string} fileId
          *
          * @returns {Promise<void>}
          */
-        const assertProfileImage = async function(page, fileId) {
-            const imageLocator = userLib.getProfileImage(userLib.getProfile(page, profileUser.user))
+        const assertProfileImage = async function(page, user, fileId) {
+            const imageLocator = userLib.getProfileImage(userLib.getProfile(page, user))
             await mediaLib.waitForMedia(imageLocator)
             assert.equal(await mediaLib.getFileId(imageLocator), fileId)
             const size = await mediaLib.getMediaSize(imageLocator)
@@ -170,8 +171,8 @@ describe('Update User', function() {
             assert.ok(Math.abs(size.height - size.width) <= 1, `Expected the image to be square: it's ${JSON.stringify(size)}.`)
         }
 
-        it('As a user, I can upload a profile image.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
-            await resetProfile()
+        it('As a user, I can upload a profile image.', { tags: [ 'smoke-test', 'full-regression' ] }, async function(t) {
+            const profileUser = await createProfileUser(t)
             const { page } = await openEditProfile()
 
             // Uploaded and processed, the image is offered to crop.
@@ -179,11 +180,11 @@ describe('Update User', function() {
             const fileId = await mediaLib.getFileId(mediaLib.getDraftImage(page))
 
             await userLib.submitProfileForm(page, profileUser.user)
-            await assertProfileImage(page, fileId)
+            await assertProfileImage(page, profileUser.user, fileId)
         })
 
-        it(`As a user, I can edit my "Name".`, { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
-            await resetProfile()
+        it(`As a user, I can edit my "Name".`, { tags: [ 'smoke-test', 'full-regression' ] }, async function(t) {
+            const profileUser = await createProfileUser(t)
             const name = 'Test User Renamed'
             const { page } = await openEditProfile()
 
@@ -197,8 +198,8 @@ describe('Update User', function() {
             assert.match(await getAccountMenuButton(page).innerText(), new RegExp(name))
         })
 
-        it('As a user, I can crop an uploaded profile image.', { tags: [ 'full-regression' ] }, async function() {
-            await resetProfile()
+        it('As a user, I can crop an uploaded profile image.', { tags: [ 'full-regression' ] }, async function(t) {
+            const profileUser = await createProfileUser(t)
             const { page } = await openEditProfile()
 
             // An image that isn't square gets the crop tool.
@@ -225,12 +226,14 @@ describe('Update User', function() {
                 assert.ok(Math.abs(crop[side] - position[side]) <= 1,
                     `Expected the image cropped to the box: it was cropped to ${JSON.stringify(crop)}, and the box was at ${JSON.stringify(position)}.`)
             }
-            await assertProfileImage(page, fileId)
+            await assertProfileImage(page, profileUser.user, fileId)
         })
 
-        it('As a user, I can remove an uploaded profile image.', { tags: [ 'full-regression' ] }, async function() {
+        it('As a user, I can remove an uploaded profile image.', { tags: [ 'full-regression' ] }, async function(t) {
+            const profileUser = await createProfileUser(t)
             const image = await uploadMedia(profileUser.session, profileUser.user.id, 'image-3')
-            await resetProfile({ fileId: image.id })
+            const response = await patchUser(profileUser.session, profileUser.user.id, { id: profileUser.user.id, fileId: image.id })
+            assert.equal(response.status, 200, `Couldn't set the profile image: ${JSON.stringify(response.content)}`)
             const { page } = await openEditProfile()
 
             // The form shows the profile's image, until it's removed.
@@ -247,8 +250,8 @@ describe('Update User', function() {
             assert.equal(await userLib.getProfileImage(profileLocator).count(), 0, `Expected the profile to have no image.`)
         })
 
-        it(`As a user, I can edit "About You".`, { tags: [ 'full-regression' ] }, async function() {
-            await resetProfile()
+        it(`As a user, I can edit "About You".`, { tags: [ 'full-regression' ] }, async function(t) {
+            const profileUser = await createProfileUser(t)
             const about = 'Someone who likes testing their profile.'
             const { page } = await openEditProfile()
 
@@ -260,8 +263,8 @@ describe('Update User', function() {
             assert.equal((await userLib.getProfileAbout(profileLocator).innerText()).trim(), about)
         })
 
-        it(`As a user, the update form doesn't commit updates until submitted.`, { tags: [ 'full-regression' ] }, async function() {
-            await resetProfile()
+        it(`As a user, the update form doesn't commit updates until submitted.`, { tags: [ 'full-regression' ] }, async function(t) {
+            const profileUser = await createProfileUser(t)
             const name = 'Test User Uncommitted'
             const about = 'Not saved until the form is submitted.'
             const { page, context } = await openEditProfile()
@@ -298,7 +301,6 @@ describe('Update User', function() {
     describe('Preferences', function() {
 
         let admin = null
-        let preferencesUser = null
 
         // An Info post and an Announcement, made by the site admin.
         let infoPost = null
@@ -306,35 +308,32 @@ describe('Update User', function() {
 
         before(async function() {
             admin = await loginAs('user-site-admin')
-            preferencesUser = await loginAs('user-preferences')
 
             infoPost = await createPost(admin.session, admin.user.id, { type: 'info', visibility: 'public', content: postLib.uniqueText('An Info post') })
             announcementPost = await createPost(admin.session, admin.user.id, { type: 'announcement', visibility: 'public', content: postLib.uniqueText('An Announcement') })
         })
 
+        // Everyone who shows them has these posts on their feed, so they're
+        // deleted as soon as these tests are done, not with the site admin.
         after(async function() {
-            if ( admin ) {
-                if ( infoPost ) await deletePost(admin.session, infoPost.id)
-                if ( announcementPost ) await deletePost(admin.session, announcementPost.id)
-                await logout(admin.session)
-            }
-            if ( preferencesUser ) {
-                await restoreUserSettings(preferencesUser.session, preferencesUser.user.id, preferencesUser.user.settings)
-                await logout(preferencesUser.session)
-            }
+            if ( infoPost ) await deletePost(admin.session, infoPost.id)
+            if ( announcementPost ) await deletePost(admin.session, announcementPost.id)
         })
 
         /**
-         * Set the user's `setting` to `value` through the API, and open a
-         * fresh window for them.
+         * Create the test's user, with `setting` set to `value`, and open a
+         * window for them.
          *
+         * @param {TestContext} t The test's context.
          * @param {string} setting  'showInfo' or 'showAnnouncements'.
          * @param {boolean} value
          *
          * @returns {Promise<Object>} `{ fixture, context, page }`
          */
-        const startWith = async function(setting, value) {
-            await setUserSetting(preferencesUser.session, preferencesUser.user.id, preferencesUser.user.settings, setting, value)
+        const startWith = async function(t, setting, value) {
+            await createTestUsers(t, { 'user-preferences': { name: 'Test User Preferences' } })
+            const { session, user } = await loginAs('user-preferences')
+            await setUserSetting(session, user.id, user.settings, setting, value)
             return await openFresh('user-preferences')
         }
 
@@ -375,16 +374,16 @@ describe('Update User', function() {
 
         describe('Info Posts', function() {
 
-            it('As a user, I should not receive Info posts in my feed when they are turned off.', { tags: [ 'full-regression' ] }, async function() {
-                const { page } = await startWith('showInfo', true)
+            it('As a user, I should not receive Info posts in my feed when they are turned off.', { tags: [ 'full-regression' ] }, async function(t) {
+                const { page } = await startWith(t, 'showInfo', true)
                 await assertInFeed(page, infoPost, true)
 
                 await turn(page, 'Info', 'off')
                 await assertInFeed(page, infoPost, false)
             })
 
-            it('As a user, I should receive Info posts in my feed when they are turned on.', { tags: [ 'full-regression' ] }, async function() {
-                const { page } = await startWith('showInfo', false)
+            it('As a user, I should receive Info posts in my feed when they are turned on.', { tags: [ 'full-regression' ] }, async function(t) {
+                const { page } = await startWith(t, 'showInfo', false)
                 await assertInFeed(page, infoPost, false)
 
                 await turn(page, 'Info', 'on')
@@ -394,16 +393,16 @@ describe('Update User', function() {
 
         describe('Announcement Posts', function() {
 
-            it('As a user, I can turn Announcement posts off.', { tags: [ 'full-regression' ] }, async function() {
-                const { page } = await startWith('showAnnouncements', true)
+            it('As a user, I can turn Announcement posts off.', { tags: [ 'full-regression' ] }, async function(t) {
+                const { page } = await startWith(t, 'showAnnouncements', true)
                 await assertInFeed(page, announcementPost, true)
 
                 await turn(page, 'Announcements', 'off')
                 await assertInFeed(page, announcementPost, false)
             })
 
-            it('As a user, I can turn Announcement posts back on.', { tags: [ 'full-regression' ] }, async function() {
-                const { page } = await startWith('showAnnouncements', false)
+            it('As a user, I can turn Announcement posts back on.', { tags: [ 'full-regression' ] }, async function(t) {
+                const { page } = await startWith(t, 'showAnnouncements', false)
                 await assertInFeed(page, announcementPost, false)
 
                 await turn(page, 'Announcements', 'on')
@@ -415,66 +414,53 @@ describe('Update User', function() {
     // ========================================================================
     // Notifications
     //
-    // User1 is the Notifications user, User2 is user2: friends, each with a
-    // PUBLIC post. User2 comments on User1's post, which notifies User1 as its
-    // author ("Comments on Subscribed Posts"), and mentions User1 in a
-    // comment on their own post ("Mentions in Comments").
+    // User1 is the receiver, who each test creates, and User2 the sender, each
+    // with a PUBLIC post. User2 comments on User1's post, which notifies User1
+    // as its author ("Comments on Subscribed Posts"), and mentions User1 in a
+    // comment on their own post ("Mentions in Comments"). They aren't friends:
+    // becoming friends would send User1 a notification of its own.
     // ========================================================================
 
     describe('Notifications', function() {
 
-        let receiver = null
         let sender = null
-        let user3 = null
-        let user4 = null
-
-        let receiverPost = null
+        let requester = null
+        let mentioned = null
         let senderPost = null
 
+        // The test's own user, and their post, from startWith().
+        let receiver = null
+        let receiverPost = null
+
         before(async function() {
-            receiver = await loginAs('user-notifications')
-            sender = await loginAs('user2')
-            user3 = await loginAs('user3')
-            user4 = await loginAs('user4')
+            sender = await loginAs('sender')
+            requester = await loginAs('requester')
+            mentioned = await loginAs('mentioned')
 
-            await clearRelationships([ receiver, sender, user3, user4 ])
-            await makeFriends(receiver.session, receiver.user.id, sender.session, sender.user.id)
-            await makeFriends(sender.session, sender.user.id, user4.session, user4.user.id)
-
-            receiverPost = await createPost(receiver.session, receiver.user.id, { visibility: 'public', content: postLib.uniqueText(`The Notifications user's post`) })
-            senderPost = await createPost(sender.session, sender.user.id, { visibility: 'public', content: postLib.uniqueText(`User2's post`) })
-        })
-
-        after(async function() {
-            if ( receiver ) {
-                if ( receiverPost ) await deletePost(receiver.session, receiverPost.id)
-                await restoreUserSettings(receiver.session, receiver.user.id, receiver.user.settings)
-            }
-            if ( sender && senderPost ) await deletePost(sender.session, senderPost.id)
-            if ( receiver ) await clearRelationships([ receiver, sender, user3, user4 ])
-
-            for (const user of [ receiver, sender, user3, user4 ]) {
-                if ( user ) await logout(user.session)
-            }
+            senderPost = await createPost(sender.session, sender.user.id, { visibility: 'public', content: postLib.uniqueText(`The sender's post`) })
         })
 
         /**
-         * Set the Notifications user's notifications to send on `channels`
-         * through the API, and open a fresh window for them, recording its
+         * Create the test's receiver, with a public post, whose notifications
+         * are sent on `channels`. Open a window for them, recording its
          * desktop notifications, on the Notifications page.
          *
+         * @param {TestContext} t The test's context.
          * @param {Object} channels `{ web, email, desktop, mobile }`, each
          * true or false.
          *
          * @returns {Promise<Object>} `{ fixture, context, page }`
          */
-        const startWith = async function(channels) {
+        const startWith = async function(t, channels) {
+            await createTestUsers(t, { 'receiver': { name: 'Test User Receiver' } })
+            receiver = await loginAs('receiver')
+            receiverPost = await createPost(receiver.session, receiver.user.id, { visibility: 'public', content: postLib.uniqueText(`The receiver's post`) })
             await setUserSettings(receiver.session, receiver.user.id, {
                 ...receiver.user.settings,
                 notifications: userLib.notificationSettings(channels)
             })
 
-            const window = await openAs('user-notifications', { fresh: true })
+            const window = await openAs('receiver')
             await userLib.recordDesktopNotifications(window.context)
             await openPage(window.page, '/')
             await userLib.openAccountPage(window.page, 'Notifications')
@@ -515,8 +501,8 @@ describe('Update User', function() {
         }
 
         /**
-         * As User2, comment on the Notifications user's post, which notifies
-         * them as its author. Returns how the comment starts, which the
+         * As the sender, comment on the receiver's post, which notifies them
+         * as its author. Returns how the comment starts, which the
          * notification quotes.
          *
          * @returns {Promise<string>}
@@ -528,7 +514,7 @@ describe('Update User', function() {
         }
 
         /**
-         * As User2, mention the Notifications user in a comment on User2's
+         * As the sender, mention the receiver in a comment on the sender's
          * own post. Returns how the comment starts, which the notification
          * quotes.
          *
@@ -572,8 +558,8 @@ describe('Update User', function() {
                 `Expected ${expected ? 'a' : 'no'} desktop notification quoting "${intro}": ${JSON.stringify(await userLib.getDesktopNotifications(page))}`)
         }
 
-        it('As a user, I should not receive any notifications when All Notifications are Silenced.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
-            const { page } = await startWith({ web: true, email: true, desktop: true, mobile: true })
+        it('As a user, I should not receive any notifications when All Notifications are Silenced.', { tags: [ 'smoke-test', 'full-regression' ] }, async function(t) {
+            const { page } = await startWith(t, { web: true, email: true, desktop: true, mobile: true })
 
             await userLib.flipSwitch(getSwitch(page, 'All Notifications', 'Silence'))
             await assertAll(page, 'Silence', 'on')
@@ -587,36 +573,31 @@ describe('Update User', function() {
             await page.getByRole('banner').getByRole('menuitem', { name: 'Mark All Read', exact: true }).click()
             await eventually(async () => assert.equal(await getNotificationsButton(page).getAttribute('aria-label'), 'Notifications'))
 
-            // User3 asks to be friends, and User2 mentions them in a post,
-            // along with User4, who has notifications on.
-            await sendFriendRequest(user3.session, user3.user.id, receiver.user.id)
+            // The requester asks to be friends, and the sender mentions them
+            // in a post, along with someone who has notifications on.
+            await sendFriendRequest(requester.session, requester.user.id, receiver.user.id)
             const intro = postLib.uniqueText('Hello')
-            const post = await createPost(sender.session, sender.user.id, {
+            await createPost(sender.session, sender.user.id, {
                 visibility: 'public',
-                content: `${intro} @${receiver.user.username} @${user4.user.username}`
+                content: `${intro} @${receiver.user.username} @${mentioned.user.username}`
             })
-            try {
-                const mentioned = await openAs('user4')
-                await waitForNotification(mentioned.page, getNotifications(mentioned.page, intro))
+            const mentionedWindow = await openAs('mentioned')
+            await waitForNotification(mentionedWindow.page, getNotifications(mentionedWindow.page, intro))
 
-                // Once User4 has theirs, nothing has reached the Notifications
-                // user: no notification, and no desktop notification.
-                assert.equal(await getNotificationsButton(page).getAttribute('aria-label'), 'Notifications', `Expected nothing unread.`)
-                assert.equal(await getNotifications(page, intro).count(), 0, `Expected no notification of the mention.`)
-                assert.equal(await getNotifications(page, `${user3.fixture.name} sent you a friend request.`).count(), 0, `Expected no notification of the friend request.`)
-                assert.deepEqual(await userLib.getDesktopNotifications(page), [], `Expected no desktop notifications.`)
-            } finally {
-                await deletePost(sender.session, post.id)
-                await clearRelationships([ receiver, user3 ])
-            }
+            // Once they have theirs, nothing has reached the receiver: no
+            // notification, and no desktop notification.
+            assert.equal(await getNotificationsButton(page).getAttribute('aria-label'), 'Notifications', `Expected nothing unread.`)
+            assert.equal(await getNotifications(page, intro).count(), 0, `Expected no notification of the mention.`)
+            assert.equal(await getNotifications(page, `${requester.fixture.name} sent you a friend request.`).count(), 0, `Expected no notification of the friend request.`)
+            assert.deepEqual(await userLib.getDesktopNotifications(page), [], `Expected no desktop notifications.`)
         })
 
         describe('All Notifications', function() {
 
             describe('Email', function() {
 
-                it('As a user, I should not receive Email notifications when All Notifications: Email is turned off.', { tags: [ 'full-regression' ] }, async function() {
-                    const { page } = await startWith({ web: true, email: true, desktop: false, mobile: false })
+                it('As a user, I should not receive Email notifications when All Notifications: Email is turned off.', { tags: [ 'full-regression' ] }, async function(t) {
+                    const { page } = await startWith(t, { web: true, email: true, desktop: false, mobile: false })
 
                     await userLib.flipSwitch(getSwitch(page, 'All Notifications', 'Email'))
                     await assertAll(page, 'Email', 'off')
@@ -629,15 +610,15 @@ describe('Update User', function() {
                     await waitForLiveNotification(page, mention)
                 })
 
-                it('As a user, I should receive Email Notifications when All Notifications: Email is turned on.', { tags: [ 'full-regression' ] }, async function() {
-                    const { page } = await startWith({ web: true, email: false, desktop: false, mobile: false })
+                it('As a user, I should receive Email Notifications when All Notifications: Email is turned on.', { tags: [ 'full-regression' ] }, async function(t) {
+                    const { page } = await startWith(t, { web: true, email: false, desktop: false, mobile: false })
 
                     await userLib.flipSwitch(getSwitch(page, 'All Notifications', 'Email'))
                     await assertAll(page, 'Email', 'on')
                 })
 
-                it('As a user, I should not receive Email notifications when a specific notification is turned off, if All Notifications: Email is turned on.', { tags: [ 'full-regression' ] }, async function() {
-                    const { page } = await startWith({ web: true, email: true, desktop: false, mobile: false })
+                it('As a user, I should not receive Email notifications when a specific notification is turned off, if All Notifications: Email is turned on.', { tags: [ 'full-regression' ] }, async function(t) {
+                    const { page } = await startWith(t, { web: true, email: true, desktop: false, mobile: false })
 
                     await userLib.flipSwitch(getSwitch(page, 'Comments on Subscribed Posts', 'Email'))
                     assert.equal(await userLib.getSwitchState(getSwitch(page, 'Comments on Subscribed Posts', 'Email')), 'off')
@@ -648,8 +629,8 @@ describe('Update User', function() {
                     await waitForLiveNotification(page, await commentOnTheirPost())
                 })
 
-                it('As a user, turning on a specific notification should turn All Notifications: Email back on when it is off.', { tags: [ 'full-regression' ] }, async function() {
-                    const { page } = await startWith({ web: true, email: true, desktop: false, mobile: false })
+                it('As a user, turning on a specific notification should turn All Notifications: Email back on when it is off.', { tags: [ 'full-regression' ] }, async function(t) {
+                    const { page } = await startWith(t, { web: true, email: true, desktop: false, mobile: false })
 
                     await userLib.flipSwitch(getSwitch(page, 'All Notifications', 'Email'))
                     await assertAll(page, 'Email', 'off')
@@ -664,8 +645,8 @@ describe('Update User', function() {
 
             describe('Desktop', function() {
 
-                it('As a user, I should not receive Desktop notifications when All Notifications: Desktop is turned off.', { tags: [ 'full-regression' ] }, async function() {
-                    const { page } = await startWith({ web: true, email: false, desktop: true, mobile: false })
+                it('As a user, I should not receive Desktop notifications when All Notifications: Desktop is turned off.', { tags: [ 'full-regression' ] }, async function(t) {
+                    const { page } = await startWith(t, { web: true, email: false, desktop: true, mobile: false })
 
                     await userLib.flipSwitch(getSwitch(page, 'All Notifications', 'Desktop'))
                     await assertAll(page, 'Desktop', 'off')
@@ -681,8 +662,8 @@ describe('Update User', function() {
                     await assertDesktopNotification(page, mention, false)
                 })
 
-                it('As a user, I should receive Desktop notifications when All Notifications: Desktop is turned on.', { tags: [ 'full-regression' ] }, async function() {
-                    const { page } = await startWith({ web: true, email: false, desktop: false, mobile: false })
+                it('As a user, I should receive Desktop notifications when All Notifications: Desktop is turned on.', { tags: [ 'full-regression' ] }, async function(t) {
+                    const { page } = await startWith(t, { web: true, email: false, desktop: false, mobile: false })
 
                     await userLib.flipSwitch(getSwitch(page, 'All Notifications', 'Desktop'))
                     await assertAll(page, 'Desktop', 'on')
@@ -693,8 +674,8 @@ describe('Update User', function() {
                     await assertDesktopNotification(page, comment, true)
                 })
 
-                it('As a user, I should not receive a Desktop notification when All Notifications: Desktop is turned on, but a more specific Desktop notification is turned off.', { tags: [ 'full-regression' ] }, async function() {
-                    const { page } = await startWith({ web: true, email: false, desktop: true, mobile: false })
+                it('As a user, I should not receive a Desktop notification when All Notifications: Desktop is turned on, but a more specific Desktop notification is turned off.', { tags: [ 'full-regression' ] }, async function(t) {
+                    const { page } = await startWith(t, { web: true, email: false, desktop: true, mobile: false })
 
                     await userLib.flipSwitch(getSwitch(page, 'Comments on Subscribed Posts', 'Desktop'))
                     assert.equal(await userLib.getSwitchState(getSwitch(page, 'All Notifications', 'Desktop')), 'on', `Expected All Notifications' Desktop still on.`)
@@ -709,8 +690,8 @@ describe('Update User', function() {
                     await assertDesktopNotification(page, mention, true)
                 })
 
-                it('As a user, turning on a more specific Desktop notification should turn All Notifications: Desktop back on.', { tags: [ 'full-regression' ] }, async function() {
-                    const { page } = await startWith({ web: true, email: false, desktop: true, mobile: false })
+                it('As a user, turning on a more specific Desktop notification should turn All Notifications: Desktop back on.', { tags: [ 'full-regression' ] }, async function(t) {
+                    const { page } = await startWith(t, { web: true, email: false, desktop: true, mobile: false })
 
                     await userLib.flipSwitch(getSwitch(page, 'All Notifications', 'Desktop'))
                     await assertAll(page, 'Desktop', 'off')
@@ -733,8 +714,8 @@ describe('Update User', function() {
 
             describe('Mobile', function() {
 
-                it('As a user, I should not receive mobile notifications when All Notifications: Mobile is turned off.', { tags: [ 'full-regression' ] }, async function() {
-                    const { page } = await startWith({ web: true, email: false, desktop: false, mobile: true })
+                it('As a user, I should not receive mobile notifications when All Notifications: Mobile is turned off.', { tags: [ 'full-regression' ] }, async function(t) {
+                    const { page } = await startWith(t, { web: true, email: false, desktop: false, mobile: true })
 
                     await userLib.flipSwitch(getSwitch(page, 'All Notifications', 'Mobile'))
                     await assertAll(page, 'Mobile', 'off')
@@ -747,15 +728,15 @@ describe('Update User', function() {
                     await waitForLiveNotification(page, mention)
                 })
 
-                it('As a user, I should receive mobile notifications when All Notifications: Mobile is turned on.', { tags: [ 'full-regression' ] }, async function() {
-                    const { page } = await startWith({ web: true, email: false, desktop: false, mobile: false })
+                it('As a user, I should receive mobile notifications when All Notifications: Mobile is turned on.', { tags: [ 'full-regression' ] }, async function(t) {
+                    const { page } = await startWith(t, { web: true, email: false, desktop: false, mobile: false })
 
                     await userLib.flipSwitch(getSwitch(page, 'All Notifications', 'Mobile'))
                     await assertAll(page, 'Mobile', 'on')
                 })
 
-                it('As a user, I should not receive a Mobile notification when All Notifications: Mobile is turned on, but a more specific Mobile notification is turned off.', { tags: [ 'full-regression' ] }, async function() {
-                    const { page } = await startWith({ web: true, email: false, desktop: false, mobile: true })
+                it('As a user, I should not receive a Mobile notification when All Notifications: Mobile is turned on, but a more specific Mobile notification is turned off.', { tags: [ 'full-regression' ] }, async function(t) {
+                    const { page } = await startWith(t, { web: true, email: false, desktop: false, mobile: true })
 
                     await userLib.flipSwitch(getSwitch(page, 'Comments on Subscribed Posts', 'Mobile'))
                     assert.equal(await userLib.getSwitchState(getSwitch(page, 'Comments on Subscribed Posts', 'Mobile')), 'off')
@@ -766,8 +747,8 @@ describe('Update User', function() {
                     await waitForLiveNotification(page, await commentOnTheirPost())
                 })
 
-                it('As a user, turning on a more specific Mobile notification should turn All Notifications: Mobile on.', { tags: [ 'full-regression' ] }, async function() {
-                    const { page } = await startWith({ web: true, email: false, desktop: false, mobile: true })
+                it('As a user, turning on a more specific Mobile notification should turn All Notifications: Mobile on.', { tags: [ 'full-regression' ] }, async function(t) {
+                    const { page } = await startWith(t, { web: true, email: false, desktop: false, mobile: true })
 
                     await userLib.flipSwitch(getSwitch(page, 'All Notifications', 'Mobile'))
                     await assertAll(page, 'Mobile', 'off')
@@ -789,39 +770,43 @@ describe('Update User', function() {
     describe('MFA', function() {
 
         /**
-         * Open the Multifactor Authentication page, from the account menu,
-         * in a fresh window of the fixture `key`, which has it disabled.
+         * Create the test's user, with Multifactor Authentication disabled,
+         * and open the Multifactor Authentication page, from the account menu,
+         * in a window of theirs.
          *
-         * @param {string} key
+         * @param {TestContext} t The test's context.
          *
          * @returns {Promise<Object>} `{ fixture, context, page }`
          */
-        const openMultifactorPage = async function(key) {
-            const window = await openFresh(key)
+        const openMultifactorPage = async function(t) {
+            await createTestUsers(t, { 'user-mfa': { name: 'Test User MFA' } })
+            const window = await openFresh('user-mfa')
             await userLib.openAccountPage(window.page, 'Multifactor Authentication')
             await userLib.getSetupMultifactorButton(window.page).waitFor()
             return window
         }
 
         /**
-         * Log in through the login page, in a window of its own, as `fixture`,
-         * which has Multifactor Authentication enabled, and open the
-         * Multifactor Authentication page.
+         * Create the test's user, with Multifactor Authentication enabled, log
+         * in as them through the login page, and open the Multifactor
+         * Authentication page.
          *
-         * @param {Object} fixture  As getFixture() gives it.
+         * @param {TestContext} t The test's context.
          *
-         * @returns {Promise<Object>} `{ context, page }`
+         * @returns {Promise<Object>} `{ fixture, context, page }`
          */
-        const openMultifactorPageWithMultifactor = async function(fixture) {
+        const openMultifactorPageWithMultifactor = async function(t) {
+            await createTestUsers(t, { 'user-mfa': { name: 'Test User MFA', multifactor: 'enabled' } })
+            const fixture = getFixture('user-mfa')
             const window = await openLoggedOut({ label: fixture.key })
             await userLib.logInWithMultifactor(window.page, fixture, fixture.multifactorSecret)
             await userLib.openAccountPage(window.page, 'Multifactor Authentication')
             await userLib.getDisableMultifactorButton(window.page).waitFor()
-            return window
+            return { fixture: fixture, ...window }
         }
 
-        it('As a user, I can enable multifactor authentication.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
-            const { page } = await openMultifactorPage('user-mfa-enable')
+        it('As a user, I can enable multifactor authentication.', { tags: [ 'smoke-test', 'full-regression' ] }, async function(t) {
+            const { page } = await openMultifactorPage(t)
 
             // Setting it up shows a QR code for an authenticator app, and the
             // secret to enter by hand.
@@ -843,8 +828,8 @@ describe('Update User', function() {
             assert.equal(new Set(codes).size, 10, `Expected the recovery codes to differ.`)
         })
 
-        it('As a user, my MFA secret and recovery codes do not leak in application responses after setup.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
-            const { page, context } = await openMultifactorPage('user-mfa-leak')
+        it('As a user, my MFA secret and recovery codes do not leak in application responses after setup.', { tags: [ 'smoke-test', 'full-regression' ] }, async function(t) {
+            const { fixture, page, context } = await openMultifactorPage(t)
 
             // Every API response from here on, as the browser received it.
             const responses = []
@@ -870,7 +855,7 @@ describe('Update User', function() {
 
             const received = await Promise.all(responses)
             const withSecret = received.filter((response) => response.body.includes(secret))
-            assert.deepEqual(withSecret.map((response) => `${response.method} ${response.path}`), [ `PATCH /api/0.0.0/user/${getFixture('user-mfa-leak').id}` ],
+            assert.deepEqual(withSecret.map((response) => `${response.method} ${response.path}`), [ `PATCH /api/0.0.0/user/${fixture.id}` ],
                 `Expected the secret only in the response that started the setup.`)
             for (const code of recoveryCodes) {
                 const withCode = received.filter((response) => response.body.includes(code))
@@ -879,8 +864,8 @@ describe('Update User', function() {
             }
         })
 
-        it('As a user, I can set up MFA by manually entering the secret instead of scanning the QR code.', { tags: [ 'full-regression' ] }, async function() {
-            const { page } = await openMultifactorPage('user-mfa-manual')
+        it('As a user, I can set up MFA by manually entering the secret instead of scanning the QR code.', { tags: [ 'full-regression' ] }, async function(t) {
+            const { page } = await openMultifactorPage(t)
 
             // The secret, as shown, is what an authenticator app needs: the
             // code made from it confirms the setup.
@@ -891,8 +876,8 @@ describe('Update User', function() {
             assert.equal((await userLib.getRecoveryCodes(page)).length, 10)
         })
 
-        it('As a user, I can cancel MFA setup before confirming and remain without MFA.', { tags: [ 'full-regression' ] }, async function() {
-            const { page, fixture } = await openMultifactorPage('user-mfa-cancel')
+        it('As a user, I can cancel MFA setup before confirming and remain without MFA.', { tags: [ 'full-regression' ] }, async function(t) {
+            const { page, fixture } = await openMultifactorPage(t)
 
             await userLib.startMultifactorSetup(page)
             const cancelled = userLib.waitForUserPatch(page)
@@ -907,8 +892,8 @@ describe('Update User', function() {
             assert.equal(await userLib.getMultifactorCodeField(page).count(), 0, `Expected no Multifactor Authentication page.`)
         })
 
-        it('As a user, if I refresh the page mid-setup I can safely restart setup.', { tags: [ 'full-regression' ] }, async function() {
-            const { page } = await openMultifactorPage('user-mfa-refresh')
+        it('As a user, if I refresh the page mid-setup I can safely restart setup.', { tags: [ 'full-regression' ] }, async function(t) {
+            const { page } = await openMultifactorPage(t)
             const first = await userLib.startMultifactorSetup(page)
 
             // Refreshed, the setup is reset, and its secret is gone.
@@ -926,8 +911,8 @@ describe('Update User', function() {
             assert.equal((await userLib.getRecoveryCodes(page)).length, 10)
         })
 
-        it('As a user, my MFA secret is only shown once, during setup.', { tags: [ 'full-regression' ] }, async function() {
-            const { page } = await openMultifactorPage('user-mfa-secret-once')
+        it('As a user, my MFA secret is only shown once, during setup.', { tags: [ 'full-regression' ] }, async function(t) {
+            const { page } = await openMultifactorPage(t)
             await userLib.setUpMultifactor(page)
             await page.getByRole('button', { name: 'Complete Setup', exact: true }).click()
 
@@ -945,8 +930,8 @@ describe('Update User', function() {
             }
         })
 
-        it('As a user, my recovery codes are only shown once, during setup.', { tags: [ 'full-regression' ] }, async function() {
-            const { page } = await openMultifactorPage('user-mfa-codes-once')
+        it('As a user, my recovery codes are only shown once, during setup.', { tags: [ 'full-regression' ] }, async function(t) {
+            const { page } = await openMultifactorPage(t)
             const { recoveryCodes } = await userLib.setUpMultifactor(page)
             await page.getByRole('button', { name: 'Complete Setup', exact: true }).click()
             await userLib.getDisableMultifactorButton(page).waitFor()
@@ -959,8 +944,8 @@ describe('Update User', function() {
             assert.equal(await page.getByText(recoveryCodes[0], { exact: true }).count(), 0)
         })
 
-        it('As a user, my recovery codes are not shown again if I refresh the recovery-codes screen.', { tags: [ 'full-regression' ] }, async function() {
-            const { page } = await openMultifactorPage('user-mfa-codes-refresh')
+        it('As a user, my recovery codes are not shown again if I refresh the recovery-codes screen.', { tags: [ 'full-regression' ] }, async function(t) {
+            const { page } = await openMultifactorPage(t)
             const { recoveryCodes } = await userLib.setUpMultifactor(page)
 
             await page.reload()
@@ -970,9 +955,8 @@ describe('Update User', function() {
             assert.equal(await page.getByRole('heading', { name: 'Configure Your MFA Device' }).count(), 0, `Expected not to be left mid-setup.`)
         })
 
-        it('As a user, disabling and re-enabling MFA invalidates my old authenticator entry and old recovery codes.', { tags: [ 'full-regression' ] }, async function() {
-            const fixture = getFixture('user-mfa-reenable')
-            const { page } = await openMultifactorPageWithMultifactor(fixture)
+        it('As a user, disabling and re-enabling MFA invalidates my old authenticator entry and old recovery codes.', { tags: [ 'full-regression' ] }, async function(t) {
+            const { fixture, page } = await openMultifactorPageWithMultifactor(t)
 
             await userLib.disableMultifactor(page)
             const { secret } = await userLib.setUpMultifactor(page)
@@ -998,9 +982,8 @@ describe('Update User', function() {
             await getAccountMenuButton(page).waitFor()
         })
 
-        it('As a user with MFA enabled, I should be able to disable MFA.', { tags: [ 'full-regression' ] }, async function() {
-            const fixture = getFixture('user-mfa-disable')
-            const { page } = await openMultifactorPageWithMultifactor(fixture)
+        it('As a user with MFA enabled, I should be able to disable MFA.', { tags: [ 'full-regression' ] }, async function(t) {
+            const { fixture, page } = await openMultifactorPageWithMultifactor(t)
 
             await userLib.disableMultifactor(page)
             assert.equal(await userLib.getDisableMultifactorButton(page).count(), 0)
@@ -1020,11 +1003,12 @@ describe('Update User', function() {
 
         describe('Change Email', function() {
 
-            it('As a user, I can update my email and am required to confirm new email.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
+            it('As a user, I can update my email and am required to confirm new email.', { tags: [ 'smoke-test', 'full-regression' ] }, async function(t) {
+                await createTestUsers(t, { 'user-change-email': { name: 'Test User Change Email' } })
                 const { page, fixture } = await openFresh('user-change-email')
 
-                // An email like the fixtures', so the run can still delete the
-                // account.
+                // An email like the fixtures', so the account can still be
+                // deleted when the test ends.
                 const email = userLib.uniqueEmail('changed-email')
                 await userLib.openAccountPage(page, 'Change Email')
                 await userLib.changeEmail(page, email, fixture.password)
@@ -1043,7 +1027,8 @@ describe('Update User', function() {
 
         describe('Change Password', function() {
 
-            it('As a user, I can change my password.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
+            it('As a user, I can change my password.', { tags: [ 'smoke-test', 'full-regression' ] }, async function(t) {
+                await createTestUsers(t, { 'user-change-password': { name: 'Test User Change Password' } })
                 const { page, fixture } = await openFresh('user-change-password')
                 const newPassword = userLib.uniquePassword()
                 await userLib.openAccountPage(page, 'Change Password')
@@ -1074,9 +1059,10 @@ describe('Update User', function() {
                 assert.equal(await getAccountMenuButton(page).isVisible(), true)
             })
 
-            it('As a logged-in user, changing my password logs out my other sessions but keeps the current one.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
-                const browserA = await openFresh('user-change-password-sessions')
-                const browserB = await openFresh('user-change-password-sessions')
+            it('As a logged-in user, changing my password logs out my other sessions but keeps the current one.', { tags: [ 'smoke-test', 'full-regression' ] }, async function(t) {
+                await createTestUsers(t, { 'user-change-password': { name: 'Test User Change Password' } })
+                const browserA = await openFresh('user-change-password')
+                const browserB = await openFresh('user-change-password')
                 const fixture = browserA.fixture
 
                 await userLib.openAccountPage(browserA.page, 'Change Password')
@@ -1092,8 +1078,9 @@ describe('Update User', function() {
                 assert.equal(await getAccountMenuButton(browserB.page).count(), 0, `Expected Browser B to be logged out.`)
             })
 
-            it('As a user with MFA enabled, changing my password does not bypass MFA on my next login.', { tags: [ 'full-regression' ] }, async function() {
-                const fixture = getFixture('user-mfa-password')
+            it('As a user with MFA enabled, changing my password does not bypass MFA on my next login.', { tags: [ 'full-regression' ] }, async function(t) {
+                await createTestUsers(t, { 'user-change-password': { name: 'Test User Change Password', multifactor: 'enabled' } })
+                const fixture = getFixture('user-change-password')
                 const newPassword = userLib.uniquePassword()
                 const { page } = await openLoggedOut({ label: fixture.key })
 
@@ -1154,10 +1141,10 @@ describe('Update User', function() {
     // ========================================================================
     // Privacy
     //
-    // User1 is the Privacy user. User2 is their friend, and lets anyone see
-    // their friends and mutual friends. User3 is User2's friend, and not
-    // User1's. User4 is no one's friend. User5 is the friend of User1 and
-    // User2.
+    // User1 is the Privacy user, who each test creates. User2 is their friend,
+    // and lets anyone see their friends and mutual friends. User3 is User2's
+    // friend, and not User1's. User4 is no one's friend. User5 is the friend
+    // of User1 and User2.
     //
     // So User2 and User1 have User5 as a mutual friend, User3 and User1 have
     // User2, and User5 and User1 have User2. The worker works out mutual
@@ -1166,51 +1153,40 @@ describe('Update User', function() {
 
     describe('Privacy', function() {
 
-        let privacyUser = null
         let user2 = null
         let user3 = null
         let user4 = null
         let user5 = null
-        let everyone = []
+
+        // The test's own user, from createPrivacyUser().
+        let privacyUser = null
 
         before(async function() {
-            privacyUser = await loginAs('user-privacy')
             user2 = await loginAs('user2')
             user3 = await loginAs('user3')
             user4 = await loginAs('user4')
             user5 = await loginAs('user5')
-            everyone = [ privacyUser, user2, user3, user4, user5 ]
 
-            await clearRelationships(everyone)
-            await makeFriends(privacyUser.session, privacyUser.user.id, user2.session, user2.user.id)
             await makeFriends(user2.session, user2.user.id, user3.session, user3.user.id)
-            await makeFriends(privacyUser.session, privacyUser.user.id, user5.session, user5.user.id)
             await makeFriends(user2.session, user2.user.id, user5.session, user5.user.id)
 
             await patchUser(user2.session, user2.user.id, { id: user2.user.id, privacyViewFriends: 'public', privacyViewMutualFriends: 'public' })
         })
 
-        after(async function() {
-            if ( user2 ) {
-                await patchUser(user2.session, user2.user.id, {
-                    id: user2.user.id,
-                    privacyViewFriends: user2.user.privacyViewFriends,
-                    privacyViewMutualFriends: user2.user.privacyViewMutualFriends
-                })
-            }
-            if ( privacyUser ) {
-                await patchUser(privacyUser.session, privacyUser.user.id, {
-                    id: privacyUser.user.id,
-                    privacyViewFriends: privacyUser.user.privacyViewFriends,
-                    privacyViewMutualFriends: privacyUser.user.privacyViewMutualFriends
-                })
-            }
-            if ( everyone.length > 0 ) await clearRelationships(everyone)
-
-            for (const user of everyone) {
-                await logout(user.session)
-            }
-        })
+        /**
+         * Create the test's Privacy user, and make User2 and User5 their
+         * friends.
+         *
+         * @param {TestContext} t The test's context.
+         *
+         * @returns {Promise<void>}
+         */
+        const createPrivacyUser = async function(t) {
+            await createTestUsers(t, { 'user-privacy': { name: 'Test User Privacy' } })
+            privacyUser = await loginAs('user-privacy')
+            await makeFriends(privacyUser.session, privacyUser.user.id, user2.session, user2.user.id)
+            await makeFriends(privacyUser.session, privacyUser.user.id, user5.session, user5.user.id)
+        }
 
         /**
          * As the Privacy user, choose `option` for `label` from the Privacy
@@ -1244,19 +1220,22 @@ describe('Update User', function() {
         }
 
         /**
-         * Make sure the worker has worked out the mutual friends User5 has
-         * with the Privacy user, so a profile that doesn't show them isn't
-         * just early: with the Privacy user's mutual friends open to anyone,
-         * through the API, wait for User5 to see them.
+         * Make sure the worker has worked out the mutual friends the others
+         * have with the Privacy user, so a profile that doesn't show them
+         * isn't just early: with the Privacy user's mutual friends open to
+         * anyone, through the API, wait for User2, User3 and User5 to see
+         * them.
          *
          * @returns {Promise<void>}
          */
         const waitForMutualFriends = async function() {
             await patchUser(privacyUser.session, privacyUser.user.id, { id: privacyUser.user.id, privacyViewMutualFriends: 'public' })
-            await eventually(async () => {
-                const profileLocator = await openProfileAs(user5)
-                assert.equal(await userLib.getMutualFriendsLink(profileLocator).count(), 1, `Expected User5 to see their mutual friends with the Privacy user.`)
-            }, { timeout: NOTIFICATION_TIMEOUT, interval: 1000 })
+            for (const viewer of [ user2, user3, user5 ]) {
+                await eventually(async () => {
+                    const profileLocator = await openProfileAs(viewer)
+                    assert.equal(await userLib.getMutualFriendsLink(profileLocator).count(), 1, `Expected ${viewer.fixture.key} to see their mutual friends with the Privacy user.`)
+                }, { timeout: NOTIFICATION_TIMEOUT, interval: 1000 })
+            }
         }
 
         /**
@@ -1275,7 +1254,8 @@ describe('Update User', function() {
             }
         }
 
-        it(`As a user, I can turn "Who can see your friends?" to "Just Me" to hide my friends list.`, { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
+        it(`As a user, I can turn "Who can see your friends?" to "Just Me" to hide my friends list.`, { tags: [ 'smoke-test', 'full-regression' ] }, async function(t) {
+            await createPrivacyUser(t)
             await choose('Who can see your friends?', 'Just You')
 
             for (const viewer of [ user2, user3, user4, user5 ]) {
@@ -1286,25 +1266,29 @@ describe('Update User', function() {
             }
         })
 
-        it(`As a user, I can turn "Who can see your mutual friends?" to "Just me" to hide my mutual friends.`, { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
+        it(`As a user, I can turn "Who can see your mutual friends?" to "Just me" to hide my mutual friends.`, { tags: [ 'smoke-test', 'full-regression' ] }, async function(t) {
+            await createPrivacyUser(t)
             await waitForMutualFriends()
             await choose('Who can see your mutual friends?', 'Just You')
             await assertMutualFriendsShown({ user2: false, user3: false, user4: false, user5: false })
         })
 
-        it(`As a user, I can turn "Who can see your mutual friends?" to "Friends" to show mutual friends to my friends.`, { tags: [ 'full-regression' ] }, async function() {
+        it(`As a user, I can turn "Who can see your mutual friends?" to "Friends" to show mutual friends to my friends.`, { tags: [ 'full-regression' ] }, async function(t) {
+            await createPrivacyUser(t)
             await waitForMutualFriends()
             await choose('Who can see your mutual friends?', 'Friends')
             await assertMutualFriendsShown({ user2: true, user3: false, user4: false, user5: true })
         })
 
-        it(`As a user, I can turn "Who can see your mutual friends?" to "Friends of Friends" to show my mutual friends to friends of my friends.`, { tags: [ 'full-regression' ] }, async function() {
+        it(`As a user, I can turn "Who can see your mutual friends?" to "Friends of Friends" to show my mutual friends to friends of my friends.`, { tags: [ 'full-regression' ] }, async function(t) {
+            await createPrivacyUser(t)
             await waitForMutualFriends()
             await choose('Who can see your mutual friends?', 'Friends of Friends')
             await assertMutualFriendsShown({ user2: true, user3: true, user4: false, user5: true })
         })
 
-        it(`As a user, I can turn "Who can see your mutual friends?" to "Anyone" to show my mutual friends.`, { tags: [ 'full-regression' ] }, async function() {
+        it(`As a user, I can turn "Who can see your mutual friends?" to "Anyone" to show my mutual friends.`, { tags: [ 'full-regression' ] }, async function(t) {
+            await createPrivacyUser(t)
             // Start from no one, so choosing Anyone changes it.
             await waitForMutualFriends()
             await patchUser(privacyUser.session, privacyUser.user.id, { id: privacyUser.user.id, privacyViewMutualFriends: 'me' })
@@ -1318,16 +1302,6 @@ describe('Update User', function() {
     // ========================================================================
 
     describe('Site admin', function() {
-
-        let admin = null
-
-        before(async function() {
-            admin = await loginAs('user-site-admin')
-        })
-
-        after(async function() {
-            if ( admin ) await logout(admin.session)
-        })
 
         /**
          * As the site admin, open the admin user list, find `fixture` by
@@ -1359,8 +1333,9 @@ describe('Update User', function() {
             await eventually(async () => assert.equal((await userLib.getAdminUserRowValues(rowLocator.page(), rowLocator)).Status, status))
         }
 
-        it(`As a site admin, I can confirm a user who hasn't confirmed their email.`, { tags: [ 'full-regression' ] }, async function() {
-            const fixture = getFixture('user-admin-confirm')
+        it(`As a site admin, I can confirm a user who hasn't confirmed their email.`, { tags: [ 'full-regression' ] }, async function(t) {
+            await createTestUsers(t, { 'user-confirm': { name: 'Test User Confirm', status: 'unconfirmed' } })
+            const fixture = getFixture('user-confirm')
             const rowLocator = await findInAdminList(fixture)
 
             assert.deepEqual(await userLib.openAdminUserMenu(rowLocator), [ 'Confirm', 'Delete' ])
@@ -1374,8 +1349,9 @@ describe('Update User', function() {
             assert.equal(await getAccountMenuButton(page).isVisible(), true)
         })
 
-        it('As a site admin, banning a user logs them out everywhere and stops them logging in.', { tags: [ 'full-regression' ] }, async function() {
-            const user = await openFresh('user-admin-ban')
+        it('As a site admin, banning a user logs them out everywhere and stops them logging in.', { tags: [ 'full-regression' ] }, async function(t) {
+            await createTestUsers(t, { 'user-ban': { name: 'Test User Ban' } })
+            const user = await openFresh('user-ban')
             const fixture = user.fixture
 
             const rowLocator = await findInAdminList(fixture)
@@ -1393,9 +1369,9 @@ describe('Update User', function() {
             assert.equal((await getLogInError(user.page).innerText()).trim(), 'Login failed.')
         })
 
-        it('As a site admin, unbanning a user lets them log in again.', { tags: [ 'full-regression' ] }, async function() {
-            const fixture = getFixture('user-admin-ban')
-            await setUserStatus(admin.session, fixture.id, 'banned')
+        it('As a site admin, unbanning a user lets them log in again.', { tags: [ 'full-regression' ] }, async function(t) {
+            await createTestUsers(t, { 'user-unban': { name: 'Test User Unban', status: 'banned' } })
+            const fixture = getFixture('user-unban')
 
             const rowLocator = await findInAdminList(fixture)
             assert.deepEqual(await userLib.openAdminUserMenu(rowLocator), [ 'Unban', 'Delete' ])
@@ -1408,7 +1384,7 @@ describe('Update User', function() {
         })
 
         it(`As a site moderator, I can't change another user's account status.`, { tags: [ 'full-regression' ] }, async function() {
-            const fixture = getFixture('user-admin-ban')
+            const fixture = getFixture('user1')
             const { page } = await openAs('user-site-moderator')
 
             await page.goto(`/admin/user/${fixture.id}`)
@@ -1430,7 +1406,10 @@ describe('Update User', function() {
 
     describe('Notices', function() {
 
-        it('As a user, dismissing the welcome notice is remembered.', { tags: [ 'full-regression' ] }, async function() {
+        it('As a user, dismissing the welcome notice is remembered.', { tags: [ 'full-regression' ] }, async function(t) {
+            await createTestUsers(t, {
+                'user-welcome': { name: 'Test User Welcome', notices: { termsOfService: true, welcomeNotice: false } }
+            })
             const fixture = getFixture('user-welcome')
             const { page } = await openLoggedOut({ label: fixture.key })
 

@@ -38,7 +38,8 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const {
     createGroup,
     createSubgroup,
@@ -47,7 +48,7 @@ const {
     setGroupMemberRole
 } = require('../../../lib/groups')
 const { createGroupPost } = require('../../../lib/posts')
-const { makeFriends, clearRelationships } = require('../../../lib/relationships')
+const { makeFriends } = require('../../../lib/relationships')
 
 const { startBrowser, stopBrowser, openAs, cleanUp } = require('../../lib/browser')
 const { checkSuite } = require('../../lib/suites')
@@ -75,6 +76,14 @@ describe('Create GroupMember', function() {
     before(async function() {
         await startBrowser()
 
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user2': { name: 'Test User2' },
+            'user3': { name: 'Test User3' },
+            'user4': { name: 'Test User4' },
+            'user7': { name: 'Test User7' }
+        })
+
         user1 = await loginAs('user1')
         user2 = await loginAs('user2')
         user3 = await loginAs('user3')
@@ -84,7 +93,6 @@ describe('Create GroupMember', function() {
         // User2 has two friends: User7, who is in none of the tests' groups
         // until they join, and User3, who is in some. User4 isn't their
         // friend.
-        await clearRelationships([ user2, user3, user4, user7 ])
         await makeFriends(user2.session, user2.user.id, user7.session, user7.user.id)
         await makeFriends(user2.session, user2.user.id, user3.session, user3.user.id)
     })
@@ -102,12 +110,7 @@ describe('Create GroupMember', function() {
                 await deleteGroup(user1.session, group.id)
             }
         }
-        if ( user2 ) {
-            await clearRelationships([ user2, user3, user4, user7 ])
-        }
-        for (const user of [ user1, user2, user3, user4, user7 ]) {
-            if ( user ) await logout(user.session)
-        }
+        await deleteSuiteUsers()
     })
 
     /**

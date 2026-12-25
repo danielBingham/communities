@@ -34,9 +34,10 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
-const { createPost, deleteAllPostsForUser } = require('../../../lib/posts')
-const { makeFriends, clearRelationship } = require('../../../lib/relationships')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
+const { createPost } = require('../../../lib/posts')
+const { makeFriends } = require('../../../lib/relationships')
 const { uploadMedia } = require('../../../lib/files')
 const { createLinkPreview, NEWS_LINKS } = require('../../../lib/linkPreviews')
 
@@ -44,6 +45,7 @@ const { startBrowser, stopBrowser, openAs, cleanUp } = require('../../lib/browse
 const { checkSuite } = require('../../lib/suites')
 const { openPage } = require('../../lib/app')
 const postLib = require('../../lib/posts')
+const commentLib = require('../../lib/comments')
 const mediaLib = require('../../lib/media')
 
 describe('Delete Post', function() {
@@ -55,15 +57,16 @@ describe('Delete Post', function() {
     before(async function() {
         await startBrowser()
 
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user2': { name: 'Test User2' }
+        })
+
         user1 = await loginAs('user1')
         user2 = await loginAs('user2')
 
         // User2 is User1's friend.
-        await clearRelationship(user1.session, user1.user.id, user2.session, user2.user.id)
         await makeFriends(user1.session, user1.user.id, user2.session, user2.user.id)
-
-        await deleteAllPostsForUser(user1.session, user1.user.id)
-        await deleteAllPostsForUser(user2.session, user2.user.id)
     })
 
     afterEach(async function(t) {
@@ -73,14 +76,7 @@ describe('Delete Post', function() {
 
     after(async function() {
         await stopBrowser()
-
-        if ( user1 ) {
-            await deleteAllPostsForUser(user1.session, user1.user.id)
-            await deleteAllPostsForUser(user2.session, user2.user.id)
-            await clearRelationship(user1.session, user1.user.id, user2.session, user2.user.id)
-            await logout(user1.session)
-        }
-        if ( user2 ) await logout(user2.session)
+        await deleteSuiteUsers()
     })
 
     /**
@@ -185,7 +181,7 @@ describe('Delete Post', function() {
         // The friend comments and reacts.
         const friendsPostLocator = await openAsFriend(friend.page, post)
         await postLib.react(friendsPostLocator, 'Like')
-        await postLib.comment(friendsPostLocator, postLib.uniqueText('A comment on a doomed post'))
+        await commentLib.commentOn(friendsPostLocator, postLib.uniqueText('A comment on a doomed post'))
 
         // The author deletes it: it's gone from their feed, and its
         // permalink shows the 404.
@@ -217,7 +213,7 @@ describe('Delete Post', function() {
         // The friend comments, reacts and shares.
         const friendsPostLocator = await openAsFriend(friend.page, post)
         await postLib.react(friendsPostLocator, 'Like')
-        await postLib.comment(friendsPostLocator, postLib.uniqueText('A comment on a doomed post'))
+        await commentLib.commentOn(friendsPostLocator, postLib.uniqueText('A comment on a doomed post'))
         await postLib.share(friend.page, friendsPostLocator, sharing)
 
         // The share, on the friend's feed, shows the post, until the author

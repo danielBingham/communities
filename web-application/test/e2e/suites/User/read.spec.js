@@ -31,7 +31,8 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
+const { loginAs } = require('../../../lib/authentication')
+const { createTestUsers } = require('../../../lib/testUsers')
 const { patchUser } = require('../../../lib/users')
 const { uploadMedia } = require('../../../lib/files')
 
@@ -43,13 +44,8 @@ const mediaLib = require('../../lib/media')
 
 describe('Read User', function() {
 
-    // API sessions, for setting up and cleaning up.
-    let profileUser = null
-
     before(async function() {
         await startBrowser()
-
-        profileUser = await loginAs('user-profile')
     })
 
     afterEach(async function(t) {
@@ -59,20 +55,11 @@ describe('Read User', function() {
 
     after(async function() {
         await stopBrowser()
-
-        if ( profileUser ) {
-            // Back to the profile the fixture started with.
-            await patchUser(profileUser.session, profileUser.user.id, {
-                id: profileUser.user.id,
-                name: profileUser.fixture.name,
-                about: '',
-                fileId: null
-            })
-            await logout(profileUser.session)
-        }
     })
 
-    it('As a user, my own profile page shows the fields I have set.', { tags: [ 'full-regression' ] }, async function() {
+    it('As a user, my own profile page shows the fields I have set.', { tags: [ 'full-regression' ] }, async function(t) {
+        await createTestUsers(t, { 'user-profile': { name: 'Test User Profile' } })
+        const profileUser = await loginAs('user-profile')
         const name = 'Test User Profile Read'
         const about = 'A profile to read: its picture, name and about.'
         const image = await uploadMedia(profileUser.session, profileUser.user.id, 'image-1')
@@ -84,8 +71,8 @@ describe('Read User', function() {
         })
         assert.equal(response.status, 200)
 
-        // Opened fresh, so the window's session has the profile as it is now.
-        const { page } = await openAs('user-profile', { fresh: true })
+        // Opened now, so the window's session has the profile as it is.
+        const { page } = await openAs('user-profile')
 
         // The account menu's "View Profile" opens their own profile.
         await openPage(page, '/')

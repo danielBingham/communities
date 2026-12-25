@@ -35,6 +35,8 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
+
 const { startBrowser, stopBrowser, openAs, cleanUp } = require('../../lib/browser')
 const { checkSuite } = require('../../lib/suites')
 const {
@@ -49,6 +51,7 @@ describe('Delete Authentication', function() {
 
     before(async function() {
         await startBrowser()
+        await createSuiteUsers({ 'user1': { name: 'Test User1' } })
     })
 
     afterEach(async function(t) {
@@ -58,6 +61,7 @@ describe('Delete Authentication', function() {
 
     after(async function() {
         await stopBrowser()
+        await deleteSuiteUsers()
     })
 
     it('As a user, I can log out.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
@@ -103,8 +107,20 @@ describe('Delete Authentication', function() {
         await postLib.openPostForm(tabB)
         await postLib.getPostFormTextbox(tabB).fill(text)
 
+        // Tab B has only just opened, and may have more to tell the server: its
+        // logs, say, or the device it's on. Between Tab A's log out and log in,
+        // the server would answer that there's no session, and Tab B would
+        // leave the form for the home page. So its requests wait until then.
+        let letGo = null
+        const loggedBackIn = new Promise((resolve) => { letGo = resolve })
+        await tabB.route('**/*', async (route) => {
+            await loggedBackIn
+            await route.fallback()
+        })
+
         await logOut(tabA)
         await logIn(tabA, fixture)
+        letGo()
 
         // Tab B still has the form, from the old session, and posting from it
         // fails.

@@ -21,10 +21,24 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { logout, loginAs } = require('../../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 const { isFeatureEnabled } = require('../../../../lib/system')
 const { getUsers } = require('../../../../lib/users')
 const { openSocket, closeSocket } = require('../../../../lib/socket')
 const { ACTIVITY_TRACKING_FEATURE, waitFor } = require('../../../../lib/stats')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user8': { name: 'Test User8' },
+        'user-site-admin': { name: 'Test User Site Admin', siteRole: 'admin' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // GET /users?sort=active orders the admin user list by when each user was
 // last active, most recent first, and is ignored anywhere else.  user8 opens

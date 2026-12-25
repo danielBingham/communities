@@ -35,7 +35,8 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const { createGroup, getGroup, deleteGroup, addConfirmedMember } = require('../../../lib/groups')
 const { createGroupPost } = require('../../../lib/posts')
 const { addComment } = require('../../../lib/postComments')
@@ -61,6 +62,11 @@ describe('Delete Group', function() {
     before(async function() {
         await startBrowser()
 
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user3': { name: 'Test User3' }
+        })
+
         user1 = await loginAs('user1')
         user3 = await loginAs('user3')
     })
@@ -79,9 +85,8 @@ describe('Delete Group', function() {
                     await deleteGroup(user1.session, group.id)
                 }
             }
-            await logout(user1.session)
         }
-        if ( user3 ) await logout(user3.session)
+        await deleteSuiteUsers()
     })
 
     /**

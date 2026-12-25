@@ -32,7 +32,7 @@
  * read from the page) and do nothing to the page; the rest are actions.
  ******************************************************************************/
 
-const { eventually } = require('./wait')
+const { eventually, checkListsLoaded } = require('./wait')
 const { followGroupLink, waitForMembershipChange } = require('./groups')
 
 // ============================================================================
@@ -107,8 +107,8 @@ const waitForMemberQuery = function(page, matches = () => true) {
 /**
  * Wait for the member list on the page to show what it's fetched: its header
  * counts them once it has them, and each one's badge shows once their profile
- * has loaded, after. Until the list has them, its header says '0 Members', so
- * wait for the list's request (waitForMemberQuery()) first.
+ * has loaded, after. Wait for the list's request (waitForMemberQuery()) first:
+ * until it's made, the list on the page is the old one.
  *
  * @param {Page} page
  * @param {string} name The list's link: 'Members', 'Banned Users', ...
@@ -118,9 +118,10 @@ const waitForMemberQuery = function(page, matches = () => true) {
 const waitForMemberList = async function(page, name) {
     const headerLocator = getMemberListCount(page, name)
     await headerLocator.waitFor()
-    const range = /^(\d+) to (\d+)/.exec(await headerLocator.innerText())
-    const expected = range === null ? 0 : Number(range[2]) - Number(range[1]) + 1
     await eventually(async () => {
+        await checkListsLoaded(page)
+        const range = /^(\d+) to (\d+)/.exec(await headerLocator.innerText())
+        const expected = range === null ? 0 : Number(range[2]) - Number(range[1]) + 1
         // By class, as getMemberBadge() finds them.
         const shown = await page.locator('.group-member-badge').count()
         if ( shown < expected ) {
@@ -406,9 +407,9 @@ const takeMemberAction = async function(memberBadgeLocator, action) {
 /**
  * Wait for the invitation page's list of friends to have loaded: its header
  * counts them ('0 Friends', '1 to 2 of 2 Friends') once it has them, and each
- * one's badge shows once their profile has loaded, after. Until the list has
- * them, its header says '0 Friends', so this waits for the list's request
- * first: call it before the action that makes the request, and await it
+ * one's badge shows once their profile has loaded, after. It waits for the
+ * list's request first, since until that's made, the list on the page is the
+ * old one: call it before the action that makes the request, and await it
  * after.
  *
  * @param {Page} page
@@ -430,9 +431,10 @@ const waitForFriendList = async function(page, matches = () => true) {
 
     const headerLocator = page.getByText(/^(0 Friends|\d+ to \d+ of \d+ Friends)$/)
     await headerLocator.waitFor()
-    const range = /^(\d+) to (\d+)/.exec(await headerLocator.innerText())
-    const expected = range === null ? 0 : Number(range[2]) - Number(range[1]) + 1
     await eventually(async () => {
+        await checkListsLoaded(page)
+        const range = /^(\d+) to (\d+)/.exec(await headerLocator.innerText())
+        const expected = range === null ? 0 : Number(range[2]) - Number(range[1]) + 1
         // By class, as getFriendBadge() finds them.
         const shown = await page.locator('.user-badge').count()
         if ( shown < expected ) {

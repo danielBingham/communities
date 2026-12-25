@@ -36,8 +36,8 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { initialize, login, loginAs, logout } = require('../../../lib/authentication')
-const { deleteAllPostsForUser } = require('../../../lib/posts')
+const { initialize, login } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers, createTestUsers } = require('../../../lib/testUsers')
 const { getFixture } = require('../../../lib/fixtures')
 
 const { startBrowser, stopBrowser, openLoggedOut, cleanUp } = require('../../lib/browser')
@@ -60,13 +60,19 @@ const ATTEMPTS_ALLOWED = 10
 
 describe('Create Authentication', function() {
 
-    // An API session, for cleaning up what User1 posts.
     let user1 = null
 
     before(async function() {
         await startBrowser()
 
-        user1 = await loginAs('user1')
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user-unconfirmed': { name: 'Test User Unconfirmed', status: 'unconfirmed' },
+            'user-invited': { name: 'Test User Invited', status: 'invited' },
+            'user-banned': { name: 'Test User Banned', status: 'banned' }
+        })
+
+        user1 = getFixture('user1')
     })
 
     afterEach(async function(t) {
@@ -76,11 +82,7 @@ describe('Create Authentication', function() {
 
     after(async function() {
         await stopBrowser()
-
-        if ( user1 ) {
-            await deleteAllPostsForUser(user1.session, user1.user.id)
-            await logout(user1.session)
-        }
+        await deleteSuiteUsers()
     })
 
     /**
@@ -154,12 +156,12 @@ describe('Create Authentication', function() {
         await page.waitForURL((url) => url.pathname === '/login')
 
         const formLocator = getLogInForm(page)
-        await formLocator.getByRole('textbox', { name: 'Email', exact: true }).fill(user1.fixture.email)
-        await formLocator.getByRole('textbox', { name: 'Password', exact: true }).fill(user1.fixture.password)
+        await formLocator.getByRole('textbox', { name: 'Email', exact: true }).fill(user1.email)
+        await formLocator.getByRole('textbox', { name: 'Password', exact: true }).fill(user1.password)
         await formLocator.getByRole('button', { name: 'Log In' }).click()
 
         await getAccountMenuButton(page).waitFor()
-        await assertCanUseApp(page, user1.user)
+        await assertCanUseApp(page, user1)
         await logOut(page)
         assert.equal(await getAccountMenuButton(page).count(), 0, `Expected to be logged out.`)
     })
@@ -167,8 +169,8 @@ describe('Create Authentication', function() {
     it('As a user, I can log in through the Login page.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
         const { page } = await openLoggedOut()
 
-        await logIn(page, user1.fixture)
-        await assertCanUseApp(page, user1.user)
+        await logIn(page, user1)
+        await assertCanUseApp(page, user1)
         await logOut(page)
         assert.equal(await getAccountMenuButton(page).count(), 0, `Expected to be logged out.`)
     })
@@ -189,7 +191,10 @@ describe('Create Authentication', function() {
         assert.equal(await getAccountMenuButton(page).count(), 0, `Expected no way into the app.`)
     })
 
-    it(`As a user who hasn't accepted the Terms of Service, logging in takes me to them, and I can't skip past them.`, { tags: [ 'full-regression' ] }, async function() {
+    it(`As a user who hasn't accepted the Terms of Service, logging in takes me to them, and I can't skip past them.`, { tags: [ 'full-regression' ] }, async function(t) {
+        await createTestUsers(t, {
+            'user-terms-of-service': { name: 'Test User Terms Of Service', notices: { termsOfService: false, welcomeNotice: true } }
+        })
         const fixture = getFixture('user-terms-of-service')
         const { page } = await openLoggedOut({ label: fixture.key })
         const acceptLocator = page.getByRole('button', { name: 'Accept Terms of Service', exact: true })
@@ -231,20 +236,19 @@ describe('Create Authentication', function() {
     it(`As someone who has been invited but hasn't registered, I can't log in.`, { tags: [ 'full-regression' ] }, async function() {
         const { page } = await openLoggedOut()
         const invited = await failToLogIn(page, { email: getFixture('user-invited').email, password: userLib.uniquePassword() })
-        const wrongPassword = await failToLogIn(page, { email: user1.fixture.email, password: userLib.uniquePassword() })
+        const wrongPassword = await failToLogIn(page, { email: user1.email, password: userLib.uniquePassword() })
 
         assert.equal(invited.message, LOG_IN_FAILED)
         assert.deepEqual(invited, wrongPassword, `Expected the same answer as for a wrong password.`)
     })
 
-    it('As a user, I get temporarily locked out after too many attempts.', { tags: [ 'full-regression' ] }, async function() {
+    it('As a user, I get temporarily locked out after too many attempts.', { tags: [ 'full-regression' ] }, async function(t) {
+        await createTestUsers(t, { 'user-lockout': { name: 'Test User Lockout' } })
         const fixture = getFixture('user-lockout')
         const { page } = await openLoggedOut({ label: fixture.key })
         const wrongPassword = { email: fixture.email, password: userLib.uniquePassword() }
 
-        // All but the last attempt go through the API, whose requests don't
-        // count against the server's limit on log ins a minute: the rest of
-        // this file's do.
+        // All but the last attempt go through the API, which is quicker.
         const session = await initialize()
         for (let attempt = 1; attempt < ATTEMPTS_ALLOWED; attempt++) {
             await assert.rejects(login(wrongPassword, session), /Authentication failed\./)
@@ -263,32 +267,32 @@ describe('Create Authentication', function() {
 
     it('As a user, I can only log in with the correct password.', { tags: [ 'full-regression' ] }, async function() {
         const { page } = await openLoggedOut()
-        const failure = await failToLogIn(page, { email: user1.fixture.email, password: `${user1.fixture.password}-not` })
+        const failure = await failToLogIn(page, { email: user1.email, password: `${user1.password}-not` })
         assert.equal(failure.message, LOG_IN_FAILED)
     })
 
     it(`As a user, log in doesn't reveal whether an account with that email exists.`, { tags: [ 'full-regression' ] }, async function() {
         const { page } = await openLoggedOut()
         const unknown = await failToLogIn(page, { email: userLib.uniqueEmail('nobody'), password: userLib.uniquePassword() })
-        const known = await failToLogIn(page, { email: user1.fixture.email, password: userLib.uniquePassword() })
+        const known = await failToLogIn(page, { email: user1.email, password: userLib.uniquePassword() })
         assert.equal(unknown.message, LOG_IN_FAILED)
         assert.deepEqual(unknown, known, `Expected the same answer for an email with no account as for a wrong password.`)
     })
 
     it('As a user, my email is normalized before I am authenticated.', { tags: [ 'full-regression' ] }, async function() {
         const { page } = await openLoggedOut()
-        const email = user1.fixture.email.toUpperCase()
-        assert.notEqual(email, user1.fixture.email)
+        const email = user1.email.toUpperCase()
+        assert.notEqual(email, user1.email)
 
-        await logIn(page, { email: email, password: user1.fixture.password })
-        assert.match(await getAccountMenuButton(page).innerText(), new RegExp(user1.user.name))
+        await logIn(page, { email: email, password: user1.password })
+        assert.match(await getAccountMenuButton(page).innerText(), new RegExp(user1.name))
     })
 
     it('As a user, I must supply a password when I supply an email.', { tags: [ 'full-regression' ] }, async function() {
         const { page } = await openLoggedOut()
 
         // No password: the form asks for one, and doesn't send it.
-        await submitLogIn(page, { email: user1.fixture.email, password: '' })
+        await submitLogIn(page, { email: user1.email, password: '' })
         const passwordLocator = getLogInForm(page).getByRole('textbox', { name: 'Password', exact: true })
         assert.equal(await userLib.getFieldValidity(passwordLocator), 'invalid', `Expected the password to be required.`)
         assert.match(await userLib.getFieldDescription(passwordLocator), /Please enter a valid password\./)
@@ -296,7 +300,7 @@ describe('Create Authentication', function() {
         assert.equal(await getAccountMenuButton(page).count(), 0, `Expected not to be logged in.`)
 
         // Only whitespace, as long as a password: the server refuses it.
-        const failure = await failToLogIn(page, { email: user1.fixture.email, password: ' '.repeat(12) })
+        const failure = await failToLogIn(page, { email: user1.email, password: ' '.repeat(12) })
         assert.equal(failure.message, 'You must enter a password to login.')
     })
 

@@ -36,7 +36,8 @@
 const { describe, it, before, beforeEach, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const { patchUser } = require('../../../lib/users')
 const { makeFriends, sendFriendRequest, clearRelationships } = require('../../../lib/relationships')
 const { getFixture } = require('../../../lib/fixtures')
@@ -59,11 +60,21 @@ describe('Create UserRelationship', function() {
     let user6 = null
 
     // Everyone whose relationships the tests change, to clear before each
-    // test and after the last.
+    // test.
     let everyone = []
 
     before(async function() {
         await startBrowser()
+
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user2': { name: 'Test User2' },
+            'user3': { name: 'Test User3' },
+            'user4': { name: 'Test User4' },
+            'user5': { name: 'Test User5' },
+            'user6': { name: 'Test User6' },
+            'user-site-moderator': { name: 'Test User Site Moderator', siteRole: 'moderator' }
+        })
 
         user1 = await loginAs('user1')
         user2 = await loginAs('user2')
@@ -88,15 +99,7 @@ describe('Create UserRelationship', function() {
 
     after(async function() {
         await stopBrowser()
-
-        if ( user1 ) {
-            await patchUser(user1.session, user1.user.id, { id: user1.user.id, privacyViewMutualFriends: user1.user.privacyViewMutualFriends })
-        }
-        if ( everyone.length > 0 ) await clearRelationships(everyone)
-
-        for (const user of everyone) {
-            await logout(user.session)
-        }
+        await deleteSuiteUsers()
     })
 
     /**

@@ -32,13 +32,16 @@
  * saves a screenshot of each page and a Playwright trace of each window in
  * test/e2e/results/.
  *
- * Logging in: the browser uses the web platform, so the session is a cookie
- * and, unlike the integration tests' requests, its requests count against the
- * rate limits, which are per IP address (30 a minute for POST
- * /authentication). So openAs() logs each user in once per test file, through
- * the API the way the client does, and opens later windows with that
- * session's cookie. A test that logs out has to ask for a session of its own
- * ({ fresh: true }), or it would end the one the other windows share.
+ * Logging in: the browser uses the web platform, so the session is a cookie.
+ * openAs() logs each user in once, through the API the way the client does,
+ * and opens later windows with that session's cookie. A test that logs out
+ * has to ask for a session of its own ({ fresh: true }), or it would end the
+ * one the other windows share.
+ *
+ * Rate limits: the server's are for each IP address, which every suite
+ * shares, so between them the suites would reach them. Each window has a
+ * cookie that tells the server not to count its requests
+ * (server/testBrowser.js).
  ******************************************************************************/
 
 const fs = require('node:fs')
@@ -47,17 +50,19 @@ const path = require('node:path')
 const playwright = require('playwright')
 
 const config = require('./config')
-const { recordVerifications } = require('./rateLimits')
 
 const { isProduction } = require('../../lib/production')
 const { getFixture } = require('../../lib/fixtures')
+const { getTestSecret } = require('../../lib/testSecret')
+
+const { COOKIE_NAME, createTestBrowserToken } = require('../../../server/testBrowser')
 
 let browser = null
 
 // The windows opened since the last cleanUp(): [{ context, label }].
 let windows = []
 
-// Each fixture's session, as a Playwright storage state, by fixture key.
+// Each fixture's session, as a Playwright storage state, by the user's id.
 const sessions = new Map()
 
 /**
@@ -73,10 +78,28 @@ const checkBrowserInstalled = function() {
     }
 }
 
+/**
+ * Start the suite's browser, in its `before`.
+ *
+ * @returns {Promise<void>}
+ */
 const startBrowser = async function() {
+    const args = []
+
+    // newContext() has each window accept a local server's self-signed
+    // certificate, but in Chromium that's done by trying each connection
+    // again after the certificate is refused. When a page load cuts off the
+    // last page's requests, it can be handed enough of their connections to
+    // run out of tries (net::ERR_TOO_MANY_RETRIES), and the busier the
+    // machine, the more likely that is. Told here, Chromium never refuses it.
+    if ( config.IS_LOCAL && config.BROWSER === 'chromium' ) {
+        args.push('--ignore-certificate-errors')
+    }
+
     browser = await playwright[config.BROWSER].launch({
         headless: ! config.HEADED,
-        slowMo: config.SLOW_MO
+        slowMo: config.SLOW_MO,
+        args: args
     })
 }
 
@@ -121,9 +144,12 @@ const newContext = async function({ viewport, storageState, label, allowNotifica
     context.setDefaultTimeout(config.TIMEOUT)
     context.setDefaultNavigationTimeout(config.TIMEOUT)
 
-    // So tests can stay under the rate limit on Multifactor Authentication
-    // codes.
-    recordVerifications(context)
+    // So the window's requests don't count against the rate limits.
+    await context.addCookies([ {
+        name: COOKIE_NAME,
+        value: createTestBrowserToken(getTestSecret()),
+        url: config.BASE_URL
+    } ])
 
     // Whatever the page asks for, a link it follows or an image it loads,
     // never reaches production.
@@ -168,8 +194,9 @@ const logIn = async function(context, fixture) {
 }
 
 /**
- * Open a window logged in as the fixture user with this key (from
- * test/lib/fixtures/users.js), and return `{ fixture, context, page }`.
+ * Open a window logged in as one of the suite's fixture users, by the key it
+ * created them with (test/lib/testUsers.js), and return
+ * `{ fixture, context, page }`.
  *
  * @param {string} key
  * @param {Object} options
@@ -187,15 +214,15 @@ const openAs = async function(key, options = {}) {
 
     const context = await newContext({
         viewport: options.viewport,
-        storageState: shared ? sessions.get(key) : undefined,
+        storageState: shared ? sessions.get(fixture.id) : undefined,
         label: key,
         allowNotifications: options.allowNotifications
     })
 
-    if ( ! shared || ! sessions.has(key) ) {
+    if ( ! shared || ! sessions.has(fixture.id) ) {
         await logIn(context, fixture)
         if ( shared ) {
-            sessions.set(key, await context.storageState())
+            sessions.set(fixture.id, await context.storageState())
         }
     }
 

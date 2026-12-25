@@ -22,9 +22,21 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { logout, loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const { createGroup, deleteGroup } = require('../../../lib/groups')
 const { createGroupPost } = require('../../../lib/posts')
 const { flagForGroup, getGroupModeration, deleteGroupModeration } = require('../../../lib/groupModerations')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // A moderation is a record of what was decided, so it can't be deleted:
 // DELETE /group/:groupId/moderation/:id isn't implemented, for anyone. User1

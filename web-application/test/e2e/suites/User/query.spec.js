@@ -26,9 +26,14 @@
  *
  * Every fixture's name starts "Test User", and the server finds names that
  * are like what's searched as well as those that contain it, so a search for
- * "User3" finds nearly every fixture. The searches here are for the one
- * distinct word in a fixture's name ("Privacy", "Welcome"), so a list that
- * filters shows just that fixture.
+ * "User3" finds nearly every fixture. So two of the suite's users have a
+ * distinct word in their names ("Kingfisher", "Sparrowhawk") to search for,
+ * and a list that filters shows just that user, of the suite's.
+ *
+ * Discover Friends and the admin user list have everyone on the site: the
+ * users of the suites running at the same time, who come and go and are
+ * active all the while, and, on staging, everyone else. So the tests only
+ * check those lists for the suite's own users, and search for them first.
  *
  * Each test is tagged with every suite it's in (see ../../lib/suites.js):
  * all of them 'full-regression', and the Smoke Test's cases 'smoke-test'
@@ -38,12 +43,14 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
-const { createPost, deleteAllPostsForUser } = require('../../../lib/posts')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
+const { createPost } = require('../../../lib/posts')
 const { addComment } = require('../../../lib/postComments')
-const { makeFriends, sendFriendRequest, blockUser, clearRelationships } = require('../../../lib/relationships')
+const { makeFriends, sendFriendRequest, blockUser } = require('../../../lib/relationships')
 const { isFeatureEnabled } = require('../../../lib/system')
-const { getFixture } = require('../../../lib/fixtures')
+const { getFixture, getFixtures } = require('../../../lib/fixtures')
+const { getRunId, getSuiteId } = require('../../../lib/suite')
 
 const { startBrowser, stopBrowser, openAs, cleanUp } = require('../../lib/browser')
 const { checkSuite } = require('../../lib/suites')
@@ -65,11 +72,8 @@ describe('Query User', function() {
     let user3 = null
     let user4 = null
     let user6 = null
-    let userPrivacy = null
-    let userWelcome = null
-
-    // Everyone whose relationships the file sets up, to clear before and after.
-    let everyone = []
+    let userKingfisher = null
+    let userSparrowhawk = null
 
     // User1's PUBLIC post, which User4 commented on before blocking User1, and
     // User3's PRIVATE post.
@@ -79,28 +83,38 @@ describe('Query User', function() {
     before(async function() {
         await startBrowser()
 
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user2': { name: 'Test User2' },
+            'user3': { name: 'Test User3' },
+            'user4': { name: 'Test User4' },
+            'user6': { name: 'Test User6' },
+            'user-kingfisher': { name: 'Test User Kingfisher' },
+            'user-sparrowhawk': { name: 'Test User Sparrowhawk' },
+            'user-site-admin': { name: 'Test User Site Admin', siteRole: 'admin' },
+            'user-unconfirmed': { name: 'Test User Unconfirmed', status: 'unconfirmed' },
+            'user-banned': { name: 'Test User Banned', status: 'banned' },
+            'user-invited': { name: 'Test User Invited', status: 'invited' },
+            'user-rejected': { name: 'Test User Rejected', siteModeration: { status: 'rejected', flaggedBy: 'user1' } }
+        })
+
         user1 = await loginAs('user1')
         user2 = await loginAs('user2')
         user3 = await loginAs('user3')
         user4 = await loginAs('user4')
         user6 = await loginAs('user6')
-        userPrivacy = await loginAs('user-privacy')
-        userWelcome = await loginAs('user-welcome')
-        everyone = [ user1, user2, user3, user4, user6, userPrivacy, userWelcome ]
+        userKingfisher = await loginAs('user-kingfisher')
+        userSparrowhawk = await loginAs('user-sparrowhawk')
 
-        await clearRelationships(everyone)
-        await deleteAllPostsForUser(user1.session, user1.user.id)
-        await deleteAllPostsForUser(user3.session, user3.user.id)
-
-        // User1's friends: User3, User6 and the Privacy user. User6 isn't
-        // User3's friend.
+        // User1's friends: User3, User6 and Kingfisher. User6 isn't User3's
+        // friend.
         await makeFriends(user1.session, user1.user.id, user3.session, user3.user.id)
         await makeFriends(user1.session, user1.user.id, user6.session, user6.user.id)
-        await makeFriends(user1.session, user1.user.id, userPrivacy.session, userPrivacy.user.id)
+        await makeFriends(user1.session, user1.user.id, userKingfisher.session, userKingfisher.user.id)
 
-        // User1 has asked User2 and the Welcome user to be friends.
+        // User1 has asked User2 and Sparrowhawk to be friends.
         await sendFriendRequest(user1.session, user1.user.id, user2.user.id)
-        await sendFriendRequest(user1.session, user1.user.id, userWelcome.user.id)
+        await sendFriendRequest(user1.session, user1.user.id, userSparrowhawk.user.id)
 
         // User4 commented on User1's PUBLIC post, then blocked User1.
         user1Post = await createPost(user1.session, user1.user.id, { visibility: 'public', content: postLib.uniqueText('A post User4 commented on') })
@@ -117,19 +131,12 @@ describe('Query User', function() {
 
     after(async function() {
         await stopBrowser()
-
-        if ( user1 ) await deleteAllPostsForUser(user1.session, user1.user.id)
-        if ( user3 ) await deleteAllPostsForUser(user3.session, user3.user.id)
-        if ( everyone.length > 0 ) await clearRelationships(everyone)
-
-        for (const user of everyone) {
-            await logout(user.session)
-        }
+        await deleteSuiteUsers()
     })
 
     /**
-     * Assert that the list on the page, searched, shows `user` first, and
-     * fewer users than it did before the search.
+     * Assert that the list on the page, searched, shows `user`, not User3,
+     * and fewer users than it did before the search.
      *
      * @param {Page} page
      * @param {string} descriptor   What the list holds: 'People', 'Friends',
@@ -141,8 +148,8 @@ describe('Query User', function() {
      */
     const assertSearchFound = async function(page, descriptor, user, totalBefore) {
         const names = await userLib.getUserBadgeNames(page)
-        assert.equal(names[0], user.fixture.name, `Expected ${user.fixture.name} to be found first, in: ${names.join(', ')}.`)
-        assert.equal(await userLib.getUserBadge(page, user.user).count(), 1)
+        assert.equal(await userLib.getUserBadge(page, user.user).count(), 1, `Expected ${user.fixture.name} to be found, in: ${names.join(', ')}.`)
+        assert.equal(await userLib.getUserBadge(page, user3.user).count(), 0, `Expected User3 not to be found, in: ${names.join(', ')}.`)
 
         const totalAfter = await userLib.getUserListTotal(page, descriptor)
         assert.ok(totalAfter < totalBefore, `Expected the search to filter the list down from ${totalBefore}: it has ${totalAfter}.`)
@@ -155,18 +162,18 @@ describe('Query User', function() {
         await userLib.openUserList(page, '/friends/find', 'People')
         const totalBefore = await userLib.getUserListTotal(page, 'People')
 
-        await userLib.searchUserList(page, 'People', 'Privacy')
-        await assertSearchFound(page, 'People', userPrivacy, totalBefore)
+        await userLib.searchUserList(page, 'People', 'Kingfisher')
+        await assertSearchFound(page, 'People', userKingfisher, totalBefore)
     })
 
     it('As a user, I can search for people by name on the Your Friends page.', { tags: [ 'full-regression' ] }, async function() {
         const { page } = await openAs('user1')
 
         await userLib.openUserList(page, '/friends', 'Friends')
-        assert.deepEqual((await userLib.getUserBadgeNames(page)).sort(), [ user3, user6, userPrivacy ].map((user) => user.fixture.name).sort())
+        assert.deepEqual((await userLib.getUserBadgeNames(page)).sort(), [ user3, user6, userKingfisher ].map((user) => user.fixture.name).sort())
 
-        await userLib.searchUserList(page, 'Friends', 'Privacy')
-        await assertSearchFound(page, 'Friends', userPrivacy, 3)
+        await userLib.searchUserList(page, 'Friends', 'Kingfisher')
+        await assertSearchFound(page, 'Friends', userKingfisher, 3)
         assert.equal((await userLib.getUserBadgeNames(page)).length, 1, `Expected only the matching friend.`)
     })
 
@@ -174,10 +181,10 @@ describe('Query User', function() {
         const { page } = await openAs('user1')
 
         await userLib.openUserList(page, '/friends/requests', 'Requests')
-        assert.deepEqual((await userLib.getUserBadgeNames(page)).sort(), [ user2, userWelcome ].map((user) => user.fixture.name).sort())
+        assert.deepEqual((await userLib.getUserBadgeNames(page)).sort(), [ user2, userSparrowhawk ].map((user) => user.fixture.name).sort())
 
-        await userLib.searchUserList(page, 'Requests', 'Welcome')
-        await assertSearchFound(page, 'Requests', userWelcome, 2)
+        await userLib.searchUserList(page, 'Requests', 'Sparrowhawk')
+        await assertSearchFound(page, 'Requests', userSparrowhawk, 2)
         assert.equal((await userLib.getUserBadgeNames(page)).length, 1, `Expected only the matching request.`)
     })
 
@@ -248,7 +255,7 @@ describe('Query User', function() {
             const forUser2 = await getSuggestionsFor(textboxLocator, 'Test User2')
             assert.ok( ! forUser2.includes(user2.fixture.name), `Expected User2, who isn't a friend, not to be suggested: ${forUser2.join(', ')}.`)
             for (const name of forUser2) {
-                assert.ok([ user3, user6, userPrivacy ].map((user) => user.fixture.name).includes(name), `Expected only friends to be suggested, not ${name}.`)
+                assert.ok([ user3, user6, userKingfisher ].map((user) => user.fixture.name).includes(name), `Expected only friends to be suggested, not ${name}.`)
             }
 
             await postLib.discardPostForm(page)
@@ -327,6 +334,23 @@ describe('Query User', function() {
             return column
         }
 
+        /**
+         * Assert that a Last Active column starts with someone who has been
+         * active, and that each row was active no more recently than the one
+         * before it, with those who never have been at the end.
+         *
+         * @param {string[]} column From getLastActiveColumn().
+         *
+         * @returns {void}
+         */
+        const assertMostRecentlyActiveFirst = function(column) {
+            assert.notEqual(column[0], 'Never', `Expected the list to start with someone who has been active.`)
+            for (let index = 1; index < column.length; index++) {
+                assert.ok(secondsAgo(column[index]) >= secondsAgo(column[index - 1]),
+                    `Expected the users in order of when they were last active: '${column[index]}' comes after '${column[index - 1]}'.`)
+            }
+        }
+
         it('As a site admin, I can see every user with their account status.', { tags: [ 'full-regression' ] }, async function(t) {
             if ( ! await isFeatureEnabled(ACTIVITY_TRACKING_FEATURE) ) {
                 t.skip(`${ACTIVITY_TRACKING_FEATURE} feature is not enabled, so the list isn't sorted by activity.`)
@@ -344,28 +368,25 @@ describe('Query User', function() {
             const headings = (await page.getByRole('row').first().getByRole('cell').allInnerTexts()).map((heading) => heading.trim()).filter((heading) => heading.length > 0)
             assert.deepEqual(headings, [ 'ID', 'Name', 'Username', 'Email', 'Status', 'Role', 'Last Active', 'Last Login Attempt', 'Joined' ])
 
-            // The most recently active first, the site admin among them...
-            const firstPage = await getLastActiveColumn(page)
-            assert.notEqual(firstPage[0], 'Never', `Expected the list to start with someone who has been active.`)
-            for (let index = 1; index < firstPage.length; index++) {
-                assert.ok(secondsAgo(firstPage[index]) >= secondsAgo(firstPage[index - 1]),
-                    `Expected the users in order of when they were last active: '${firstPage[index]}' comes after '${firstPage[index - 1]}'.`)
-            }
-            const adminRowLocator = userLib.getAdminUserRow(page, admin)
-            assert.equal(await adminRowLocator.count(), 1, `Expected the site admin, who's active now, on the first page.`)
-            assert.match((await userLib.getAdminUserRowValues(page, adminRowLocator))['Last Active'], /^\d+ (second|minute)s? ago$/)
+            // The most recently active first.
+            assertMostRecentlyActiveFirst(await getLastActiveColumn(page))
 
-            // ...and those who have never been active last.
-            const lastLoaded = userLib.waitForAdminUserQuery(page)
-            await page.getByRole('navigation', { name: 'Pagination' }).getByRole('button', { name: 'Last', exact: true }).click()
-            await lastLoaded
-            await userLib.waitForAdminUserList(page)
-            const lastPage = await getLastActiveColumn(page)
-            assert.equal(lastPage[lastPage.length - 1], 'Never', `Expected the list to end with someone who has never been active.`)
-            const firstNever = lastPage.indexOf('Never')
-            for (const lastActive of lastPage.slice(firstNever)) {
-                assert.equal(lastActive, 'Never', `Expected no one who has been active after those who haven't.`)
-            }
+            // The same goes for the suite's own users, who are the list once
+            // it's searched for how their emails start: the site admin is
+            // among those who have been active, and the list ends with those
+            // who never have. (Typing a search sorts the list by relevance, so
+            // this opens the search by its address, which doesn't say how to
+            // sort it.)
+            const loaded = userLib.waitForAdminUserQuery(page)
+            await page.goto(`/admin/users?email=communities-test-${getRunId()}-${getSuiteId()}-`)
+            await userLib.waitForAdminUserList(page, await loaded)
+            const suitesColumn = await getLastActiveColumn(page)
+            assert.equal(suitesColumn.length, getFixtures().length, `Expected the suite's users, and no one else.`)
+            assertMostRecentlyActiveFirst(suitesColumn)
+            assert.equal(suitesColumn[suitesColumn.length - 1], 'Never', `Expected the list to end with someone who has never been active.`)
+            const adminRowLocator = userLib.getAdminUserRow(page, admin)
+            assert.equal(await adminRowLocator.count(), 1, `Expected the site admin in the list.`)
+            assert.match((await userLib.getAdminUserRowValues(page, adminRowLocator))['Last Active'], /^\d+ (second|minute)s? ago$/)
 
             // Each account's status: unconfirmed, banned and invited, and the
             // user whose profile was rejected is listed.

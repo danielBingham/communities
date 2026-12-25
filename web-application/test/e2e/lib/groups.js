@@ -37,29 +37,32 @@
  * test/lib/posts.js.
  ******************************************************************************/
 
-const crypto = require('node:crypto')
-
 const config = require('./config')
 const { openPage } = require('./app')
 const { choosePostAction } = require('./posts')
 const { eventually } = require('./wait')
 
-const RUN = crypto.randomBytes(3).toString('hex')
+const { getSuiteId } = require('../../lib/suite')
+
 let tagged = 0
 
 /**
- * A tag for the end of the titles of the groups a test makes, unique to the
- * run: 'e2e 1a2b3c 4'. A group's URL has to be unique across the site, and
- * staging has everyone else's groups, and other runs'. The tag is only
- * lowercase letters, numbers and spaces, so the URL the group form makes of a
- * title ending in it ends in the tag with dashes for its spaces
- * ('e2e-1a2b3c-4'). Searching for it finds the groups that have it.
+ * A tag for the end of the titles of the groups a test makes: the suite's id
+ * and a number, '1a2b3c 4'. A group's URL has to be unique across the site,
+ * which has the groups of the suites running at the same time, and, on
+ * staging, everyone else's. The tag is only lowercase letters, numbers and
+ * spaces, so the URL the group form makes of a title ending in it ends in the
+ * tag with dashes for its spaces ('1a2b3c-4').
+ *
+ * Searching for it finds the groups that have it. The search finds titles
+ * that are like what's searched for as well, so the tag has no word that
+ * another suite's has: with one, every suite's groups would be in the results.
  *
  * @returns {string}
  */
 const uniqueTag = function() {
     tagged += 1
-    return `e2e ${RUN} ${tagged}`
+    return `${getSuiteId()} ${tagged}`
 }
 
 // ============================================================================
@@ -847,6 +850,20 @@ const getGroupListCount = function(page) {
 }
 
 /**
+ * Get how many groups the list says it has in all, across its pages. A value,
+ * read from the page.
+ *
+ * @param {Page} page
+ *
+ * @returns {Promise<number>}
+ */
+const getGroupListTotal = async function(page) {
+    const text = await getGroupListCount(page).innerText()
+    const match = /of (\d+)/.exec(text)
+    return match === null ? 0 : Number(match[1])
+}
+
+/**
  * Get `group`'s badge in the list of groups in `scope`, found by the link to
  * the group, by its URL. Found by class: a badge is a plain block of the
  * list, with no role or name.
@@ -1057,6 +1074,7 @@ module.exports = {
 
     waitForGroupList: waitForGroupList,
     getGroupListCount: getGroupListCount,
+    getGroupListTotal: getGroupListTotal,
     getGroupBadge: getGroupBadge,
     getGroupSlugs: getGroupSlugs,
     getGroupCounts: getGroupCounts,
