@@ -888,10 +888,16 @@ const openProfileFriends = async function(page, user) {
     const loaded = page.waitForResponse((response) => response.request().method() === 'GET'
         && /\/user\/[^/]+\/relationships$/.test(new URL(response.url()).pathname))
     await page.goto(`/${user.username}/friends`)
-    await loaded
-    await getUserListCount(page, 'Friends').or(getFriendsHiddenMessage(page)).first().waitFor()
-    if ( await getFriendsHiddenMessage(page).count() === 0 ) {
+    const response = await loaded
+
+    // Go by the server's answer, not by what the page shows first: until it
+    // has the answer, it shows '0 Friends' either way.
+    if ( response.status() === 403 ) {
+        await getFriendsHiddenMessage(page).waitFor()
+    } else if ( response.ok() ) {
         await waitForUserList(page, 'Friends')
+    } else {
+        throw new Error(`Fetching the user's friends failed: ${response.status()} ${await response.text()}`)
     }
 }
 

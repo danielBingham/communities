@@ -121,14 +121,18 @@ const getCommentContent = function(commentLocator) {
 
 /**
  * Get the link to the profile of the user who wrote `commentLocator`, which is
- * named for them. The first link in its header, which is found by class.
+ * named for them. It isn't there until the page has loaded that user: until
+ * then, the comment is by 'Anonymous', with no link.
+ *
+ * Found by class, since the comment's date is a link next to it. If the user
+ * has a profile picture, that's a link too, before their name.
  *
  * @param {Locator} commentLocator The comment, from getCommentById().
  *
  * @returns {Locator}
  */
 const getCommentAuthor = function(commentLocator) {
-    return commentLocator.locator(':scope > .post-comment__header').getByRole('link').first()
+    return commentLocator.locator(':scope > .post-comment__header .user-tag').getByRole('link').last()
 }
 
 /**
