@@ -154,6 +154,61 @@ module.exports = class JobEvents {
         if ( ! ( connectionId in subscriptions[action][queue][jobId][userId] ) ) {
             subscriptions[action][queue][jobId][userId][connectionId] = true
         }
+
+        if ( action === 'update' ) {
+            this.sendCurrentJob(event.context)
+        }
+    }
+
+    /**
+     * Send a connection that has just subscribed to a job's updates the job as
+     * it is now.
+     *
+     * A short job can finish before the browser that started it subscribes, or
+     * while its socket is reconnecting.  There won't be another update, so
+     * without this it would wait for one forever.  The browser also gets the
+     * job from the API, but that can answer just before the job finishes.
+     *
+     * It's only sent to the user the job is for: a job's id is a number, which
+     * anyone could guess.
+     *
+     * @param {Object} context  The subscription's context: `{ action, queue,
+     *  jobId, userId, connectionId }`.  The first three are the browser's.
+     *
+     * @returns {Promise<void>} It handles its own errors, so there's no need
+     *  to wait for it.
+     */
+    async sendCurrentJob({ action, queue, jobId, userId, connectionId }) {
+        try {
+            if ( ! Object.hasOwn(this.core.queues, queue) || jobId === undefined || jobId === null ) {
+                return
+            }
+
+            const job = await this.core.queues[queue].getJob(jobId)
+            if ( job?.data?.session?.user?.id !== userId ) {
+                return
+            }
+
+            // The connection may have closed, or unsubscribed, while we got
+            // the job.
+            const subscriptions = this.core.events.getSubscriptions('Job', action)
+            if ( subscriptions[queue]?.[jobId]?.[userId]?.[connectionId] !== true ) {
+                return
+            }
+
+            this.core.events.sendEventToUserConnection(userId, connectionId, {
+                entity: 'Job',
+                action: action,
+                context: {
+                    type: 'current',
+                    queue: queue,
+                    jobId: jobId,
+                    entity: job
+                }
+            })
+        } catch (error) {
+            this.core.logger.error(`Failed to send Job(${jobId}) to its new subscriber: `, error)
+        }
     }
 
     unsubscribe(event) {

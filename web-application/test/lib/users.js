@@ -22,26 +22,17 @@ const crypto = require('node:crypto')
 
 const { fetchEndpoint } = require('./fetchEndpoint')
 const { useAuthHeader } = require('./authentication')
-const { getFixture } = require('./fixtures')
+const { getRunId, getSuiteId } = require('./suite')
 
 // ============================================================================
 // Accounts the tests make
 // ============================================================================
 
 /**
- * Get the test run, as the fixtures' emails name it:
- * communities-test-<run>-<n>@. The accounts a test registers or invites get
- * emails like theirs, so any left behind are easy to spot.
- *
- * @returns {string}
- */
-const getRun = function() {
-    return /^communities-test-([a-z0-9]+)-/.exec(getFixture('user1').email)[1]
-}
-
-/**
- * An email address unique to the test, like the fixtures': at Mailinator,
- * so anything the server sends to it goes somewhere harmless.
+ * An email address unique to the test, like the fixtures' (testUsers.js):
+ * marked with the run and the suite, so one that's left behind is easy to
+ * spot, and at Mailinator, so anything the server sends to it goes somewhere
+ * harmless.
  *
  * @param {string} label    What the account is for: lower case letters,
  * digits and dashes.
@@ -49,11 +40,11 @@ const getRun = function() {
  * @returns {string}
  */
 const uniqueEmail = function(label) {
-    return `communities-test-${getRun()}-${label}-${crypto.randomBytes(3).toString('hex')}@mailinator.com`
+    return `communities-test-${getRunId()}-${getSuiteId()}-${label}-${crypto.randomBytes(3).toString('hex')}@mailinator.com`
 }
 
 /**
- * A username unique to the test.
+ * A username unique to the test, marked like the fixtures'.
  *
  * @param {string} label    What the account is for: lower case letters,
  * digits and dashes.
@@ -61,7 +52,7 @@ const uniqueEmail = function(label) {
  * @returns {string}
  */
 const uniqueUsername = function(label) {
-    return `test-${getRun()}-${label}-${crypto.randomBytes(3).toString('hex')}`
+    return `test-${getRunId()}-${getSuiteId()}-${label}-${crypto.randomBytes(3).toString('hex')}`
 }
 
 /**

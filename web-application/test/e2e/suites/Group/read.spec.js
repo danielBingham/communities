@@ -35,7 +35,8 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const {
     createGroup,
     createSubgroup,
@@ -59,7 +60,6 @@ describe('Read Group', function() {
     // API sessions, for setting up and cleaning up.
     let user1 = null
     let user3 = null
-    let user7 = null
     let user9 = null
 
     // The groups, made through the API by User1, their admin. User3 is a
@@ -105,9 +105,15 @@ describe('Read Group', function() {
     before(async function() {
         await startBrowser()
 
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user3': { name: 'Test User3' },
+            'user7': { name: 'Test User7' },
+            'user9': { name: 'Test User9' }
+        })
+
         user1 = await loginAs('user1')
         user3 = await loginAs('user3')
-        user7 = await loginAs('user7')
         user9 = await loginAs('user9')
 
         const tag = groupLib.uniqueTag()
@@ -150,11 +156,8 @@ describe('Read Group', function() {
             for (const group of [ publicGroup, privateGroup, hiddenGroup ]) {
                 if ( group ) await deleteGroup(user1.session, group.id)
             }
-            await logout(user1.session)
         }
-        if ( user3 ) await logout(user3.session)
-        if ( user7 ) await logout(user7.session)
-        if ( user9 ) await logout(user9.session)
+        await deleteSuiteUsers()
     })
 
     /**

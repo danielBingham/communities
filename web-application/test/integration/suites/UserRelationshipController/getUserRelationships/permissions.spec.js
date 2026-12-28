@@ -21,6 +21,7 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { initialize, logout, loginAs } = require('../../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 const {
     getUserRelationships,
     sendFriendRequest,
@@ -29,6 +30,26 @@ const {
     clearRelationship
 } = require('../../../../lib/relationships')
 const { getUser, setViewFriendsPrivacy, setUserSetting, restoreUserSettings } = require('../../../../lib/users')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user2': { name: 'Test User2' },
+        'user3': { name: 'Test User3' },
+        'user4': { name: 'Test User4' },
+        'user5': { name: 'Test User5' },
+        'user7': { name: 'Test User7' },
+        'user-unconfirmed': { name: 'Test User Unconfirmed', status: 'unconfirmed' },
+        'user-privacy': { name: 'Test User Privacy' },
+        'user-site-moderator': { name: 'Test User Site Moderator', siteRole: 'moderator' },
+        'user-rejected': { name: 'Test User Rejected', siteModeration: { status: 'rejected', flaggedBy: 'user1' } }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // ============================================================================
 // Approach
@@ -390,8 +411,6 @@ describe('GET /user/:userId/relationships', function() {
     // call I can't make from the code -- hence skipped rather than failing.  If
     // it should, unskip the third test.  If it shouldn't, delete it and keep the
     // second as documentation.
-    //
-    // See fixtures/users.js -> 'user-rejected'.
     // ======================================================================
     describe("a profile owner removed by site moderation", function() {
         let rejected, friend
@@ -714,7 +733,6 @@ describe('GET /user/:userId/relationships', function() {
                 // ordinary stranger case -- with any other setting the caller would
                 // be denied regardless of their status.
                 //
-                // See fixtures/users.js -> 'user-unconfirmed'.
                 // The sibling guard for site-BANNED callers is unreachable: a banned
                 // account is rejected at login and can never obtain a session.
                 await assertNotAuthorized(unconfirmed.session, owner.user.id)

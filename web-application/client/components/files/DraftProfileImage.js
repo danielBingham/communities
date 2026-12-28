@@ -218,7 +218,11 @@ const DraftProfileImage = function({
             } else if ( onProcessingSuccess ) {
                 onProcessingSuccess()
             }
-        } else if ( job?.finishedOn !== null ) {
+        } else if ( job && job.finishedOn !== null ) {
+            // Only once there's a job.  Refreshing the file while it's still
+            // uploading races the upload: if the refresh lands last, it puts
+            // back the file from before the upload, which has no job to
+            // follow, and we'd wait for the upload forever.
             refreshFile()
         }
     }, [ job?.progress?.step ])

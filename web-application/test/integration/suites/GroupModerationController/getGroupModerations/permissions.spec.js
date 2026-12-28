@@ -22,6 +22,7 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { initialize, logout, loginAs } = require('../../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 const {
     createGroup,
     createSubgroup,
@@ -33,6 +34,24 @@ const {
 const { createGroupPost } = require('../../../../lib/posts')
 const { flagForGroup, getGroupModerations } = require('../../../../lib/groupModerations')
 const { isFeatureEnabled } = require('../../../../lib/system')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user2': { name: 'Test User2' },
+        'user3': { name: 'Test User3' },
+        'user4': { name: 'Test User4' },
+        'user5': { name: 'Test User5' },
+        'user6': { name: 'Test User6' },
+        'user7': { name: 'Test User7' },
+        'user-site-moderator': { name: 'Test User Site Moderator', siteRole: 'moderator' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 const SUBGROUPS_FEATURE = 'issue-165-subgroups'
 

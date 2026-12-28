@@ -39,10 +39,11 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
-const { createPost, deleteAllPostsForUser } = require('../../../lib/posts')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
+const { createPost } = require('../../../lib/posts')
 const { addComment } = require('../../../lib/postComments')
-const { makeFriends, blockUser, clearRelationship, clearRelationships } = require('../../../lib/relationships')
+const { makeFriends, blockUser, clearRelationship } = require('../../../lib/relationships')
 
 const config = require('../../lib/config')
 const { startBrowser, stopBrowser, openAs, cleanUp } = require('../../lib/browser')
@@ -60,29 +61,30 @@ describe('Create PostComment', function() {
     let user2 = null
     let user3 = null
     let user4 = null
-    let user5 = null
-    let admin = null
 
     before(async function() {
         await startBrowser()
+
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user2': { name: 'Test User2' },
+            'user3': { name: 'Test User3' },
+            'user4': { name: 'Test User4' },
+            'user5': { name: 'Test User5' },
+            'user-site-admin': { name: 'Test User Site Admin', siteRole: 'admin' }
+        })
 
         user1 = await loginAs('user1')
         user2 = await loginAs('user2')
         user3 = await loginAs('user3')
         user4 = await loginAs('user4')
-        user5 = await loginAs('user5')
-        admin = await loginAs('user-site-admin')
 
         // User2 has two friends to mention, User3 and User4. User1, whose
         // posts they all comment on, is a stranger to them, and they see the
         // posts because they're public. So is User5, whose name is like the
         // others'.
-        await clearRelationships([ user1, user2, user3, user4, user5 ])
         await makeFriends(user2.session, user2.user.id, user3.session, user3.user.id)
         await makeFriends(user2.session, user2.user.id, user4.session, user4.user.id)
-
-        await deleteAllPostsForUser(user1.session, user1.user.id)
-        await deleteAllPostsForUser(user2.session, user2.user.id)
     })
 
     afterEach(async function(t) {
@@ -92,16 +94,7 @@ describe('Create PostComment', function() {
 
     after(async function() {
         await stopBrowser()
-
-        // Deleting the posts deletes their comments.
-        if ( user1 ) {
-            await deleteAllPostsForUser(user1.session, user1.user.id)
-            await deleteAllPostsForUser(user2.session, user2.user.id)
-            await clearRelationships([ user1, user2, user3, user4, user5 ])
-        }
-        for (const user of [ user1, user2, user3, user4, user5, admin ]) {
-            if ( user ) await logout(user.session)
-        }
+        await deleteSuiteUsers()
     })
 
     /**
@@ -171,7 +164,7 @@ describe('Create PostComment', function() {
      * @param {Locator} postLocator The post, from openPost().
      * @param {string} text Text unique to the comment, as it reads.
      * @param {Object} author The user fixture of who wrote it
-     * (test/lib/fixtures/users.js): their `name` and `username`.
+     * (test/lib/fixtures/index.js): their `name` and `username`.
      * @param {string} [content] What the comment should read, if that's
      * different from `text`: all of it, or how it reads with a mention in
      * it. `text`, by default.

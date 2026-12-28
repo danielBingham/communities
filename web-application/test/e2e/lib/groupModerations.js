@@ -37,7 +37,7 @@
  * functions at the end give the text of each, as the server words it.
  ******************************************************************************/
 
-const { eventually } = require('./wait')
+const { eventually, waitForPageToCatchUp } = require('./wait')
 const { openGroup, chooseMoreAction } = require('./groups')
 const { choosePostAction, getPostMenuItems, openPostMenu } = require('./posts')
 const { chooseCommentAction, getCommentMenuItems, openCommentMenu } = require('./comments')
@@ -128,6 +128,7 @@ const waitForModerationChange = async function(page, method) {
         const body = await response.text()
         throw new Error(`The group moderation request was refused: ${response.status()} ${body}`)
     }
+    await waitForPageToCatchUp(page, response)
     return response
 }
 

@@ -23,8 +23,21 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { initialize, login, logout, loginAs, getSessionUser, useAuthHeader } = require('../../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers, createTestUsers } = require('../../../../lib/testUsers')
 const { fetchEndpoint } = require('../../../../lib/fetchEndpoint')
 const { uniqueEmail, uniquePassword, getUser, patchUser } = require('../../../../lib/users')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user-update-api': { name: 'Test User Update API' },
+        'user-update-api-unconfirmed': { name: 'Test User Update API Unconfirmed', status: 'unconfirmed' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // The account fields a user changes for themselves through PATCH /user/:id:
 // their username (never), their status (never), and their email and password
@@ -33,8 +46,8 @@ describe('PATCH /user/:id', function() {
 
     describe('Account fields', function() {
 
-        // Updates its profile in permissions.spec.js too, but nothing here
-        // depends on its profile.
+        // Whose changes are all refused. The tests whose changes aren't each
+        // create a user of their own.
         let user = null
 
         before(async function() {
@@ -153,7 +166,8 @@ describe('PATCH /user/:id', function() {
         })
 
         describe('Email and password', function() {
-            it(`Should let a user change their email after re-entering their password, leaving the new address to confirm`, async function() {
+            it(`Should let a user change their email after re-entering their password, leaving the new address to confirm`, async function(t) {
+                await createTestUsers(t, { 'user-update-api-email': { name: 'Test User Update API Email' } })
                 const changing = await loginAs('user-update-api-email')
                 try {
                     const email = uniqueEmail('changed-email')
@@ -173,7 +187,8 @@ describe('PATCH /user/:id', function() {
                 }
             })
 
-            it(`Should let a user change their password after re-entering it, ending their other sessions`, async function() {
+            it(`Should let a user change their password after re-entering it, ending their other sessions`, async function(t) {
+                await createTestUsers(t, { 'user-update-api-password': { name: 'Test User Update API Password' } })
                 const changing = await loginAs('user-update-api-password')
                 const otherSession = await initialize()
                 await login({ email: changing.fixture.email, password: changing.fixture.password }, otherSession)

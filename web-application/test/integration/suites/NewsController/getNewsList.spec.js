@@ -21,7 +21,20 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { logout, loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const { getNewsList, createNews, cleanupNews } = require('../../../lib/news')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user-site-admin': { name: 'Test User Site Admin', siteRole: 'admin' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // ============================================================================
 // GET /news drives NewsController.getNewsList(): it's public, and returns one

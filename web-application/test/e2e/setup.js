@@ -24,10 +24,10 @@
  *
  * It checks where the tests are pointed (lib/config.js refuses production,
  * and a BASE_URL and API_ROOT on different servers), that the browser is
- * installed, and that the server can do what the tests need of it, clears
- * the last run's results, and then creates the fixture users the same way
- * the integration tests do (../lib/setup.js), deleting them again at the
- * end.
+ * installed, and that the server can do what the tests need of it, and clears
+ * the last run's results. Then it does what the integration tests' setup does
+ * (../lib/setup.js): checks that the suites will be able to create their
+ * users, and deletes any they leave behind at the end.
  ******************************************************************************/
 
 const fs = require('node:fs')
@@ -35,6 +35,7 @@ const fs = require('node:fs')
 // First, so API_ROOT is settled before ../lib/setup.js reads it.
 const config = require('./lib/config')
 
+const { getConcurrency } = require('./concurrency')
 const shared = require('../lib/setup')
 const { getInitialization } = require('../lib/system')
 const { checkBrowserInstalled } = require('./lib/browser')
@@ -76,12 +77,17 @@ const checkServer = async function() {
 // Named functions exported by name, as ../lib/setup.js explains.
 
 async function globalSetup() {
+    // The scripts have already used it, but a run goes on without it if it's
+    // wrong. This stops it.
+    const concurrency = getConcurrency()
+
     checkBrowserInstalled()
     await checkServer()
 
     fs.rmSync(config.RESULTS_DIRECTORY, { recursive: true, force: true })
 
-    console.log(`Running the end-to-end tests against ${config.BASE_URL} in ${config.BROWSER}.`)
+    console.log(`Running the end-to-end tests against ${config.BASE_URL} in ${config.BROWSER}, `
+        + `up to ${concurrency} files at a time.`)
     await shared.globalSetup()
 }
 

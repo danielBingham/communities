@@ -23,13 +23,29 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { initialize, logout, loginAs } = require('../../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers, createTestUsers } = require('../../../../lib/testUsers')
+const { getFixture } = require('../../../../lib/fixtures')
 const { getUser, patchUser } = require('../../../../lib/users')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user-site-moderator': { name: 'Test User Site Moderator', siteRole: 'moderator' },
+        'user-site-admin': { name: 'Test User Site Admin', siteRole: 'admin' },
+        'user-update-api-target': { name: 'Test User Update API Target' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // Who may update whom through PATCH /user/:id. A user may update themselves,
 // and a site admin anyone; nobody else may update anyone.
 //
-// The refused requests all try to rename user-update-api-target, each to a
-// name of its own, so each test can check its rename didn't happen.
+// The refused requests all try to rename user-update-api-target. The tests
+// whose updates aren't refused each create the user they update.
 describe('PATCH /user/:id', function() {
 
     describe('Profiles and settings', function() {
@@ -61,14 +77,12 @@ describe('PATCH /user/:id', function() {
         }
 
         /**
-         * Check that the target hasn't been renamed to `name`.
-         *
-         * @param {string} name
+         * Check that the target still has the name it was created with.
          */
-        const assertTargetNotRenamed = async function(name) {
+        const assertTargetNotRenamed = async function() {
             const response = await getUser(admin.session, target.user.id)
             assert.equal(response.status, 200)
-            assert.notEqual(response.content.entity.name, name, `Expected the target not to have been renamed.`)
+            assert.equal(response.content.entity.name, target.fixture.name, `Expected the target not to have been renamed.`)
         }
 
         it(`Should reject an unauthenticated request`, async function() {
@@ -78,10 +92,11 @@ describe('PATCH /user/:id', function() {
             const response = await patchUser(visitor, target.user.id, { id: target.user.id, name: name })
 
             assertRefused(response, 401, 'not-authenticated')
-            await assertTargetNotRenamed(name)
+            await assertTargetNotRenamed()
         })
 
-        it(`Should let a user update their own profile and settings`, async function() {
+        it(`Should let a user update their own profile and settings`, async function(t) {
+            await createTestUsers(t, { 'user-update-api': { name: 'Test User Update API' } })
             const user = await loginAs('user-update-api')
             try {
                 const update = {
@@ -118,7 +133,7 @@ describe('PATCH /user/:id', function() {
                 const response = await patchUser(user.session, target.user.id, { id: target.user.id, name: name })
 
                 assertRefused(response, 403, 'not-authorized')
-                await assertTargetNotRenamed(name)
+                await assertTargetNotRenamed()
             } finally {
                 await logout(user.session)
             }
@@ -134,7 +149,7 @@ describe('PATCH /user/:id', function() {
                 const response = await patchUser(user.session, user.user.id, { id: target.user.id, name: name })
 
                 assertRefused(response, 403, 'not-authorized')
-                await assertTargetNotRenamed(name)
+                await assertTargetNotRenamed()
             } finally {
                 await logout(user.session)
             }
@@ -148,23 +163,26 @@ describe('PATCH /user/:id', function() {
                 const response = await patchUser(moderator.session, target.user.id, { id: target.user.id, name: name })
 
                 assertRefused(response, 403, 'not-authorized')
-                await assertTargetNotRenamed(name)
+                await assertTargetNotRenamed()
             } finally {
                 await logout(moderator.session)
             }
         })
 
-        it(`Should let a site admin update another user's profile`, async function() {
+        it(`Should let a site admin update another user's profile`, async function(t) {
+            await createTestUsers(t, { 'user-update-api-by-admin': { name: 'Test User Update API By Admin' } })
+            const updated = getFixture('user-update-api-by-admin')
             const name = 'Renamed By The Site Admin'
 
-            const response = await patchUser(admin.session, target.user.id, { id: target.user.id, name: name })
+            const response = await patchUser(admin.session, updated.id, { id: updated.id, name: name })
 
             assert.equal(response.status, 200, `Expected 200 but got ${response.status}: ${JSON.stringify(response.content)}`)
-            const readBack = await getUser(admin.session, target.user.id)
+            const readBack = await getUser(admin.session, updated.id)
             assert.equal(readBack.content.entity.name, name)
         })
 
-        it(`Should let a site admin ban another user, ending their sessions`, async function() {
+        it(`Should let a site admin ban another user, ending their sessions`, async function(t) {
+            await createTestUsers(t, { 'user-update-api-banned': { name: 'Test User Update API Banned' } })
             const banned = await loginAs('user-update-api-banned')
 
             const response = await patchUser(admin.session, banned.user.id, { id: banned.user.id, status: 'banned' })

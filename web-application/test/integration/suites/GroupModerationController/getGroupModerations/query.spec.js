@@ -23,6 +23,7 @@ const assert = require('node:assert/strict')
 const crypto = require('node:crypto')
 
 const { logout, loginAs } = require('../../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 const {
     createGroup,
     deleteGroup,
@@ -34,6 +35,21 @@ const { createGroupPost } = require('../../../../lib/posts')
 const { addComment } = require('../../../../lib/postComments')
 const { flagForGroup, moderateForGroup, getGroupModerations } = require('../../../../lib/groupModerations')
 const { flagForSite, moderateForSite } = require('../../../../lib/siteModerations')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user2': { name: 'Test User2' },
+        'user3': { name: 'Test User3' },
+        'user7': { name: 'Test User7' },
+        'user-site-moderator': { name: 'Test User Site Moderator', siteRole: 'moderator' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // ============================================================================
 // What a group's moderation queue lists: its filters, its order, what it

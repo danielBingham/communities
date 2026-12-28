@@ -38,10 +38,11 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
-const { createPost, deleteAllPostsForUser } = require('../../../lib/posts')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
+const { createPost } = require('../../../lib/posts')
 const { addComment } = require('../../../lib/postComments')
-const { makeFriends, clearRelationship } = require('../../../lib/relationships')
+const { makeFriends } = require('../../../lib/relationships')
 
 const { startBrowser, stopBrowser, openAs, cleanUp } = require('../../lib/browser')
 const { checkSuite } = require('../../lib/suites')
@@ -62,18 +63,20 @@ describe('Update PostComment', function() {
     before(async function() {
         await startBrowser()
 
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user2': { name: 'Test User2' },
+            'user3': { name: 'Test User3' }
+        })
+
         user1 = await loginAs('user1')
         user2 = await loginAs('user2')
         user3 = await loginAs('user3')
 
         // User3 is User2's friend, to mention. User1 is a stranger to both,
         // and they see the post because it's public.
-        await clearRelationship(user1.session, user1.user.id, user2.session, user2.user.id)
-        await clearRelationship(user1.session, user1.user.id, user3.session, user3.user.id)
-        await clearRelationship(user2.session, user2.user.id, user3.session, user3.user.id)
         await makeFriends(user2.session, user2.user.id, user3.session, user3.user.id)
 
-        await deleteAllPostsForUser(user1.session, user1.user.id)
         post = await createPost(user1.session, user1.user.id, {
             visibility: 'public',
             content: postLib.uniqueText('A post to comment on')
@@ -87,15 +90,7 @@ describe('Update PostComment', function() {
 
     after(async function() {
         await stopBrowser()
-
-        // Deleting the post deletes its comments.
-        if ( user1 ) {
-            await deleteAllPostsForUser(user1.session, user1.user.id)
-            await clearRelationship(user2.session, user2.user.id, user3.session, user3.user.id)
-            await logout(user1.session)
-        }
-        if ( user2 ) await logout(user2.session)
-        if ( user3 ) await logout(user3.session)
+        await deleteSuiteUsers()
     })
 
     /**

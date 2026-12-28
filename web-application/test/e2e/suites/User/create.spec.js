@@ -37,8 +37,8 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
-const { clearRelationships } = require('../../../lib/relationships')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const { findUserByEmail, setUserStatus, deleteUserByEmail } = require('../../../lib/users')
 const { getFixture } = require('../../../lib/fixtures')
 
@@ -65,12 +65,19 @@ describe('Create User', function() {
     before(async function() {
         await startBrowser()
 
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user2': { name: 'Test User2' },
+            'user3': { name: 'Test User3' },
+            'user-site-admin': { name: 'Test User Site Admin', siteRole: 'admin' },
+            'user-banned': { name: 'Test User Banned', status: 'banned' },
+            'user-unconfirmed': { name: 'Test User Unconfirmed', status: 'unconfirmed' }
+        })
+
         user1 = await loginAs('user1')
         user2 = await loginAs('user2')
         user3 = await loginAs('user3')
         admin = await loginAs('user-site-admin')
-
-        await clearRelationships([ user1, user2, user3 ])
     })
 
     afterEach(async function(t) {
@@ -86,11 +93,7 @@ describe('Create User', function() {
                 await deleteUserByEmail(admin.session, email)
             }
         }
-        if ( user1 ) await clearRelationships([ user1, user2, user3 ])
-
-        for (const user of [ user1, user2, user3, admin ]) {
-            if ( user ) await logout(user.session)
-        }
+        await deleteSuiteUsers()
     })
 
     /**

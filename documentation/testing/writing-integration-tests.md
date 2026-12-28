@@ -21,6 +21,10 @@ Name the top-level `describe` for the route, as the API sees it:
 `suites/CommentReactionController/deleteCommentReaction.spec.js` is a good
 one to copy.
 
+- **Create the file's users** in a `before()` at the top of the file with
+  `createSuiteUsers()`, and delete them in an `after()` with
+  `deleteSuiteUsers()` (`lib/testUsers.js`). See
+  [The Fixture Users](test-library.md#the-fixture-users).
 - **Log in once per file** in `before()` with `loginAs(key)`, and log out in
   `after()`. Use `initialize()` alone for an unauthenticated session.
 - **Set up through the API** with the helpers in `test/lib`. If a helper you
@@ -28,12 +32,13 @@ one to copy.
   end-to-end tests can use it too.
 - **Clean up** everything the file creates in `after()`, and start from a
   known state in `before()` (`deleteAllPostsForUser()`,
-  `clearRelationship()`), since fixtures are shared across files in a run.
+  `clearRelationship()`), since a file's `describe`s share its users.
 - **Name tests** `Should ...`, saying the behavior: `Should let a confirmed
   friend view a PRIVATE post`.
 - **Accounts a test changes for good** (deletes, bans, or changes the
-  password, email or Multifactor Authentication of) are fixtures of their
-  own, named for the test (`user-delete-api-self`, `user-update-api-email`).
+  password, email or Multifactor Authentication of) are users of their own,
+  named for the test (`user-delete-api-self`, `user-update-api-email`), or
+  the test makes them itself with `createTestUsers()`.
   **Accounts a test registers or invites** get an address from
   `uniqueEmail()` (`lib/users.js`), and a site admin deletes them in
   `after()` with `deleteUserByEmail()`.
@@ -79,4 +84,4 @@ failing when it's off, as `deleteCommentReaction.spec.js` does.
 Mark each case you automated `(covered: integration)` in its case file (see
 [Writing Test Cases](writing-test-cases.md#coverage-markers)), and run the
 whole suite once before you push: tests that pass alone can still interfere
-through the shared fixtures.
+with each other, through a site-wide list or count, say.

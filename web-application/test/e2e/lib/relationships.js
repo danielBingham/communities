@@ -38,7 +38,7 @@
 
 const config = require('./config')
 const { getProfile, getProfileName, getMutualFriendsLink, openProfile } = require('./users')
-const { eventually } = require('./wait')
+const { eventually, waitForPageToCatchUp } = require('./wait')
 
 // How long to wait for a change to a friendship to reach the mutual friends
 // profiles show: the worker works them out, on its own time.
@@ -116,7 +116,9 @@ const openProfileButtons = async function(page, user) {
     const [ profileResponse ] = await Promise.all([ profileAnswered, openProfile(page, user) ])
     const { relations } = await profileResponse.json()
     if ( Object.keys(relations.userRelationships).length === 0 ) {
-        await relationshipAnswered
+        await waitForPageToCatchUp(page, await relationshipAnswered)
+    } else {
+        await waitForPageToCatchUp(page, profileResponse)
     }
 
     const profileLocator = getProfile(page, user)

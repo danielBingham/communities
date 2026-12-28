@@ -35,10 +35,11 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
-const { createPost, deleteAllPostsForUser } = require('../../../lib/posts')
-const { makeFriends, clearRelationship } = require('../../../lib/relationships')
-const { patchUser, restoreUserSettings } = require('../../../lib/users')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers, createTestUsers } = require('../../../lib/testUsers')
+const { createPost } = require('../../../lib/posts')
+const { makeFriends } = require('../../../lib/relationships')
+const { setUserSettings } = require('../../../lib/users')
 const { NEWS_LINKS } = require('../../../lib/linkPreviews')
 const { getMedia, getCorruptedMedia } = require('../../../lib/fixtures/media')
 
@@ -59,25 +60,21 @@ describe('Create Post', function() {
     // in the browser.
     let user1 = null
     let user2 = null
-    let user3 = null
-    let admin = null
 
     before(async function() {
         await startBrowser()
 
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user2': { name: 'Test User2' },
+            'user3': { name: 'Test User3' }
+        })
+
         user1 = await loginAs('user1')
         user2 = await loginAs('user2')
-        user3 = await loginAs('user3')
-        admin = await loginAs('user-site-admin')
 
         // User1 has a friend to mention, User2, and User3 is a stranger.
-        await clearRelationship(user1.session, user1.user.id, user2.session, user2.user.id)
-        await clearRelationship(user1.session, user1.user.id, user3.session, user3.user.id)
         await makeFriends(user1.session, user1.user.id, user2.session, user2.user.id)
-
-        await deleteAllPostsForUser(user1.session, user1.user.id)
-        await deleteAllPostsForUser(user2.session, user2.user.id)
-        await deleteAllPostsForUser(admin.session, admin.user.id)
     })
 
     afterEach(async function(t) {
@@ -87,19 +84,7 @@ describe('Create Post', function() {
 
     after(async function() {
         await stopBrowser()
-
-        if ( user1 ) {
-            await deleteAllPostsForUser(user1.session, user1.user.id)
-            await deleteAllPostsForUser(user2.session, user2.user.id)
-            await clearRelationship(user1.session, user1.user.id, user2.session, user2.user.id)
-            await logout(user1.session)
-        }
-        if ( user2 ) await logout(user2.session)
-        if ( user3 ) await logout(user3.session)
-        if ( admin ) {
-            await deleteAllPostsForUser(admin.session, admin.user.id)
-            await logout(admin.session)
-        }
+        await deleteSuiteUsers()
     })
 
     // Write `text` in the post form, attach `files` (from getMedia()), and
@@ -924,67 +909,63 @@ describe('Create Post', function() {
 
     describe('Announcements', function() {
 
-        it('As a site admin, I can make announcement and info posts, which every user sees.', { tags: [ 'full-regression' ] }, async function() {
+        it('As a site admin, I can make announcement and info posts, which every user sees.', { tags: [ 'full-regression' ] }, async function(t) {
+            // Everyone who shows announcements and info posts sees these on
+            // their feed, until they're deleted with the user who made them,
+            // when the test ends.
+            await createTestUsers(t, {
+                'announcer': { name: 'Test User Announcer', siteRole: 'admin' },
+                'reader': { name: 'Test User Reader' }
+            })
+
             // The fixtures start with announcement and info posts hidden from
             // their feeds (see TestController), so other tests' feeds, and
-            // staging's, are only what they post. Show them, for the site
-            // admin and User1, before they log in for this test, since a
-            // session keeps the settings it logged in with.
-            for (const user of [ admin, user1 ]) {
-                const response = await patchUser(user.session, user.user.id, {
-                    id: user.user.id,
-                    settings: { ...user.user.settings, showAnnouncements: true, showInfo: true }
-                })
-                assert.equal(response.ok, true, `Couldn't show announcements to ${user.fixture.key}: ${response.status}`)
+            // staging's, are only what they post. Show them to these two,
+            // before they log in in the browser, since a session keeps the
+            // settings it logged in with.
+            for (const key of [ 'announcer', 'reader' ]) {
+                const { session, user } = await loginAs(key)
+                await setUserSettings(session, user.id, { ...user.settings, showAnnouncements: true, showInfo: true })
             }
 
-            // Every user who shows them sees these posts on their feed, so
-            // they're deleted as soon as the test is done with them, whether
-            // it passes or not.
-            try {
-                const siteAdmin = await openAs('user-site-admin', { fresh: true })
-                const reader = await openAs('user1', { fresh: true })
+            const siteAdmin = await openAs('announcer')
+            const reader = await openAs('reader')
 
-                // A user who isn't a site admin has no choice of type.
-                await openPage(reader.page, '/')
-                await postLib.openPostForm(reader.page)
-                await postLib.getVisibilityButton(reader.page).waitFor()
-                assert.equal(await postLib.getPostTypeButton(reader.page).count(), 0)
+            // A user who isn't a site admin has no choice of type.
+            await openPage(reader.page, '/')
+            await postLib.openPostForm(reader.page)
+            await postLib.getVisibilityButton(reader.page).waitFor()
+            assert.equal(await postLib.getPostTypeButton(reader.page).count(), 0)
 
-                const made = []
-                for (const type of [ 'Announcement', 'Info' ]) {
-                    const page = siteAdmin.page
-                    const text = postLib.uniqueText(`An ${type.toLowerCase()} post`)
+            const made = []
+            for (const type of [ 'Announcement', 'Info' ]) {
+                const page = siteAdmin.page
+                const text = postLib.uniqueText(`An ${type.toLowerCase()} post`)
 
-                    // They're public, without a choice.
-                    await openPage(page, '/')
-                    await postLib.openPostForm(page)
-                    await postLib.choosePostType(page, type)
-                    assert.equal((await postLib.getFormVisibility(page).innerText()).trim(), 'Public')
-                    assert.equal(await postLib.getVisibilityButton(page).count(), 0)
+                // They're public, without a choice.
+                await openPage(page, '/')
+                await postLib.openPostForm(page)
+                await postLib.choosePostType(page, type)
+                assert.equal((await postLib.getFormVisibility(page).innerText()).trim(), 'Public')
+                assert.equal(await postLib.getVisibilityButton(page).count(), 0)
 
-                    await postLib.getPostFormTextbox(page).fill(text)
-                    await postLib.submitPost(page, '/')
-                    await postLib.waitForPostList(page)
-                    const postLocator = postLib.getPostByText(page, text)
-                    assert.equal(await postLocator.count(), 1, `Expected the ${type} post on the feed.`)
-                    assert.equal(await postLib.getPostType(postLocator).innerText(), type)
-                    assert.equal(await postLib.getPostVisibility(postLocator).innerText(), 'Public')
-                    made.push({ text: text, type: type })
-                }
+                await postLib.getPostFormTextbox(page).fill(text)
+                await postLib.submitPost(page, '/')
+                await postLib.waitForPostList(page)
+                const postLocator = postLib.getPostByText(page, text)
+                assert.equal(await postLocator.count(), 1, `Expected the ${type} post on the feed.`)
+                assert.equal(await postLib.getPostType(postLocator).innerText(), type)
+                assert.equal(await postLib.getPostVisibility(postLocator).innerText(), 'Public')
+                made.push({ text: text, type: type })
+            }
 
-                // User1 isn't the site admin's friend, and sees both.
-                await openPage(reader.page, '/')
-                await postLib.waitForPostList(reader.page)
-                for (const { text, type } of made) {
-                    const postLocator = postLib.getPostByText(reader.page, text)
-                    assert.equal(await postLocator.count(), 1, `Expected the ${type} post on User1's feed.`)
-                    assert.equal(await postLib.getPostType(postLocator).innerText(), type)
-                }
-            } finally {
-                await deleteAllPostsForUser(admin.session, admin.user.id)
-                await restoreUserSettings(admin.session, admin.user.id, admin.user.settings)
-                await restoreUserSettings(user1.session, user1.user.id, user1.user.settings)
+            // The reader isn't the site admin's friend, and sees both.
+            await openPage(reader.page, '/')
+            await postLib.waitForPostList(reader.page)
+            for (const { text, type } of made) {
+                const postLocator = postLib.getPostByText(reader.page, text)
+                assert.equal(await postLocator.count(), 1, `Expected the ${type} post on the reader's feed.`)
+                assert.equal(await postLib.getPostType(postLocator).innerText(), type)
             }
         })
     })

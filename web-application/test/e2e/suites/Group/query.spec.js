@@ -27,10 +27,11 @@
  * allows. The groups, their posts and their members are set up through the
  * API.
  *
- * Discover Groups lists every group on the site the user can see: on
- * staging, everyone else's too, and other runs'. So the tests that look for
- * this file's groups in it search for the tag at the end of their titles
- * first, which narrows it to them wherever they'd fall in the full list.
+ * Discover Groups lists every group on the site the user can see: those of the
+ * suites running at the same time, which come and go, and, on staging,
+ * everyone else's. So the tests never expect the whole list to stay as it was,
+ * or this file's groups to be on its first page. They search for the tag at
+ * the end of their titles first, which narrows the list to them.
  *
  * Each test is tagged with every suite it's in (see ../../lib/suites.js):
  * all of them 'full-regression', and the Smoke Test's cases 'smoke-test'
@@ -40,7 +41,8 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const {
     createGroup,
     createSubgroup,
@@ -110,6 +112,13 @@ describe('Query Group', function() {
     before(async function() {
         await startBrowser()
 
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user2': { name: 'Test User2' },
+            'user3': { name: 'Test User3' },
+            'user7': { name: 'Test User7' }
+        })
+
         user1 = await loginAs('user1')
         user2 = await loginAs('user2')
         user3 = await loginAs('user3')
@@ -161,11 +170,8 @@ describe('Query Group', function() {
                     await deleteGroup(user1.session, group.id)
                 }
             }
-            await logout(user1.session)
         }
-        if ( user2 ) await logout(user2.session)
-        if ( user3 ) await logout(user3.session)
-        if ( user7 ) await logout(user7.session)
+        await deleteSuiteUsers()
     })
 
     /**
@@ -273,26 +279,26 @@ describe('Query Group', function() {
 
         it('As a user, I can filter the Find Group list using the Search control.', { tags: [ 'full-regression' ] }, async function() {
             const { page } = await openAs('user3')
-            const countLocator = groupLib.getGroupListCount(page)
-
-            await openDiscoverGroups(page)
-            const everything = await countLocator.innerText()
 
             // Part of a group's name: the list has that group, and not the
             // others.
+            await openDiscoverGroups(page)
             await groupLib.searchGroups(page, 'Quiet')
             assert.deepEqual(await getShown(page, [ 'Quiet Group', 'Big Group', 'Busy Group', 'Public Group' ]), [ 'Quiet Group' ])
-            assert.notEqual(await countLocator.innerText(), everything)
+            const found = await groupLib.getGroupListTotal(page)
 
-            // Cleared, the whole list is back.
+            // Cleared, the whole list is back: at least every group of this
+            // file's, all of which User3 can see.
             await groupLib.clearGroupSearch(page)
             assert.equal(await groupLib.getGroupSearchBox(page).inputValue(), '')
-            assert.equal(await countLocator.innerText(), everything)
-            assert.deepEqual(await getShown(page, [ 'Quiet Group', 'Big Group', 'Busy Group' ]), [ 'Quiet Group', 'Big Group', 'Busy Group' ])
+            const everything = await groupLib.getGroupListTotal(page)
+            const thisFiles = Object.keys(groups).length
+            assert.ok(everything >= thisFiles && everything > found,
+                `Expected at least this file's ${thisFiles} groups, and more than the ${found} the search found: the list has ${everything}.`)
 
             // Nothing matching: an empty list, and no error.
             await groupLib.searchGroups(page, 'xqzvjk wpfyqb')
-            assert.equal(await countLocator.innerText(), '0 Groups')
+            assert.equal(await groupLib.getGroupListCount(page).innerText(), '0 Groups')
             assert.deepEqual(await groupLib.getGroupSlugs(page), [])
             assert.equal(await page.getByRole('dialog').count(), 0, `Expected no error.`)
         })
@@ -366,10 +372,15 @@ describe('Query Group', function() {
             // Recent Activity, unless told otherwise.
             await openDiscoverGroups(page)
             assert.equal((await groupLib.getGroupSortButton(page).innerText()).trim(), 'Recent Activity')
-            assertFirst(await getOrder(page, labels), 'Quiet Group', [ 'Big Group', 'Busy Group' ])
 
-            // The other sorts, with the list narrowed to this file's groups.
+            // The order is checked with the list narrowed to this file's
+            // groups: other files' come and go. Searching sorts the list by
+            // relevance.
             await groupLib.searchGroups(page, tag)
+            assert.equal((await groupLib.getGroupSortButton(page).innerText()).trim(), 'Relevance')
+
+            await groupLib.chooseGroupSort(page, 'Recent Activity')
+            assertFirst(await getOrder(page, labels), 'Quiet Group', [ 'Big Group', 'Busy Group' ])
 
             await groupLib.chooseGroupSort(page, 'Most Members')
             assertFirst(await getOrder(page, labels), 'Big Group', [ 'Busy Group', 'Quiet Group' ])

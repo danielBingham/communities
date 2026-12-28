@@ -21,8 +21,20 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { logout, loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const { getNews, createNews, cleanupNews } = require('../../../lib/news')
 const { fetchPage } = require('../../../lib/pages')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user-site-admin': { name: 'Test User Site Admin', siteRole: 'admin' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // ============================================================================
 // GET /about/news/:slug and /about/news (the pages, not the API) drive

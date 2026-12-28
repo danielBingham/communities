@@ -26,10 +26,10 @@
  * all at once. The cases of what the API refuses to mark read aren't here: the
  * UI only offers a user their own notifications.
  *
- * The case's User1 is the Notification Menu user, a fixture nothing else
- * notifies, so the tests can check what the bell counts. User2 comments on
- * their public posts without being their friend: becoming friends would send
- * them notifications of its own.
+ * The case's User1 is the Notification Menu user, who nothing else notifies,
+ * so the tests can check what the bell counts. User2 comments on their public
+ * posts without being their friend: becoming friends would send them
+ * notifications of its own.
  *
  * Each test is tagged with every suite it's in (see ../../lib/suites.js):
  * all of them 'full-regression', and the Smoke Test's cases 'smoke-test'
@@ -39,8 +39,9 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
-const { createPost, deleteAllPostsForUser } = require('../../../lib/posts')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
+const { createPost } = require('../../../lib/posts')
 
 const { startBrowser, stopBrowser, openAs, cleanUp } = require('../../lib/browser')
 const { checkSuite } = require('../../lib/suites')
@@ -58,13 +59,16 @@ describe('Update Notification', function() {
     // API sessions, for setting up and cleaning up. The tests themselves act
     // in the browser.
     let menuUser = null
-    let user2 = null
 
     before(async function() {
         await startBrowser()
 
+        await createSuiteUsers({
+            'user2': { name: 'Test User2' },
+            'user-notification-menu': { name: 'Test User Notification Menu' }
+        })
+
         menuUser = await loginAs('user-notification-menu')
-        user2 = await loginAs('user2')
     })
 
     afterEach(async function(t) {
@@ -74,14 +78,7 @@ describe('Update Notification', function() {
 
     after(async function() {
         await stopBrowser()
-
-        // Deleting the posts deletes their comments.
-        if ( menuUser ) {
-            await deleteAllPostsForUser(menuUser.session, menuUser.user.id)
-        }
-        for (const user of [ menuUser, user2 ]) {
-            if ( user ) await logout(user.session)
-        }
+        await deleteSuiteUsers()
     })
 
     /**

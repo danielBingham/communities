@@ -57,8 +57,9 @@ const NotificationSetting = function({ label, explanation, notifications }) {
         }
 
         // Reset the notification permissions so that we will re-request
-        // permission if we need to.
-        if ( enableDesktop === true && device.platform === 'web' && device.notificationPermission !== 'granted' ) {
+        // permission if we need to.  The device is null until the server has
+        // told us about it, just after the page loads.
+        if ( enableDesktop === true && device?.platform === 'web' && device.notificationPermission !== 'granted' ) {
             makeDeviceRequest(patchDevice({ notificationPermission: null }))
         }
 

@@ -25,7 +25,7 @@ Some code paths are deliberately limited to development and staging:
 | ---- | ------------------ |
 | The test endpoints (`POST /test/user`, `DELETE /test/user/:id`), and only with a `test.secret` configured. | `web-application/server/router.js`, `TestController` |
 | The `test` platform, which uses header sessions like the apps. | `packages/session/index.js` |
-| Skipping rate limits for the `test` platform. | `web-application/server/middleware/rateLimit.js` |
+| Skipping rate limits for the `test` platform, and for the end-to-end tests' browsers, which carry a cookie made from the `test.secret`. | `web-application/server/middleware/rateLimit.js`, `web-application/server/testBrowser.js` |
 | The `log` push driver and the `filesystem` storage driver (development only). | Each driver's `validateConfig()` |
 
 Sentry error reporting in the client only happens in production, and the
