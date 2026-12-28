@@ -88,4 +88,94 @@ describe('Events', function() {
             expect(handler).toHaveBeenCalledWith(expect.objectContaining({ entity: 'Feature', action: 'enable' }))
         })
     })
+
+    // Everything here comes straight from the client.
+    describe('subscribe() and unsubscribe()', function() {
+        const USER = 'a-user'
+        const CONNECTION = 'a-connection'
+
+        let handler = null
+        let connection = null
+
+        beforeEach(function() {
+            handler = jest.fn(() => true)
+            connection = jest.fn()
+            events.registerHandler('Job', [ 'update' ], handler)
+            events.registerHandler('Notification', [ 'create' ], handler)
+            events.registerHandler('Feature', [ 'enable' ], handler)
+            events.registerConnection(USER, CONNECTION, connection)
+        })
+
+        /**
+         * Parse a client's message as the socket does, so that a `__proto__`
+         * key is one of the message's own, and send it.
+         *
+         * @param {string} action 'subscribe' or 'unsubscribe'.
+         * @param {string} message The message's JSON.
+         *
+         * @returns {void}
+         */
+        const send = function(action, message) {
+            events[action](USER, CONNECTION, JSON.parse(message))
+        }
+
+        for(const [ action, confirmation ] of [ [ 'subscribe', 'confirmSubscription' ], [ 'unsubscribe', 'confirmUnsubscription' ] ]) {
+            describe(`${action}()`, function() {
+
+                it('Should pass on and confirm the messages the client sends', function() {
+                    const contexts = {
+                        Notification: { action: 'create' },
+                        Job: { action: 'update', queue: 'resize-image', jobId: 7 }
+                    }
+                    for(const [ entity, context ] of Object.entries(contexts)) {
+                        handler.mockClear()
+                        connection.mockClear()
+
+                        send(action, JSON.stringify({ entity: entity, audience: USER, action: action, context: context }))
+
+                        const expected = { ...context, userId: USER, connectionId: CONNECTION }
+                        expect(handler.mock.calls).toEqual([ [ { entity: entity, action: action, context: expected } ] ])
+                        expect(connection.mock.calls).toEqual([ [ { entity: entity, action: confirmation, context: expected } ] ])
+                    }
+                    expect(logger.warn).not.toHaveBeenCalled()
+                })
+
+                const refused = {
+                    'null': 'null',
+                    'a string': '"Job"',
+                    'an array': '[]',
+                    'no entity': `{"action":"${action}","context":{"action":"create"}}`,
+                    'an unknown entity': `{"entity":"Post","action":"${action}","context":{"action":"create"}}`,
+                    "an entity that isn't for clients": `{"entity":"Feature","action":"${action}","context":{"action":"enable"}}`,
+                    'an inherited entity': `{"entity":"constructor","action":"${action}","context":{"action":"create"}}`,
+                    'a __proto__ entity': `{"entity":"__proto__","action":"${action}","context":{"action":"create"}}`,
+                    'an entity in an array': `{"entity":["Notification"],"action":"${action}","context":{"action":"create"}}`,
+                    'the wrong action': '{"entity":"Notification","action":"create","context":{"action":"create"}}',
+                    'no context': `{"entity":"Notification","action":"${action}"}`,
+                    'a null context': `{"entity":"Notification","action":"${action}","context":null}`,
+                    'a string context': `{"entity":"Notification","action":"${action}","context":"create"}`,
+                    'an array context': `{"entity":"Notification","action":"${action}","context":["create"]}`,
+                    'an empty context': `{"entity":"Notification","action":"${action}","context":{}}`,
+                    'an extra field': `{"entity":"Notification","action":"${action}","context":{"action":"create"},"options":{}}`,
+                    'a __proto__ field': `{"entity":"Notification","action":"${action}","context":{"action":"create"},"__proto__":{"polluted":true}}`,
+                    'an extra context field': `{"entity":"Notification","action":"${action}","context":{"action":"create","userId":"another-user"}}`,
+                    'a __proto__ context field': `{"entity":"Notification","action":"${action}","context":{"action":"create","__proto__":{"polluted":true}}}`,
+                    'a __proto__ context action': `{"entity":"Notification","action":"${action}","context":{"action":"__proto__"}}`,
+                    'an invalid Job': `{"entity":"Job","action":"${action}","context":{"action":"constructor","queue":"prototype","jobId":"polluted"}}`
+                }
+                for(const [ name, message ] of Object.entries(refused)) {
+                    it(`Should refuse ${name}`, function() {
+                        const inherited = Reflect.ownKeys(Object.prototype)
+
+                        send(action, message)
+
+                        expect(handler).not.toHaveBeenCalled()
+                        expect(connection).not.toHaveBeenCalled()
+                        expect(logger.warn).toHaveBeenCalledTimes(1)
+                        expect(Reflect.ownKeys(Object.prototype)).toEqual(inherited)
+                    })
+                }
+            })
+        }
+    })
 })

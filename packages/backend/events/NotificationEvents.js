@@ -1,7 +1,7 @@
 /******************************************************************************
  *
- *  Communities -- Non-profit, cooperative social media 
- *  Copyright (C) 2022 - 2024 Daniel Bingham 
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Affero General Public License as published
@@ -64,16 +64,16 @@ module.exports = class NotificationEvents {
 
         const action = event.context.action
         if ( ! (action in subscriptions ) ) {
-            subscriptions[action] = {}
+            subscriptions[action] = Object.create(null)
         }
 
         if ( ! (event.context.userId in subscriptions[action] ) ) {
-            subscriptions[action][event.context.userId] = [] 
+            subscriptions[action][event.context.userId] = []
         }
 
         // Don't double subscribe a connection.
         if ( ! subscriptions[action][event.context.userId].includes(event.context.connectionId) ) {
-            subscriptions[action][event.context.userId].push(event.context.connectionId) 
+            subscriptions[action][event.context.userId].push(event.context.connectionId)
         }
     }
 

@@ -1,7 +1,7 @@
 /******************************************************************************
  *
- *  Communities -- Non-profit, cooperative social media 
- *  Copyright (C) 2022 - 2024 Daniel Bingham 
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Affero General Public License as published
@@ -46,11 +46,11 @@ module.exports = class JobEvents {
         queue.on('global:active', async (jobId, jobPromise) => {
             const job = await queue.getJob(jobId)
             const audience = job.data?.session?.user?.id || 'all'
-            this.core.events.trigger(audience, 'Job', 'update', { 
+            this.core.events.trigger(audience, 'Job', 'update', {
                 type: 'active',
                 queue: name,
                 jobId: jobId,
-                entity: job 
+                entity: job
             })
         })
 
@@ -58,33 +58,33 @@ module.exports = class JobEvents {
             const job = await queue.getJob(jobId)
             const audience = job.data?.session?.user?.id || 'all'
 
-            this.core.events.trigger(audience, 'Job', 'update', { 
+            this.core.events.trigger(audience, 'Job', 'update', {
                 type: 'progress',
                 queue: name,
                 jobId: jobId,
-                entity: job 
+                entity: job
             })
         })
 
         queue.on('global:completed', async (jobId, result) => {
             const job = await queue.getJob(jobId)
             const audience = job.data?.session?.user?.id || 'all'
-            this.core.events.trigger(audience, 'Job', 'update', { 
+            this.core.events.trigger(audience, 'Job', 'update', {
                 type: 'completed',
                 queue: name,
                 jobId: jobId,
-                entity: job 
+                entity: job
             })
         })
 
         queue.on('global:failed', async (jobId, err) => {
             const job = await queue.getJob(jobId)
             const audience = job.data?.session?.user?.id || 'all'
-            this.core.events.trigger(audience, 'Job', 'update', { 
+            this.core.events.trigger(audience, 'Job', 'update', {
                 type: 'failed',
                 queue: name,
                 jobId: jobId,
-                entity: job 
+                entity: job
             })
         })
 
@@ -136,19 +136,19 @@ module.exports = class JobEvents {
 
 
         if ( ! (action in subscriptions ) ) {
-            subscriptions[action] = {}
+            subscriptions[action] = Object.create(null)
         }
-        
+
         if ( ! ( queue in subscriptions[action] ) ) {
-            subscriptions[action][queue] = {}
+            subscriptions[action][queue] = Object.create(null)
         }
 
         if ( ! ( jobId in subscriptions[action][queue] ) ) {
-            subscriptions[action][queue][jobId] = {} 
+            subscriptions[action][queue][jobId] = Object.create(null)
         }
 
         if ( ! (userId in subscriptions[action][queue][jobId] ) ) {
-            subscriptions[action][queue][jobId][userId] = {} 
+            subscriptions[action][queue][jobId][userId] = Object.create(null)
         }
 
         if ( ! ( connectionId in subscriptions[action][queue][jobId][userId] ) ) {
@@ -238,7 +238,7 @@ module.exports = class JobEvents {
      *
      * {
      *  jobId,
-     *  entity 
+     *  entity
      *  }
      */
     update(event) {
@@ -246,7 +246,7 @@ module.exports = class JobEvents {
         const queue = event.context.queue
         const jobId = event.context.jobId
         const audience = event.audience
-       
+
         if ( queue in subscriptions ) {
             if ( jobId in subscriptions[queue] ) {
                 for(const userId of Object.keys(subscriptions[queue][jobId]) ) {

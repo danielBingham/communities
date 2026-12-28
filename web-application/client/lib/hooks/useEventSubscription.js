@@ -6,7 +6,7 @@ import { subscribe, unsubscribe } from '/state/events'
 // Key tells the subscriber when we need to update the subscription because the
 // context changed. Often the identifiers for the entity being subscribed are
 // buried in the context and the hook doesn't know which values are
-// important.  
+// important.
 //
 // The hook's caller needs to use the key to construct a unique string for
 // each subscription incorporating things like entity, action, and the set of
