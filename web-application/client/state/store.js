@@ -138,7 +138,10 @@ export const createSocketMiddleware = function(socket) {
                             entity: action.payload.entity,
                             audience: currentUser?.id,
                             action: 'unsubscribe',
+                            // The server needs the whole context the client
+                            // subscribed with, to know which Job, say.
                             context: {
+                                ...action.payload.context,
                                 action: action.payload.action
                             }
                         }

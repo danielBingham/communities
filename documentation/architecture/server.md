@@ -96,6 +96,11 @@ The WebSocket can't send headers, so the client packs the platform and auth
 headers into `Sec-WebSocket-Protocol`, and `wsServer.js` unpacks them
 before checking the session.
 
+Browsers let any site open a WebSocket to ours with the user's cookies, so
+`wsServer.js` refuses any `Origin` that isn't one of ours. `origins.js` lists
+them, for the WebSocket and for CORS. What a client can subscribe to is
+listed in `packages/backend/events.js`, and anything else is refused.
+
 ## CSRF
 
 `GET /system/initialization` gives the client the session's CSRF token,

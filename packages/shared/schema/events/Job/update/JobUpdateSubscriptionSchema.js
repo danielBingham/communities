@@ -19,22 +19,19 @@
  ******************************************************************************/
 
 
-const { stringCleaner, intCleaner } = require('../../../../cleaning/types')
+const { stringCleaner } = require('../../../../cleaning/types')
 const { StringValidator, NumberValidator } = require('../../../../validation/types')
 
 const Schema = require('../../../Schema')
 
 /**
- * A user's reaction to a PostComment.
+ * The context of a subscription to a Job's updates, for subscribing and
+ * unsubscribing.
  *
  *  {
- *      id: '<uuid>',
- *      postId: '<id of the Post the comment is on>',
- *      commentId: '<id of the PostComment>',
- *      userId: '<id of the reacting User>',
- *      reaction: 'like',
- *      createdDate: '<timestamp>',
- *      updatedDate: '<timestamp>'
+ *      action: 'update',
+ *      queue: '<name of the Bull queue the Job is in>',
+ *      jobId: <Bull's id for the Job, a number counting up from 1>
  *  }
  */
 module.exports = class JobUpdateSubscriptionSchema extends Schema {
@@ -59,7 +56,13 @@ module.exports = class JobUpdateSubscriptionSchema extends Schema {
                 }
             },
             jobId: {
-                clean: (value) => { return intCleaner(value) },
+                // Bull gives ids as strings of digits.  Convert only those,
+                // and leave anything else for validate() to reject:
+                // intCleaner() would turn '7abc' and 7.5 into 7, which is
+                // someone else's Job.
+                clean: (value) => {
+                    return typeof value === 'string' && /^[1-9][0-9]*$/.test(value) ? Number(value) : value
+                },
                 validate: (value, existing, action) => {
                     const validator = new NumberValidator('jobId', value, existing, action)
                     const errors = validator
@@ -68,6 +71,8 @@ module.exports = class JobUpdateSubscriptionSchema extends Schema {
                         .mustBeNumber()
                         .mustNotBeNaN()
                         .mustBeInteger()
+                        .mustBeGreaterThan(0)
+                        .mustBeLessThanOrEqualTo(Number.MAX_SAFE_INTEGER)
                         .getErrors()
                     return errors
                 }
