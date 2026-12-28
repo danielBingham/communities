@@ -292,32 +292,32 @@ module.exports = class Events {
 
         if ( ! ('context' in event) ) {
             event.context = Object.create(null)
-        } else {
-            // TODO We need to overhaul the entire event / socket / real time
-            // system.  This is a TECH DEBT cludgy fix for user input
-            // validation in the mean time.
-            if ( event.entity === 'Job' && event.action === 'subscribe' ) {
-                const jobUpdateSubscriptionSchema = new schema.JobUpdateSubscriptionSchema()
-                event.context = jobUpdateSubscriptionSchema.clean(event.context)
+        }
 
-                const errors = jobUpdateSubscriptionSchema.validate(event.context)
-                if ( errors.all.length > 0 ) {
-                    this.logger.error('Invalid subscription: ', errors)
-                    return
-                }
-            } else if ( event.entity === 'Notification' && event.action === 'subscribe' ) {
-                const notificationCreateSubscriptionSchema = new schema.NotificationCreateSubscriptionSchema()
-                event.context = notificationCreateSubscriptionSchema.clean(event.context)
+        // TODO We need to overhaul the entire event / socket / real time
+        // system.  This is a TECH DEBT cludgy fix for user input
+        // validation in the mean time.
+        if ( event.entity === 'Job' && event.action === 'subscribe' ) {
+            const jobUpdateSubscriptionSchema = new schema.JobUpdateSubscriptionSchema()
+            event.context = jobUpdateSubscriptionSchema.clean(event.context)
 
-                const errors = notificationCreateSubscriptionSchema.validate(event.context)
-                if ( errors.all.length > 0 ) {
-                    this.logger.error('Invalid subscription: ', errors)
-                    return
-                }
-            } else {
-                this.logger.error(`Unsupported event: `, event)
+            const errors = jobUpdateSubscriptionSchema.validate(event.context)
+            if ( errors.all.length > 0 ) {
+                this.logger.error('Invalid subscription: ', errors)
                 return
             }
+        } else if ( event.entity === 'Notification' && event.action === 'subscribe' ) {
+            const notificationCreateSubscriptionSchema = new schema.NotificationCreateSubscriptionSchema()
+            event.context = notificationCreateSubscriptionSchema.clean(event.context)
+
+            const errors = notificationCreateSubscriptionSchema.validate(event.context)
+            if ( errors.all.length > 0 ) {
+                this.logger.error('Invalid subscription: ', errors)
+                return
+            }
+        } else {
+            this.logger.error(`Unsupported event: `, event)
+            return
         }
 
         event.context.userId = userId
@@ -351,7 +351,33 @@ module.exports = class Events {
         }
 
         if ( ! ('context' in event) ) {
-            event.context = {}
+            event.context = Object.create(null)
+        }
+
+        // TODO We need to overhaul the entire event / socket / real time
+        // system.  This is a TECH DEBT cludgy fix for user input
+        // validation in the mean time.
+        if ( event.entity === 'Job' && event.action === 'unsubscribe' ) {
+            const jobUpdateSubscriptionSchema = new schema.JobUpdateSubscriptionSchema()
+            event.context = jobUpdateSubscriptionSchema.clean(event.context)
+
+            const errors = jobUpdateSubscriptionSchema.validate(event.context)
+            if ( errors.all.length > 0 ) {
+                this.logger.error('Invalid subscription: ', errors)
+                return
+            }
+        } else if ( event.entity === 'Notification' && event.action === 'unsubscribe' ) {
+            const notificationCreateSubscriptionSchema = new schema.NotificationCreateSubscriptionSchema()
+            event.context = notificationCreateSubscriptionSchema.clean(event.context)
+
+            const errors = notificationCreateSubscriptionSchema.validate(event.context)
+            if ( errors.all.length > 0 ) {
+                this.logger.error('Invalid subscription: ', errors)
+                return
+            }
+        } else {
+            this.logger.error(`Unsupported event: `, event)
+            return
         }
 
         event.context.userId = userId
@@ -375,7 +401,7 @@ module.exports = class Events {
 
     registerConnection(userId, connectionId, connection) {
         if ( ! (userId in this.connections) ) {
-            this.connections[userId] = {}
+            this.connections[userId] = Object.create(null)
         }
 
         this.connections[userId][connectionId] = connection
