@@ -21,11 +21,12 @@
 const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
+const { loginAs } = require('../../../../../lib/authentication')
 const { createGroup, deleteGroup, addConfirmedMember, removeGroupMember, setGroupMemberStatus } = require('../../../../../lib/groups')
 const { createPost, createGroupPost, patchPost } = require('../../../../../lib/posts')
 const { addComment, getPostComment, deletePostComment } = require('../../../../../lib/postComments')
 const { makeFriends, blockUser, clearRelationship } = require('../../../../../lib/relationships')
-const { createSuiteUsers, deleteSuiteUsers } = require('../../../../../lib/suiteUsers')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../../lib/testUsers')
 const { assertCannotFindToDelete } = require('./assertions')
 
 // ============================================================================
@@ -42,14 +43,21 @@ describe('DELETE /post/:postId/comment/:id', function() {
     const groups = []
 
     before(async function() {
-        users = await createSuiteUsers({ author: {}, commenter: {} })
+        await createSuiteUsers({
+            'author': { name: 'Test Author' },
+            'commenter': { name: 'Test Commenter' }
+        })
+        users = {
+            author: await loginAs('author'),
+            commenter: await loginAs('commenter')
+        }
     })
 
     after(async function() {
         for (const group of groups) {
             await deleteGroup(users.author.session, group.id)
         }
-        await deleteSuiteUsers(users)
+        await deleteSuiteUsers()
     })
 
     it(`Should NOT let a commenter delete their comment once the post's author has blocked them`, async function() {

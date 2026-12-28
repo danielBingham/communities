@@ -30,8 +30,8 @@
  * so that case is partially covered: the test checks the notification the app
  * makes, and what the app does when it's told it was clicked.
  *
- * In most tests, the case's User1 is the Notification Menu user, a fixture
- * nothing else notifies, so the tests can check what the bell counts. User2
+ * In most tests, the case's User1 is the Notification Menu user, who nothing
+ * but those tests notifies, so the tests can check what the bell counts. User2
  * comments on their public posts without being their friend: becoming friends
  * would send them notifications of its own.
  *
@@ -43,10 +43,11 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
-const { createPost, deleteAllPostsForUser } = require('../../../lib/posts')
-const { makeFriends, clearRelationships } = require('../../../lib/relationships')
-const { setUserSettings, restoreUserSettings } = require('../../../lib/users')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers, createTestUsers } = require('../../../lib/testUsers')
+const { createPost } = require('../../../lib/posts')
+const { makeFriends } = require('../../../lib/relationships')
+const { setUserSettings } = require('../../../lib/users')
 
 const { startBrowser, stopBrowser, openAs, cleanUp } = require('../../lib/browser')
 const { checkSuite } = require('../../lib/suites')
@@ -74,12 +75,18 @@ describe('Query Notification', function() {
     before(async function() {
         await startBrowser()
 
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user2': { name: 'Test User2' },
+            'user-notification-menu': { name: 'Test User Notification Menu' },
+            'user-notification-list': { name: 'Test User Notification List' },
+            'user-notification-none': { name: 'Test User Notification None' }
+        })
+
         menuUser = await loginAs('user-notification-menu')
         listUser = await loginAs('user-notification-list')
         user1 = await loginAs('user1')
         user2 = await loginAs('user2')
-
-        await clearRelationships([ user1, user2 ])
     })
 
     afterEach(async function(t) {
@@ -89,18 +96,7 @@ describe('Query Notification', function() {
 
     after(async function() {
         await stopBrowser()
-
-        if ( user1 && user2 ) {
-            await clearRelationships([ user1, user2 ])
-        }
-
-        // Deleting the posts deletes their comments.
-        for (const user of [ menuUser, listUser, user1, user2 ]) {
-            if ( user ) {
-                await deleteAllPostsForUser(user.session, user.user.id)
-                await logout(user.session)
-            }
-        }
+        await deleteSuiteUsers()
     })
 
     /**
@@ -330,44 +326,42 @@ describe('Query Notification', function() {
             assert.equal(await questionLocator.count(), 0, `Expected not to be asked again.`)
         })
 
-        it(`As a user on the web, a new notification shows as a desktop notification when I've allowed them.`, { tags: [ 'full-regression' ] }, async function() {
-            const post = await createPostToCommentOn(menuUser, 'public')
+        it(`As a user on the web, a new notification shows as a desktop notification when I've allowed them.`, { tags: [ 'full-regression' ] }, async function(t) {
+            await createTestUsers(t, { 'user-desktop': { name: 'Test User Desktop' } })
+            const desktopUser = await loginAs('user-desktop')
+            const post = await createPostToCommentOn(desktopUser, 'public')
 
             // The fixtures have desktop notifications off. A session keeps the
-            // settings it logged in with, so User1 logs in after turning them
-            // on.
-            await setUserSettings(menuUser.session, menuUser.user.id, {
-                ...menuUser.user.settings,
+            // settings it logged in with, so User1 logs in in the browser
+            // after turning them on.
+            await setUserSettings(desktopUser.session, desktopUser.user.id, {
+                ...desktopUser.user.settings,
                 notifications: userLib.notificationSettings({ web: true, email: false, desktop: true, mobile: false })
             })
-            try {
-                const reader = await openAs('user-notification-menu', { fresh: true })
-                const commenter = await openAs('user2')
+            const reader = await openAs('user-desktop')
+            const commenter = await openAs('user2')
 
-                // User1 leaves their feed open in a background tab.
-                await userLib.recordDesktopNotifications(reader.context)
-                await openLiveNotifications(reader.page)
-                const foregroundPage = await reader.context.newPage()
-                await foregroundPage.bringToFront()
+            // User1 leaves their feed open in a background tab.
+            await userLib.recordDesktopNotifications(reader.context)
+            await openLiveNotifications(reader.page)
+            const foregroundPage = await reader.context.newPage()
+            await foregroundPage.bringToFront()
 
-                // User2 comments, and the app shows a desktop notification.
-                const comment = await commentOnPost(commenter.page, menuUser, post, 'Hi')
-                const expected = commentLib.authorNotificationText({
-                    commenter: user2.fixture.name,
-                    comment: comment,
-                    post: post.content
-                })
-                await eventually(async () => assert.deepEqual(await userLib.getDesktopNotifications(reader.page), [ expected ]), { timeout: NOTIFICATION_TIMEOUT })
+            // User2 comments, and the app shows a desktop notification.
+            const comment = await commentOnPost(commenter.page, desktopUser, post, 'Hi')
+            const expected = commentLib.authorNotificationText({
+                commenter: user2.fixture.name,
+                comment: comment,
+                post: post.content
+            })
+            await eventually(async () => assert.deepEqual(await userLib.getDesktopNotifications(reader.page), [ expected ]), { timeout: NOTIFICATION_TIMEOUT })
 
-                // Clicked, it opens the post in the tab it came from.
-                await userLib.clickDesktopNotification(reader.page, expected)
-                await reader.page.waitForURL((url) => url.pathname === `/${menuUser.user.username}/${post.id}`)
-                await postLib.waitForPermalinkPage(reader.page)
-                const postLocator = postLib.getPostById(reader.page, post.id)
-                assert.equal(await postLib.getPostContent(postLocator).innerText(), post.content)
-            } finally {
-                await restoreUserSettings(menuUser.session, menuUser.user.id, menuUser.user.settings)
-            }
+            // Clicked, it opens the post in the tab it came from.
+            await userLib.clickDesktopNotification(reader.page, expected)
+            await reader.page.waitForURL((url) => url.pathname === `/${desktopUser.user.username}/${post.id}`)
+            await postLib.waitForPermalinkPage(reader.page)
+            const postLocator = postLib.getPostById(reader.page, post.id)
+            assert.equal(await postLib.getPostContent(postLocator).innerText(), post.content)
         })
     })
 })

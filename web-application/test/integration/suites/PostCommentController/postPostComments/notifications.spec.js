@@ -21,12 +21,13 @@
 const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
+const { loginAs } = require('../../../../lib/authentication')
 const { createPost } = require('../../../../lib/posts')
 const { addComment } = require('../../../../lib/postComments')
 const { getNotificationsLinkingTo, waitForNotificationLinkingTo } = require('../../../../lib/notifications')
 const { subscribeToPost } = require('../../../../lib/postSubscriptions')
 const { blockUser, makeFriends } = require('../../../../lib/relationships')
-const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/suiteUsers')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 
 // Who's notified of a new comment. The worker sends them after the request is
 // answered: the post's author first, then its subscribers, then anyone
@@ -42,15 +43,24 @@ describe('POST /post/:postId/comments', function() {
     let users = null
 
     before(async function() {
-        users = await createSuiteUsers({
-            author: {},
-            commenter: {},
-            subscriber: {},
-            mentioned: {},
-            friend: {},
-            blocked: {},
-            last: {}
+        await createSuiteUsers({
+            'author': { name: 'Test Author' },
+            'commenter': { name: 'Test Commenter' },
+            'subscriber': { name: 'Test Subscriber' },
+            'mentioned': { name: 'Test Mentioned' },
+            'friend': { name: 'Test Friend' },
+            'blocked': { name: 'Test Blocked' },
+            'last': { name: 'Test Last' }
         })
+        users = {
+            author: await loginAs('author'),
+            commenter: await loginAs('commenter'),
+            subscriber: await loginAs('subscriber'),
+            mentioned: await loginAs('mentioned'),
+            friend: await loginAs('friend'),
+            blocked: await loginAs('blocked'),
+            last: await loginAs('last')
+        }
         const { author, commenter, friend, blocked } = users
 
         await makeFriends(friend.session, friend.user.id, author.session, author.user.id)
@@ -58,7 +68,7 @@ describe('POST /post/:postId/comments', function() {
     })
 
     after(async function() {
-        await deleteSuiteUsers(users)
+        await deleteSuiteUsers()
     })
 
     it(`Should notify the post's author`, async function() {

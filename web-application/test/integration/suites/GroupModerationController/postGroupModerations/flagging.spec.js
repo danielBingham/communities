@@ -23,6 +23,7 @@ const assert = require('node:assert/strict')
 const crypto = require('node:crypto')
 
 const { initialize, logout, loginAs } = require('../../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 const {
     createGroup,
     deleteGroup,
@@ -32,6 +33,20 @@ const {
 const { createGroupPost, getPost } = require('../../../../lib/posts')
 const { addComment, getPostComments } = require('../../../../lib/postComments')
 const { flagBody, postGroupModerations } = require('../../../../lib/groupModerations')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user2': { name: 'Test User2' },
+        'user3': { name: 'Test User3' },
+        'user7': { name: 'Test User7' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // ============================================================================
 // Flagging a post, or a comment on one, for a group's moderators: what

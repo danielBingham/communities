@@ -47,7 +47,7 @@ describe('GET /post/:postId/comments', function() {
     })
 
     after(async function() {
-        await deleteFeedMatrix(matrix)
+        await deleteFeedMatrix()
     })
 
     describe('for PUBLIC posts', function() {

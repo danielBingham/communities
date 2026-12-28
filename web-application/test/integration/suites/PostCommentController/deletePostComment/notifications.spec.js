@@ -21,11 +21,12 @@
 const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
+const { loginAs } = require('../../../../lib/authentication')
 const { createGroupPost } = require('../../../../lib/posts')
 const { addComment, deletePostComment } = require('../../../../lib/postComments')
 const { createGroup, deleteGroup, addConfirmedMember } = require('../../../../lib/groups')
 const { waitForNotificationLinkingTo } = require('../../../../lib/notifications')
-const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/suiteUsers')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 
 // Who's notified when a group's moderators delete a comment. The author wrote
 // the post and is the group's admin, and the commenter is a member.
@@ -35,7 +36,14 @@ describe('DELETE /post/:postId/comment/:id', function() {
     let group = null
 
     before(async function() {
-        users = await createSuiteUsers({ author: {}, commenter: {} })
+        await createSuiteUsers({
+            'author': { name: 'Test Author' },
+            'commenter': { name: 'Test Commenter' }
+        })
+        users = {
+            author: await loginAs('author'),
+            commenter: await loginAs('commenter')
+        }
         const { author, commenter } = users
 
         group = await createGroup(author.session, { type: 'private', postPermissions: 'members' })
@@ -46,7 +54,7 @@ describe('DELETE /post/:postId/comment/:id', function() {
         if ( group !== null ) {
             await deleteGroup(users.author.session, group.id)
         }
-        await deleteSuiteUsers(users)
+        await deleteSuiteUsers()
     })
 
     // See documentation/issues/PostComment/bug/

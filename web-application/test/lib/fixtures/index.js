@@ -16,53 +16,78 @@
  *  You should have received a copy of the GNU Affero General Public License
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
- ******************************************************************************/
 
 /******************************************************************************
- * The fixture users this test run created, as the tests see them.
+ * The fixture users this suite has now, by the key it gave each one.
  *
- * ../setup.js creates them before any test file runs and hands them to every
- * test process in the environment variable FIXTURES_VARIABLE, as JSON keyed
- * like users.js. Each one carries what the run generated for it:
+ * ../testUsers.js creates them, for the whole suite or for one test, and adds
+ * them here; and takes them out again when it deletes them. Each one carries
+ * what it was created with:
  *
  *   { key, id, name, username, email, password, status, siteRole, multifactor,
  *     multifactorSecret, recoveryCodes }
  *
  * `password` is undefined for an invited user, who has none.
  * `multifactorSecret` (the TOTP secret, for ../multifactor.js) and
- * `recoveryCodes` (ten, single-use) are only there for a fixture with
+ * `recoveryCodes` (ten, single-use) are only there for a user with
  * multi-factor authentication enabled.
+ *
+ * A suite is a test file, and has a process of its own, so no other suite
+ * sees these.
  ******************************************************************************/
 
-const FIXTURES_VARIABLE = 'COMMUNITIES_TEST_FIXTURES'
+const fixtures = new Map()
 
-let fixtures = null
-
-const loadFixtures = function() {
-    if ( fixtures === null ) {
-        const json = process.env[FIXTURES_VARIABLE]
-        if ( ! json ) {
-            throw new Error(`This test run has no fixture users. Run the tests through `
-                + `'npm run test:integration' or 'npm run test:e2e' (or their :staging and `
-                + `:single variants), whose setup creates them; see test/lib/README.md.`)
-        }
-        fixtures = JSON.parse(json)
+/**
+ * Get one of the suite's users.
+ *
+ * @param {string} key The key the suite, or the test, created them with.
+ *
+ * @returns {Object} The fixture, as described above.
+ */
+const getFixture = function(key) {
+    if ( ! fixtures.has(key) ) {
+        throw new Error(`This suite has no fixture user '${key}'. Create it with createSuiteUsers(), `
+            + `or, if the test changes it, with createTestUsers() (test/lib/testUsers.js). `
+            + `It has: ${[ ...fixtures.keys() ].join(', ') || 'none'}.`)
     }
-    return fixtures
+    return fixtures.get(key)
 }
 
 /**
- * The fixture with this key from users.js, as this run created it.
+ * Get every user the suite has now, in the order they were created.
+ *
+ * @returns {Object[]}
  */
-const getFixture = function(key) {
-    const all = loadFixtures()
-    if ( ! ( key in all ) ) {
-        throw new Error(`There's no fixture user '${key}'; see test/lib/fixtures/users.js.`)
-    }
-    return all[key]
+const getFixtures = function() {
+    return [ ...fixtures.values() ]
+}
+
+/**
+ * Add a user that's been created.
+ *
+ * @param {Object} fixture
+ *
+ * @returns {void}
+ */
+const addFixture = function(fixture) {
+    fixtures.set(fixture.key, fixture)
+}
+
+/**
+ * Take out a user that's been deleted.
+ *
+ * @param {string} key
+ *
+ * @returns {void}
+ */
+const removeFixture = function(key) {
+    fixtures.delete(key)
 }
 
 module.exports = {
-    FIXTURES_VARIABLE: FIXTURES_VARIABLE,
-    getFixture: getFixture
+    getFixture: getFixture,
+    getFixtures: getFixtures,
+    addFixture: addFixture,
+    removeFixture: removeFixture
 }

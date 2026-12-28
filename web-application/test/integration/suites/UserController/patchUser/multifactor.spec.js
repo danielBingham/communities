@@ -23,9 +23,22 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { initialize, logout, loginAs, getSessionUser } = require('../../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers, createTestUsers } = require('../../../../lib/testUsers')
 const { getFixture } = require('../../../../lib/fixtures')
 const { currentToken, verifyMultifactorSetup } = require('../../../../lib/multifactor')
 const { patchUser, findUserByEmail } = require('../../../../lib/users')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user-site-admin': { name: 'Test User Site Admin', siteRole: 'admin' },
+        'user-update-api-mfa-target': { name: 'Test User Update API MFA Target', multifactor: 'enabled' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // PATCH /user/:id with `authenticationMultifactorState` starts setting up
 // Multifactor Authentication ('pending', which hands back the secret) or
@@ -59,7 +72,8 @@ describe('PATCH /user/:id', function() {
             assert.equal(found?.authenticationMultifactorState, 'enabled')
         }
 
-        it(`Should let a user set up Multifactor Authentication, and disable it again`, async function() {
+        it(`Should let a user set up Multifactor Authentication, and disable it again`, async function(t) {
+            await createTestUsers(t, { 'user-update-api-mfa': { name: 'Test User Update API MFA' } })
             const user = await loginAs('user-update-api-mfa')
             try {
                 const setup = await patchUser(user.session, user.user.id, {

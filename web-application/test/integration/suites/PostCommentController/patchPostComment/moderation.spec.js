@@ -21,6 +21,7 @@
 const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
+const { loginAs } = require('../../../../lib/authentication')
 const { createPost, createGroupPost } = require('../../../../lib/posts')
 const { addComment, patchPostComment } = require('../../../../lib/postComments')
 const { createGroup, deleteGroup, addConfirmedMember } = require('../../../../lib/groups')
@@ -32,7 +33,7 @@ const {
     moderateForGroup
 } = require('../../../../lib/groupModerations')
 const { flagForSite, moderateForSite } = require('../../../../lib/siteModerations')
-const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/suiteUsers')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 
 // Editing a comment moderators have looked at. The author is also the admin
 // of a group the commenter and the viewer are members of.
@@ -42,12 +43,18 @@ describe('PATCH /post/:postId/comment/:id', function() {
     let group = null
 
     before(async function() {
-        users = await createSuiteUsers({
-            author: {},
-            commenter: {},
-            viewer: {},
-            siteModerator: { siteRole: 'moderator' }
+        await createSuiteUsers({
+            'author': { name: 'Test Author' },
+            'commenter': { name: 'Test Commenter' },
+            'viewer': { name: 'Test Viewer' },
+            'site-moderator': { name: 'Test Site Moderator', siteRole: 'moderator' }
         })
+        users = {
+            author: await loginAs('author'),
+            commenter: await loginAs('commenter'),
+            viewer: await loginAs('viewer'),
+            siteModerator: await loginAs('site-moderator')
+        }
         const { author, commenter, viewer } = users
 
         group = await createGroup(author.session, { type: 'private', postPermissions: 'members' })
@@ -59,7 +66,7 @@ describe('PATCH /post/:postId/comment/:id', function() {
         if ( group !== null ) {
             await deleteGroup(users.author.session, group.id)
         }
-        await deleteSuiteUsers(users)
+        await deleteSuiteUsers()
     })
 
     it(`Should NOT bring back a comment Site moderators have removed`, async function() {

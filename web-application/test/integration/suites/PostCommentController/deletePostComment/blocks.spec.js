@@ -21,11 +21,12 @@
 const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
+const { loginAs } = require('../../../../lib/authentication')
 const { createPost, createGroupPost } = require('../../../../lib/posts')
 const { addComment, deletePostComment } = require('../../../../lib/postComments')
 const { createGroup, deleteGroup, addConfirmedMember, setGroupMemberRole } = require('../../../../lib/groups')
 const { blockUser } = require('../../../../lib/relationships')
-const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/suiteUsers')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 
 // Deleting on a post with a block between two of its commenters. The
 // commenter has blocked `blocked` and `groupModerator`, who can all see the
@@ -39,7 +40,18 @@ describe('DELETE /post/:postId/comment/:id', function() {
     let groupPost = null
 
     before(async function() {
-        users = await createSuiteUsers({ author: {}, commenter: {}, blocked: {}, groupModerator: {} })
+        await createSuiteUsers({
+            'author': { name: 'Test Author' },
+            'commenter': { name: 'Test Commenter' },
+            'blocked': { name: 'Test Blocked' },
+            'group-moderator': { name: 'Test Group Moderator' }
+        })
+        users = {
+            author: await loginAs('author'),
+            commenter: await loginAs('commenter'),
+            blocked: await loginAs('blocked'),
+            groupModerator: await loginAs('group-moderator')
+        }
         const { author, commenter, blocked, groupModerator } = users
 
         post = await createPost(author.session, author.user.id, { visibility: 'public' })
@@ -58,7 +70,7 @@ describe('DELETE /post/:postId/comment/:id', function() {
         if ( group !== null ) {
             await deleteGroup(users.author.session, group.id)
         }
-        await deleteSuiteUsers(users)
+        await deleteSuiteUsers()
     })
 
     it(`Should let a user delete their own comment on a post someone who blocked them has commented on`, async function() {

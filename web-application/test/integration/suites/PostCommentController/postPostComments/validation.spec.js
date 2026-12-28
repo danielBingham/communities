@@ -21,9 +21,10 @@
 const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
+const { loginAs } = require('../../../../lib/authentication')
 const { createPost } = require('../../../../lib/posts')
 const { postPostComments, getPostComments } = require('../../../../lib/postComments')
-const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/suiteUsers')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 
 // The post id in the route, and the comment in the body.
 describe('POST /post/:postId/comments', function() {
@@ -32,12 +33,19 @@ describe('POST /post/:postId/comments', function() {
     let post = null
 
     before(async function() {
-        users = await createSuiteUsers({ author: {}, commenter: {} })
+        await createSuiteUsers({
+            'author': { name: 'Test Author' },
+            'commenter': { name: 'Test Commenter' }
+        })
+        users = {
+            author: await loginAs('author'),
+            commenter: await loginAs('commenter')
+        }
         post = await createPost(users.author.session, users.author.user.id, { visibility: 'public' })
     })
 
     after(async function() {
-        await deleteSuiteUsers(users)
+        await deleteSuiteUsers()
     })
 
     /**

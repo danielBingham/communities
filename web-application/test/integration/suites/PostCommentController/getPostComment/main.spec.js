@@ -21,10 +21,11 @@
 const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
+const { loginAs } = require('../../../../lib/authentication')
 const { createPost } = require('../../../../lib/posts')
 const { addComment, getPostComment } = require('../../../../lib/postComments')
 const { COMMENT_REACTIONS_FEATURE, addCommentReaction } = require('../../../../lib/commentReactions')
-const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/suiteUsers')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 const { isFeatureEnabled } = require('../../../../lib/system')
 
 // Reading one comment, and the entities that come back with it.
@@ -35,7 +36,16 @@ describe('GET /post/:postId/comment/:id', function() {
     let comment = null
 
     before(async function() {
-        users = await createSuiteUsers({ author: {}, commenter: {}, viewer: {} })
+        await createSuiteUsers({
+            'author': { name: 'Test Author' },
+            'commenter': { name: 'Test Commenter' },
+            'viewer': { name: 'Test Viewer' }
+        })
+        users = {
+            author: await loginAs('author'),
+            commenter: await loginAs('commenter'),
+            viewer: await loginAs('viewer')
+        }
         const { author, commenter } = users
 
         post = await createPost(author.session, author.user.id, { visibility: 'public' })
@@ -43,7 +53,7 @@ describe('GET /post/:postId/comment/:id', function() {
     })
 
     after(async function() {
-        await deleteSuiteUsers(users)
+        await deleteSuiteUsers()
     })
 
     it(`Should return the comment with all of its fields`, async function() {

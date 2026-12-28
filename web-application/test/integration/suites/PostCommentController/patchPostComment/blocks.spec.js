@@ -21,10 +21,11 @@
 const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
+const { loginAs } = require('../../../../lib/authentication')
 const { createPost } = require('../../../../lib/posts')
 const { addComment, patchPostComment } = require('../../../../lib/postComments')
 const { blockUser } = require('../../../../lib/relationships')
-const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/suiteUsers')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 
 // Editing on a post with a block between two of its commenters: `blocked` has
 // been blocked by the commenter, and both can see the author's post. The
@@ -35,7 +36,16 @@ describe('PATCH /post/:postId/comment/:id', function() {
     let post = null
 
     before(async function() {
-        users = await createSuiteUsers({ author: {}, commenter: {}, blocked: {} })
+        await createSuiteUsers({
+            'author': { name: 'Test Author' },
+            'commenter': { name: 'Test Commenter' },
+            'blocked': { name: 'Test Blocked' }
+        })
+        users = {
+            author: await loginAs('author'),
+            commenter: await loginAs('commenter'),
+            blocked: await loginAs('blocked')
+        }
         const { author, commenter, blocked } = users
 
         post = await createPost(author.session, author.user.id, { visibility: 'public' })
@@ -43,7 +53,7 @@ describe('PATCH /post/:postId/comment/:id', function() {
     })
 
     after(async function() {
-        await deleteSuiteUsers(users)
+        await deleteSuiteUsers()
     })
 
     it(`Should let a user edit their own comment on a post someone who blocked them has commented on`, async function() {

@@ -1,7 +1,7 @@
 /******************************************************************************
  *
- *  Communities -- Non-profit, cooperative social media 
- *  Copyright (C) 2022 - 2024 Daniel Bingham 
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Affero General Public License as published
@@ -52,10 +52,10 @@ const State = {
     isReady: 'isReady',
 }
 
-const DraftProfileImage = function({ 
+const DraftProfileImage = function({
     ref,
-    fileId, setFileId, 
-    width, 
+    fileId, setFileId,
+    width,
     deleteOnRemove,
     onError,
     onProcessingSuccess,
@@ -68,19 +68,19 @@ const DraftProfileImage = function({
 
     const [file, fileRequest, refreshFile] = useFile(fileId)
     const [job, jobRequest] = useJob('resize-image', file?.jobId)
-    useEventSubscription(file?.jobId ? `Job-update-resize-image-${file.jobId}` : null, 
+    useEventSubscription(file?.jobId ? `Job-update-resize-image-${file.jobId}` : null,
         'Job', 'update', { queue: 'resize-image', jobId: file?.jobId }, { skip: ! file?.jobId })
 
     const [ dimensions, setDimensions ] = useState({
         width: 1,
-        height: 1 
+        height: 1
     })
     const [ crop, setCrop] = useState({
         unit: 'px',
         x: 0,
         y: 0,
         width: width,
-        height: width 
+        height: width
 
     })
     const [isLoaded, setIsLoaded] = useState(false)
@@ -115,7 +115,7 @@ const DraftProfileImage = function({
     const onLoad = function(event) {
         const img = event.target
         if ( dimensions.width != img.clientWidth || dimensions.height != img.clientHeight ) {
-            setDimensions({ 
+            setDimensions({
                 width: img.clientWidth,
                 height: img.clientHeight
             })
@@ -152,7 +152,7 @@ const DraftProfileImage = function({
         if ( imageRef.current !== null && isLoaded) {
             const img = imageRef.current
             if ( dimensions.width != img.clientWidth || dimensions.height != img.clientHeight ) {
-                setDimensions({ 
+                setDimensions({
                     width: img.clientWidth,
                     height: img.clientHeight
                 })
@@ -209,7 +209,7 @@ const DraftProfileImage = function({
     }, [ request ])
 
     useEffect(function() {
-        if ( job?.progress?.step === 'complete') { 
+        if ( job?.progress?.step === 'complete') {
             refreshFile()
 
             if ( isCropping && onCropSuccess) {
@@ -218,13 +218,17 @@ const DraftProfileImage = function({
             } else if ( onProcessingSuccess ) {
                 onProcessingSuccess()
             }
-        } else if ( job?.finishedOn !== null ) {
+        } else if ( job && job.finishedOn !== null ) {
+            // Only once there's a job.  Refreshing the file while it's still
+            // uploading races the upload: if the refresh lands last, it puts
+            // back the file from before the upload, which has no job to
+            // follow, and we'd wait for the upload forever.
             refreshFile()
         }
     }, [ job?.progress?.step ])
 
     // ============ Render ====================================================
-  
+
     let stateInternal = State.isAwaitingFile
     let alertMessage = ''
 
@@ -247,7 +251,7 @@ const DraftProfileImage = function({
             stateInternal = State.isProcessing
         } else if ( file.state === 'ready' ) {
             stateInternal = State.isReady
-        } 
+        }
     }
 
     if ( ( file === undefined || file === null ) && fileRequest?.state !== 'fulfilled' ) {
@@ -279,7 +283,7 @@ const DraftProfileImage = function({
                 alertMessage = (<span>Crop dimensions were invalid.  Try re-uploading and re-positioning the crop.</span>)
             } else if ( request.error.type === 'network-error' ) {
                 alertMessage = (<span>A temporary network error occurred while cropping. If the error persists, please contact support.</span>)
-            } 
+            }
         }
     }
 
@@ -296,20 +300,20 @@ const DraftProfileImage = function({
         <div className="draft-profile-image">
             { stateInternal === State.isPreparingUpload && <div><Spinner local={true} /> <span>Preparing the upload...</span></div> }
             { stateInternal === State.isPendingUpload && <div><Spinner local={true} /> <span>Upload prepared. Upload will begin shortly...</span></div> }
-            { stateInternal === State.isUploading && 
+            { stateInternal === State.isUploading &&
                 <div className="draft-profile-image__file">
                     <div className="draft-profile-image__pending">
                         <div className="draft-profile-image__pending-progress">
                             <Spinner local={true} /> <span>Uploading.  Do not navigate away.  This might take several minutes...</span>
-                        </div> 
+                        </div>
                     </div>
                     <div className="draft-profile-image__buttons">
                         <Button onClick={(e) => { e.preventDefault(); remove() }}>Remove Image</Button>
                     </div>
                 </div>
             }
-            { stateInternal === State.isProcessing && 
-                <div className="draft-profile-image__file">  
+            { stateInternal === State.isProcessing &&
+                <div className="draft-profile-image__file">
                     <div className="draft-profile-image__pending">
                         <div className="draft-profile-image__pending-progress">
                             <p>Processing. Do not navigate away. This might take several minutes...</p>
@@ -319,7 +323,7 @@ const DraftProfileImage = function({
                     <div className="draft-profile-image__buttons">
                         <Button onClick={(e) => { e.preventDefault(); remove() }}>Remove Image</Button>
                     </div>
-                </div> 
+                </div>
             }
             { stateInternal === State.isFailedLoad &&
                 <>
@@ -334,7 +338,7 @@ const DraftProfileImage = function({
             }
             { ( stateInternal === State.isFailedUpload || stateInternal === State.isFailedProcess ) &&
                     <>
-                        <Alert type="error" timeout={5000} onClear={() => onErrorInternal() }>{ alertMessage }</Alert> 
+                        <Alert type="error" timeout={5000} onClear={() => onErrorInternal() }>{ alertMessage }</Alert>
                         <div className="draft-profile-image">
                             <div className="draft-profile-image__failed-load">
                                 <div className="draft-profile-image__failed-load__inner">
@@ -347,11 +351,11 @@ const DraftProfileImage = function({
                         </div>
                     </>
             }
-            { stateInternal === State.isReady && 
+            { stateInternal === State.isReady &&
                 <>
                     <div className={`draft-profile-image__file-wrapper`} style={style}>
-                        <ReactCrop 
-                            crop={crop} 
+                        <ReactCrop
+                            crop={crop}
                             onChange={(crop) => setCrop(crop)} aspect={1}
                             keepSelection={true}
                             minWidth={10}
@@ -371,4 +375,4 @@ const DraftProfileImage = function({
     )
 }
 
-export default DraftProfileImage 
+export default DraftProfileImage

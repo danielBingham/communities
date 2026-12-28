@@ -21,9 +21,10 @@
 const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
+const { loginAs } = require('../../../../lib/authentication')
 const { getPost, createPost } = require('../../../../lib/posts')
 const { addComment, postPostComments } = require('../../../../lib/postComments')
-const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/suiteUsers')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 
 // Each comment adds one to its post's activity, which "Most Activity" sorts
 // feeds by.
@@ -32,11 +33,18 @@ describe('POST /post/:postId/comments', function() {
     let users = null
 
     before(async function() {
-        users = await createSuiteUsers({ author: {}, commenter: {} })
+        await createSuiteUsers({
+            'author': { name: 'Test Author' },
+            'commenter': { name: 'Test Commenter' }
+        })
+        users = {
+            author: await loginAs('author'),
+            commenter: await loginAs('commenter')
+        }
     })
 
     after(async function() {
-        await deleteSuiteUsers(users)
+        await deleteSuiteUsers()
     })
 
     it(`Should add one to the post's activity`, async function() {

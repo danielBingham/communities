@@ -21,10 +21,11 @@
 const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
+const { loginAs } = require('../../../../lib/authentication')
 const { createPost } = require('../../../../lib/posts')
 const { addComment, getPostComments } = require('../../../../lib/postComments')
 const { blockUser } = require('../../../../lib/relationships')
-const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/suiteUsers')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 
 // A user doesn't see the comments of anyone they've blocked, or who has
 // blocked them, on a post by someone else entirely. The author blocking
@@ -44,14 +45,22 @@ describe('GET /post/:postId/comments', function() {
     let bystandersComment = null
 
     before(async function() {
-        users = await createSuiteUsers({
-            author: {},
-            viewer: {},
-            blocked: {},
-            blocker: {},
-            bystander: {},
-            siteModerator: { siteRole: 'moderator' }
+        await createSuiteUsers({
+            'author': { name: 'Test Author' },
+            'viewer': { name: 'Test Viewer' },
+            'blocked': { name: 'Test Blocked' },
+            'blocker': { name: 'Test Blocker' },
+            'bystander': { name: 'Test Bystander' },
+            'site-moderator': { name: 'Test Site Moderator', siteRole: 'moderator' }
         })
+        users = {
+            author: await loginAs('author'),
+            viewer: await loginAs('viewer'),
+            blocked: await loginAs('blocked'),
+            blocker: await loginAs('blocker'),
+            bystander: await loginAs('bystander'),
+            siteModerator: await loginAs('site-moderator')
+        }
         const { author, viewer, blocked, blocker, bystander, siteModerator } = users
 
         post = await createPost(author.session, author.user.id, { visibility: 'public' })
@@ -68,7 +77,7 @@ describe('GET /post/:postId/comments', function() {
     })
 
     after(async function() {
-        await deleteSuiteUsers(users)
+        await deleteSuiteUsers()
     })
 
     it(`Should leave out comments from users the viewer has blocked, or who have blocked them`, async function() {

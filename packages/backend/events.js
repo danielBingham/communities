@@ -1,7 +1,7 @@
 /******************************************************************************
  *
- *  Communities -- Non-profit, cooperative social media 
- *  Copyright (C) 2022 - 2024 Daniel Bingham 
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Affero General Public License as published
@@ -17,6 +17,39 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  ******************************************************************************/
+
+const { schema } = require('@communities/shared')
+
+/**
+ * The entities a client can subscribe to over its socket, and the schema for
+ * the context of each one's subscriptions.  Anything that isn't here is
+ * refused, including entities with handlers of their own that aren't for
+ * clients, like Feature.
+ */
+const SUBSCRIPTION_SCHEMAS = Object.assign(Object.create(null), {
+    Job: new schema.JobUpdateSubscriptionSchema(),
+    Notification: new schema.NotificationCreateSubscriptionSchema()
+})
+
+/**
+ * The fields of a subscription message.  The client sends `audience`, and
+ * installed versions of the apps will go on sending it, so it has to be
+ * allowed, but it isn't used: a subscription is always the connection's own
+ * user's.
+ */
+const SUBSCRIPTION_FIELDS = [ 'entity', 'action', 'audience', 'context' ]
+
+/**
+ * Whether a value parsed from JSON is an object, rather than null, an array
+ * or a primitive.
+ *
+ * @param {*} value The value.
+ *
+ * @returns {boolean}
+ */
+const isObject = function(value) {
+    return value !== null && typeof value === 'object' && ! Array.isArray(value)
+}
 
 module.exports = class Events {
 
@@ -35,19 +68,19 @@ module.exports = class Events {
          * will have to check each entity's Event handler to determine how that
          * entity organizes its subscriptions.
          */
-        this.subscriptions = {}
+        this.subscriptions = Object.create(null)
 
         /**
          * A dictionary tracking users and their connections.
          *
-         * Structure: 
+         * Structure:
          *
          * [userId]: {
          *   [connectionId]: connection(),
          *   [connectionId]: connection()
          * }
          */
-        this.connections = {} 
+        this.connections = Object.create(null)
 
         /**
          * A Dictionary of event handlers by Entity.  Handlers are registered by the Entity Controllers.
@@ -56,7 +89,7 @@ module.exports = class Events {
          *
          * [Entity]: handler()
          */
-        this.handlers = {}
+        this.handlers = Object.create(null)
 
         /**
          * Functions to call each time the subscriber reconnects to Redis.
@@ -108,15 +141,17 @@ module.exports = class Events {
      */
     getSubscriptions(entity, action) {
         if ( ! (entity in this.subscriptions ) ) {
-            throw new Error(`Missing subscriptions for '${entity}'.  Did you remember to register the handler?`)
+            this.logger.error(`Missing subscriptions for '${entity}'.  Did you remember to register the handler?`)
+            return
         }
 
         if ( action === undefined || action === null ) {
             return this.subscriptions[entity]
-        } 
+        }
 
         if ( ! (action in this.subscriptions[entity]) ) {
-            throw new Error(`Missing subscriptions for '${action}'.  Did you remember to register that action?`)
+            this.logger.error(`Missing subscriptions for '${action}'.  Did you remember to register that action?`)
+            return
         }
 
         return this.subscriptions[entity][action]
@@ -124,7 +159,7 @@ module.exports = class Events {
 
     /**
      * Register an event handler to handle any events recieved over the Pub/Sub
-     * connection. 
+     * connection.
      *
      * The handlers have the responsibility of performing any actions necessary
      * on this instance for the connections registered on this instance.
@@ -148,9 +183,9 @@ module.exports = class Events {
     registerHandler(entity, actions, handler) {
         this.handlers[entity] = handler
 
-        this.subscriptions[entity] = {}
+        this.subscriptions[entity] = Object.create(null)
         for(const action of actions) {
-            this.subscriptions[entity][action] = {}
+            this.subscriptions[entity][action] = Object.create(null)
         }
     }
 
@@ -221,14 +256,14 @@ module.exports = class Events {
 
         const connection = this.connections[userId][connectionId]
         // Don't send the audience.
-        connection({ 
-            entity: event.entity, 
+        connection({
+            entity: event.entity,
             action: event.action,
             context: event.context,
             options: event.options
         })
     }
-   
+
     /**
      * Forward an event to its Entity's handler.
      *
@@ -254,6 +289,68 @@ module.exports = class Events {
     }
 
     /**
+     * Check a message asking to subscribe or unsubscribe, and copy out what we
+     * use of it.  The message comes straight from the client, so nothing in it
+     * can be trusted, and anything we don't recognize is refused.
+     *
+     * Refusals are logged as warnings, without the values the client sent:
+     * they're the client's mistake rather than ours, and anyone who's logged
+     * in can cause as many as they like.
+     *
+     * TECHDEBT We need to overhaul the entire event / socket / real time
+     * system.  This covers validating user input in the mean time.
+     *
+     * @param {*} event         The message, as parsed from JSON.
+     * @param {string} action   The action it has to have: 'subscribe' or
+     *  'unsubscribe'.
+     *
+     * @returns {Object|null} A new event, `{ entity, action, context }`, or
+     *  null when the message was refused.
+     */
+    cleanSubscription(event, action) {
+        if ( ! isObject(event) ) {
+            this.logger.warn(`Refused to ${action}: the message isn't an object.`)
+            return null
+        }
+
+        if ( Object.keys(event).some((field) => ! SUBSCRIPTION_FIELDS.includes(field)) ) {
+            this.logger.warn(`Refused to ${action}: the message has unrecognized fields.`)
+            return null
+        }
+
+        if ( event.action !== action ) {
+            this.logger.warn(`Refused to ${action}: the message has the wrong action.`)
+            return null
+        }
+
+        // Check the type too: `in` would take [ 'Job' ] for 'Job'.
+        if ( typeof event.entity !== 'string' || ! (event.entity in SUBSCRIPTION_SCHEMAS) ) {
+            this.logger.warn(`Refused to ${action}: unrecognized entity.`)
+            return null
+        }
+
+        if ( ! isObject(event.context) ) {
+            this.logger.warn(`Refused to ${action} for ${event.entity}: the context is missing or isn't an object.`)
+            return null
+        }
+
+        const contextSchema = SUBSCRIPTION_SCHEMAS[event.entity]
+        if ( Object.keys(event.context).some((field) => ! Object.hasOwn(contextSchema.properties, field)) ) {
+            this.logger.warn(`Refused to ${action} for ${event.entity}: the context has unrecognized fields.`)
+            return null
+        }
+
+        const context = contextSchema.clean(event.context)
+        const errors = contextSchema.validate(context)
+        if ( errors.all.length > 0 ) {
+            this.logger.warn(`Refused to ${action} for ${event.entity}: ${errors.all.map((error) => error.type).join(', ')}.`)
+            return null
+        }
+
+        return { entity: event.entity, action: action, context: context }
+    }
+
+    /**
      * Subscribe a user and connection to an event. Mostly forwards the
      * subscription to the handler for the Event's Entity which then handles
      * the subscription.  This is because different Entities will need to
@@ -262,7 +359,8 @@ module.exports = class Events {
      * @param {uuid} userId         The id of the user we're subscribing.
      * @param {uuid} connectionId   The id of the websocket connection.
      * @param {object} event        The subscription event, which contains the
-     *  action being subscribed to in context.
+     *  action being subscribed to in context.  It's the client's message, and
+     *  is checked by cleanSubscription().
      */
     subscribe(userId, connectionId, event) {
 
@@ -276,8 +374,9 @@ module.exports = class Events {
             return
         }
 
-        if ( ! ('context' in event) ) {
-            event.context = {}
+        event = this.cleanSubscription(event, 'subscribe')
+        if ( event === null ) {
+            return
         }
 
         event.context.userId = userId
@@ -298,6 +397,19 @@ module.exports = class Events {
         this.sendEventToUserConnection(userId, connectionId, confirmEvent)
     }
 
+    /**
+     * Unsubscribe a user's connection from an event it subscribed to with
+     * subscribe().
+     *
+     * @param {uuid} userId         The id of the user we're unsubscribing.
+     * @param {uuid} connectionId   The id of the websocket connection.
+     * @param {object} event        The client's message, which is the same as
+     *  the one it subscribed with but for its action.  It's checked by
+     *  cleanSubscription().
+     * @param {object} [options]
+     * @param {boolean} [options.skipConfirmation=false] Don't send the client
+     *  a confirmation.
+     */
     unsubscribe(userId, connectionId, event, options) {
         options = options || {}
         if ( ! (userId in this.connections )) {
@@ -310,8 +422,9 @@ module.exports = class Events {
             return
         }
 
-        if ( ! ('context' in event) ) {
-            event.context = {}
+        event = this.cleanSubscription(event, 'unsubscribe')
+        if ( event === null ) {
+            return
         }
 
         event.context.userId = userId
@@ -326,7 +439,7 @@ module.exports = class Events {
             }
         }
 
-        if ( options?.skipConfirmation !== true ) { 
+        if ( options?.skipConfirmation !== true ) {
             const confirmEvent = { ...event }
             confirmEvent.action = 'confirmUnsubscription'
             this.sendEventToUserConnection(userId, connectionId, confirmEvent)
@@ -335,12 +448,12 @@ module.exports = class Events {
 
     registerConnection(userId, connectionId, connection) {
         if ( ! (userId in this.connections) ) {
-            this.connections[userId] = {} 
+            this.connections[userId] = Object.create(null)
         }
 
         this.connections[userId][connectionId] = connection
     }
-    
+
     unregisterConnection(userId, connectionId) {
         const event = {
             action: 'unregister',
@@ -371,7 +484,7 @@ module.exports = class Events {
         const event = {
             audience: audience,
             entity: entity,
-            action: action, 
+            action: action,
             context: context,
             options: options
         }

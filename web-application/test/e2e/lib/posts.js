@@ -20,7 +20,8 @@
 
 /******************************************************************************
  * Posts in the browser: the post form, finding posts on a page, and what a
- * post's controls do (its menu, reactions, comments, sharing).
+ * post's controls do (its menu, reactions, sharing). Commenting on one is in
+ * comments.js.
  *
  * The get...() functions return a Locator (or, where they say so, a value
  * read from the page) and do nothing to the page; the rest are actions.
@@ -33,21 +34,28 @@
  * one, is in groups.js.
  ******************************************************************************/
 
-const crypto = require('node:crypto')
-
 const { eventually } = require('./wait')
 
-const RUN = crypto.randomBytes(3).toString('hex')
+const { getSuiteId } = require('../../lib/suite')
+
 let written = 0
 
 /**
- * Text for a test to post: `label`, made unique, so the test can find its own
- * post among whatever else is on the page (on staging, other people's
- * posts, and other test runs').
+ * Text for a test to post: `label`, marked with the suite's id and a number
+ * ('Hi (e2e 1a2b3c-4)'), so the test can find its own post among whatever else
+ * is on the page: the suite's other posts, those of the suites running at the
+ * same time, and, on staging, everyone else's.
+ *
+ * Notifications quote the first 20 characters of a post or a comment, so text
+ * with a label of five characters or less is still unique in one.
+ *
+ * @param {string} label
+ *
+ * @returns {string}
  */
 const uniqueText = function(label) {
     written += 1
-    return `${label} (e2e ${RUN}-${written})`
+    return `${label} (e2e ${getSuiteId()}-${written})`
 }
 
 // ============================================================================
@@ -540,16 +548,6 @@ const getReactionsButton = function(scope) {
 }
 
 /**
- * Comment on `postLocator`, and wait for the comment to show.
- */
-const comment = async function(postLocator, text) {
-    await postLocator.getByRole('link', { name: 'Start a comment...' }).click()
-    await postLocator.getByRole('combobox', { name: 'Write a comment...' }).fill(text)
-    await postLocator.getByRole('button', { name: 'Comment', exact: true }).click()
-    await postLocator.getByText(text).waitFor()
-}
-
-/**
  * Share `postLocator`, with `text` of one's own, from the page it's on.
  */
 const share = async function(page, postLocator, text) {
@@ -627,7 +625,6 @@ module.exports = {
     unsubscribeFromPost: unsubscribeFromPost,
     react: react,
     getReactionsButton: getReactionsButton,
-    comment: comment,
     share: share,
 
     mentionNotificationText: mentionNotificationText

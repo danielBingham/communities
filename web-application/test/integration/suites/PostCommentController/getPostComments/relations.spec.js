@@ -21,12 +21,13 @@
 const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
+const { loginAs } = require('../../../../lib/authentication')
 const { createPost } = require('../../../../lib/posts')
 const { addComment, getPostComments } = require('../../../../lib/postComments')
 const { COMMENT_REACTIONS_FEATURE, addCommentReaction } = require('../../../../lib/commentReactions')
 const { flagForSite } = require('../../../../lib/siteModerations')
 const { subscribeToPost } = require('../../../../lib/postSubscriptions')
-const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/suiteUsers')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 const { isFeatureEnabled } = require('../../../../lib/system')
 
 // The entities that come back with a post's comments. That reactions from
@@ -39,7 +40,18 @@ describe('GET /post/:postId/comments', function() {
     let comment = null
 
     before(async function() {
-        users = await createSuiteUsers({ author: {}, commenter: {}, subscriber: {}, viewer: {} })
+        await createSuiteUsers({
+            'author': { name: 'Test Author' },
+            'commenter': { name: 'Test Commenter' },
+            'subscriber': { name: 'Test Subscriber' },
+            'viewer': { name: 'Test Viewer' }
+        })
+        users = {
+            author: await loginAs('author'),
+            commenter: await loginAs('commenter'),
+            subscriber: await loginAs('subscriber'),
+            viewer: await loginAs('viewer')
+        }
         const { author, commenter } = users
 
         post = await createPost(author.session, author.user.id, { visibility: 'public' })
@@ -47,7 +59,7 @@ describe('GET /post/:postId/comments', function() {
     })
 
     after(async function() {
-        await deleteSuiteUsers(users)
+        await deleteSuiteUsers()
     })
 
     it(`Should return the post`, async function() {

@@ -53,6 +53,7 @@
  * tests skip themselves.
  ******************************************************************************/
 
+const { loginAs } = require('../../../lib/authentication')
 const {
     createGroup,
     createSubgroup,
@@ -64,7 +65,7 @@ const {
 } = require('../../../lib/groups')
 const { createGroupPost } = require('../../../lib/posts')
 const { addComment } = require('../../../lib/postComments')
-const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/suiteUsers')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const { isFeatureEnabled } = require('../../../lib/system')
 
 const SUBGROUPS_FEATURE = 'issue-165-subgroups'
@@ -107,7 +108,7 @@ const GROUPS = {
  *
  * @param {Object} users The matrix's users.
  * @param {Group} group
- * @param {Object} roles Who has each role, as createSuiteUsers() returns
+ * @param {Object} roles Who has each role, as loginAs() returns
  * them: `{ admin, moderator, member }`.
  *
  * @returns {Promise<void>}
@@ -143,19 +144,32 @@ const addGroupMembers = async function(users, group, roles) {
 const createGroupMatrix = async function(topLevelHeading) {
     const { type, subgroups } = GROUPS[topLevelHeading]
 
-    const users = await createSuiteUsers({
-        creator: {},
-        topLevelAdmin: {},
-        topLevelModerator: {},
-        topLevelMember: {},
-        subgroupAdmin: {},
-        subgroupModerator: {},
-        subgroupMember: {},
-        invited: {},
-        banned: {},
-        nonMember: {},
-        siteModerator: { siteRole: 'moderator' }
+    await createSuiteUsers({
+        'creator': { name: 'Test Creator' },
+        'top-level-admin': { name: 'Test Top Level Admin' },
+        'top-level-moderator': { name: 'Test Top Level Moderator' },
+        'top-level-member': { name: 'Test Top Level Member' },
+        'subgroup-admin': { name: 'Test Subgroup Admin' },
+        'subgroup-moderator': { name: 'Test Subgroup Moderator' },
+        'subgroup-member': { name: 'Test Subgroup Member' },
+        'invited': { name: 'Test Invited' },
+        'banned': { name: 'Test Banned' },
+        'non-member': { name: 'Test Non Member' },
+        'site-moderator': { name: 'Test Site Moderator', siteRole: 'moderator' }
     })
+    const users = {
+        creator: await loginAs('creator'),
+        topLevelAdmin: await loginAs('top-level-admin'),
+        topLevelModerator: await loginAs('top-level-moderator'),
+        topLevelMember: await loginAs('top-level-member'),
+        subgroupAdmin: await loginAs('subgroup-admin'),
+        subgroupModerator: await loginAs('subgroup-moderator'),
+        subgroupMember: await loginAs('subgroup-member'),
+        invited: await loginAs('invited'),
+        banned: await loginAs('banned'),
+        nonMember: await loginAs('non-member'),
+        siteModerator: await loginAs('site-moderator')
+    }
     const matrix = { subgroupsEnabled: false, users: users, groups: {}, posts: {}, comments: {} }
 
     try {
@@ -191,7 +205,7 @@ const createGroupMatrix = async function(topLevelHeading) {
             matrix.comments[heading] = await addComment(creator.session, post.id, `A comment in the ${heading}.`)
         }
     } catch (error) {
-        // The suite never gets these to delete.
+        // The suite never gets the matrix, so it can't delete the groups.
         await deleteGroupMatrix(matrix)
         throw error
     }
@@ -208,17 +222,15 @@ const createGroupMatrix = async function(topLevelHeading) {
  * @returns {Promise<void>}
  */
 const deleteGroupMatrix = async function(matrix) {
-    if ( matrix === null ) {
-        return
+    if ( matrix !== null ) {
+        // They were made parent first.
+        const headings = Object.keys(matrix.groups).reverse()
+        for (const heading of headings) {
+            await deleteGroup(matrix.users.creator.session, matrix.groups[heading].id)
+        }
     }
 
-    // They were made parent first.
-    const headings = Object.keys(matrix.groups).reverse()
-    for (const heading of headings) {
-        await deleteGroup(matrix.users.creator.session, matrix.groups[heading].id)
-    }
-
-    await deleteSuiteUsers(matrix.users)
+    await deleteSuiteUsers()
 }
 
 module.exports = {

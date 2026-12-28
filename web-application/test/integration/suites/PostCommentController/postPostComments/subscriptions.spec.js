@@ -21,12 +21,13 @@
 const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
+const { loginAs } = require('../../../../lib/authentication')
 const { createPost, createGroupPost } = require('../../../../lib/posts')
 const { addComment, postPostComments } = require('../../../../lib/postComments')
 const { createGroup, deleteGroup, addConfirmedMember } = require('../../../../lib/groups')
 const { setGroupSubscription } = require('../../../../lib/groupSubscriptions')
 const { unsubscribeFromPost, isSubscribedToPost } = require('../../../../lib/postSubscriptions')
-const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/suiteUsers')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 
 // Commenting on a post subscribes the commenter to it, so they're notified of
 // the comments after theirs.
@@ -40,7 +41,18 @@ describe('POST /post/:postId/comments', function() {
     let group = null
 
     before(async function() {
-        users = await createSuiteUsers({ author: {}, commenter: {}, mentionsMember: {}, unsubscribedMember: {} })
+        await createSuiteUsers({
+            'author': { name: 'Test Author' },
+            'commenter': { name: 'Test Commenter' },
+            'mentions-member': { name: 'Test Mentions Member' },
+            'unsubscribed-member': { name: 'Test Unsubscribed Member' }
+        })
+        users = {
+            author: await loginAs('author'),
+            commenter: await loginAs('commenter'),
+            mentionsMember: await loginAs('mentions-member'),
+            unsubscribedMember: await loginAs('unsubscribed-member')
+        }
         const { author, mentionsMember, unsubscribedMember } = users
 
         group = await createGroup(author.session, { type: 'open', postPermissions: 'anyone' })
@@ -54,7 +66,7 @@ describe('POST /post/:postId/comments', function() {
         if ( group !== null ) {
             await deleteGroup(users.author.session, group.id)
         }
-        await deleteSuiteUsers(users)
+        await deleteSuiteUsers()
     })
 
     it(`Should subscribe the commenter to the post`, async function() {

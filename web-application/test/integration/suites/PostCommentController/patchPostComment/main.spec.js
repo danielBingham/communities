@@ -21,11 +21,12 @@
 const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
+const { loginAs } = require('../../../../lib/authentication')
 const { getPost, createPost } = require('../../../../lib/posts')
 const { addComment, getPostComment, getPostComments, patchPostComment } = require('../../../../lib/postComments')
 const { COMMENT_REACTIONS_FEATURE, addCommentReaction } = require('../../../../lib/commentReactions')
 const { unsubscribeFromPost, isSubscribedToPost } = require('../../../../lib/postSubscriptions')
-const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/suiteUsers')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 const { isFeatureEnabled } = require('../../../../lib/system')
 
 // Editing a comment: what changes, and what doesn't.
@@ -35,12 +36,19 @@ describe('PATCH /post/:postId/comment/:id', function() {
     let post = null
 
     before(async function() {
-        users = await createSuiteUsers({ author: {}, commenter: {} })
+        await createSuiteUsers({
+            'author': { name: 'Test Author' },
+            'commenter': { name: 'Test Commenter' }
+        })
+        users = {
+            author: await loginAs('author'),
+            commenter: await loginAs('commenter')
+        }
         post = await createPost(users.author.session, users.author.user.id, { visibility: 'public' })
     })
 
     after(async function() {
-        await deleteSuiteUsers(users)
+        await deleteSuiteUsers()
     })
 
     it(`Should change the comment's content, and return it`, async function() {

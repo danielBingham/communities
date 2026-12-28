@@ -34,7 +34,8 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const {
     createGroup,
     deleteGroup,
@@ -59,7 +60,6 @@ describe('Create GroupModeration', function() {
     let user2 = null
     let user3 = null
     let user6 = null
-    let user7 = null
 
     // The groups the tests make, to delete when the file is done. Deleting a
     // group deletes its posts, comments, members and moderation.
@@ -68,11 +68,18 @@ describe('Create GroupModeration', function() {
     before(async function() {
         await startBrowser()
 
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user2': { name: 'Test User2' },
+            'user3': { name: 'Test User3' },
+            'user6': { name: 'Test User6' },
+            'user7': { name: 'Test User7' }
+        })
+
         user1 = await loginAs('user1')
         user2 = await loginAs('user2')
         user3 = await loginAs('user3')
         user6 = await loginAs('user6')
-        user7 = await loginAs('user7')
     })
 
     afterEach(async function(t) {
@@ -88,9 +95,7 @@ describe('Create GroupModeration', function() {
                 await deleteGroup(user1.session, group.id)
             }
         }
-        for (const user of [ user1, user2, user3, user6, user7 ]) {
-            if ( user ) await logout(user.session)
-        }
+        await deleteSuiteUsers()
     })
 
     /**

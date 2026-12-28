@@ -24,8 +24,8 @@
  *
  * Every case the integration tests don't cover: what a profile's Friends tab
  * shows, and to whom. The integration tests cover who may see it at each
- * privacy setting, at the API (UserRelationshipController/). User1 is the
- * Privacy user, whose privacy settings no other test relies on.
+ * privacy setting, at the API (UserRelationshipController/). The tests change
+ * User1's privacy settings, so each has a User1 of its own.
  *
  * Each test is tagged with every suite it's in (see ../../lib/suites.js):
  * all of them 'full-regression', and the Smoke Test's cases 'smoke-test'
@@ -35,9 +35,10 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers, createTestUsers } = require('../../../lib/testUsers')
 const { setViewFriendsPrivacy } = require('../../../lib/users')
-const { makeFriends, clearRelationships } = require('../../../lib/relationships')
+const { makeFriends } = require('../../../lib/relationships')
 
 const { startBrowser, stopBrowser, openAs, cleanUp } = require('../../lib/browser')
 const { checkSuite } = require('../../lib/suites')
@@ -47,25 +48,18 @@ const relationshipLib = require('../../lib/relationships')
 
 describe('Query UserRelationship', function() {
 
-    // API sessions, for setting up and cleaning up.
-    let user1 = null
+    // An API session, for setting up.
     let user2 = null
-    let user3 = null
-
-    // Everyone whose relationships the file sets up, to clear before and after.
-    let everyone = []
 
     before(async function() {
         await startBrowser()
 
-        user1 = await loginAs('user-privacy')
-        user2 = await loginAs('user2')
-        user3 = await loginAs('user3')
-        everyone = [ user1, user2, user3 ]
+        await createSuiteUsers({
+            'user2': { name: 'Test User2' },
+            'user3': { name: 'Test User3' }
+        })
 
-        // User2 is User1's friend. User3 isn't.
-        await clearRelationships(everyone)
-        await makeFriends(user1.session, user1.user.id, user2.session, user2.user.id)
+        user2 = await loginAs('user2')
     })
 
     afterEach(async function(t) {
@@ -75,17 +69,26 @@ describe('Query UserRelationship', function() {
 
     after(async function() {
         await stopBrowser()
-
-        if ( user1 ) await setViewFriendsPrivacy(user1.session, user1.user.id, user1.user.privacyViewFriends)
-        if ( everyone.length > 0 ) await clearRelationships(everyone)
-
-        for (const user of everyone) {
-            await logout(user.session)
-        }
+        await deleteSuiteUsers()
     })
 
-    it('As a user, setting "Who can see your friends?" to "Just You" hides my Friends tab from everyone else.', { tags: [ 'full-regression' ] }, async function() {
-        const owner = await openAs('user-privacy')
+    /**
+     * Create the test's User1, and make User2 their friend. User3 isn't.
+     *
+     * @param {TestContext} t The test's context.
+     *
+     * @returns {Promise<Object>} User1, as loginAs() returns them.
+     */
+    const createUser1 = async function(t) {
+        await createTestUsers(t, { 'user1': { name: 'Test User1' } })
+        const user1 = await loginAs('user1')
+        await makeFriends(user1.session, user1.user.id, user2.session, user2.user.id)
+        return user1
+    }
+
+    it('As a user, setting "Who can see your friends?" to "Just You" hides my Friends tab from everyone else.', { tags: [ 'full-regression' ] }, async function(t) {
+        const user1 = await createUser1(t)
+        const owner = await openAs('user1')
         const friend = await openAs('user2')
 
         await openPage(owner.page, '/')
@@ -111,7 +114,8 @@ describe('Query UserRelationship', function() {
         assert.equal(await userLib.getUserBadge(friend.page, user2.user).count(), 1, `Expected User2 in User1's friends.`)
     })
 
-    it(`As a user, someone's Friends tab shows only their confirmed friends.`, { tags: [ 'full-regression' ] }, async function() {
+    it(`As a user, someone's Friends tab shows only their confirmed friends.`, { tags: [ 'full-regression' ] }, async function(t) {
+        const user1 = await createUser1(t)
         await setViewFriendsPrivacy(user1.session, user1.user.id, 'public')
         const requester = await openAs('user3')
         const viewer = await openAs('user2')
@@ -124,6 +128,6 @@ describe('Query UserRelationship', function() {
         // isn't.
         await userLib.openProfileFriends(viewer.page, user1.user)
         assert.equal(await userLib.getUserBadge(viewer.page, user2.user).count(), 1, `Expected User2 in User1's friends.`)
-        assert.equal(await userLib.getUserBadge(viewer.page, user3.user).count(), 0, `Expected User3 not to be in User1's friends.`)
+        assert.equal(await userLib.getUserBadge(viewer.page, requester.fixture).count(), 0, `Expected User3 not to be in User1's friends.`)
     })
 })

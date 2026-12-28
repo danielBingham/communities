@@ -21,9 +21,10 @@
 const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
+const { loginAs } = require('../../../../lib/authentication')
 const { createPost } = require('../../../../lib/posts')
 const { addComment, getPostComments } = require('../../../../lib/postComments')
-const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/suiteUsers')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 
 // Reading the comments on a post: which come back, in what order, and what
 // the response says about them. Each test makes a post of its own.
@@ -32,11 +33,20 @@ describe('GET /post/:postId/comments', function() {
     let users = null
 
     before(async function() {
-        users = await createSuiteUsers({ author: {}, commenter: {}, viewer: {} })
+        await createSuiteUsers({
+            'author': { name: 'Test Author' },
+            'commenter': { name: 'Test Commenter' },
+            'viewer': { name: 'Test Viewer' }
+        })
+        users = {
+            author: await loginAs('author'),
+            commenter: await loginAs('commenter'),
+            viewer: await loginAs('viewer')
+        }
     })
 
     after(async function() {
-        await deleteSuiteUsers(users)
+        await deleteSuiteUsers()
     })
 
     it(`Should return the comments on the post in the order they were made`, async function() {

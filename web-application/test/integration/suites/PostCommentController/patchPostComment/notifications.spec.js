@@ -21,10 +21,11 @@
 const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
+const { loginAs } = require('../../../../lib/authentication')
 const { createPost } = require('../../../../lib/posts')
 const { addComment, patchPostComment } = require('../../../../lib/postComments')
 const { getNotificationsLinkingTo, waitForNotificationLinkingTo } = require('../../../../lib/notifications')
-const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/suiteUsers')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 
 // Who's notified when a comment is edited. The worker sends notifications
 // after the request is answered, so the test that checks someone ISN'T
@@ -35,12 +36,21 @@ describe('PATCH /post/:postId/comment/:id', function() {
     let post = null
 
     before(async function() {
-        users = await createSuiteUsers({ author: {}, commenter: {}, mentioned: {} })
+        await createSuiteUsers({
+            'author': { name: 'Test Author' },
+            'commenter': { name: 'Test Commenter' },
+            'mentioned': { name: 'Test Mentioned' }
+        })
+        users = {
+            author: await loginAs('author'),
+            commenter: await loginAs('commenter'),
+            mentioned: await loginAs('mentioned')
+        }
         post = await createPost(users.author.session, users.author.user.id, { visibility: 'public' })
     })
 
     after(async function() {
-        await deleteSuiteUsers(users)
+        await deleteSuiteUsers()
     })
 
     it(`Should NOT notify anyone of the comment again`, async function() {

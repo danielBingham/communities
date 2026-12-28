@@ -21,8 +21,8 @@
  *      TestController
  *
  * Creates and deletes the users the integration and end-to-end tests log in
- * as. A test run creates every user it needs when it starts and deletes them
- * when it ends (see test/lib/README.md), so nothing is seeded ahead of time
+ * as. Each suite creates the users it needs when it starts and deletes them
+ * when it ends (see test/lib/testUsers.js), so nothing is seeded ahead of time
  * and no password is kept in the repository.
  *
  * It can create the accounts registration can't: confirmed without an email,

@@ -21,12 +21,13 @@
 const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
+const { loginAs } = require('../../../../lib/authentication')
 const { createPost, createGroupPost } = require('../../../../lib/posts')
 const { addComment, getPostComment } = require('../../../../lib/postComments')
 const { COMMENT_REACTIONS_FEATURE, addCommentReaction } = require('../../../../lib/commentReactions')
 const { createGroup, deleteGroup, addConfirmedMember, setGroupMemberRole } = require('../../../../lib/groups')
 const { blockUser } = require('../../../../lib/relationships')
-const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/suiteUsers')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 const { isFeatureEnabled } = require('../../../../lib/system')
 
 // A user can't read a comment from anyone they've blocked, or who has blocked
@@ -46,15 +47,24 @@ describe('GET /post/:postId/comment/:id', function() {
     let groupComment = null
 
     before(async function() {
-        users = await createSuiteUsers({
-            author: {},
-            commenter: {},
-            blocked: {},
-            blocker: {},
-            bystander: {},
-            groupModerator: {},
-            siteModerator: { siteRole: 'moderator' }
+        await createSuiteUsers({
+            'author': { name: 'Test Author' },
+            'commenter': { name: 'Test Commenter' },
+            'blocked': { name: 'Test Blocked' },
+            'blocker': { name: 'Test Blocker' },
+            'bystander': { name: 'Test Bystander' },
+            'group-moderator': { name: 'Test Group Moderator' },
+            'site-moderator': { name: 'Test Site Moderator', siteRole: 'moderator' }
         })
+        users = {
+            author: await loginAs('author'),
+            commenter: await loginAs('commenter'),
+            blocked: await loginAs('blocked'),
+            blocker: await loginAs('blocker'),
+            bystander: await loginAs('bystander'),
+            groupModerator: await loginAs('group-moderator'),
+            siteModerator: await loginAs('site-moderator')
+        }
         const { author, commenter, blocked, blocker, groupModerator, siteModerator } = users
 
         post = await createPost(author.session, author.user.id, { visibility: 'public' })
@@ -79,7 +89,7 @@ describe('GET /post/:postId/comment/:id', function() {
         if ( group !== null ) {
             await deleteGroup(users.author.session, group.id)
         }
-        await deleteSuiteUsers(users)
+        await deleteSuiteUsers()
     })
 
     it(`Should NOT return a comment to a user its author has blocked`, async function() {

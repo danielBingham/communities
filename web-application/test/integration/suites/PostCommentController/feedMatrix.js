@@ -37,68 +37,68 @@
  * Not a spec: the suites require it.
  ******************************************************************************/
 
+const { loginAs } = require('../../../lib/authentication')
 const { createPost } = require('../../../lib/posts')
 const { addComment } = require('../../../lib/postComments')
 const { sendFriendRequest, makeFriends, blockUser } = require('../../../lib/relationships')
-const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/suiteUsers')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 
 /**
  * Make the matrix's users, posts and comments, through the API.
  *
  * @returns {Promise<Object>} `{ users, posts, comments }`: the users by role,
- * as createSuiteUsers() returns them, and the posts and the author's comment
+ * as loginAs() returns them, and the posts and the author's comment
  * on each, under `public` and `private`.
  */
 const createFeedMatrix = async function() {
-    const users = await createSuiteUsers({
-        author: {},
-        friend: {},
-        stranger: {},
-        requester: {},
-        blocked: {},
-        blocker: {},
-        siteModerator: { siteRole: 'moderator' },
-        unconfirmed: { status: 'unconfirmed' }
+    await createSuiteUsers({
+        'author': { name: 'Test Author' },
+        'friend': { name: 'Test Friend' },
+        'stranger': { name: 'Test Stranger' },
+        'requester': { name: 'Test Requester' },
+        'blocked': { name: 'Test Blocked' },
+        'blocker': { name: 'Test Blocker' },
+        'site-moderator': { name: 'Test Site Moderator', siteRole: 'moderator' },
+        'unconfirmed': { name: 'Test Unconfirmed', status: 'unconfirmed' }
     })
+    const users = {
+        author: await loginAs('author'),
+        friend: await loginAs('friend'),
+        stranger: await loginAs('stranger'),
+        requester: await loginAs('requester'),
+        blocked: await loginAs('blocked'),
+        blocker: await loginAs('blocker'),
+        siteModerator: await loginAs('site-moderator'),
+        unconfirmed: await loginAs('unconfirmed')
+    }
     const { author, friend, requester, blocked, blocker } = users
 
-    try {
-        await makeFriends(friend.session, friend.user.id, author.session, author.user.id)
-        await sendFriendRequest(requester.session, requester.user.id, author.user.id)
-        await blockUser(author.session, author.user.id, blocked.user.id)
-        await blockUser(blocker.session, blocker.user.id, author.user.id)
+    await makeFriends(friend.session, friend.user.id, author.session, author.user.id)
+    await sendFriendRequest(requester.session, requester.user.id, author.user.id)
+    await blockUser(author.session, author.user.id, blocked.user.id)
+    await blockUser(blocker.session, blocker.user.id, author.user.id)
 
-        const publicPost = await createPost(author.session, author.user.id, { visibility: 'public' })
-        const privatePost = await createPost(author.session, author.user.id, { visibility: 'private' })
+    const publicPost = await createPost(author.session, author.user.id, { visibility: 'public' })
+    const privatePost = await createPost(author.session, author.user.id, { visibility: 'private' })
 
-        const publicComment = await addComment(author.session, publicPost.id, 'A comment on a PUBLIC post.')
-        const privateComment = await addComment(author.session, privatePost.id, 'A comment on a PRIVATE post.')
+    const publicComment = await addComment(author.session, publicPost.id, 'A comment on a PUBLIC post.')
+    const privateComment = await addComment(author.session, privatePost.id, 'A comment on a PRIVATE post.')
 
-        return {
-            users: users,
-            posts: { public: publicPost, private: privatePost },
-            comments: { public: publicComment, private: privateComment }
-        }
-    } catch (error) {
-        // The suite never gets these to delete.
-        await deleteSuiteUsers(users)
-        throw error
+    return {
+        users: users,
+        posts: { public: publicPost, private: privatePost },
+        comments: { public: publicComment, private: privateComment }
     }
 }
 
 /**
- * Delete the matrix's users, and their posts and comments with them.
- *
- * @param {Object|null} matrix From createFeedMatrix(), or null if it failed.
+ * Delete the matrix's users, and their posts and comments with them. It's safe
+ * to call when createFeedMatrix() failed.
  *
  * @returns {Promise<void>}
  */
-const deleteFeedMatrix = async function(matrix) {
-    if ( matrix === null ) {
-        return
-    }
-
-    await deleteSuiteUsers(matrix.users)
+const deleteFeedMatrix = async function() {
+    await deleteSuiteUsers()
 }
 
 module.exports = {

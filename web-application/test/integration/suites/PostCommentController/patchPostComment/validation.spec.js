@@ -21,9 +21,10 @@
 const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
+const { loginAs } = require('../../../../lib/authentication')
 const { createPost } = require('../../../../lib/posts')
 const { addComment, getPostComment, patchPostComment } = require('../../../../lib/postComments')
-const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/suiteUsers')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 
 // The ids in the route, and the edit in the body. The commenter has commented
 // on one of the author's PUBLIC posts, and the author has another, and a
@@ -40,7 +41,14 @@ describe('PATCH /post/:postId/comment/:id', function() {
     let comment = null
 
     before(async function() {
-        users = await createSuiteUsers({ author: {}, commenter: {} })
+        await createSuiteUsers({
+            'author': { name: 'Test Author' },
+            'commenter': { name: 'Test Commenter' }
+        })
+        users = {
+            author: await loginAs('author'),
+            commenter: await loginAs('commenter')
+        }
         const { author, commenter } = users
 
         post = await createPost(author.session, author.user.id, { visibility: 'public' })
@@ -50,7 +58,7 @@ describe('PATCH /post/:postId/comment/:id', function() {
     })
 
     after(async function() {
-        await deleteSuiteUsers(users)
+        await deleteSuiteUsers()
     })
 
     /**

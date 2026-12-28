@@ -21,8 +21,9 @@
 const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
+const { loginAs } = require('../../../../lib/authentication')
 const { getPostComments } = require('../../../../lib/postComments')
-const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/suiteUsers')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 
 // The post id in the route.
 describe('GET /post/:postId/comments', function() {
@@ -30,11 +31,16 @@ describe('GET /post/:postId/comments', function() {
     let users = null
 
     before(async function() {
-        users = await createSuiteUsers({ viewer: {} })
+        await createSuiteUsers({
+            'viewer': { name: 'Test Viewer' }
+        })
+        users = {
+            viewer: await loginAs('viewer')
+        }
     })
 
     after(async function() {
-        await deleteSuiteUsers(users)
+        await deleteSuiteUsers()
     })
 
     it(`Should return 404 when the post doesn't exist`, async function() {

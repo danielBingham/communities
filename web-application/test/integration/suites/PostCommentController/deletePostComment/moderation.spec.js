@@ -21,12 +21,13 @@
 const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
+const { loginAs } = require('../../../../lib/authentication')
 const { createPost, createGroupPost } = require('../../../../lib/posts')
 const { addComment, deletePostComment, getPostComments } = require('../../../../lib/postComments')
 const { createGroup, deleteGroup, addConfirmedMember } = require('../../../../lib/groups')
 const { flagForGroup, getGroupModeration, moderateForGroup } = require('../../../../lib/groupModerations')
 const { flagForSite, moderateForSite } = require('../../../../lib/siteModerations')
-const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/suiteUsers')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 
 // Deleting a comment moderators have looked at. The author is also the admin
 // of a group the commenter is a member of.
@@ -36,11 +37,16 @@ describe('DELETE /post/:postId/comment/:id', function() {
     let group = null
 
     before(async function() {
-        users = await createSuiteUsers({
-            author: {},
-            commenter: {},
-            siteModerator: { siteRole: 'moderator' }
+        await createSuiteUsers({
+            'author': { name: 'Test Author' },
+            'commenter': { name: 'Test Commenter' },
+            'site-moderator': { name: 'Test Site Moderator', siteRole: 'moderator' }
         })
+        users = {
+            author: await loginAs('author'),
+            commenter: await loginAs('commenter'),
+            siteModerator: await loginAs('site-moderator')
+        }
         const { author, commenter } = users
 
         group = await createGroup(author.session, { type: 'private', postPermissions: 'members' })
@@ -51,7 +57,7 @@ describe('DELETE /post/:postId/comment/:id', function() {
         if ( group !== null ) {
             await deleteGroup(users.author.session, group.id)
         }
-        await deleteSuiteUsers(users)
+        await deleteSuiteUsers()
     })
 
     it(`Should let a user delete their comment once Site moderators have removed it`, async function() {

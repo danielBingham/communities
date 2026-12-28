@@ -22,31 +22,14 @@ const { fetchEndpoint } = require('./fetchEndpoint')
 
 const { getFixture } = require('./fixtures')
 
-/**
- * Log in a user the tests created, in a session of their own.
- *
- * @param {Object} fixture The user, as fixtures/index.js describes them.
- *
- * @returns {Promise<Object>} `{ session, user, fixture }`: the session, the
- * authenticated user record, and `fixture`, password included.
- */
-const loginAsFixture = async function(fixture) {
+// Log in one of the suite's fixture users, by the key it created them with
+// (testUsers.js), and return the session, the authenticated user record and
+// the fixture (fixtures/index.js), password included.
+const loginAs = async function(key) {
+    const fixture = getFixture(key)
     const session = await initialize()
     const user = await login({ email: fixture.email, password: fixture.password }, session)
     return { session, user, fixture }
-}
-
-/**
- * Log in one of the fixtures every file in the run shares, by its key in
- * fixtures/users.js.
- *
- * @param {string} key
- *
- * @returns {Promise<Object>} `{ session, user, fixture }`, as
- * loginAsFixture() returns them.
- */
-const loginAs = async function(key) {
-    return await loginAsFixture(getFixture(key))
 }
 
 const initialize = async function() {
@@ -137,7 +120,6 @@ module.exports = {
     login: login,
     logout: logout,
     loginAs: loginAs,
-    loginAsFixture: loginAsFixture,
     useAuthHeader: useAuthHeader,
     getSessionUser: getSessionUser
 }

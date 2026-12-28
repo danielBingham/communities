@@ -21,11 +21,12 @@
 const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
+const { loginAs } = require('../../../../lib/authentication')
 const { getPost, createPost } = require('../../../../lib/posts')
 const { addComment, getPostComments, deletePostComment } = require('../../../../lib/postComments')
 const { COMMENT_REACTIONS_FEATURE, addCommentReaction } = require('../../../../lib/commentReactions')
 const { isSubscribedToPost } = require('../../../../lib/postSubscriptions')
-const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/suiteUsers')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 const { isFeatureEnabled } = require('../../../../lib/system')
 
 // Deleting a comment, and what's left. Each test makes a post of its own.
@@ -34,11 +35,18 @@ describe('DELETE /post/:postId/comment/:id', function() {
     let users = null
 
     before(async function() {
-        users = await createSuiteUsers({ author: {}, commenter: {} })
+        await createSuiteUsers({
+            'author': { name: 'Test Author' },
+            'commenter': { name: 'Test Commenter' }
+        })
+        users = {
+            author: await loginAs('author'),
+            commenter: await loginAs('commenter')
+        }
     })
 
     after(async function() {
-        await deleteSuiteUsers(users)
+        await deleteSuiteUsers()
     })
 
     it(`Should delete the comment`, async function() {

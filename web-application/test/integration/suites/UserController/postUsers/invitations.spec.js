@@ -23,10 +23,25 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { logout, loginAs } = require('../../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 const { addBlocklistDomain, deleteBlocklistDomain } = require('../../../../lib/blocklists')
 const { getFixture } = require('../../../../lib/fixtures')
 const { getUserRelationship } = require('../../../../lib/relationships')
 const { uniqueEmail, inviteUser, findUserByEmail, deleteUserByEmail } = require('../../../../lib/users')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user-banned': { name: 'Test User Banned', status: 'banned' },
+        'user-unconfirmed': { name: 'Test User Unconfirmed', status: 'unconfirmed' },
+        'user-site-admin': { name: 'Test User Site Admin', siteRole: 'admin' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // POST /users from a logged-in session invites someone by email: it makes an
 // invited account for the address, with a friend request from the inviter,

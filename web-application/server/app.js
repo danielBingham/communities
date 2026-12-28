@@ -37,6 +37,7 @@ const { createCSRFMiddleware } = require('./csrf')
 const { createSecurityHeadersMiddleware } = require('./middleware/security-headers')
 const { createErrorsMiddleware } = require('./errors')
 const { mountStorageRoute } = require('./storage')
+const { getAllowedOrigins } = require('./origins')
 const { createPageRouter } = require('./pages')
 
 const createRouter = require('./router')
@@ -60,7 +61,7 @@ const createExpressApp = function(core, sessionParser) {
     app.use(createSecurityHeadersMiddleware(core))
 
     app.use(cors({
-        origin: [ core.config.host, 'capacitor://localhost', 'https://localhost' ],
+        origin: getAllowedOrigins(core),
         methods: [ 'GET', 'POST', 'PATCH', 'DELETE' ],
         allowedHeaders: [
             'Content-Type', 'Accept', 'Cache-Control',

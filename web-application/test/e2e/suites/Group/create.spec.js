@@ -23,9 +23,9 @@
  *
  * Every case the integration tests don't cover. The groups the tests create
  * in the browser are deleted, through the API, when the file is done. A
- * group's URL is unique across the site, so each title ends in a tag unique
- * to the run (groupLib.uniqueTag()), and the URL the form makes of it ends in
- * the tag too.
+ * group's URL is unique across the site, so each title ends in a tag of the
+ * suite's (groupLib.uniqueTag()), and the URL the form makes of it ends in the
+ * tag too.
  *
  * Inviting a user to a group, and accepting, belong to GroupMember: where a
  * case has a user join the parent group, it's done through the API.
@@ -38,7 +38,8 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const { createGroup, getGroupBySlug, deleteGroup, addConfirmedMember } = require('../../../lib/groups')
 const { getMedia } = require('../../../lib/fixtures/media')
 
@@ -59,7 +60,6 @@ describe('Create Group', function() {
 
     // API sessions, for setting up and cleaning up.
     let user1 = null
-    let user2 = null
     let user3 = null
 
     // The slugs of the groups the tests create in the browser, and the
@@ -70,8 +70,13 @@ describe('Create Group', function() {
     before(async function() {
         await startBrowser()
 
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user2': { name: 'Test User2' },
+            'user3': { name: 'Test User3' }
+        })
+
         user1 = await loginAs('user1')
-        user2 = await loginAs('user2')
         user3 = await loginAs('user3')
     })
 
@@ -94,10 +99,8 @@ describe('Create Group', function() {
             for (const group of setUp) {
                 await deleteGroup(user1.session, group.id)
             }
-            await logout(user1.session)
         }
-        if ( user2 ) await logout(user2.session)
-        if ( user3 ) await logout(user3.session)
+        await deleteSuiteUsers()
     })
 
     /**

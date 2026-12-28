@@ -16,115 +16,154 @@
  *  You should have received a copy of the GNU Affero General Public License
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
- ******************************************************************************/
 
 /******************************************************************************
- * Creating and deleting the users the tests log in as, through the web
- * application's test-only POST /test/user and DELETE /test/user/:id (see
- * TestController).
+ * The users the tests log in as, which each suite creates for itself, through
+ * the web application's test-only POST /test/user, and deletes, through
+ * DELETE /test/user/:id, when it's done with them.
  *
- * setup.js uses these for the fixtures every file in a run shares, and
- * suiteUsers.js for the ones a suite makes for itself.
+ *   createSuiteUsers(definitions)    In a suite's `before`: users its tests
+ *                                    share, because none of them changes them.
+ *   deleteSuiteUsers()               In its `after`.
+ *   createTestUsers(t, definitions)  In a test: users of its own, because it
+ *                                    changes them (deletes or bans them, or
+ *                                    changes their profile, password, email,
+ *                                    settings, ...). They're deleted when the
+ *                                    test ends.
  *
- * Those endpoints need the server's test secret (its configuration's
- * test.secret). It comes from COMMUNITIES_TEST_SECRET, or, for a server on
- * this machine, from the same .env the server reads.
+ * Deleting a user deletes everything of theirs: their sessions,
+ * relationships, notifications, posts, comments and memberships. It doesn't
+ * delete the groups they made, so a suite deletes those itself.
+ *
+ * `definitions` has an entry for each user, by a key the suite makes up, which
+ * only has to be unique within the suite. The tests ask for the user by it:
+ * getFixture(key) (fixtures/index.js), loginAs(key) (authentication.js), and,
+ * in the end-to-end tests, openAs(key) (test/e2e/lib/browser.js).
+ *
+ *     await createSuiteUsers({
+ *         'user1': { name: 'Test User1' },
+ *         'user-site-admin': { name: 'Test User Site Admin', siteRole: 'admin' }
+ *     })
+ *
+ * An entry has a `name`. Unless it says otherwise, the user is an established
+ * account: confirmed, with the site role 'user', the Terms of Service
+ * accepted and the welcome notice closed. It has only web notifications (no
+ * email, desktop or mobile), and 'info' and 'announcement' posts hidden from
+ * its feed, so the feed starts empty. An entry says otherwise with:
+ *
+ *   status          'unconfirmed', 'invited' or 'banned'.
+ *   siteRole        'moderator' or 'admin'.
+ *   siteModeration  A moderation of its profile: { status, flaggedBy }, where
+ *                   `status` is 'flagged', 'approved' or 'rejected', and
+ *                   `flaggedBy` is the key of a user created before it.
+ *   multifactor     'enabled': with a TOTP secret and ten recovery codes,
+ *                   which the fixture has as multifactorSecret and
+ *                   recoveryCodes.
+ *   notices         The notices it has already seen: { termsOfService,
+ *                   welcomeNotice }, each true or false. The API doesn't care,
+ *                   but the client sends a user who hasn't accepted the Terms
+ *                   of Service to do that before anything else, and shows the
+ *                   welcome notice over whatever page they open until they
+ *                   close it.
+ *
+ * The rest is made here, and marked with the run and the suite (suite.js), so
+ * suites can run at the same time:
+ *
+ *   name       <name> <suite>
+ *   username   test-<run>-<suite>-<key>
+ *   email      communities-test-<run>-<suite>-<n>@mailinator.com, n counting
+ *              the suite's users. The key stays out of the address because
+ *              Mailinator hard-bounced communities-test-user-site-admin@.
+ *   password   Random, and only ever in this process (none for an invited
+ *              user).
  ******************************************************************************/
 
 const crypto = require('node:crypto')
-const fs = require('node:fs')
-const path = require('node:path')
 
-const dotenv = require('dotenv')
-
-const { API_ROOT, fetchEndpoint } = require('./fetchEndpoint')
+const { fetchEndpoint } = require('./fetchEndpoint')
 const { initialize } = require('./authentication')
+const { getFixture, getFixtures, addFixture, removeFixture } = require('./fixtures')
+const { recordUsers } = require('./leftovers')
+const { getRunId, getSuiteId } = require('./suite')
+const { SECRET_VARIABLE, getTestSecret } = require('./testSecret')
 
-// Where the test secret comes from, and the header TestController expects it
-// in.
-const SECRET_VARIABLE = 'COMMUNITIES_TEST_SECRET'
+// The header TestController expects the test secret in.
 const SECRET_HEADER = 'X-Communities-Test-Secret'
 
-// The .env files a local server reads, in its order (server/config/index.js):
-// web-application's, then the repository root's.
-const ENV_FILES = [
-    path.join(__dirname, '..', '..', '.env'),
-    path.join(__dirname, '..', '..', '..', '.env')
-]
+const NOTICES_SEEN = { termsOfService: true, welcomeNotice: true }
 
-const LOCAL_HOSTS = [ 'localhost', '127.0.0.1', '[::1]' ]
+// How many users this suite has created, which numbers their emails.
+let created = 0
+
+// The anonymous session the users are created and deleted with.
+let session = null
 
 /**
- * The server's test secret: COMMUNITIES_TEST_SECRET, or, when the server is on
- * this machine, the value in its .env. A local .env is never sent to another
- * server.
+ * Make a request to one of the server's test endpoints, with the test secret.
  *
- * @returns {string}
+ * @param {string} method
+ * @param {string} endpoint
+ * @param {Object} [body]
+ *
+ * @returns {Promise<Object>} fetchEndpoint()'s `{ status, ok, content, raw }`.
  */
-const readTestSecret = function() {
-    if ( process.env[SECRET_VARIABLE] ) {
-        return process.env[SECRET_VARIABLE]
+const fetchTestEndpoint = async function(method, endpoint, body) {
+    if ( session === null ) {
+        session = await initialize()
     }
 
-    if ( LOCAL_HOSTS.includes(new URL(API_ROOT).hostname) ) {
-        for (const file of ENV_FILES) {
-            if ( fs.existsSync(file) ) {
-                const secret = dotenv.parse(fs.readFileSync(file))[SECRET_VARIABLE]
-                if ( secret ) {
-                    return secret
-                }
-            }
+    return await fetchEndpoint(method, endpoint, {
+        session: session,
+        headers: { [SECRET_HEADER]: getTestSecret() },
+        body: body
+    })
+}
+
+/**
+ * Create a user, and add them to the suite's fixtures.
+ *
+ * @param {string} key
+ * @param {Object} definition An entry, as described above.
+ *
+ * @returns {Promise<void>}
+ */
+const createUser = async function(key, definition) {
+    if ( getFixtures().some((fixture) => fixture.key === key) ) {
+        throw new Error(`This suite already has a fixture user '${key}': give this one another key.`)
+    }
+
+    // An invited user hasn't chosen a password yet.
+    let password = undefined
+    if ( definition.status !== 'invited' ) {
+        password = crypto.randomBytes(24).toString('base64url')
+    }
+
+    let siteModeration = undefined
+    if ( definition.siteModeration ) {
+        siteModeration = {
+            status: definition.siteModeration.status,
+            flaggedBy: getFixture(definition.siteModeration.flaggedBy).id
         }
     }
 
-    throw new Error(`The tests need the server's test secret in ${SECRET_VARIABLE}. `
-        + `Locally, set it in your .env (see .env.local.example). For staging, read it from `
-        + `Parameter Store:\n\n  ${SECRET_VARIABLE}="$(aws ssm get-parameter --region us-east-1 --name /staging/test/secret `
-        + `--with-decryption --query Parameter.Value --output text)" npm run test:integration:staging\n\n`
-        + `(or npm run test:e2e:staging)\n`)
-}
-
-/**
- * Get what the test endpoints need: an anonymous session, and the header that
- * carries the test secret. Throws if there's no secret to send.
- *
- * @returns {Promise<Object>} `{ session, headers }`, for createTestUser() and
- * deleteTestUser().
- */
-const connectToTestEndpoints = async function() {
-    const headers = { [SECRET_HEADER]: readTestSecret() }
-    const session = await initialize()
-    return { session: session, headers: headers }
-}
-
-/**
- * Create a user, with a random password, and return it as the tests use it.
- * Throws if the server refuses.
- *
- * @param {Object} connection From connectToTestEndpoints().
- * @param {string} key What the tests call the user.
- * @param {Object} account The account to create, as POST /test/user takes
- * it, without a password: `name`, `username` and `email`, and optionally
- * `status`, `siteRole`, `multifactor`, `siteModeration` and `notices`. What's
- * left undefined gets the server's default.
- *
- * @returns {Promise<Object>} The fixture, as fixtures/index.js describes it.
- */
-const createTestUser = async function(connection, key, account) {
-    // An invited user hasn't chosen a password yet.
-    const password = account.status === 'invited'
-        ? undefined
-        : crypto.randomBytes(24).toString('base64url')
+    created += 1
+    const mark = `${getRunId()}-${getSuiteId()}`
 
     // Fields left undefined aren't sent, so the server's defaults apply.
-    const response = await fetchEndpoint('POST', '/test/user', {
-        session: connection.session,
-        headers: connection.headers,
-        body: { ...account, password: password }
+    const response = await fetchTestEndpoint('POST', '/test/user', {
+        name: `${definition.name} ${getSuiteId()}`,
+        username: `test-${mark}-${key}`,
+        email: `communities-test-${mark}-${created}@mailinator.com`,
+        password: password,
+        status: definition.status,
+        siteRole: definition.siteRole,
+        multifactor: definition.multifactor,
+        siteModeration: siteModeration,
+        notices: definition.notices ?? NOTICES_SEEN
     })
 
     if ( response.status === 404 && response.content?.error?.type === 'no-resource' ) {
-        throw new Error(`The server has no POST /test/user, so it can't create the fixture users. `
+        throw new Error(`The server has no POST /test/user, so it can't create the tests' users. `
             + `It only has it in local development and on staging, with a test.secret configured.`)
     }
     if ( response.status === 403 ) {
@@ -138,8 +177,7 @@ const createTestUser = async function(connection, key, account) {
     }
 
     const user = response.content.entity
-
-    return {
+    addFixture({
         key: key,
         id: user.id,
         name: user.name,
@@ -148,32 +186,112 @@ const createTestUser = async function(connection, key, account) {
         password: password,
         status: user.status,
         siteRole: user.siteRole,
-        multifactor: account.multifactor ?? 'disabled',
+        multifactor: definition.multifactor ?? 'disabled',
         // Only for multifactor: 'enabled'.
         multifactorSecret: response.content.multifactorSecret,
         recoveryCodes: response.content.recoveryCodes
+    })
+    recordUsers(getFixtures())
+}
+
+/**
+ * Create each of the users `definitions` describes, in order.
+ *
+ * @param {Object} definitions
+ *
+ * @returns {Promise<void>}
+ */
+const createUsers = async function(definitions) {
+    for (const [ key, definition ] of Object.entries(definitions)) {
+        await createUser(key, definition)
     }
 }
 
 /**
- * Delete a user createTestUser() created, and everything they made. Returns
- * the raw response, without throwing, since a user who's already gone (a 404)
- * may be fine.
+ * Delete a user through the test endpoint. One who's already gone is fine:
+ * the tests that delete accounts delete theirs.
  *
- * @param {Object} connection From connectToTestEndpoints().
- * @param {string} userId
+ * @param {string} id
  *
- * @returns {Promise<Object>} fetchEndpoint()'s `{ status, ok, content, raw }`.
+ * @returns {Promise<void>}
  */
-const deleteTestUser = async function(connection, userId) {
-    return await fetchEndpoint('DELETE', `/test/user/${encodeURIComponent(userId)}`, {
-        session: connection.session,
-        headers: connection.headers
+const deleteUserById = async function(id) {
+    const response = await fetchTestEndpoint('DELETE', `/test/user/${id}`)
+    const alreadyDeleted = response.status === 404 && response.content?.error?.type === 'not-found'
+    if ( ! response.ok && ! alreadyDeleted ) {
+        throw new Error(`Couldn't delete the fixture User(${id}): ${response.status} ${JSON.stringify(response.content)}`)
+    }
+}
+
+/**
+ * Delete `users`, the last created first, and take them out of the suite's
+ * fixtures. It tries them all before it throws for any it couldn't delete.
+ *
+ * @param {Object[]} users As getFixture() returns them.
+ *
+ * @returns {Promise<void>}
+ */
+const deleteUsers = async function(users) {
+    const failures = []
+    for (const { key, id } of [ ...users ].reverse()) {
+        try {
+            await deleteUserById(id)
+            removeFixture(key)
+        } catch (error) {
+            failures.push(`${key}: ${error.message}`)
+        }
+    }
+    recordUsers(getFixtures())
+
+    if ( failures.length > 0 ) {
+        throw new Error(`Couldn't delete ${failures.length} fixture users:\n  ${failures.join('\n  ')}`)
+    }
+}
+
+/**
+ * Create users for the whole suite, in its `before`: for tests that don't
+ * change the users themselves. Delete them in its `after`, with
+ * deleteSuiteUsers().
+ *
+ * @param {Object} definitions
+ *
+ * @returns {Promise<void>}
+ */
+const createSuiteUsers = async function(definitions) {
+    await createUsers(definitions)
+}
+
+/**
+ * Delete the suite's users, in its `after`, with everything they made but
+ * their groups. It's safe to call when `before` failed part way through.
+ *
+ * @returns {Promise<void>}
+ */
+const deleteSuiteUsers = async function() {
+    await deleteUsers(getFixtures())
+}
+
+/**
+ * Create users for one test, which changes them, and delete them when it
+ * ends, passed or failed. (That's after the suite's `afterEach`, so the
+ * end-to-end tests' windows have closed by then.)
+ *
+ * @param {TestContext} t The test's context, which it's given.
+ * @param {Object} definitions
+ *
+ * @returns {Promise<void>}
+ */
+const createTestUsers = async function(t, definitions) {
+    t.after(async function() {
+        const users = getFixtures().filter((fixture) => fixture.key in definitions)
+        await deleteUsers(users)
     })
+    await createUsers(definitions)
 }
 
 module.exports = {
-    connectToTestEndpoints: connectToTestEndpoints,
-    createTestUser: createTestUser,
-    deleteTestUser: deleteTestUser
+    createSuiteUsers: createSuiteUsers,
+    deleteSuiteUsers: deleteSuiteUsers,
+    createTestUsers: createTestUsers,
+    deleteUserById: deleteUserById
 }

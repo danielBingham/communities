@@ -30,12 +30,9 @@
  * recovery code sends an email, which the tests can't check, so that case is
  * marked partially covered.
  *
- * The server only checks so many wrong codes in a row for an account, which
- * some of these test, and only takes so many PATCH /authentication requests a
- * minute, which these come near. So the tests of the first limit enter most
- * of their wrong codes through the API, whose requests don't count against
- * the second, and each test says how many codes it'll enter in the browser,
- * and waits if there isn't room for them (../../lib/rateLimits.js).
+ * The server only checks so many wrong codes in a row for an account, and
+ * each recovery code only works once. So a test that enters a wrong code, or a
+ * recovery code, has a user of its own. The rest share the suite's.
  *
  * Each test is tagged with every suite it's in (see ../../lib/suites.js):
  * all of them 'full-regression', and the Smoke Test's cases 'smoke-test'
@@ -46,6 +43,7 @@ const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { loginAs, logout } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers, createTestUsers } = require('../../../lib/testUsers')
 const { getFixture } = require('../../../lib/fixtures')
 const { currentToken, previousToken, wrongToken, verifyMultifactorLogIn } = require('../../../lib/multifactor')
 
@@ -53,7 +51,6 @@ const config = require('../../lib/config')
 const { startBrowser, stopBrowser, openLoggedOut, cleanUp } = require('../../lib/browser')
 const { checkSuite } = require('../../lib/suites')
 const { getAccountMenuButton, logOut, submitLogIn, getLogInButton, getLogInForm } = require('../../lib/app')
-const { waitForVerificationRoom } = require('../../lib/rateLimits')
 const userLib = require('../../lib/users')
 const postLib = require('../../lib/posts')
 
@@ -64,11 +61,6 @@ const ATTEMPTS_ALLOWED = 10
 // ...and how long that lasts, in milliseconds, with a second over.
 const LIMIT_DURATION = 31 * 1000
 
-// Recovery codes only work once, so each test that uses one of
-// 'user-mfa-log-in' up has its own.
-const RECOVERY_CODE_FOR_LOG_IN = 0
-const RECOVERY_CODE_FOR_REUSE = 1
-
 // A well formed recovery code that isn't anyone's.
 const WRONG_RECOVERY_CODE = '0'.repeat(14)
 
@@ -76,6 +68,7 @@ describe('Update Authentication', function() {
 
     before(async function() {
         await startBrowser()
+        await createSuiteUsers({ 'user-mfa': { name: 'Test User MFA', multifactor: 'enabled' } })
     })
 
     afterEach(async function(t) {
@@ -85,7 +78,20 @@ describe('Update Authentication', function() {
 
     after(async function() {
         await stopBrowser()
+        await deleteSuiteUsers()
     })
+
+    /**
+     * Create a user for the test, with Multifactor Authentication enabled.
+     *
+     * @param {TestContext} t The test's context.
+     *
+     * @returns {Promise<Object>} The fixture.
+     */
+    const createMultifactorUser = async function(t) {
+        await createTestUsers(t, { 'user-mfa-own': { name: 'Test User MFA Own', multifactor: 'enabled' } })
+        return getFixture('user-mfa-own')
+    }
 
     /**
      * On the login page, log in with `fixture`'s email and password, and
@@ -105,17 +111,13 @@ describe('Update Authentication', function() {
 
     /**
      * Open a window, log in with `fixture`'s email and password, and wait for
-     * the page that asks for a code, once the server has room for the codes
-     * the test will enter there.
+     * the page that asks for a code.
      *
      * @param {Object} fixture  As enterPassword() takes it.
-     * @param {number} codes    How many codes and recovery codes the test
-     * enters in the browser in all, right and wrong.
      *
      * @returns {Promise<Object>} `{ context, page }`
      */
-    const openMultifactorLogIn = async function(fixture, codes) {
-        await waitForVerificationRoom(codes)
+    const openMultifactorLogIn = async function(fixture) {
         const window = await openLoggedOut({ label: fixture.key })
         await enterPassword(window.page, fixture)
         return window
@@ -266,22 +268,22 @@ describe('Update Authentication', function() {
     }
 
     it('As a user with MFA enabled, I should be required to enter a TOPT token when logging in.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
-        const fixture = getFixture('user-mfa-log-in')
-        const { page } = await openMultifactorLogIn(fixture, 1)
+        const fixture = getFixture('user-mfa')
+        const { page } = await openMultifactorLogIn(fixture)
         await assertCurrentCodeAccepted(page, fixture)
     })
 
-    it('As a user with MFA enabled, I should be able to use one of my recovery codes in place of a TOPT token.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
-        const fixture = getFixture('user-mfa-log-in')
-        const { page } = await openMultifactorLogIn(fixture, 2)
+    it('As a user with MFA enabled, I should be able to use one of my recovery codes in place of a TOPT token.', { tags: [ 'smoke-test', 'full-regression' ] }, async function(t) {
+        const fixture = await createMultifactorUser(t)
+        const { page } = await openMultifactorLogIn(fixture)
 
         await userLib.switchToRecoveryCode(page)
         await assertRecoveryCodeWrong(page, WRONG_RECOVERY_CODE)
-        await assertRecoveryCodeAccepted(page, fixture, fixture.recoveryCodes[RECOVERY_CODE_FOR_LOG_IN])
+        await assertRecoveryCodeAccepted(page, fixture, fixture.recoveryCodes[0])
     })
 
     it('As a user who has entered my password but not my MFA token, I cannot access authenticated content.', { tags: [ 'smoke-test', 'full-regression' ] }, async function() {
-        const { page, context } = await openMultifactorLogIn(getFixture('user-mfa-log-in'), 0)
+        const { page, context } = await openMultifactorLogIn(getFixture('user-mfa'))
 
         // Wherever they go, they're asked for the code.
         for (const path of [ '/', '/friends', '/groups', '/account/profile' ]) {
@@ -299,9 +301,9 @@ describe('Update Authentication', function() {
         assert.equal((await response.json()).error.type, 'not-authenticated')
     })
 
-    it('As a user with MFA enabled, I should be rate limited when I enter too many invalid TOPT tokens.', { tags: [ 'full-regression' ] }, async function() {
-        const fixture = getFixture('user-mfa-limit-codes')
-        const { page } = await openMultifactorLogIn(fixture, 5)
+    it('As a user with MFA enabled, I should be rate limited when I enter too many invalid TOPT tokens.', { tags: [ 'full-regression' ] }, async function(t) {
+        const fixture = await createMultifactorUser(t)
+        const { page } = await openMultifactorLogIn(fixture)
         const wrong = await wrongToken(fixture.multifactorSecret)
 
         // The last wrong code allowed is still checked.
@@ -321,10 +323,10 @@ describe('Update Authentication', function() {
         await assertCurrentCodeAccepted(page, fixture)
     })
 
-    it('As a user with MFA enabled, I should only be able to use each recovery code once.', { tags: [ 'full-regression' ] }, async function() {
-        const fixture = getFixture('user-mfa-log-in')
-        const code = fixture.recoveryCodes[RECOVERY_CODE_FOR_REUSE]
-        const { page } = await openMultifactorLogIn(fixture, 2)
+    it('As a user with MFA enabled, I should only be able to use each recovery code once.', { tags: [ 'full-regression' ] }, async function(t) {
+        const fixture = await createMultifactorUser(t)
+        const code = fixture.recoveryCodes[0]
+        const { page } = await openMultifactorLogIn(fixture)
 
         await userLib.switchToRecoveryCode(page)
         await assertRecoveryCodeAccepted(page, fixture, code)
@@ -335,9 +337,9 @@ describe('Update Authentication', function() {
         await assertRecoveryCodeWrong(page, code)
     })
 
-    it('As a user with MFA enabled, I should be rate limited when I enter too many invalid recovery codes.', { tags: [ 'full-regression' ] }, async function() {
-        const fixture = getFixture('user-mfa-limit-recovery-codes')
-        const { page } = await openMultifactorLogIn(fixture, 5)
+    it('As a user with MFA enabled, I should be rate limited when I enter too many invalid recovery codes.', { tags: [ 'full-regression' ] }, async function(t) {
+        const fixture = await createMultifactorUser(t)
+        const { page } = await openMultifactorLogIn(fixture)
         await userLib.switchToRecoveryCode(page)
 
         // The last wrong recovery code allowed is still checked.
@@ -358,7 +360,7 @@ describe('Update Authentication', function() {
     })
 
     it('As a user at the MFA screen, I can cancel and return to an unauthenticated state.', { tags: [ 'full-regression' ] }, async function() {
-        const { page } = await openMultifactorLogIn(getFixture('user-mfa-log-in'), 0)
+        const { page } = await openMultifactorLogIn(getFixture('user-mfa'))
 
         await page.getByRole('button', { name: 'Cancel', exact: true }).click()
         await getLogInButton(page).waitFor()
@@ -373,10 +375,10 @@ describe('Update Authentication', function() {
         assert.equal(await getAccountMenuButton(page).count(), 0, `Expected not to be logged in.`)
     })
 
-    it('As a user, a valid TOPT token succeeds after a few failed attempts and clears the counter.', { tags: [ 'full-regression' ] }, async function() {
-        const fixture = getFixture('user-mfa-log-in')
+    it('As a user, a valid TOPT token succeeds after a few failed attempts and clears the counter.', { tags: [ 'full-regression' ] }, async function(t) {
+        const fixture = await createMultifactorUser(t)
         const failedAttempts = 3
-        const { page } = await openMultifactorLogIn(fixture, failedAttempts + 2)
+        const { page } = await openMultifactorLogIn(fixture)
         const wrong = await wrongToken(fixture.multifactorSecret)
 
         for (let attempt = 1; attempt <= failedAttempts; attempt++) {
@@ -390,9 +392,9 @@ describe('Update Authentication', function() {
         await assertCurrentCodeAccepted(page, fixture)
     })
 
-    it('As a user, an out-of-date TOPT token is rejected.', { tags: [ 'full-regression' ] }, async function() {
-        const fixture = getFixture('user-mfa-log-in')
-        const { page } = await openMultifactorLogIn(fixture, 2)
+    it('As a user, an out-of-date TOPT token is rejected.', { tags: [ 'full-regression' ] }, async function(t) {
+        const fixture = await createMultifactorUser(t)
+        const { page } = await openMultifactorLogIn(fixture)
 
         // Rather than wait for a code to go out of date, use the one before
         // it.
@@ -419,7 +421,7 @@ describe('Update Authentication', function() {
     }
 
     it('As a user, the MFA token field rejects malformed input.', { tags: [ 'full-regression' ] }, async function() {
-        const { page } = await openMultifactorLogIn(getFixture('user-mfa-log-in'), 0)
+        const { page } = await openMultifactorLogIn(getFixture('user-mfa'))
         const requests = recordVerificationRequests(page)
         const fieldLocator = userLib.getMultifactorCodeField(page)
 
@@ -441,7 +443,7 @@ describe('Update Authentication', function() {
     })
 
     it('As a user, the recovery code field rejects malformed input.', { tags: [ 'full-regression' ] }, async function() {
-        const { page } = await openMultifactorLogIn(getFixture('user-mfa-log-in'), 0)
+        const { page } = await openMultifactorLogIn(getFixture('user-mfa'))
         const requests = recordVerificationRequests(page)
         await userLib.switchToRecoveryCode(page)
         const fieldLocator = userLib.getRecoveryCodeField(page)
@@ -464,8 +466,8 @@ describe('Update Authentication', function() {
     })
 
     it('As a user, switching between the TOPT and recovery code views keeps my pending login.', { tags: [ 'full-regression' ] }, async function() {
-        const fixture = getFixture('user-mfa-log-in')
-        const { page } = await openMultifactorLogIn(fixture, 1)
+        const fixture = getFixture('user-mfa')
+        const { page } = await openMultifactorLogIn(fixture)
 
         await userLib.switchToRecoveryCode(page)
         assert.equal(await userLib.getMultifactorCodeField(page).count(), 0)
@@ -476,9 +478,9 @@ describe('Update Authentication', function() {
         await assertCurrentCodeAccepted(page, fixture)
     })
 
-    it('As a user, invalid TOPT tokens and invalid recovery codes count toward the same rate limit.', { tags: [ 'full-regression' ] }, async function() {
-        const fixture = getFixture('user-mfa-limit-both')
-        const { page } = await openMultifactorLogIn(fixture, 5)
+    it('As a user, invalid TOPT tokens and invalid recovery codes count toward the same rate limit.', { tags: [ 'full-regression' ] }, async function(t) {
+        const fixture = await createMultifactorUser(t)
+        const { page } = await openMultifactorLogIn(fixture)
         const wrong = await wrongToken(fixture.multifactorSecret)
 
         // Half of the wrong ones allowed are codes, and half recovery codes.
