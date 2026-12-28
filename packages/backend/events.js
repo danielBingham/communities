@@ -1,7 +1,7 @@
 /******************************************************************************
  *
- *  Communities -- Non-profit, cooperative social media 
- *  Copyright (C) 2022 - 2024 Daniel Bingham 
+ *  Communities -- Non-profit, cooperative social media
+ *  Copyright (C) 2022 - 2024 Daniel Bingham
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Affero General Public License as published
@@ -35,19 +35,19 @@ module.exports = class Events {
          * will have to check each entity's Event handler to determine how that
          * entity organizes its subscriptions.
          */
-        this.subscriptions = {}
+        this.subscriptions = Object.create(null)
 
         /**
          * A dictionary tracking users and their connections.
          *
-         * Structure: 
+         * Structure:
          *
          * [userId]: {
          *   [connectionId]: connection(),
          *   [connectionId]: connection()
          * }
          */
-        this.connections = {} 
+        this.connections = Object.create(null)
 
         /**
          * A Dictionary of event handlers by Entity.  Handlers are registered by the Entity Controllers.
@@ -56,7 +56,7 @@ module.exports = class Events {
          *
          * [Entity]: handler()
          */
-        this.handlers = {}
+        this.handlers = Object.create(null)
 
         /**
          * Functions to call each time the subscriber reconnects to Redis.
@@ -108,15 +108,17 @@ module.exports = class Events {
      */
     getSubscriptions(entity, action) {
         if ( ! (entity in this.subscriptions ) ) {
-            throw new Error(`Missing subscriptions for '${entity}'.  Did you remember to register the handler?`)
+            this.logger.error(`Missing subscriptions for '${entity}'.  Did you remember to register the handler?`)
+            return
         }
 
         if ( action === undefined || action === null ) {
             return this.subscriptions[entity]
-        } 
+        }
 
         if ( ! (action in this.subscriptions[entity]) ) {
-            throw new Error(`Missing subscriptions for '${action}'.  Did you remember to register that action?`)
+            this.logger.error(`Missing subscriptions for '${action}'.  Did you remember to register that action?`)
+            return
         }
 
         return this.subscriptions[entity][action]
@@ -124,7 +126,7 @@ module.exports = class Events {
 
     /**
      * Register an event handler to handle any events recieved over the Pub/Sub
-     * connection. 
+     * connection.
      *
      * The handlers have the responsibility of performing any actions necessary
      * on this instance for the connections registered on this instance.
@@ -148,9 +150,9 @@ module.exports = class Events {
     registerHandler(entity, actions, handler) {
         this.handlers[entity] = handler
 
-        this.subscriptions[entity] = {}
+        this.subscriptions[entity] = Object.create(null)
         for(const action of actions) {
-            this.subscriptions[entity][action] = {}
+            this.subscriptions[entity][action] = Object.create(null)
         }
     }
 
@@ -221,14 +223,14 @@ module.exports = class Events {
 
         const connection = this.connections[userId][connectionId]
         // Don't send the audience.
-        connection({ 
-            entity: event.entity, 
+        connection({
+            entity: event.entity,
             action: event.action,
             context: event.context,
             options: event.options
         })
     }
-   
+
     /**
      * Forward an event to its Entity's handler.
      *
@@ -326,7 +328,7 @@ module.exports = class Events {
             }
         }
 
-        if ( options?.skipConfirmation !== true ) { 
+        if ( options?.skipConfirmation !== true ) {
             const confirmEvent = { ...event }
             confirmEvent.action = 'confirmUnsubscription'
             this.sendEventToUserConnection(userId, connectionId, confirmEvent)
@@ -335,12 +337,12 @@ module.exports = class Events {
 
     registerConnection(userId, connectionId, connection) {
         if ( ! (userId in this.connections) ) {
-            this.connections[userId] = {} 
+            this.connections[userId] = {}
         }
 
         this.connections[userId][connectionId] = connection
     }
-    
+
     unregisterConnection(userId, connectionId) {
         const event = {
             action: 'unregister',
@@ -371,7 +373,7 @@ module.exports = class Events {
         const event = {
             audience: audience,
             entity: entity,
-            action: action, 
+            action: action,
             context: context,
             options: options
         }

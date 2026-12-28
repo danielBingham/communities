@@ -1,7 +1,7 @@
 /******************************************************************************
  *
- *    Communities -- Non-profit, cooperative social media 
- *    Copyright (C) 2022 - 2024 Daniel Bingham 
+ *    Communities -- Non-profit, cooperative social media
+ *    Copyright (C) 2022 - 2024 Daniel Bingham
  *
  *    This program is free software: you can redistribute it and/or modify
  *    it under the terms of the GNU Affero General Public License as published
@@ -73,11 +73,11 @@ const parseProtocolHeader = function(request) {
   }
 
   // Remove the Protocols header.
-  request.headers['sec-websocket-protocol'] = protocol 
-  request.headersDistinct['sec-websocket-protocol'] = protocol 
+  request.headers['sec-websocket-protocol'] = protocol
+  request.headersDistinct['sec-websocket-protocol'] = protocol
   for(let index = 0; index < request.rawHeaders.length; index++) {
     if ( request.rawHeaders[index]?.toLowerCase() === 'sec-websocket-protocol' ) {
-      request.rawHeaders[index+1] = protocol 
+      request.rawHeaders[index+1] = protocol
     }
   }
 }
@@ -92,53 +92,65 @@ const createWebSocketServer = function(core, sessionParser, httpServer) {
   }
 
   webSocketServer.on('connection', function(socket, request) {
-    const currentUser = request.session.user
-    const connectionId = Uuid.v4()
-    const logger = new Logger(core.logger.level, currentUser?.username, connectionId)
+    try {
+      const currentUser = request.session.user
+      const connectionId = Uuid.v4()
+      const logger = new Logger(core.logger.level, currentUser?.username, connectionId)
 
-    if ( ! currentUser ) {
-      logger.warn(`Unauthenticated user opened a socket connection.`)
-      socket.close()
-      return
-    }
-
-    logger.info(`Socket connection established.`)
-
-    const activityTracker = new UserActivityTracker(core, currentUser.id)
-    if ( core.features.has('feat-292-mau-tracking') ) {
-      recordActivity(logger, () => activityTracker.connect())
-    }
-
-    socket.on('error', (error) => {
-      logger.error(error)
-    })
-
-    socket.on('message', (message) => {
-      const event = JSON.parse(message)
-
-      if ( event.entity === 'Ping' ) {
-        socket.send(JSON.stringify({ entity: 'Pong' }))
-
-        if ( core.features.has('feat-292-mau-tracking') ) {
-          recordActivity(logger, () => activityTracker.ping())
-        }
-      } else if ( event.action === 'subscribe' ) {
-        core.events.subscribe(currentUser.id, connectionId, event)
-      } else if ( event.action === 'unsubscribe' ) {
-        core.events.unsubscribe(currentUser.id, connectionId, event)
-      } else {
-        logger.warn(`Unrecognized event recieved: %O`, event)
+      if ( ! currentUser ) {
+        logger.warn(`Unauthenticated user opened a socket connection.`)
+        socket.close()
+        return
       }
-    })
 
-    core.events.registerConnection(currentUser.id, connectionId, (event) => {
-      socket.send(JSON.stringify(event))
-    })
+      logger.info(`Socket connection established.`)
 
-    socket.on('close', () => {
-      logger.info(`Closing socket connection.`)
-      core.events.unregisterConnection(currentUser.id, connectionId)
-    })
+      const activityTracker = new UserActivityTracker(core, currentUser.id)
+      if ( core.features.has('feat-292-mau-tracking') ) {
+        recordActivity(logger, () => activityTracker.connect())
+      }
+
+      socket.on('error', (error) => {
+        logger.error(error)
+      })
+
+      socket.on('message', (message) => {
+        try {
+          const event = JSON.parse(message)
+
+          if ( event.entity === 'Ping' ) {
+            socket.send(JSON.stringify({ entity: 'Pong' }))
+
+            if ( core.features.has('feat-292-mau-tracking') ) {
+              recordActivity(logger, () => activityTracker.ping())
+            }
+          } else if ( event.action === 'subscribe' ) {
+            core.events.subscribe(currentUser.id, connectionId, event)
+          } else if ( event.action === 'unsubscribe' ) {
+            core.events.unsubscribe(currentUser.id, connectionId, event)
+          } else {
+            logger.warn(`Unrecognized event recieved: %O`, event)
+          }
+        } catch (error) {
+          logger.error(error)
+        }
+      })
+
+      core.events.registerConnection(currentUser.id, connectionId, (event) => {
+        try {
+          socket.send(JSON.stringify(event))
+        } catch (error) {
+          logger.error(`Failed to send registration response: `, error)
+        }
+      })
+
+      socket.on('close', () => {
+        logger.info(`Closing socket connection.`)
+        core.events.unregisterConnection(currentUser.id, connectionId)
+      })
+    } catch (error) {
+      core.logger.error(error)
+    }
   })
 
   httpServer.on('upgrade', function(request, httpSocket, head) {
