@@ -29,6 +29,9 @@ const NewsSchema = require('./News')
 const NotificationSchema = require('./Notification')
 const SiteModerationSchema = require('./SiteModeration')
 
+const JobUpdateSubscriptionSchema = require('./events/Job/update/JobUpdateSubscriptionSchema')
+const NotificationCreateSubscriptionSchema = require('./events/Notification/create/NotificationCreateSubscriptionSchema')
+
 module.exports = {
     CommentReactionSchema: CommentReactionSchema,
     ContributionSchema: ContributionSchema,
@@ -39,5 +42,7 @@ module.exports = {
     LogSchema: LogSchema,
     NewsSchema: NewsSchema,
     NotificationSchema: NotificationSchema,
-    SiteModerationSchema: SiteModerationSchema
+    SiteModerationSchema: SiteModerationSchema,
+    JobUpdateSubscriptionSchema: JobUpdateSubscriptionSchema,
+    NotificationCreateSubscriptionSchema: NotificationCreateSubscriptionSchema
 }

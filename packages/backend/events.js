@@ -18,6 +18,8 @@
  *
  ******************************************************************************/
 
+const { schema } = require('@communities/shared')
+
 module.exports = class Events {
 
     constructor(redis, logger) {
@@ -278,8 +280,44 @@ module.exports = class Events {
             return
         }
 
+        if ( ! ('entity' in event ) ) {
+            this.logger.error(`Invalid event. Missing entity.`)
+            return
+        }
+
+        if ( ! ('action' in event) ) {
+            this.logger.error(`Invalid event. Missing action.`)
+            return
+        }
+
         if ( ! ('context' in event) ) {
-            event.context = {}
+            event.context = Object.create(null)
+        } else {
+            // TODO We need to overhaul the entire event / socket / real time
+            // system.  This is a TECH DEBT cludgy fix for user input
+            // validation in the mean time.
+            if ( event.entity === 'Job' && event.action === 'subscribe' ) {
+                const jobUpdateSubscriptionSchema = new schema.JobUpdateSubscriptionSchema()
+                event.context = jobUpdateSubscriptionSchema.clean(event.context)
+
+                const errors = jobUpdateSubscriptionSchema.validate(event.context)
+                if ( errors.all.length > 0 ) {
+                    this.logger.error('Invalid subscription: ', errors)
+                    return
+                }
+            } else if ( event.entity === 'Notification' && event.action === 'subscribe' ) {
+                const notificationCreateSubscriptionSchema = new schema.NotificationCreateSubscriptionSchema()
+                event.context = notificationCreateSubscriptionSchema.clean(event.context)
+
+                const errors = notificationCreateSubscriptionSchema.validate(event.context)
+                if ( errors.all.length > 0 ) {
+                    this.logger.error('Invalid subscription: ', errors)
+                    return
+                }
+            } else {
+                this.logger.error(`Unsupported event: `, event)
+                return
+            }
         }
 
         event.context.userId = userId
