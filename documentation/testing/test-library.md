@@ -1,8 +1,9 @@
 # The Shared Test Library
 
-What the integration and end-to-end tests share: the fixture users they log
-in as, and the test endpoints that create them. The helpers for calling the
-API and setting up data are in the same directory, one file per entity.
+What the integration and end-to-end tests share: how each suite creates the
+users it logs in as, and the test endpoints that create them. The helpers for
+calling the API and setting up data are in the same directory, one file per
+entity.
 
 **Code:** `web-application/test/lib/`,
 `web-application/server/controllers/TestController.js`
@@ -30,25 +31,85 @@ user as active, which the stats tests read through `stats.js`. Locally they
 check the counts exactly; on a shared server like staging, where real users
 are active too, only that they went up (`isSharedServer()`).
 
+## The Run and Its Suites
+
+A **suite** is a spec file: Node's test runner gives each one a process of
+its own. Suites run at the same time as each other (the end-to-end ones do),
+as other people's runs, and, on staging, as other people. So what a suite
+makes is marked with one or both of these, from `suite.js`:
+
+- **The run ID** (`getRunId()`): 8 hex digits, one for the whole run.
+- **The suite ID** (`getSuiteId()`): 6 hex digits, one for each suite.
+
+They keep a suite's fixtures and content from colliding with anyone else's,
+and let it find exactly what it made.
+
+`setup.js` runs once before the first suite and once after the last (the npm
+scripts pass it to Node's test runner with `--test-global-setup`). Before,
+it makes the run ID, and checks that the server will create users for the
+tests, so a run that can't work stops before it starts. After, it deletes
+any users the suites left behind.
+
 ## The Fixture Users
 
-`setup.js` runs once before the first test file and once after the last
-(the npm scripts pass it to Node's test runner with
-`--test-global-setup`). Before the tests, it creates every user in
-`fixtures/users.js` through `POST /test/user`, each with a username and
-email unique to the run (`test-<run>-<key>`,
-`communities-test-<run>-<n>@mailinator.com`) and a random password only
-this run knows. The runner hands them to each test process in an
-environment variable, so they're never written anywhere.
+Each suite creates the users it logs in as, through the
+[test endpoints](#the-test-endpoints), and deletes them when it's done, with
+`testUsers.js`:
 
-After the tests (passed, failed, or interrupted with Ctrl-C), `setup.js`
-deletes them all through `DELETE /test/user/:id`, and fails the run if it
-can't. It skips any a test has already deleted: the User delete tests
-delete theirs. A run that's killed outright leaves its users behind; nobody
-has their passwords.
+```javascript
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user-site-admin': { name: 'Test User Site Admin', siteRole: 'admin' }
+    })
+})
 
-Fixtures are shared by every file in a run, so a test starts from a known
-state in `before()` and cleans up what it made in `after()`.
+after(async function() {
+    await deleteSuiteUsers()
+})
+```
+
+A key (`'user1'`) only has to be unique within the suite. The tests ask for
+the user by it: `loginAs('user1')`, `getFixture('user1')`, and
+`openAs('user1')` in the end-to-end tests. An entry has a `name`, and
+optionally a `status`, a `siteRole`, `multifactor: 'enabled'`, a moderated
+profile, or the `notices` it has already seen; `testUsers.js` describes each.
+
+**A test that changes a user makes its own.** The suite's users are shared by
+its tests, so they're for tests that only act as them: posting, commenting,
+making friends. A test that changes the account itself (its profile, its
+settings, its password, its email, its Multifactor Authentication, its
+status), or deletes it, creates a user with `createTestUsers()`, which
+deletes them when the test ends, whether it passes or fails:
+
+```javascript
+it('As a user, I can change my password.', async function(t) {
+    await createTestUsers(t, { 'user-change-password': { name: 'Test User Change Password' } })
+```
+
+**What a user is called.** The name ends in the suite ID (`Test User1
+3fa9c1`), so searching for it finds this suite's user and no one else's. Use
+the fixture's `name`, rather than what the entry says. The username is
+`test-<run>-<suite>-<key>`, and the email is
+`communities-test-<run>-<suite>-<n>@mailinator.com`. The password is random,
+and never leaves the suite's process.
+
+**What a new user has seen.** The API ignores notices, but the client
+doesn't: it sends a user who hasn't accepted the Terms of Service to
+`/accept-terms-of-service`, and shows the welcome notice over any page until
+it's seen. So a fixture has seen both, unless its `notices` say otherwise.
+
+**What deleting a user deletes.** Everything of theirs: sessions,
+relationships, notifications, posts, comments and memberships. So a suite
+doesn't clean those up itself. It doesn't delete the groups they made: a
+suite deletes its groups first.
+
+**What's left behind.** Interrupting a run with Ctrl-C stops the suites
+before they can delete their users. Each suite keeps a record of the users
+it hasn't deleted yet, in a temporary directory (`leftovers.js`), which
+`setup.js` deletes them from, saying whose they were, and fails the run if it
+can't. The groups they'd made stay, with no one in them. A run that's killed
+outright leaves its users on the server too; nobody has their passwords.
 
 ### Accounts the Tests Make
 
@@ -57,19 +118,7 @@ An account a test registers or invites gets an email from
 random suffix, at Mailinator. `uniqueUsername()`, `uniquePassword()` and
 `birthdateYearsAgo(years)` fill in the rest of a registration. A site admin
 finds such an account, in any status, with `findUserByEmail()`, and cleans
-it up with `deleteUserByEmail()`.
-
-### Adding or Changing a Fixture
-
-Edit `fixtures/users.js`. An entry describes the account: its `name`, and
-optionally a `status`, a `siteRole`, `multifactor: 'enabled'`, a flagged
-profile, or the `notices` it has already seen.
-
-The API ignores notices, but the client doesn't: it sends a user who hasn't
-accepted the Terms of Service to `/accept-terms-of-service`, and shows the
-welcome notice over any page until it's seen. So every fixture the
-end-to-end tests log in as has `notices: NOTICES_SEEN`. Leave it off a
-fixture meant for testing those flows.
+it up with `deleteUserByEmail()`. Nothing else deletes it.
 
 ## The Test Endpoints
 
@@ -81,7 +130,7 @@ runs in development or on staging with a `test.secret` configured
 (confirmed, banned, an admin, with MFA). `DELETE /test/user/:id` only
 deletes accounts whose email follows the fixture pattern.
 
-Locally, `setup.js` reads the secret from the same `.env` the server uses.
+Locally, the tests read the secret from the same `.env` the server uses.
 For staging, pass it in the environment; see
 [Integration Tests](integration-tests.md#staging).
 

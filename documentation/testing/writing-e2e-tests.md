@@ -15,18 +15,40 @@ read alike and say plainly what they check. Running them is in
   `openLoggedOut()` opens one that isn't logged in, for registering, or for
   logging in through the login page. `cleanUp(t)` closes them after each
   test.
-- **Logging in.** In the browser the session is a cookie, and requests
-  count against the API's rate limits. So `openAs()` logs each user in once
-  per file, through the API as the client does, and later windows reuse that
-  session. A test that logs out asks for its own session,
+- **Logging in.** In the browser the session is a cookie. `openAs()` logs
+  each user in once, through the API as the client does, and later windows
+  reuse that session. A test that logs out asks for its own session,
   `openAs(key, { fresh: true })`, so it doesn't end the shared one.
-- **Rate limits.** The browser's requests count against the API's rate
-  limits, but requests from the helpers in `test/lib` don't. So a test that
-  needs many failed log ins, or many wrong Multifactor Authentication codes,
-  makes most of them through the API, and only the ones it checks in the
-  browser. Where a file's tests still enter many codes in the browser, each
-  first calls `waitForVerificationRoom()` (`lib/rateLimits.js`), which waits
-  if the server wouldn't take them yet.
+- **Rate limits.** The API's rate limits are for each IP address, and every
+  file that's running shares one. So each window carries a cookie that tells
+  the server it's one of the tests' (`server/testBrowser.js`), whose requests
+  don't count, in development and on staging. The limits on wrong passwords
+  and wrong Multifactor Authentication codes are for each account, so they
+  still apply, and the tests test them.
+
+## Share Nothing with the Other Files
+
+The files run at the same time as each other, against the same server, and
+on staging so does everyone else. So a file only looks at, counts and changes
+what it made itself:
+
+- **Users.** Each file creates its own with `createSuiteUsers()` in its
+  `before`, and deletes them with `deleteSuiteUsers()` in its `after`. A test
+  that changes a user (their profile, settings, password, status, ...) makes
+  one of its own with `createTestUsers()`. See
+  [The Fixture Users](test-library.md#the-fixture-users).
+- **Content.** Each test posts text from `uniqueText()` (`lib/posts.js`),
+  and names groups with a `uniqueTag()` (`lib/groups.js`). Both have the
+  suite's ID in them.
+- **Lists.** A list that isn't one user's own (all groups, all users, the
+  moderation queues, a public feed) has other files' entries in it, coming
+  and going. Check that it has the entries the test made and expects, and
+  doesn't have the ones the test made and doesn't expect. Never check how
+  long it is, what comes first, or that it's the same as it was. To check an
+  order, or paging, narrow the list to the test's own entries first, by
+  searching for the suite's ID.
+- **Site-wide settings** (a feature flag, say) would change every file's
+  tests: no end-to-end test changes one.
 
 ## Organization
 
@@ -57,13 +79,13 @@ suites (`permissions`, say) can go alongside. Tags are experimental in Node
 
 What a case starts from (a post to edit, with its image or link, a
 friendship) is set up through the API with the shared helpers in
-`test/lib`, and cleaned up in the file's `after`. The case's own steps
-happen in the browser. Each test posts text from `uniqueText()`, unique to
-the run, since staging has everyone else's posts too.
+`test/lib`. The case's own steps happen in the browser. Deleting the file's
+users deletes what they made, except groups, which the file deletes in its
+`after`.
 
-A fixture's browser session keeps the settings it logged in with. A test
-that changes them through the API first opens its windows with
-`openAs(key, { fresh: true })`, and puts the settings back when it's done.
+A user's browser session keeps the settings it logged in with. A test that
+sets them up through the API opens the user's first window after that, or
+opens one with `openAs(key, { fresh: true })`.
 
 ## Wait for the Page, Then Assert on It
 
@@ -89,6 +111,11 @@ assert.equal(await page.getByText(original.content).count(), 0)
   `locator.waitFor()` on something that loads separately.
   `waitForLinkPreview()` waits for the post form's preview; `waitForMedia()`
   waits for a post's image or video to load.
+  With several files running, the page can be slow at any point, so make
+  sure what you wait for can't already be true: a list of members says it has
+  '0 Members' while it loads, too (`checkListsLoaded()`, `lib/wait.js`). And
+  `page.waitForResponse()` only says the server has answered. If nothing on the
+  page says it has the answer, use `waitForPageToCatchUp()`.
 - **Asserting.** Compare what the page shows to exactly what you expect:
   `innerText()` for text, `inputValue()` for a field, `getAttribute()` for
   a link. `assert.equal(await locator.count(), 1, message)` says what's
@@ -174,11 +201,11 @@ the same one, its name says so: `openUser1sPublicPost(page)`, not
 
 ## Accounts and Notifications
 
-- **Accounts a test changes for good** (deletes, bans, or changes the
-  password, email or Multifactor Authentication of) are fixtures of their
-  own, named for the test (`user-delete`, `user-change-password`), so no
-  other test logs in as them. The run doesn't delete a fixture a test
-  already has.
+- **Accounts a test changes** (their profile, settings, password, email,
+  Multifactor Authentication or status, or deletes) are its own, from
+  `createTestUsers()`, named for the test (`user-delete`,
+  `user-change-password`). It doesn't matter if the test has already deleted
+  them.
 - **Accounts a test registers or invites** get an address like the
   fixtures' (`uniqueEmail()`, `lib/users.js`), and a site admin deletes them
   in the file's `after` (`deleteUserByEmail()`).
@@ -192,13 +219,14 @@ the same one, its name says so: `openUser1sPublicPost(page)`, not
   (`lib/app.js`) opens the notification menu and waits for that, so a test
   triggers the notification after it. `waitForNotification()` doesn't need
   it: it loads the page again until the notification's there.
-- **Notifications that all read alike** ("Test User1 sent you a friend
-  request.") could be left from another test. Mark the user's notifications
-  read first (`markNotificationsRead()`), then look for an unread one
-  (`getUnreadNotifications()`), both in `lib/app.js`.
-- **Counting a user's notifications** needs a fixture nothing else notifies,
-  like `user-notification-menu`: the worker may still be sending another
-  test's. Making friends notifies both users, so a test that counts doesn't.
+- **Notifications that all read alike** ("Test User1 3fa9c1 sent you a friend
+  request.") could be left from another test in the file. Mark the user's
+  notifications read first (`markNotificationsRead()`), then look for an
+  unread one (`getUnreadNotifications()`), both in `lib/app.js`.
+- **Counting a user's notifications** needs a user nothing else notifies,
+  like `user-notification-menu` in `suites/Notification/query.spec.js`: the
+  worker may still be sending another test's. Making friends notifies both
+  users, so a test that counts doesn't.
 - **Desktop notifications** are checked by recording each one the app makes
   (`recordDesktopNotifications()`, `lib/users.js`) in a window that stays on
   its page while the notification arrives. `clickDesktopNotification()` tells

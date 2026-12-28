@@ -31,7 +31,8 @@ Adding a queue is in [Add a Worker Job](../how-to/add-a-worker-job.md).
   have to restart before jobs see it.
 - **Every job carries `session: { user }`**, the user who caused it, so
   `JobEvents` in the web application can send its progress to that user's
-  client.
+  client. It also sends them the job as it is when they subscribe, since a
+  short job can finish before then.
 - **Jobs finish by calling `done()`** or `done(error)`, and report progress
   with `job.progress({ step, stepDescription, progress })`. The work itself
   lives in a backend service, so the job file stays short.

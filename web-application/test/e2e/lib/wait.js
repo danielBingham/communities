@@ -46,6 +46,65 @@ const eventually = async function(check, { timeout = config.TIMEOUT, interval = 
     }
 }
 
+/**
+ * Check that the lists on the page (of members, friends, users) have loaded,
+ * and throw if one hasn't. For eventually(), before anything read from the
+ * list.
+ *
+ * While one of these lists loads, its header counts '0 Members', as it does
+ * for an empty list, so the header doesn't say whether it has loaded. The
+ * spinner it shows where its entries go does. By class, since a list has no
+ * role.
+ *
+ * @param {Page} page
+ *
+ * @returns {Promise<void>}
+ */
+const checkListsLoaded = async function(page) {
+    if ( await page.locator('.list').getByRole('status', { name: 'Loading', exact: true }).count() > 0 ) {
+        throw new Error(`The list is still loading.`)
+    }
+}
+
+/**
+ * Wait for `page` to have taken in `response`, and shown what came of it.
+ *
+ * Playwright's page.waitForResponse() is done when the server answers, before
+ * the app has read the answer and drawn the page again, and on a busy machine
+ * that takes a while. So a helper that waits for a request, with nothing on
+ * the page to wait for after it that says it's done, waits for this too.
+ * Otherwise what the test reads next could be the page from before.
+ *
+ * @param {Page} page
+ * @param {Response} response
+ *
+ * @returns {Promise<void>}
+ */
+const waitForPageToCatchUp = async function(page, response) {
+    await response.finished()
+
+    // Runs in the page: done once it has nothing left to do. WebKit has no
+    // requestIdleCallback().
+    const whenIdle = function() {
+        return new Promise((resolve) => {
+            if ( 'requestIdleCallback' in window ) {
+                window.requestIdleCallback(resolve, { timeout: 1000 })
+            } else {
+                setTimeout(resolve, 50)
+            }
+        })
+    }
+
+    try {
+        await page.evaluate(whenIdle)
+    } catch (error) {
+        // The answer sent the page somewhere else, so there's nothing to
+        // catch up with here: whoever expects that waits for the new page.
+    }
+}
+
 module.exports = {
-    eventually: eventually
+    eventually: eventually,
+    waitForPageToCatchUp: waitForPageToCatchUp,
+    checkListsLoaded: checkListsLoaded
 }

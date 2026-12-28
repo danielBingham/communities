@@ -21,11 +21,32 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { initialize, login, logout, loginAs } = require('../../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 const { fetchEndpoint } = require('../../../../lib/fetchEndpoint')
 const { getUser } = require('../../../../lib/users')
 const { makeFriends, sendFriendRequest, blockUser, deleteRelationship } = require('../../../../lib/relationships')
 
 const { getFixture } = require('../../../../lib/fixtures')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user2': { name: 'Test User2' },
+        'user3': { name: 'Test User3' },
+        'user-banned': { name: 'Test User Banned', status: 'banned' },
+        'user-unconfirmed': { name: 'Test User Unconfirmed', status: 'unconfirmed' },
+        'user-site-moderator': { name: 'Test User Site Moderator', siteRole: 'moderator' },
+        'user-site-admin': { name: 'Test User Site Admin', siteRole: 'admin' },
+        'user-invited': { name: 'Test User Invited', status: 'invited' },
+        'user-flagged': { name: 'Test User Flagged', siteModeration: { status: 'flagged', flaggedBy: 'user1' } },
+        'user-rejected': { name: 'Test User Rejected', siteModeration: { status: 'rejected', flaggedBy: 'user1' } }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // ============================================================================
 // Approach
@@ -376,7 +397,7 @@ describe('GET /users', function() {
             siteModerator = await loginAs('user-site-moderator')
 
             // Neither fixture can authenticate, and neither is reachable through
-            // a plain GET /users, so their ids come from the run's fixtures.
+            // a plain GET /users, so their ids come from the suite's fixtures.
             invitedUserId = getFixture('user-invited').id
             bannedUserId = getFixture('user-banned').id
         })

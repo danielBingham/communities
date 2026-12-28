@@ -21,6 +21,7 @@
 const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 const { createGroupPost } = require('../../../../lib/posts')
 const { flagForGroup, getGroupModeration } = require('../../../../lib/groupModerations')
 const {
@@ -30,6 +31,22 @@ const {
     createGroupMatrix,
     deleteGroupMatrix
 } = require('../groupMatrix')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user2': { name: 'Test User2' },
+        'user3': { name: 'Test User3' },
+        'user4': { name: 'Test User4' },
+        'user6': { name: 'Test User6' },
+        'user7': { name: 'Test User7' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // ============================================================================
 // Who can see the moderation status of the posts in a group: the matrix in

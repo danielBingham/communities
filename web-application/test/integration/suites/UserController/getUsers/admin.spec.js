@@ -23,8 +23,25 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { logout, loginAs } = require('../../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../../lib/testUsers')
 const { getFixture } = require('../../../../lib/fixtures')
 const { getUsers } = require('../../../../lib/users')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user-banned': { name: 'Test User Banned', status: 'banned' },
+        'user-unconfirmed': { name: 'Test User Unconfirmed', status: 'unconfirmed' },
+        'user-site-moderator': { name: 'Test User Site Moderator', siteRole: 'moderator' },
+        'user-site-admin': { name: 'Test User Site Admin', siteRole: 'admin' },
+        'user-invited': { name: 'Test User Invited', status: 'invited' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // GET /users?admin=true is the admin user list: every account, whatever its
 // status, with its private fields. Only site admins may list it.

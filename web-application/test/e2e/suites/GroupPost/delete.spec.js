@@ -34,7 +34,8 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const {
     createGroup,
     deleteGroup,
@@ -49,6 +50,7 @@ const { openPage } = require('../../lib/app')
 const groupLib = require('../../lib/groups')
 const groupModerationLib = require('../../lib/groupModerations')
 const postLib = require('../../lib/posts')
+const commentLib = require('../../lib/comments')
 
 describe('Delete GroupPost', function() {
 
@@ -64,6 +66,14 @@ describe('Delete GroupPost', function() {
 
     before(async function() {
         await startBrowser()
+
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user2': { name: 'Test User2' },
+            'user3': { name: 'Test User3' },
+            'user6': { name: 'Test User6' },
+            'user7': { name: 'Test User7' }
+        })
 
         user1 = await loginAs('user1')
         user2 = await loginAs('user2')
@@ -84,9 +94,7 @@ describe('Delete GroupPost', function() {
                 await deleteGroup(user1.session, group.id)
             }
         }
-        for (const user of [ user1, user2, user3, user6 ]) {
-            if ( user ) await logout(user.session)
-        }
+        await deleteSuiteUsers()
     })
 
     /**
@@ -217,7 +225,7 @@ describe('Delete GroupPost', function() {
 
         // User6 comments on User3's post, and User3 deletes it.
         const commentedLocator = await openPermalink(commenter.page, group, post)
-        await postLib.comment(commentedLocator, commentText)
+        await commentLib.commentOn(commentedLocator, commentText)
         const postLocator = await openPostInGroup(author.page, group, post)
         await postLib.deletePost(author.page, postLocator)
 
@@ -257,10 +265,10 @@ describe('Delete GroupPost', function() {
 
         // User6 and User2 comment on the post and react to it.
         const firstLocator = await openPermalink(firstMember.page, group, doomed)
-        await postLib.comment(firstLocator, user6sComment)
+        await commentLib.commentOn(firstLocator, user6sComment)
         await postLib.react(firstLocator, 'Like')
         const secondLocator = await openPermalink(secondMember.page, group, doomed)
-        await postLib.comment(secondLocator, user2sComment)
+        await commentLib.commentOn(secondLocator, user2sComment)
         await postLib.react(secondLocator, 'Dislike')
 
         // Before User3 deletes it, the group counts two posts, and the post

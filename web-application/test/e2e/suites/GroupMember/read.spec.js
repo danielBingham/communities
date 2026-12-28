@@ -34,7 +34,8 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const { createGroup, deleteGroup, addConfirmedMember, setGroupMemberRole } = require('../../../lib/groups')
 
 const { startBrowser, stopBrowser, openAs, cleanUp } = require('../../lib/browser')
@@ -57,6 +58,13 @@ describe('Read GroupMember', function() {
 
     before(async function() {
         await startBrowser()
+
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user2': { name: 'Test User2' },
+            'user3': { name: 'Test User3' },
+            'user7': { name: 'Test User7' }
+        })
 
         user1 = await loginAs('user1')
         user2 = await loginAs('user2')
@@ -92,10 +100,8 @@ describe('Read GroupMember', function() {
             for (const group of [ publicGroup, privateGroup, hiddenGroup ]) {
                 if ( group ) await deleteGroup(user1.session, group.id)
             }
-            await logout(user1.session)
         }
-        if ( user2 ) await logout(user2.session)
-        if ( user3 ) await logout(user3.session)
+        await deleteSuiteUsers()
     })
 
     /**

@@ -21,12 +21,33 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { initialize, logout, loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const { fetchEndpoint } = require('../../../lib/fetchEndpoint')
 const { getUser } = require('../../../lib/users')
 const { makeFriends, sendFriendRequest, blockUser, deleteRelationship } = require('../../../lib/relationships')
 const { isFeatureEnabled } = require('../../../lib/system')
 
 const { getFixture } = require('../../../lib/fixtures')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user2': { name: 'Test User2' },
+        'user3': { name: 'Test User3' },
+        'user-banned': { name: 'Test User Banned', status: 'banned' },
+        'user-unconfirmed': { name: 'Test User Unconfirmed', status: 'unconfirmed' },
+        'user-site-moderator': { name: 'Test User Site Moderator', siteRole: 'moderator' },
+        'user-site-admin': { name: 'Test User Site Admin', siteRole: 'admin' },
+        'user-invited': { name: 'Test User Invited', status: 'invited' },
+        'user-flagged': { name: 'Test User Flagged', siteModeration: { status: 'flagged', flaggedBy: 'user1' } },
+        'user-rejected': { name: 'Test User Rejected', siteModeration: { status: 'rejected', flaggedBy: 'user1' } }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 // Flagging profiles for site moderation is gated behind this flag.  When it is
 // off, UserDAO does not select `users.site_moderation_id` at all, DAO.hydrate()
@@ -596,7 +617,7 @@ describe('GET /user/:id', function() {
 
             // Neither of these fixtures can authenticate -- a banned user is
             // rejected by AuthenticationService and an invited user has no
-            // password -- so their ids come from the run's fixtures.
+            // password -- so their ids come from the suite's fixtures.
             invitedUserId = getFixture('user-invited').id
             bannedUserId = getFixture('user-banned').id
         })

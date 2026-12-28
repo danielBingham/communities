@@ -17,13 +17,27 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  ******************************************************************************/
-const { describe, it } = require('node:test')
+const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
 const { initialize, login, logout } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers, createTestUsers } = require('../../../lib/testUsers')
 const { fetchEndpoint } = require('../../../lib/fetchEndpoint')
 
 const { getFixture } = require('../../../lib/fixtures')
+
+// The users these tests log in as, or act on.
+before(async function() {
+    await createSuiteUsers({
+        'user1': { name: 'Test User1' },
+        'user-banned': { name: 'Test User Banned', status: 'banned' },
+        'user-mfa': { name: 'Test User MFA', multifactor: 'enabled' }
+    })
+})
+
+after(async function() {
+    await deleteSuiteUsers()
+})
 
 describe(`POST /authentication`, function() {
     it('Should allow a user to log in', async function() {
@@ -199,7 +213,6 @@ describe(`POST /authentication`, function() {
     })
 
     it(`Should reject a banned user`, async function() {
-        // See fixtures/users.js -> 'user-banned'.
         const session = await initialize()
 
         const userBanned = getFixture('user-banned')
@@ -219,14 +232,13 @@ describe(`POST /authentication`, function() {
         await logout(session)
     })
 
-    it(`Should lock the account out after too many failed attempts`, async function() {
+    it(`Should lock the account out after too many failed attempts`, async function(t) {
         // After 10 failed attempts within 15 minutes, AuthenticationService
         // stops even checking the password and returns a 429 for ~15 minutes.
         //
-        // This test is intentionally destructive, so it runs against its own
-        // dedicated fixture (userLockout) -- see fixtures/users.js.  Each run
-        // creates that account afresh, but the test still tolerates one that's
-        // already locked.
+        // This test is intentionally destructive, and there's no API to unlock
+        // the account early, so it has a user of its own.
+        await createTestUsers(t, { 'user-lockout': { name: 'Test User Lockout' } })
         const session = await initialize()
 
         const userLockout = getFixture('user-lockout')
@@ -236,9 +248,8 @@ describe(`POST /authentication`, function() {
             password: userLockout.password+'Wrong'
         }
 
-        // 10 failures are needed to trip the lock from a cold start (the 11th
-        // attempt is the one that reports the timeout); a little headroom keeps
-        // this robust regardless of the starting attempt count.
+        // 10 failures are needed to trip the lock (the 11th attempt is the one
+        // that reports the timeout), with a little headroom.
         const MAX_ATTEMPTS = 12
 
         let lockedOut = false

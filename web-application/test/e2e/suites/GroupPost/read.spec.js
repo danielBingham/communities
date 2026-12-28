@@ -35,7 +35,8 @@
 const { describe, it, before, after, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { loginAs, logout } = require('../../../lib/authentication')
+const { loginAs } = require('../../../lib/authentication')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const { createGroup, deleteGroup, addConfirmedMember } = require('../../../lib/groups')
 const { createGroupPost } = require('../../../lib/posts')
 const { flagForGroup, moderateForGroup } = require('../../../lib/groupModerations')
@@ -115,6 +116,15 @@ describe('Read GroupPost', function() {
     before(async function() {
         await startBrowser()
 
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user3': { name: 'Test User3' },
+            'user5': { name: 'Test User5' },
+            'user6': { name: 'Test User6' },
+            'user7': { name: 'Test User7' },
+            'user-site-moderator': { name: 'Test User Site Moderator', siteRole: 'moderator' }
+        })
+
         user1 = await loginAs('user1')
         user3 = await loginAs('user3')
         user5 = await loginAs('user5')
@@ -143,9 +153,7 @@ describe('Read GroupPost', function() {
                 await deleteGroup(user1.session, group.id)
             }
         }
-        for (const user of [ user1, user3, user5, user6, user7, siteModerator ]) {
-            if ( user ) await logout(user.session)
-        }
+        await deleteSuiteUsers()
     })
 
     /**
