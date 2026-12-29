@@ -247,9 +247,9 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				504EC3031FED79650016851F /* App */,
-				74530B6A2E6A0EA400A5F70A /* App Staging */,
 				74530B7D2E6A26A900A5F70A /* App Local */,
+				74530B6A2E6A0EA400A5F70A /* App Staging */,
+				504EC3031FED79650016851F /* App */,
 			);
 		};
 /* End PBXProject section */

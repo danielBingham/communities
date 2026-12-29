@@ -31,6 +31,13 @@ user as active, which the stats tests read through `stats.js`. Locally they
 check the counts exactly; on a shared server like staging, where real users
 are active too, only that they went up (`isSharedServer()`).
 
+## Notifications
+
+`notifications.js` reads a user's notifications. The worker makes them after
+the request that causes them has been answered, so
+`waitForNotificationLinkingTo(session, text)` waits for one, by an id in its
+link. It needs the worker running.
+
 ## The Run and Its Suites
 
 A **suite** is a spec file: Node's test runner gives each one a process of

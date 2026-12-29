@@ -11,12 +11,12 @@ Cases covering making comments on posts.
 
 #### Cases
 
-- [ ] As a user, I can comment on a post I can see. (covered: e2e)
+- [ ] As a user, I can comment on a post I can see. (covered: e2e, integration)
     - As User2:
         - Comment "First." on User1's post.
             - **Confirm comment appears on User1's post.**
 
-- [ ] As a user, comments appear in the order they are made. (covered: e2e)
+- [ ] As a user, comments appear in the order they are made. (covered: e2e, integration)
     - As User1:
         - Comment "Second." on User1's post.
             - **Confirm comment appears on User1's post.**

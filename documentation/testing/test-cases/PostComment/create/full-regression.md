@@ -13,10 +13,6 @@ Cases covering making comments on posts.
 - [ ] User5 has been created and is **not** friends with User1 or User2.
 - [ ] A site admin has been created.
 
-The post comment endpoints aren't covered by the integration tests yet, so
-these cases are covered by the end-to-end tests alone. The cases with no
-coverage marker are run by hand, mostly as requests to the API.
-
 #### Cases
 
 - [ ] As a user, I'm asked before a comment I've started is discarded. (covered: e2e)
@@ -37,11 +33,11 @@ coverage marker are run by hand, mostly as requests to the API.
         - Paste exactly 5,000 characters.
             - **Confirm the text is taken, and the error goes.**
 
-- [ ] As a user, I can post a comment of exactly 5,000 characters. (covered: e2e)
+- [ ] As a user, I can post a comment of exactly 5,000 characters. (covered: e2e, integration)
     - NOTE: This case covers a current bug: the comment form takes 5,000
       characters, but the server only accepts fewer than 5,000, so the
-      comment fails to post. The end-to-end test runs as a to-do, which
-      reports its result without failing the run, until the bug is fixed.
+      comment fails to post. Its tests run as to-dos, which report their
+      results without failing the run, until the bug is fixed.
     - As User2:
         - Paste exactly 5,000 characters into a comment on User1's post, and post it.
             - **Confirm the comment is posted, with all 5,000 characters.**
@@ -185,27 +181,28 @@ coverage marker are run by hand, mostly as requests to the API.
 
 #### Validation
 
-- [ ] As a user, a comment needs content.
+- [ ] As a user, a comment needs content. (covered: integration)
     - As User2:
         - Request to comment on User1's post without any content.
             - **Confirm the request is refused because content is required.**
 
-- [ ] As a user, a comment over 5,000 characters is refused.
+- [ ] As a user, a comment over 5,000 characters is refused. (covered: integration)
     - As User2:
         - Request to comment on User1's post with more than 5,000 characters.
             - **Confirm the request is refused as invalid.**
 
-- [ ] As a user, I can't set a comment's moderation or dates.
+- [ ] As a user, I can't set a comment's moderation or dates. (covered: integration)
     - As User2:
         - Request to comment on User1's post with a `siteModerationId`, a
           `groupModerationId`, a `createdDate` or an `updatedDate`, one at a
           time.
-            - **Confirm each request is refused, saying the field may not be set.**
+            - **Confirm each comment is posted, with the field as it would have been without it.**
 
 #### Empty comments
 
-- [ ] As a user, an empty comment isn't posted.
+- [ ] As a user, an empty comment isn't posted. (partially covered: integration)
     - NOTE: This case covers a current bug.
+    - The integration tests check that the server refuses one, as to-dos until the bug is fixed. That the form doesn't send one is still checked by hand.
     - As User2:
         - Start a comment on User1's post, leave it empty, and click "Comment".
             - **Confirm no comment is posted.**

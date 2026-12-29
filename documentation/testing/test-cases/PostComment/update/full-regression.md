@@ -12,10 +12,6 @@ Cases covering editing comments on posts.
 - [ ] User2 has been created.
 - [ ] User3 has been created and is friends with User2.
 
-The post comment endpoints aren't covered by the integration tests yet, so
-these cases are covered by the end-to-end tests alone. The cases with no
-coverage marker are run by hand, as requests to the API.
-
 #### Cases
 
 - [ ] As a user, I can cancel edits on my comments. (covered: e2e)
@@ -38,7 +34,7 @@ coverage marker are run by hand, as requests to the API.
         - Click "Cancel", then "Discard Edits".
             - **Confirm the comment shows its original text.**
 
-- [ ] A user **cannot** edit another user's comment. (covered: e2e)
+- [ ] A user **cannot** edit another user's comment. (covered: e2e, integration)
     - As User2:
         - Comment on User1's post.
     - As User1:
@@ -50,7 +46,7 @@ coverage marker are run by hand, as requests to the API.
 
 #### Mentions
 
-- [ ] As a user, I am not notified again when a comment mentioning me is edited. (covered: e2e)
+- [ ] As a user, I am not notified again when a comment mentioning me is edited. (covered: e2e, integration)
     - As User2:
         - Comment on User1's post and mention User3.
     - As User3:
@@ -60,10 +56,10 @@ coverage marker are run by hand, as requests to the API.
     - As User3:
         - **Confirm not notified again.**
 
-- [ ] As a user, I am notified when I am newly mentioned during a comment edit. (covered: e2e)
+- [ ] As a user, I am notified when I am newly mentioned during a comment edit. (covered: e2e, integration)
     - NOTE: This case covers a current bug: editing a comment doesn't send
-      any notifications. The end-to-end test runs as a to-do, which reports
-      its result without failing the run, until the bug is fixed.
+      any notifications. Its tests run as to-dos, which report their results
+      without failing the run, until the bug is fixed.
     - As User2:
         - Comment on User1's post.
         - Edit the comment and add a mention of User3.
@@ -108,7 +104,7 @@ coverage marker are run by hand, as requests to the API.
 
 #### Validation
 
-- [ ] As a user, an edited comment still needs content, within 5,000 characters.
+- [ ] As a user, an edited comment still needs content, within 5,000 characters. (covered: integration)
     - As User2:
         - Comment on User1's post.
         - Request to edit your comment with its content set to null.
@@ -116,7 +112,7 @@ coverage marker are run by hand, as requests to the API.
         - Request to edit your comment with more than 5,000 characters.
             - **Confirm the request is refused as invalid, and the comment is unchanged.**
 
-- [ ] As a user, I can't move a comment, or change its author, moderation or dates.
+- [ ] As a user, I can't move a comment, or change its author, moderation or dates. (covered: integration)
     - As User2:
         - Comment on User1's post.
         - Request to edit your comment with a different `postId`, then a

@@ -41,6 +41,40 @@ const subscribeToPost = async function(session, userId, postId) {
     return response.content.entity
 }
 
+/**
+ * Unsubscribe the logged in user from a post, so they're no longer notified
+ * of comments on it. Throws if they aren't subscribed.
+ *
+ * @param {Object} session The user's session.
+ * @param {string} postId
+ *
+ * @returns {Promise<void>}
+ */
+const unsubscribeFromPost = async function(session, postId) {
+    const response = await fetchEndpoint('DELETE', `/post/${encodeURIComponent(postId)}/subscription`, { session: session })
+    if ( ! response.ok ) {
+        throw new Error(`Failed to unsubscribe from Post(${postId}): ${response.status} ${JSON.stringify(response.content)}`)
+    }
+}
+
+/**
+ * Whether the logged in user is subscribed to a post they can see.
+ *
+ * @param {Object} session The user's session.
+ * @param {string} postId
+ *
+ * @returns {Promise<boolean>}
+ */
+const isSubscribedToPost = async function(session, postId) {
+    const response = await fetchEndpoint('GET', `/post/${encodeURIComponent(postId)}/subscription`, { session: session })
+    if ( ! response.ok && response.status !== 404 ) {
+        throw new Error(`Failed to get the subscription to Post(${postId}): ${response.status} ${JSON.stringify(response.content)}`)
+    }
+    return response.ok
+}
+
 module.exports = {
-    subscribeToPost: subscribeToPost
+    subscribeToPost: subscribeToPost,
+    unsubscribeFromPost: unsubscribeFromPost,
+    isSubscribedToPost: isSubscribedToPost
 }
