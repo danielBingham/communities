@@ -95,7 +95,7 @@ module.exports = class AuthenticationEvents {
         if ( 'sessionId' in context && context.sessionId !== null && context.sessionId !== undefined ) {
             sessionId = context.sessionId
         }
-        if ( 'exceptSessonId' in context && context.exceptSessionId !== null && context.exceptSessionId !== undefined) {
+        if ( 'exceptSessionId' in context && context.exceptSessionId !== null && context.exceptSessionId !== undefined) {
             exceptSessionId = context.exceptSessionId
         }
 
