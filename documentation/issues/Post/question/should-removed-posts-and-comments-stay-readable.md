@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: low
 labels: Post,PostComment,GroupModeration,SiteModeration,question
 code:
   - web-application/server/controllers/PostController.js

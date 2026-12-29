@@ -4,8 +4,9 @@ Problems we know about and haven't fixed yet: what goes wrong, where, and
 how we might fix it. Add one when you find a problem your change doesn't
 fix, and remove it in the change that does.
 
-[index.md](index.md) lists every issue by severity. Add an issue's line to it
-when you add the issue, and remove it when you remove the issue.
+[index.md](index.md) lists every issue by severity, and says what each severity
+means. Add an issue's line to it when you add the issue, move it when the
+issue's `severity` changes, and remove it when you remove the issue.
 
 Security issues don't go here, since this repository is public. They're tracked
 in the infrastructure repository, which is private, while we decide how
@@ -22,6 +23,7 @@ sub-system, eg `socket`, `events`, `jobs`, etc.
 The front matter should include, at a minimum:
 
 - `status`: The current status of the issue, eg. `backlog`, `in progress`, `review`, etc
+- `severity`: `critical`, `high`, `medium` or `low`, matching the issue's place in [index.md](index.md).
 - `labels`: The labels attached to the issue. Usually `Entity` and `type`. But may include others.
 - `code`: A list of the code files where the issue exists.
 - `gh-issue`: Optional. A GitHub issue number, if it exists.
@@ -34,6 +36,7 @@ Example:
 ```markdown
 ---
 status: backlog
+severity: low
 labels: Contribution,bug
 code:
   - packages/backend/services/ContributionService.js

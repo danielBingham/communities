@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: medium
 labels: PostComment,bug
 code:
   - packages/shared/validation/entities/PostComment.js

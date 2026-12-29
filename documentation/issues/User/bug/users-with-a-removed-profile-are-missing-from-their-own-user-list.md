@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: low
 labels: User,SiteModeration,bug
 code:
   - web-application/server/controllers/UserController.js

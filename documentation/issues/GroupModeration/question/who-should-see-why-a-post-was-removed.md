@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: medium
 labels: GroupModeration,question
 code:
   - web-application/client/components/posts/Post/Post.js

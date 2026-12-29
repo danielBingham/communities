@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: medium
 labels: Blocklist,bug
 code:
   - web-application/server/controllers/admin/BlocklistController.js

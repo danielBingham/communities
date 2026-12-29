@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: medium
 labels: GroupMember,bug
 code:
   - packages/backend/services/validation/GroupMemberValidation.js

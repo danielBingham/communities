@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: medium
 labels: GroupModeration,feature
 code:
   - web-application/client/components/groups/moderation/ModerateForGroup/ModerateForGroup.js

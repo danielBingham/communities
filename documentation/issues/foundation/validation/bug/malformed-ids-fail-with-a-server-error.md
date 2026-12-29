@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: low
 labels: foundation,bug
 code:
   - web-application/server/router.js

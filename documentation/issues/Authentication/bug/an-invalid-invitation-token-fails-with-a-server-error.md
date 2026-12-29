@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: low
 labels: Authentication,bug
 code:
   - web-application/server/controllers/AuthenticationController.js

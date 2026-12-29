@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: medium
 labels: GroupPost,GroupModeration,question
 code:
   - packages/backend/services/permission/PostPermissions.js

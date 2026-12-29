@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: medium
 labels: PostComment,bug
 code:
   - packages/backend/services/validation/PostCommentValidation.js

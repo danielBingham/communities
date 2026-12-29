@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: high
 labels: PostComment,Notification,bug
 code:
   - web-application/server/controllers/PostCommentController.js
