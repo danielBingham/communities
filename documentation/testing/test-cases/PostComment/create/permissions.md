@@ -53,5 +53,6 @@ post can comment on it.
 #### Moderated posts
 
 - [ ] A user **cannot** comment on a post that site moderators have removed. (covered: integration)
-    - NOTE: This case covers a current bug. Its test runs as a to-do until the
-      bug is fixed.
+    - NOTE: This case covers an open question. Its test runs as a to-do until
+      it's decided. See
+      `documentation/issues/PostComment/question/should-a-removed-posts-comments-stay-open.md`.

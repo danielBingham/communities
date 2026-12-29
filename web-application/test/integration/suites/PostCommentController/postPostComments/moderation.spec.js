@@ -73,8 +73,8 @@ describe('POST /post/:postId/comments', function() {
         assert.equal(response.status, 201)
     })
 
-    // See documentation/issues/PostComment/bug/
-    // removed-posts-can-be-commented-on-and-read-through-their-comments.md
+    // See documentation/issues/PostComment/question/
+    // should-a-removed-posts-comments-stay-open.md
     it(`Should NOT let a user comment on a post Site moderators have removed`, {
         todo: `GET /post/:id refuses a removed post, but the comment endpoints don't check for it.`
     }, async function() {
@@ -90,8 +90,8 @@ describe('POST /post/:postId/comments', function() {
         assert.equal(response.content?.error?.type, 'not-authorized')
     })
 
-    // See documentation/issues/GroupPost/bug/
-    // pending-posts-can-be-read-by-their-link.md
+    // See documentation/issues/GroupPost/question/
+    // should-a-pending-post-be-readable-by-its-link.md
     it(`Should NOT let another member comment on a pending post`, {
         todo: `canViewPost() doesn't look at whether a group post is pending.`
     }, async function() {

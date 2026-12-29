@@ -8,7 +8,6 @@ code:
   - web-application/server/controllers/GroupController.js
   - web-application/server/controllers/GroupMemberController.js
   - web-application/server/controllers/LinkPreviewController.js
-  - web-application/server/controllers/PostCommentController.js
   - web-application/server/controllers/PostController.js
   - web-application/server/controllers/PostReactionController.js
   - web-application/server/controllers/UserController.js
@@ -41,11 +40,12 @@ These do it with `not-a-uuid` as the ID:
 | `/group/:groupId/member/:userId` | `GET`, `PATCH`, `DELETE` |
 | `/post/:id` | `GET`, `PATCH`, `DELETE` |
 | `/post/:postId/reactions`, `/post/:postId/reaction` | `POST`; `PATCH`, `DELETE` |
-| `/post/:postId/comments` | `GET`, `POST` |
-| `/post/:postId/comment/:id` | `GET`, `PATCH`, `DELETE` |
 | `/admin/moderation/:id` | `GET` |
 | `/admin/blocklist/:id` | `GET`, `PATCH`, `DELETE` |
 | `/admin/user/:userId/post_comments` | `GET` |
+
+The comment endpoints do too, and have
+[an issue of their own](../../../PostComment/bug/malformed-ids-fail-with-a-server-error.md).
 
 The app doesn't show it. Its links always have real IDs, and a mistyped link
 to a post gets the same "That post does not seem to exist" as one that isn't

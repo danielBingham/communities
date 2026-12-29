@@ -24,7 +24,7 @@ Bugs a user is likely to run into through the UI during normal use.
 - [GroupSubscription: New Group Subscriptions Are Saved Without a Status](GroupSubscription/bug/new-group-subscriptions-are-saved-without-a-status.md): screen readers say "Group subscription: null" to every new member.
 - [Notification: Mentioning No One Real Silences a Group's Subscribers](Notification/bug/mentioning-no-one-real-silences-a-groups-subscribers.md): a typo, or an "@" meant for another site, is enough.
 - [Notification: The Notification Menu Covers the Desktop Notifications Question](Notification/bug/notification-menu-covers-the-desktop-notifications-question.md): in any browser that hasn't been asked yet.
-- [PostComment: Mentions Added in a Comment Edit Send No Notification](PostComment/bug/mentions-added-in-a-comment-edit-send-no-notification.md)
+- [PostComment: Mentions Added in an Edit Notify No One](PostComment/bug/mentions-added-in-an-edit-notify-no-one.md)
 - [List: Opening a Search Resets Its Sort and Page](foundation/list/bug/opening-a-search-resets-its-sort-and-page.md): reloading, or going back to, a list that's been searched.
 
 ## Medium
@@ -36,8 +36,14 @@ Bugs a user can run into through the UI, but is unlikely to during normal use.
 - [GroupModeration: Moderators Can't Reverse a Decision in the App](GroupModeration/feature/moderators-cant-reverse-a-decision-in-the-app.md) *(feature)*
 - [GroupModeration: Who Should See Why a Post Was Removed?](GroupModeration/question/who-should-see-why-a-post-was-removed.md) *(question)*
 - [GroupPost: Should a Pending Post Be Readable by Its Link?](GroupPost/question/should-a-pending-post-be-readable-by-its-link.md) *(question)*
-- [PostComment: A Comment of Exactly 5,000 Characters Fails to Post](PostComment/bug/a-comment-of-exactly-5000-characters-fails-to-post.md): anyone who types until the form stops them.
-- [PostComment: Blank Comments Can Be Posted](PostComment/bug/blank-comments-can-be-posted.md)
+- [PostComment: Comments Made or Deleted at the Same Moment Miscount Activity](PostComment/bug/comments-made-or-deleted-at-the-same-moment-miscount-activity.md): only affects the order of feeds, but it's never corrected.
+- [PostComment: Comments of Exactly 5,000 Characters Are Refused](PostComment/bug/comments-of-exactly-5000-characters-are-refused.md): anyone who types until the form stops them.
+- [PostComment: Empty Comments Can Be Posted](PostComment/bug/empty-comments-can-be-posted.md)
+- [PostComment: Missing Comments and Posts Fail With a Server Error](PostComment/bug/missing-comments-and-posts-fail-with-a-server-error.md): editing a comment after its post is deleted, for one.
+- [PostComment: Should a Removed Post's Comments Stay Open?](PostComment/question/should-a-removed-posts-comments-stay-open.md) *(question)*: takes a page that was open before the post was removed.
+- [PostComment: Should Commenting Resubscribe Someone Who Unsubscribed?](PostComment/question/should-commenting-resubscribe-someone-who-unsubscribed.md) *(question)*
+- [PostComment: Should Group Moderators See Comments From Users Who Block Them?](PostComment/question/should-group-moderators-see-comments-from-users-who-block-them.md) *(question)*
+- [PostComment: The Comment Endpoints Hide Blocked Users' Comments From Site Moderators](PostComment/bug/the-comment-endpoints-hide-blocked-users-comments-from-site-moderators.md): only site moderators, when they open the moderation of one.
 - [User: Site Moderators Can't Open a Banned User's Profile](User/bug/site-moderators-cant-open-a-banned-users-profile.md)
 - [UserRelationship: Friend Requests Sent at the Same Moment Aren't Confirmed](UserRelationship/bug/friend-requests-sent-at-the-same-moment-arent-confirmed.md)
 
@@ -51,7 +57,11 @@ reach through the UI.
 - [GroupSubscription: Getting a Group Subscription by Its ID Always Fails](GroupSubscription/bug/getting-a-group-subscription-by-its-id-always-fails.md): nothing calls it yet.
 - [GroupSubscription: Some Group Subscription Changes Fail With a Server Error](GroupSubscription/bug/some-group-subscription-changes-fail-with-a-server-error.md)
 - [Post: Should Removed Posts and Comments Stay Readable?](Post/question/should-removed-posts-and-comments-stay-readable.md) *(question)*: the app hides them, but the API still sends them.
-- [PostComment: Deleting a Member's Comment Doesn't Notify Them](PostComment/bug/deleting-a-members-comment-doesnt-notify-them.md)
+- [PostComment: A Post's Comments Aren't Paged, but Say They Are](PostComment/bug/a-posts-comments-arent-paged-but-say-they-are.md): nothing in the app uses it.
+- [PostComment: Malformed IDs Fail With a Server Error](PostComment/bug/malformed-ids-fail-with-a-server-error.md)
+- [PostComment: No One Is Told When a Group Moderator Deletes Their Comment](PostComment/bug/no-one-is-told-when-a-group-moderator-deletes-their-comment.md)
+- [PostComment: Should Creating a Comment Refuse Fields the User Can't Set?](PostComment/question/should-creating-a-comment-refuse-fields-the-user-cant-set.md) *(question)*
+- [PostComment: Some Invalid Comments Fail With a Server Error](PostComment/bug/some-invalid-comments-fail-with-a-server-error.md)
 - [PostSubscription: Getting a Post Subscription by Its ID Always Fails](PostSubscription/bug/getting-a-post-subscription-by-its-id-always-fails.md): nothing reaches it yet.
 - [PostSubscription: Subscribing to a Malformed Post ID Fails With a Server Error](PostSubscription/bug/subscribing-to-a-malformed-post-id-fails-with-a-server-error.md)
 - [User: Users With a Removed Profile Are Missing From Their Own User List](User/bug/users-with-a-removed-profile-are-missing-from-their-own-user-list.md)

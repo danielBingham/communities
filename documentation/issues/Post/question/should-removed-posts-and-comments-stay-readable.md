@@ -45,10 +45,15 @@ Possible answers:
   notice, which changes what the manual test cases expect, and it doesn't
   cover comments or shares.
 
-The end-to-end tests only check what the page shows, so whichever it is, it
-needs integration tests of the responses.
+Whichever it is, the integration tests need to match. The ones for comments
+expect the text to be left out, so they're to-dos until then: they're in the
+`moderation.spec.js` of `getPostComments` and `getPostComment`, in
+`web-application/test/integration/suites/PostCommentController/`. Posts need
+integration tests of their own: the end-to-end tests only check what the page
+shows.
 
-Two other questions depend on the same decision:
+Three other questions depend on the same decision:
 
 - [Should a Pending Post Be Readable by Its Link?](../../GroupPost/question/should-a-pending-post-be-readable-by-its-link.md)
 - [Who Should See Why a Post Was Removed?](../../GroupModeration/question/who-should-see-why-a-post-was-removed.md)
+- [Should a Removed Post's Comments Stay Open?](../../PostComment/question/should-a-removed-posts-comments-stay-open.md)

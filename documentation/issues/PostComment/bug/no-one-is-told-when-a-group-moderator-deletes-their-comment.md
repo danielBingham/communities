@@ -1,6 +1,7 @@
 ---
 status: backlog
-labels: PostComment,Notification,bug
+severity: low
+labels: PostComment,GroupModeration,Notification,bug
 code:
   - web-application/server/controllers/PostCommentController.js
   - packages/backend/services/notification/NotificationWorker.js
@@ -28,4 +29,6 @@ Once it's fixed, take the `todo` off the integration test in
 `deletePostComment/notifications.spec.js`, in
 `web-application/test/integration/suites/PostCommentController/`, and the note off
 the case in
-`documentation/testing/test-cases/PostComment/delete/full-regression.md`.
+`documentation/testing/test-cases/PostComment/delete/full-regression.md`. Fill in
+or remove the skipped unit test of the permission too: it's empty (in
+`packages/backend/test/services/PermissionService/PostCommentPermissions/canDeletePostComment.spec.js`).

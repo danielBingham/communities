@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: medium
 labels: PostComment,UserRelationship,bug
 code:
   - web-application/server/controllers/PostCommentController.js
@@ -13,9 +14,8 @@ Blocks aren't meant to hide anything from site moderators, "since they need to
 moderate the site" (`UserController`). `getPost()` ignores theirs, so a post
 they open has every comment. The comment endpoints don't: for a comment by
 someone a site moderator has a block with, `getPostComments()` leaves it out,
-and `getPostComment()` answers with a 404. That includes comments by anyone
-who has blocked them, which the API allows (see
-`documentation/issues/UserRelationship/bug/site-moderators-can-be-blocked-through-the-api.md`).
+and `getPostComment()` answers with a 404. That includes comments by someone
+who blocked them before they were a site moderator.
 
 It affects more than reading comments. `getPostComment()` asks
 `canViewPostComment()`, and so does `getSiteModeration()`, so a site moderator

@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: medium
 labels: PostComment,PostSubscription,question
 code:
   - web-application/server/controllers/PostCommentController.js
