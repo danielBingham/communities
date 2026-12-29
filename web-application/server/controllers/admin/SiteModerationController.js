@@ -54,10 +54,23 @@ module.exports = class SiteModerationController {
         this.siteModerationSchema = new schema.SiteModerationSchema()
     }
 
+    /**
+     * Get what's being moderated, to send with the moderations: the posts,
+     * comments, groups and users.
+     *
+     * @param {User} currentUser The user we're sending them to.
+     * @param {Object} results The SiteModerations, from SiteModerationDAO.
+     *
+     * @returns {Promise<Object>} The relations: a dictionary, by id, for each
+     * kind of entity.
+     */
     async getRelations(currentUser, results, requestedRelations) {
+        // Users who flag a post are sent it too, not only site moderators.
+        const hiddenUserIds = await this.permissionService.getHiddenUserIdsForUser(currentUser)
         const postResults = await this.postDAO.selectPosts({
             where: `posts.site_moderation_id = ANY($1::uuid[])`,
-            params: [ results.list ]
+            params: [ results.list ],
+            hideReactionsFrom: hiddenUserIds
         })
 
         const postCommentResults = await this.postCommentDAO.selectPostComments({

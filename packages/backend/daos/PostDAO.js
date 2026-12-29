@@ -248,6 +248,27 @@ module.exports = class PostDAO extends DAO {
         return results.dictionary[id]
     }
 
+    /**
+     * Select Posts, each with the ids of its files, comments and reactions.
+     *
+     * `Post.reactions` has every reaction's id unless `hideReactionsFrom` is
+     * set.  Set it, from PermissionService.getHiddenUserIdsForUser(), whenever
+     * the posts are being sent to a user, so it matches the PostReactions
+     * they can view.
+     *
+     * @param {Object} query
+     * @param {string} [query.where] The SQL conditions, without `WHERE`.
+     * @param {Array} [query.params=[]] The values for `where`.
+     * @param {number} [query.page] The page to select.  Left out, selects
+     * every matching post.
+     * @param {string} [query.order] The SQL order, without `ORDER BY`.  Newest
+     * first by default.
+     * @param {string[]} [query.hideReactionsFrom=[]] The ids of the users
+     * whose reactions to leave out of `Post.reactions`.
+     *
+     * @returns {Promise<Object>} The Posts in `dictionary`, by id, and their
+     * ids, in order, in `list`.
+     */
     async selectPosts(query) {
         let where = query.where ? `WHERE ${query.where}` : ''
         let params = query.params && Array.isArray(query.params) ? [ ...query.params ] : []
@@ -264,6 +285,14 @@ module.exports = class PostDAO extends DAO {
             }
         }
 
+        // This has to go in the join, rather than in `where`, or we'd lose
+        // posts that only have hidden reactions.
+        let reactionsJoin = `posts.id = post_reactions.post_id`
+        if ( query.hideReactionsFrom?.length > 0 ) {
+            params.push(query.hideReactionsFrom)
+            reactionsJoin += ` AND post_reactions.user_id != ALL($${params.length}::uuid[])`
+        }
+
         const sql = `
             SELECT
                 ${this.getPostSelectionString()},
@@ -271,7 +300,7 @@ module.exports = class PostDAO extends DAO {
                 post_reactions.id as "PostReaction_id",
                 post_files.file_id as "File_id"
             FROM posts
-                LEFT OUTER JOIN post_reactions ON posts.id = post_reactions.post_id
+                LEFT OUTER JOIN post_reactions ON ${reactionsJoin}
                 LEFT OUTER JOIN post_comments ON posts.id = post_comments.post_id
                 LEFT OUTER JOIN post_files ON posts.id = post_files.post_id
                 LEFT OUTER JOIN site_moderation ON posts.site_moderation_id = site_moderation.id

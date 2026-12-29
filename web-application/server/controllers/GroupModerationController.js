@@ -75,10 +75,22 @@ module.exports = class GroupModerationController extends BaseController {
         return true
     }
 
+    /**
+     * Get what's being moderated, to send with the moderations: the posts and
+     * comments, and their authors.
+     *
+     * @param {User} currentUser The user we're sending them to.
+     * @param {Object} results The GroupModerations, from GroupModerationDAO.
+     *
+     * @returns {Promise<Object>} The relations: a dictionary, by id, for each
+     * kind of entity.
+     */
     async getRelations(currentUser, results, requestedRelations) {
+        const hiddenUserIds = await this.permissionService.getHiddenUserIdsForUser(currentUser)
         const postResults = await this.postDAO.selectPosts({
             where: `posts.group_moderation_id = ANY($1::uuid[])`,
-            params: [ results.list ]
+            params: [ results.list ],
+            hideReactionsFrom: hiddenUserIds
         })
 
         const postCommentResults = await this.postCommentDAO.selectPostComments({

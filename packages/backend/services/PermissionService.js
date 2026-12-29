@@ -37,6 +37,8 @@ const PostSubscriptionPermissions = require('./permission/PostSubscriptionPermis
 const UserPermissions = require('./permission/UserPermissions')
 const UserRelationshipPermissions = require('./permission/UserRelationshipPermissions')
 
+const UserRelationshipService = require('./UserRelationshipService')
+
 const ServiceError = require('../errors/ServiceError')
 
 /**
@@ -62,6 +64,8 @@ module.exports = class PermissionService {
         this.groupDAO = new GroupDAO(core)
         this.groupMemberDAO = new GroupMemberDAO(core)
         this.userRelationshipDAO = new UserRelationshipDAO(core)
+
+        this.userRelationshipService = new UserRelationshipService(core)
 
         this.commentReaction = new CommentReactionPermissions(core, this)
         this.contribution = new ContributionPermissions(core, this)
@@ -270,6 +274,29 @@ module.exports = class PermissionService {
         }
 
         throw new ServiceError('unsupported', `Unsupported Entity(${entity}) or Action(${action}).`)
+    }
+
+    /**
+     * Get the ids of the users whose posts, comments and reactions have to be
+     * left out of what we send `user`: everyone on the other side of a block
+     * with them, whoever made it.  Site moderators need to see everything to
+     * moderate it, so nothing is hidden from them, blocks or not.
+     *
+     * `can()` answers for one entity at a time.  This is for leaving the
+     * hidden ones out of a query.
+     *
+     * @param {User} user The user we're sending content to.
+     *
+     * @returns {Promise<string[]>} The hidden users' ids, empty if there are
+     * none.
+     */
+    async getHiddenUserIdsForUser(user) {
+        const canModerateSite = await this.can(user, PermissionService.ACTIONS.MODERATE, 'Site')
+        if ( canModerateSite === true ) {
+            return []
+        }
+
+        return await this.userRelationshipService.getBlockIdsForUser(user.id)
     }
 
     async canModerateSite(user, context) {
