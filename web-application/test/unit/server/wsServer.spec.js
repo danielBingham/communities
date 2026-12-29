@@ -35,6 +35,8 @@ const net = require('node:net')
 
 const WebSocket = require('ws')
 
+const { UserActivityTracker } = require('@communities/backend')
+
 const { createWebSocketServer } = require('../../../server/wsServer')
 
 const HOST = 'https://communities.example'
@@ -74,6 +76,7 @@ describe('createWebSocketServer()', function() {
         }
 
         parseSession = jest.fn((request, response, next) => {
+            request.sessionID = 'a-session'
             request.session = { user: USER }
             next()
         })
@@ -215,6 +218,57 @@ describe('createWebSocketServer()', function() {
                 expect(await upgrade('/socket', [ PROTOCOL, `Origin: ${origin}` ])).toBe('HTTP/1.1 403 Forbidden')
             }
             expect(parseSession).not.toHaveBeenCalled()
+        })
+    })
+
+    describe('When the session ends', function() {
+
+        /**
+         * Get what the server registered for the last socket that connected.
+         *
+         * @returns {Object} `{ connectionId, connection }`
+         */
+        const getRegistered = function() {
+            const [ userId, connectionId, connection ] = core.events.registerConnection.mock.lastCall
+            expect(userId).toBe(USER.id)
+            return { connectionId: connectionId, connection: connection }
+        }
+
+        it("Should register each connection with its session's id", async function() {
+            await connect()
+            expect(getRegistered().connection.sessionId).toBe('a-session')
+        })
+
+        it('Should close the socket, and stop tracking it straight away', async function() {
+            const socket = await connect()
+            const closed = new Promise((resolve) => socket.once('close', resolve))
+            const { connectionId, connection } = getRegistered()
+
+            connection.close()
+
+            expect(core.events.unregisterConnection).toHaveBeenCalledWith(USER.id, connectionId)
+            expect(await closed).toBe(1008)
+        })
+
+        it('Should ignore anything the client goes on sending', async function() {
+            core.features.has = () => true
+            const tracker = { connect: jest.fn(async () => {}), ping: jest.fn(async () => {}) }
+            UserActivityTracker.mockImplementation(() => tracker)
+
+            const socket = await connect()
+            const closed = new Promise((resolve) => socket.once('close', resolve))
+            const received = jest.fn()
+            socket.on('message', received)
+
+            // These are on their way when the server closes the socket.
+            socket.send(JSON.stringify({ entity: 'Notification', action: 'subscribe', context: { action: 'create' } }))
+            socket.send(JSON.stringify({ entity: 'Ping' }))
+            getRegistered().connection.close()
+
+            await closed
+            expect(core.events.subscribe).not.toHaveBeenCalled()
+            expect(tracker.ping).not.toHaveBeenCalled()
+            expect(received).not.toHaveBeenCalled()
         })
     })
 

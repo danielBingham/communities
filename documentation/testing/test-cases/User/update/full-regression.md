@@ -30,7 +30,7 @@ settings, and resetting a forgotten password.
 
 ##### MFA
 
-- [ ] User1 has been registered.
+- [ ] User1 and User2 have been registered.
 - [ ] An authenticator app is available to enrol.
 
 ##### Security
@@ -228,6 +228,14 @@ Cases cover Multifactor Authentication (MFA) setup.
             - **Confirm the app generates codes for Communities with User1's email.**
         - Enter a valid code to confirm setup.
             - **Confirm setup succeeds and recovery codes are presented.**
+
+- [ ] As a user, I still get notifications as they happen after setting up MFA, without reloading. (covered: e2e)
+    - As User1:
+        - Complete MFA setup, and stay on the page.
+    - As User2:
+        - Do something that notifies User1, such as sending them a friend request.
+    - As User1:
+        - **Confirm the notification arrives without reloading the page.**
 
 - [ ] As a user, I can cancel MFA setup before confirming and remain without MFA. (covered: e2e)
     - As User1:

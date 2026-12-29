@@ -20,16 +20,18 @@
 const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 
-const { initialize, login, logout } = require('../../../lib/authentication')
+const { initialize, login, logout, loginAs } = require('../../../lib/authentication')
 const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const { fetchEndpoint } = require('../../../lib/fetchEndpoint')
+const { openSocket, ping, waitForClose, closeSocket } = require('../../../lib/socket')
 
 const { getFixture } = require('../../../lib/fixtures')
 
 // The users these tests log in as, or act on.
 before(async function() {
     await createSuiteUsers({
-        'user1': { name: 'Test User1' }
+        'user1': { name: 'Test User1' },
+        'user2': { name: 'Test User2' }
     })
 })
 
@@ -114,5 +116,31 @@ describe('DELETE /authentication', function() {
 
         assert.equal(response.status, 200)
         assert.equal(response.content?.session?.user, undefined)
+    })
+
+    it("Should close the session's sockets, and no others", async function() {
+        const device = await loginAs('user1')
+        const otherDevice = await loginAs('user1')
+        const otherUser = await loginAs('user2')
+
+        const sockets = []
+        try {
+            for(const { session } of [ device, device, otherDevice, otherUser ]) {
+                sockets.push(await openSocket(session))
+            }
+
+            await logout(device.session)
+
+            await waitForClose(sockets[0])
+            await waitForClose(sockets[1])
+            await ping(sockets[2])
+            await ping(sockets[3])
+        } finally {
+            for(const socket of sockets) {
+                await closeSocket(socket)
+            }
+            await logout(otherDevice.session)
+            await logout(otherUser.session)
+        }
     })
 })

@@ -47,6 +47,7 @@ exports.ProcessError = require('./errors/ProcessError')
 exports.ServiceError = require('./errors/ServiceError')
 exports.UserErrors = require('./errors/UserErrors')
 
+exports.AuthenticationEvents = require('./events/AuthenticationEvents')
 exports.JobEvents = require('./events/JobEvents')
 exports.NotificationEvents = require('./events/NotificationEvents')
 exports.FeatureEvents = require('./events/FeatureEvents')

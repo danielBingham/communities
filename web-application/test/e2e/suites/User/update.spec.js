@@ -56,7 +56,7 @@ const { startBrowser, stopBrowser, openAs, openLoggedOut, cleanUp } = require('.
 const { checkSuite } = require('../../lib/suites')
 const {
     openPage, getAccountMenuButton, getNotifications, getNotificationsButton, openLiveNotifications,
-    waitForNotification, logOut, logIn, submitLogIn, getLogInError, getLogInButton, getErrorDialog
+    waitForNotificationSubscription, waitForNotification, logOut, logIn, submitLogIn, getLogInError, getLogInButton, getErrorDialog
 } = require('../../lib/app')
 const userLib = require('../../lib/users')
 const postLib = require('../../lib/posts')
@@ -874,6 +874,18 @@ describe('Update User', function() {
             const response = await userLib.confirmMultifactorSetup(page, await currentToken(shown))
             assert.equal(response.ok(), true, `Expected the code made from the secret shown to be accepted.`)
             assert.equal((await userLib.getRecoveryCodes(page)).length, 10)
+        })
+
+        it('As a user, I still get notifications as they happen after setting up MFA, without reloading.', { tags: [ 'full-regression' ] }, async function(t) {
+            const { page } = await openMultifactorPage(t)
+            const secret = await userLib.startMultifactorSetup(page)
+
+            // Finishing the setup replaces the session, which closes the old
+            // one's socket. The page opens another by itself.
+            const subscribed = waitForNotificationSubscription(page)
+            const accepted = await userLib.confirmMultifactorSetup(page, await currentToken(secret))
+            assert.equal(accepted.ok(), true)
+            await subscribed
         })
 
         it('As a user, I can cancel MFA setup before confirming and remain without MFA.', { tags: [ 'full-regression' ] }, async function(t) {

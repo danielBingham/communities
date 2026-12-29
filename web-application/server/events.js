@@ -18,10 +18,11 @@
  *
  ******************************************************************************/
 
-const { NotificationEvents, JobEvents } = require('@communities/backend')
+const { AuthenticationEvents, NotificationEvents, JobEvents } = require('@communities/backend')
 
 const createEventHandlers = function(core) {
     return {
+        authenticationEvents: new AuthenticationEvents(core),
         notificationEvents: new NotificationEvents(core),
         jobEvents: new JobEvents(core)
     }

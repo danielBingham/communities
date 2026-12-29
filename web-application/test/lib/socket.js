@@ -126,9 +126,42 @@ const closeSocket = async function(socket) {
     })
 }
 
+/**
+ * Wait for the server to close a socket, as it does when the session the
+ * socket was opened with ends.  To check that a socket has been left open,
+ * ping() it instead.
+ *
+ * @param {WebSocket} socket The socket, from openSocket().
+ * @param {number} [timeout=5000] How long to wait, in milliseconds.
+ *
+ * @returns {Promise<void>}
+ *
+ * @throws {Error} When it's still open after that.
+ */
+const waitForClose = async function(socket, timeout = 5000) {
+    if ( socket.readyState === WebSocket.CLOSED ) {
+        return
+    }
+
+    await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+            socket.removeEventListener('close', listener)
+            reject(new Error(`The socket was still open after ${timeout}ms.`))
+        }, timeout)
+
+        const listener = function() {
+            clearTimeout(timer)
+            resolve()
+        }
+
+        socket.addEventListener('close', listener, { once: true })
+    })
+}
+
 module.exports = {
     getSocketUrl: getSocketUrl,
     openSocket: openSocket,
     ping: ping,
+    waitForClose: waitForClose,
     closeSocket: closeSocket
 }

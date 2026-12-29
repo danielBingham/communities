@@ -200,7 +200,9 @@ const markNotificationsRead = async function(page) {
  * sends doesn't reach the page, though it's there the next time the page
  * loads.
  *
- * Call it before the action that loads the page, and await it after.
+ * Call it before the action that loads the page, and await it after.  It works
+ * for a page that's already loaded, too, before an action that makes the app
+ * open its WebSocket again.
  *
  * @param {Page} page
  *
@@ -385,6 +387,7 @@ module.exports = {
     openNotificationMenu: openNotificationMenu,
     openNotifications: openNotifications,
     markNotificationsRead: markNotificationsRead,
+    waitForNotificationSubscription: waitForNotificationSubscription,
     waitForNotificationSubscription: waitForNotificationSubscription,
     openLiveNotifications: openLiveNotifications,
     waitForNotification: waitForNotification,

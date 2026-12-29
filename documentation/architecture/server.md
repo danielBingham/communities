@@ -101,6 +101,12 @@ Browsers let any site open a WebSocket to ours with the user's cookies, so
 them, for the WebSocket and for CORS. What a client can subscribe to is
 listed in `packages/backend/events.js`, and anything else is refused.
 
+A socket's session is only read when it connects. So when a session ends,
+`SessionService` triggers an `Authentication:delete` event, and
+`AuthenticationEvents`, on each instance, closes the sockets that were opened
+with it. Always end a session through `SessionService`: express-session's own
+`destroy()` and `regenerate()` leave its sockets open.
+
 ## CSRF
 
 `GET /system/initialization` gives the client the session's CSRF token,
