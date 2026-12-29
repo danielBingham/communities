@@ -269,4 +269,42 @@ module.exports = class SiteModerationDAO extends DAO {
         `, [ siteModeration.id])
     }
 
+    /**
+     * Delete a post's moderation if it's approved, so that an edited post
+     * isn't covered by an approval of what it said before, and can be flagged
+     * again. A moderation in any other state is left alone, and so are those
+     * of the post's comments.
+     *
+     * The database sets `posts.site_moderation_id` to null as it goes. The
+     * approval stays in `site_moderation_events`, by its post.
+     *
+     * @param {string} postId The post that's being edited.
+     *
+     * @returns {Promise<void>}
+     */
+    async deleteApprovedSiteModerationByPostId(postId) {
+        await this.core.database.query(`
+            DELETE FROM site_moderation
+                WHERE site_moderation.post_id = $1
+                    AND site_moderation.post_comment_id IS NULL
+                    AND site_moderation.status = 'approved'
+        `, [ postId ])
+    }
+
+    /**
+     * Delete a comment's moderation if it's approved, as
+     * deleteApprovedSiteModerationByPostId() does a post's.
+     *
+     * @param {string} postCommentId The comment that's being edited.
+     *
+     * @returns {Promise<void>}
+     */
+    async deleteApprovedSiteModerationByPostCommentId(postCommentId) {
+        await this.core.database.query(`
+            DELETE FROM site_moderation
+                WHERE site_moderation.post_comment_id = $1
+                    AND site_moderation.status = 'approved'
+        `, [ postCommentId ])
+    }
+
 }

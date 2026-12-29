@@ -83,6 +83,33 @@ uses.
         - Reload the page.
             - **Confirm the post still shows no link preview.**
 
+#### Moderation
+
+- [ ] As a user, I can flag a post moderators approved once it's been edited. (covered: integration)
+    - As User3:
+        - Flag User1's public post for site moderators.
+    - As the site moderator:
+        - Approve the post.
+    - As User1:
+        - Edit the post.
+    - As User3:
+        - Reload the page, and open the menu on User1's post.
+            - **Confirm it no longer says "Approved", and offers the flag again.**
+        - Flag the post.
+            - **Confirm the flag is accepted.**
+
+- [ ] As a user, editing my post doesn't clear a flag on it, or bring it back once it's removed. (covered: integration)
+    - As User3:
+        - Flag one of User1's public posts for site moderators.
+    - As User1:
+        - Edit the post.
+    - As the site moderator:
+        - **Confirm the post is still in the moderation queue.**
+        - Reject the post.
+    - As User1:
+        - Request to edit the post.
+            - **Confirm the post still shows as removed.**
+
 #### Post Edit Drafts
 
 - [ ] As a user, my edit draft of a post with an image is saved across reloads. (covered: e2e)

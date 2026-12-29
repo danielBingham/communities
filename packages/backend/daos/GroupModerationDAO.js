@@ -235,4 +235,42 @@ module.exports = class GroupModerationDAO extends DAO {
         `, [ groupModeration.id])
     }
 
+    /**
+     * Delete a post's moderation if it's approved, so that an edited post
+     * isn't covered by an approval of what it said before, and can be flagged
+     * again. A moderation in any other state is left alone, and so are those
+     * of the post's comments.
+     *
+     * The database sets `posts.group_moderation_id` to null as it goes. The
+     * approval stays in `group_moderation_events`, by its post.
+     *
+     * @param {string} postId The post that's being edited.
+     *
+     * @returns {Promise<void>}
+     */
+    async deleteApprovedGroupModerationByPostId(postId) {
+        await this.core.database.query(`
+            DELETE FROM group_moderation
+                WHERE group_moderation.post_id = $1
+                    AND group_moderation.post_comment_id IS NULL
+                    AND group_moderation.status = 'approved'
+        `, [ postId ])
+    }
+
+    /**
+     * Delete a comment's moderation if it's approved, as
+     * deleteApprovedGroupModerationByPostId() does a post's.
+     *
+     * @param {string} postCommentId The comment that's being edited.
+     *
+     * @returns {Promise<void>}
+     */
+    async deleteApprovedGroupModerationByPostCommentId(postCommentId) {
+        await this.core.database.query(`
+            DELETE FROM group_moderation
+                WHERE group_moderation.post_comment_id = $1
+                    AND group_moderation.status = 'approved'
+        `, [ postCommentId ])
+    }
+
 }

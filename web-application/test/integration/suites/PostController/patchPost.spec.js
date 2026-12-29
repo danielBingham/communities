@@ -23,7 +23,8 @@ const assert = require('node:assert/strict')
 const { initialize, logout, loginAs } = require('../../../lib/authentication')
 const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const { fetchEndpoint } = require('../../../lib/fetchEndpoint')
-const { patchPost, createPost, createGroupPost, deleteAllPostsForUser } = require('../../../lib/posts')
+const { getPost, patchPost, createPost, createGroupPost, deleteAllPostsForUser } = require('../../../lib/posts')
+const { addComment } = require('../../../lib/postComments')
 const {
     createGroup,
     createSubgroup,
@@ -35,6 +36,8 @@ const {
     removeGroupMember
 } = require('../../../lib/groups')
 const { makeFriends, sendFriendRequest, blockUser, deleteRelationship } = require('../../../lib/relationships')
+const { flagForGroup, getGroupModeration, moderateForGroup } = require('../../../lib/groupModerations')
+const { flagForSite, moderateForSite } = require('../../../lib/siteModerations')
 const { isFeatureEnabled } = require('../../../lib/system')
 
 // The users these tests log in as, or act on.
@@ -526,6 +529,152 @@ describe('PATCH /post/:id', function() {
                 const entity = await assertUpdated(owner.session, post.id, patchBody(post.id, { content: 'Updated group content.' }))
                 assert.equal(entity.content, 'Updated group content.')
             })
+        })
+    })
+
+    // Editing a post moderators have looked at. User2 is the admin of two
+    // groups the author, User1, and the viewer, User3, are members of. One
+    // holds its members' posts for approval.
+    describe("moderation", function() {
+        let author, admin, viewer, siteModerator
+        let group = null
+        let approvalGroup = null
+
+        before(async function() {
+            author = await loginAs('user1')
+            admin = await loginAs('user2')
+            viewer = await loginAs('user3')
+            siteModerator = await loginAs('user-site-moderator')
+
+            group = await createGroup(admin.session, { type: 'private', postPermissions: 'members' })
+            approvalGroup = await createGroup(admin.session, { type: 'private', postPermissions: 'approval' })
+            for (const each of [ group, approvalGroup ]) {
+                await addConfirmedMember(admin.session, author.session, each.id, author.user.id)
+                await addConfirmedMember(admin.session, viewer.session, each.id, viewer.user.id)
+            }
+        })
+
+        after(async function() {
+            for (const each of [ group, approvalGroup ]) {
+                if ( each ) await deleteGroup(admin.session, each.id)
+            }
+            await deleteAllPostsForUser(author.session, author.user.id)
+            for (const user of [ author, admin, viewer, siteModerator ]) {
+                if ( user ) await logout(user.session)
+            }
+        })
+
+        it(`Should let a post Site moderators approved be flagged again once it's edited`, async function() {
+            const post = await createPost(author.session, author.user.id, { visibility: 'public' })
+            const moderation = await flagForSite(viewer.session, viewer.user.id, post.id)
+            await moderateForSite(siteModerator.session, siteModerator.user.id, moderation, 'approved')
+
+            const response = await patchPost(author.session, post.id, patchBody(post.id, { content: 'After the edit.' }))
+
+            assert.equal(response.status, 201)
+            assert.equal(response.content.entity.siteModerationId, null)
+            assert.deepEqual(response.content.relations.siteModerations, {})
+            const flagged = await flagForSite(viewer.session, viewer.user.id, post.id)
+            assert.equal(flagged.status, 'flagged')
+            assert.notEqual(flagged.id, moderation.id)
+        })
+
+        it(`Should let a post Group moderators approved be flagged again once it's edited`, async function() {
+            const post = await createGroupPost(author.session, author.user.id, group.id, group.type)
+            const moderation = await flagForGroup(viewer.session, viewer.user.id, group.id, post.id)
+            await moderateForGroup(admin.session, admin.user.id, moderation, 'approved')
+
+            const response = await patchPost(author.session, post.id, patchBody(post.id, { content: 'After the edit.' }))
+
+            assert.equal(response.status, 201)
+            assert.equal(response.content.entity.groupModerationId, null)
+            assert.deepEqual(response.content.relations.groupModerations, {})
+            const moderationAfter = await getGroupModeration(viewer.session, group.id, moderation.id)
+            assert.equal(moderationAfter.status, 404)
+            const flagged = await flagForGroup(viewer.session, viewer.user.id, group.id, post.id)
+            assert.equal(flagged.status, 'flagged')
+            assert.notEqual(flagged.id, moderation.id)
+        })
+
+        it(`Should let an approved post be flagged again when only its visibility is edited`, async function() {
+            const post = await createPost(author.session, author.user.id, { visibility: 'public' })
+            const moderation = await flagForSite(viewer.session, viewer.user.id, post.id)
+            await moderateForSite(siteModerator.session, siteModerator.user.id, moderation, 'approved')
+
+            const response = await patchPost(author.session, post.id, patchBody(post.id, { visibility: 'private' }))
+
+            assert.equal(response.status, 201)
+            assert.equal(response.content.entity.siteModerationId, null)
+        })
+
+        it(`Should keep a post that was held for approval up once it's approved and edited, and let it be flagged`, async function() {
+            const post = await createGroupPost(author.session, author.user.id, approvalGroup.id, approvalGroup.type)
+            const pending = await getGroupModeration(admin.session, approvalGroup.id, post.groupModerationId)
+            await moderateForGroup(admin.session, admin.user.id, pending.content.entity, 'approved')
+
+            const response = await patchPost(author.session, post.id, patchBody(post.id, { content: 'After the edit.' }))
+
+            assert.equal(response.status, 201)
+            assert.equal(response.content.entity.groupModerationId, null)
+            const feed = await fetchEndpoint('GET', `/posts?groupId=${encodeURIComponent(approvalGroup.id)}`, { session: viewer.session })
+            assert.ok(feed.content.list.includes(post.id), `Expected the post in the group's feed.`)
+            const flagged = await flagForGroup(viewer.session, viewer.user.id, approvalGroup.id, post.id)
+            assert.equal(flagged.status, 'flagged')
+        })
+
+        it(`Should NOT approve a post that's held for approval when it's edited`, async function() {
+            const post = await createGroupPost(author.session, author.user.id, approvalGroup.id, approvalGroup.type)
+
+            const response = await patchPost(author.session, post.id, patchBody(post.id, { content: 'After the edit.' }))
+
+            assert.equal(response.status, 201)
+            assert.equal(response.content.entity.groupModerationId, post.groupModerationId)
+            assert.equal(response.content.relations.groupModerations[post.groupModerationId]?.status, 'pending')
+        })
+
+        it(`Should NOT bring back a post moderators have removed`, async function() {
+            const post = await createGroupPost(author.session, author.user.id, group.id, group.type)
+            const siteModeration = await flagForSite(viewer.session, viewer.user.id, post.id)
+            await moderateForSite(siteModerator.session, siteModerator.user.id, siteModeration, 'rejected')
+            const groupModeration = await flagForGroup(viewer.session, viewer.user.id, group.id, post.id)
+            await moderateForGroup(admin.session, admin.user.id, groupModeration, 'rejected')
+
+            const response = await patchPost(author.session, post.id, patchBody(post.id, { content: 'After the edit.' }))
+
+            assert.equal(response.status, 201)
+            assert.equal(response.content.entity.siteModerationId, siteModeration.id)
+            assert.equal(response.content.entity.groupModerationId, groupModeration.id)
+            assert.equal(response.content.relations.siteModerations[siteModeration.id]?.status, 'rejected')
+            assert.equal(response.content.relations.groupModerations[groupModeration.id]?.status, 'rejected')
+        })
+
+        it(`Should leave a post flagged when it's edited before moderators decide`, async function() {
+            const post = await createGroupPost(author.session, author.user.id, group.id, group.type)
+            const siteModeration = await flagForSite(viewer.session, viewer.user.id, post.id)
+            const groupModeration = await flagForGroup(viewer.session, viewer.user.id, group.id, post.id)
+
+            const response = await patchPost(author.session, post.id, patchBody(post.id, { content: 'After the edit.' }))
+
+            assert.equal(response.status, 201)
+            assert.equal(response.content.relations.siteModerations[siteModeration.id]?.status, 'flagged')
+            assert.equal(response.content.relations.groupModerations[groupModeration.id]?.status, 'flagged')
+        })
+
+        it(`Should leave the approval of a comment on the post`, async function() {
+            const post = await createGroupPost(author.session, author.user.id, group.id, group.type)
+            const comment = await addComment(author.session, post.id, 'A comment.')
+            const siteModeration = await flagForSite(viewer.session, viewer.user.id, post.id, comment.id)
+            await moderateForSite(siteModerator.session, siteModerator.user.id, siteModeration, 'approved')
+            const groupModeration = await flagForGroup(viewer.session, viewer.user.id, group.id, post.id, comment.id)
+            await moderateForGroup(admin.session, admin.user.id, groupModeration, 'approved')
+
+            const response = await patchPost(author.session, post.id, patchBody(post.id, { content: 'After the edit.' }))
+            assert.equal(response.status, 201)
+
+            const read = await getPost(viewer.session, post.id)
+            const commentAfter = read.content.relations.postComments[comment.id]
+            assert.equal(commentAfter.siteModerationId, siteModeration.id)
+            assert.equal(commentAfter.groupModerationId, groupModeration.id)
         })
     })
 })

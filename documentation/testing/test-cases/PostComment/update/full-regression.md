@@ -11,6 +11,7 @@ Cases covering editing comments on posts.
 - [ ] User1 has been created and has created a public post.
 - [ ] User2 has been created.
 - [ ] User3 has been created and is friends with User2.
+- [ ] A site moderator has been created.
 
 #### Cases
 
@@ -122,5 +123,34 @@ Cases covering editing comments on posts.
           `groupModerationId`, a `createdDate` or an `updatedDate`, one at a
           time.
             - **Confirm each request is refused, saying the field may not be set.**
+
+#### Moderation
+
+- [ ] As a user, I can flag a comment moderators approved once it's been edited. (covered: integration)
+    - As User2:
+        - Comment on User1's post.
+    - As User1:
+        - Flag User2's comment for site moderators.
+    - As the site moderator:
+        - Approve the comment.
+    - As User2:
+        - Edit the comment.
+    - As User1:
+        - Reload the page, and open the menu on User2's comment.
+            - **Confirm it no longer says "Approved", and offers the flag again.**
+        - Flag the comment.
+            - **Confirm the flag is accepted.**
+
+- [ ] As a user, editing my comment doesn't clear a flag on it, or bring it back once it's removed. (covered: integration)
+    - As User1:
+        - Flag one of User2's comments for site moderators.
+    - As User2:
+        - Edit the comment.
+    - As the site moderator:
+        - **Confirm the comment is still in the moderation queue.**
+        - Reject the comment.
+    - As User2:
+        - Request to edit the comment.
+            - **Confirm the comment still shows as removed.**
 
 ### [Permissions](documentation/testing/test-cases/PostComment/update/permissions.md)

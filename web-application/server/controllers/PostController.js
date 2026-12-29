@@ -777,10 +777,16 @@ module.exports = class PostController {
     }
 
     /**
-     * PATCH /post/:id: edit a post, deleting any files the edit takes off it.
+     * PATCH /post/:id
      *
-     * @param {Object} request
-     * @param {Object} response
+     * Edit a post. Any edit clears moderators' approval of the post, so it can
+     * be flagged again. In a group that approves posts before they show, the
+     * edited post stays up. A flag or a post that's waiting for moderators, or
+     * a removal, stays as it is.
+     *
+     * @param {Object} request The Express request: the post's id and the
+     * fields to change are in its body.
+     * @param {Object} response The Express response.
      *
      * @returns {Promise<void>}
      */
@@ -825,6 +831,12 @@ module.exports = class PostController {
                 `User submitted an invalid post: ${logString}`,
                 errorString)
         }
+
+        // Moderators approved the post as it was, not as it's about to be.
+        // Clear their approval before the edit, so that if either fails we're
+        // never left with an edited post that's still approved.
+        await this.siteModerationDAO.deleteApprovedSiteModerationByPostId(existing.id)
+        await this.groupModerationDAO.deleteApprovedGroupModerationByPostId(existing.id)
 
         await this.postDAO.updatePost(post)
 
