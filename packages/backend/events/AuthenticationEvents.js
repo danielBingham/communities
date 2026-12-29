@@ -87,13 +87,30 @@ module.exports = class AuthenticationEvents {
      * @returns {void}
      */
     delete(event) {
-        const { sessionId, exceptSessionId } = event.context ?? {}
+        const context = event.context ?? {}
+
+        let sessionId = null
+        let exceptSessionId = null
+
+        if ( 'sessionId' in context && context.sessionId !== null && context.sessionId !== undefined ) {
+            sessionId = context.sessionId
+        }
+        if ( 'exceptSessonId' in context && context.exceptSessionId !== null && context.exceptSessionId !== undefined) {
+            exceptSessionId = context.exceptSessionId
+        }
 
         this.core.events.closeUserConnections(event.audience, (id) => {
-            if ( sessionId !== undefined ) {
+            // If we were given a sessionId, only end that one.
+            if ( sessionId !== null) {
                 return id === sessionId
             }
-            return id !== exceptSessionId
+            // If we're given exceptSessionId, end all the sessions except that one.
+            else if ( exceptSessionId !== null ) {
+                return id !== exceptSessionId
+            }
+
+            // Otherwise, end all sessions attached to the userId in event.audience.
+            return true
         })
     }
 
