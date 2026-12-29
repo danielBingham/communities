@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: low
 labels: PostSubscription,bug
 code:
   - web-application/server/controllers/PostSubscriptionController.js

@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: low
 labels: Contribution,bug
 code:
   - packages/backend/services/ContributionService.js

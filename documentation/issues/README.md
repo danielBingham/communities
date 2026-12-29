@@ -4,6 +4,17 @@ Problems we know about and haven't fixed yet: what goes wrong, where, and
 how we might fix it. Add one when you find a problem your change doesn't
 fix, and remove it in the change that does.
 
+[index.md](index.md) lists every issue by severity, and says what each severity
+means. Add an issue's line to it when you add the issue, move it when the
+issue's `severity` changes, and remove it when you remove the issue.
+
+Security issues don't go here, since this repository is public. They're tracked
+in the infrastructure repository, which is private, while we decide how
+critical they are and whether to patch them before we acknowledge them
+publicly. If you find one, email
+[contact@communities.social](mailto:contact@communities.social) rather than
+opening an issue or a pull request.
+
 Issues are stored as markdown files with YAML front matter, organized by Entity
 (`Post`, `Notification`, etc) and type (`bug`, `feature`, `task`, etc).  Issues
 that don't belong to an entity are organized into `foundation` and then by
@@ -12,6 +23,7 @@ sub-system, eg `socket`, `events`, `jobs`, etc.
 The front matter should include, at a minimum:
 
 - `status`: The current status of the issue, eg. `backlog`, `in progress`, `review`, etc
+- `severity`: `critical`, `high`, `medium` or `low`, matching the issue's place in [index.md](index.md).
 - `labels`: The labels attached to the issue. Usually `Entity` and `type`. But may include others.
 - `code`: A list of the code files where the issue exists.
 - `gh-issue`: Optional. A GitHub issue number, if it exists.
@@ -24,6 +36,7 @@ Example:
 ```markdown
 ---
 status: backlog
+severity: low
 labels: Contribution,bug
 code:
   - packages/backend/services/ContributionService.js

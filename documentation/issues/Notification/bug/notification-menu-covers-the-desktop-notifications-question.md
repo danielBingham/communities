@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: high
 labels: Notification,bug
 code:
   - web-application/client/components/notifications/NotificationMenu/NotificationMenu.js

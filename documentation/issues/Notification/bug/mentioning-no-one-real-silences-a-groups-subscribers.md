@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: high
 labels: Notification,GroupPost,GroupSubscription,bug
 code:
   - packages/backend/services/notification/entities/PostNotifications.js

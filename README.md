@@ -19,4 +19,13 @@ However, if you are interested in contributing, there are two projects you could
 work on that would be really helpful:
 
 * Decouple the local from our cloud infrastructure in a configurable way.
-* Review and audit the code for security issues.  If you find any, open an issue or PR!
+* Review and audit the code for security issues.  If you find any, please email
+  us rather than opening an issue or PR.  See [Reporting a Security
+  Vulnerability](#reporting-a-security-vulnerability).
+
+## Reporting a Security Vulnerability
+
+Please don't create a public issue or pull request for a security
+vulnerability.  Email it to [contact@communities.social](mailto:contact@communities.social)
+instead, so that we can look into it before it's public.  Tell us what it lets
+someone do, and how to reproduce it.

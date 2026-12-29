@@ -84,10 +84,12 @@ covered in [Create Post](documentation/testing/test-cases/Post/create/).
             - **Confirm it opens the post, with a control to moderate it.**
 
 - [ ] As a member, my pending post can't be seen by other members, even by its link. (covered: e2e)
-    - NOTE: This case covers a current bug: the post isn't on the group's
-      feed, but its link shows it to anyone who can see the group's posts. The
-      end-to-end test runs as a to-do, which reports its result without
-      failing the run, until the bug is fixed.
+    - NOTE: This case covers an open question. The post isn't on the group's
+      feed, but its link shows it to anyone who can see the group's posts,
+      which was intentional and is being reconsidered. The end-to-end test
+      runs as a to-do, which reports its result without failing the run,
+      until it's decided. See
+      `documentation/issues/GroupPost/question/should-a-pending-post-be-readable-by-its-link.md`.
     - As User3:
         - Post into the group set to 'Requires Approval', and copy the post's link.
     - As User8:

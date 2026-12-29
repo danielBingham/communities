@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: medium
 labels: UserRelationship,bug
 code:
   - web-application/server/controllers/UserRelationshipController.js
