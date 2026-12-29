@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: high
 labels: GroupSubscription,bug
 code:
   - packages/backend/daos/GroupSubscriptionDAO.js

@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: high
 labels: foundation,bug
 code:
   - web-application/client/components/ui/List/SearchControl/SearchControl.js

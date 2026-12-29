@@ -27,11 +27,11 @@
  * ../Post/create.spec.js. Each test posts in a group of its own, made through
  * the API with User1 as its admin and User2 as its moderator.
  *
- * Two cases cover bugs that haven't been fixed: nothing explains to a post's
- * author that it's waiting for approval, and a post waiting for approval can
- * be read by its link. Their tests are to-dos (the `todo` option), which run
- * and report how they went without failing the run, until the bugs are fixed
- * and the option can come off.
+ * Two cases cover open questions: nothing explains to a post's author that
+ * it's waiting for approval, and a post waiting for approval can be read by
+ * its link. Their tests are to-dos (the `todo` option), which run and report
+ * how they went without failing the run, until each is decided. See
+ * documentation/issues/GroupPost/question/.
  *
  * Each test is tagged with every suite it's in (see ../../lib/suites.js):
  * all of them 'full-regression', and the Smoke Test's cases 'smoke-test'

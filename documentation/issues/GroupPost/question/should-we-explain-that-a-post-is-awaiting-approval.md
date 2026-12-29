@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: high
 labels: GroupPost,question
 code:
   - web-application/client/components/groups/moderation/ModerateForGroup/ModerateForGroup.js

@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: low
 labels: GroupSubscription,bug
 code:
   - web-application/server/controllers/GroupSubscriptionController.js
