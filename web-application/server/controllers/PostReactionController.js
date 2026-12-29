@@ -41,7 +41,16 @@ module.exports = class PostReactionController {
         this.validationService = new ValidationService(core)
     }
 
-    async getRelations(results, requestedRelations) {
+    /**
+     * Send the Posts up as relations, because their `reactions` and `activity`
+     * will have changed.
+     *
+     * @param {User} currentUser The user we're sending them to.
+     * @param {Object} results The PostReactions, from PostReactionDAO.
+     *
+     * @returns {Promise<Object>} The relations: `posts`, by id.
+     */
+    async getRelations(currentUser, results, requestedRelations) {
         // Need to send the posts up as a relation, because they will have been
         // updated.
         const postIds = []
@@ -51,9 +60,11 @@ module.exports = class PostReactionController {
             postIds.push(reaction.postId)
         }
 
+        const hiddenUserIds = await this.permissionService.getHiddenUserIdsForUser(currentUser)
         const postResults = await this.postDAO.selectPosts({
             where: `posts.id = ANY($1::uuid[])`,
-            params: [ postIds ]
+            params: [ postIds ],
+            hideReactionsFrom: hiddenUserIds
         })
 
         return {
@@ -158,7 +169,7 @@ module.exports = class PostReactionController {
 
         response.status(201).json({
             entity: entity,
-            relations: await this.getRelations(postReactionResult)
+            relations: await this.getRelations(currentUser, postReactionResult)
         })
     }
 
@@ -253,10 +264,19 @@ module.exports = class PostReactionController {
 
         response.status(201).json({
             entity: entity,
-            relations: await this.getRelations(postReactionResult)
+            relations: await this.getRelations(currentUser, postReactionResult)
         })
     }
 
+    /**
+     * DELETE /post/:postId/reaction: remove the user's reaction to a post, and
+     * send the post, whose `reactions` and `activity` have changed.
+     *
+     * @param {Object} request
+     * @param {Object} response
+     *
+     * @returns {Promise<void>}
+     */
     async deletePostReaction(request, response) {
         const currentUser = request.session.user
 
@@ -318,9 +338,11 @@ module.exports = class PostReactionController {
 
         await this.postDAO.updatePost(postPatch)
 
+        const hiddenUserIds = await this.permissionService.getHiddenUserIdsForUser(currentUser)
         const postResult = await this.postDAO.selectPosts({
             where: `posts.id = $1`,
-            params: [ postId ]
+            params: [ postId ],
+            hideReactionsFrom: hiddenUserIds
         })
 
         const entity = postResult.dictionary[postId]

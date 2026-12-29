@@ -21,6 +21,35 @@
 const { fetchEndpoint } = require('./fetchEndpoint')
 
 /**
+ * POST `body` to the site's moderations, which flags something for its
+ * moderators. Returns the raw response, without throwing on a refusal, so a
+ * test can assert on its status.
+ *
+ * @param {Object} session From loginAs(), or initialize() for none.
+ * @param {Object} body `{ userId, status: 'flagged' }` and what's flagged
+ * (`{ postId }`), or something else to test.
+ *
+ * @returns {Promise<Object>} fetchEndpoint()'s `{ status, ok, content, raw }`.
+ */
+const postSiteModerations = async function(session, body) {
+    return await fetchEndpoint('POST', '/admin/moderations', { session: session, body: body })
+}
+
+/**
+ * Fetch one site moderation, which anyone who can view what was flagged can
+ * do. Returns the raw response, without throwing on a refusal, so a test can
+ * assert on its status.
+ *
+ * @param {Object} session From loginAs(), or initialize() for none.
+ * @param {string} id The moderation's id.
+ *
+ * @returns {Promise<Object>} fetchEndpoint()'s `{ status, ok, content, raw }`.
+ */
+const getSiteModeration = async function(session, id) {
+    return await fetchEndpoint('GET', `/admin/moderation/${encodeURIComponent(id)}`, { session: session })
+}
+
+/**
  * Flag a post, or a comment on one, for the site's moderators, as the user
  * `session` belongs to, and return the moderation. Throws if the flag is
  * refused.
@@ -43,7 +72,7 @@ const flagForSite = async function(session, userId, postId, postCommentId = null
         body.postCommentId = postCommentId
     }
 
-    const response = await fetchEndpoint('POST', '/admin/moderations', { session: session, body: body })
+    const response = await postSiteModerations(session, body)
     if ( ! response.ok ) {
         let flagged = `Post(${postId})`
         if ( postCommentId !== null ) {
@@ -84,6 +113,8 @@ const moderateForSite = async function(session, userId, moderation, status, reas
 }
 
 module.exports = {
+    postSiteModerations: postSiteModerations,
+    getSiteModeration: getSiteModeration,
     flagForSite: flagForSite,
     moderateForSite: moderateForSite
 }

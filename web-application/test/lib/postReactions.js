@@ -20,14 +20,67 @@
 
 const { fetchEndpoint } = require('./fetchEndpoint')
 
-async function addReaction(session, postId, reaction) {
-    const response = await fetchEndpoint('POST', `/post/${encodeURIComponent(postId)}/reactions`, { session: session, body: { reaction: reaction } })
+/**
+ * React to a post, for setting up a test, and return the reaction. Throws if
+ * it's refused.
+ *
+ * @param {Object} session The reacting user's session.
+ * @param {string} postId
+ * @param {string} reaction 'like' or 'dislike'.
+ *
+ * @returns {Promise<PostReaction>}
+ */
+const addReaction = async function(session, postId, reaction) {
+    const response = await postPostReactions(session, postId, { reaction: reaction })
     if ( ! response.ok ) {
         throw new Error(`Failed to react to Post(${postId}): ${response.status} ${JSON.stringify(response.content)}`)
     }
     return response.content.entity
 }
 
+/**
+ * POST `body` to a post's reactions. Like the other requests below, returns
+ * the raw response, without throwing on a refusal, so a test can assert on
+ * its status.
+ *
+ * @param {Object} session From a login, or initialize() for none.
+ * @param {string} postId
+ * @param {Object} body `{ reaction }`, or something else to test.
+ *
+ * @returns {Promise<Object>} fetchEndpoint()'s `{ status, ok, content, raw }`.
+ */
+const postPostReactions = async function(session, postId, body) {
+    return await fetchEndpoint('POST', `/post/${encodeURIComponent(postId)}/reactions`, { session: session, body: body })
+}
+
+/**
+ * PATCH the session's user's reaction to a post with `body`.
+ *
+ * @param {Object} session From a login, or initialize() for none.
+ * @param {string} postId
+ * @param {Object} body `{ reaction }`, or something else to test.
+ *
+ * @returns {Promise<Object>} fetchEndpoint()'s `{ status, ok, content, raw }`.
+ */
+const patchPostReaction = async function(session, postId, body) {
+    return await fetchEndpoint('PATCH', `/post/${encodeURIComponent(postId)}/reaction`, { session: session, body: body })
+}
+
+/**
+ * DELETE the session's user's reaction to a post.
+ *
+ * @param {Object} session From a login, or initialize() for none.
+ * @param {string} postId
+ *
+ * @returns {Promise<Object>} fetchEndpoint()'s `{ status, ok, content, raw }`.
+ */
+const deletePostReaction = async function(session, postId) {
+    return await fetchEndpoint('DELETE', `/post/${encodeURIComponent(postId)}/reaction`, { session: session })
+}
+
 module.exports = {
-    addReaction: addReaction
+    addReaction: addReaction,
+    postPostReactions: postPostReactions,
+    patchPostReaction: patchPostReaction,
+    deletePostReaction: deletePostReaction
 }

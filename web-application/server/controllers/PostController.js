@@ -72,19 +72,20 @@ module.exports = class PostController {
         this.validationService = new ValidationService(core)
     }
 
+    /**
+     * Get what the client needs to show the posts: their comments, reactions,
+     * files, link previews, authors, groups and moderations, the posts they
+     * share, and the user's own subscriptions and memberships.  Leaves out what
+     * comes from users on the other side of a block with the user.
+     *
+     * @param {User} currentUser The user we're sending them to.
+     * @param {Object} results The Posts, from PostDAO.
+     *
+     * @returns {Promise<Object>} The relations: a dictionary, by id, for each
+     * kind of entity.
+     */
     async getRelations(currentUser, results, requestedRelations) {
-        let blockIds = []
-        const canModerateSite = await this.permissionService.can(currentUser, 'moderate', 'Site')
-
-        if ( canModerateSite !== true ) {
-            const blockResults = await this.core.database.query(`
-                SELECT user_id, friend_id
-                    FROM user_relationships
-                        WHERE (user_id = $1 OR friend_id = $1) AND status = 'blocked'
-            `, [currentUser.id])
-
-            blockIds = blockResults.rows.map((r) => r.user_id == currentUser.id ? r.friend_id : r.user_id)
-        }
+        const blockIds = await this.permissionService.getHiddenUserIdsForUser(currentUser)
 
         // We only need these for the initial posts.  These are not displayed on Shared Posts.
         //
@@ -94,8 +95,8 @@ module.exports = class PostController {
         })
 
         const postReactionResults = await this.postReactionDAO.selectPostReactions({
-            where: `post_reactions.post_id = ANY($1::uuid[])`,
-            params: [results.list]
+            where: `post_reactions.post_id = ANY($1::uuid[]) AND post_reactions.user_id != ALL($2::uuid[])`,
+            params: [results.list, blockIds]
         })
 
         const postSubscriptionResults = await this.postSubscriptionDAO.selectPostSubscriptions({
@@ -118,7 +119,8 @@ module.exports = class PostController {
         // per post permission controls.
         const sharedPostResults = await this.postDAO.selectPosts({
             where: `posts.id = ANY($1::uuid[]) AND posts.visibility = 'public' AND posts.user_id != ALL($2::uuid[])`,
-            params: [ sharedPostIds, blockIds ]
+            params: [ sharedPostIds, blockIds ],
+            hideReactionsFrom: blockIds
         })
 
         // These will be displayed on Shared Posts, so we need to retrieve them
@@ -510,6 +512,15 @@ module.exports = class PostController {
         return query
     }
 
+    /**
+     * GET /posts: send a page of the posts the user can see, filtered by the
+     * request's query parameters (see createQuery()).
+     *
+     * @param {Object} request
+     * @param {Object} response
+     *
+     * @returns {Promise<void>}
+     */
     async getPosts(request, response) {
         const currentUser = request.session.user
         if ( ! currentUser ) {
@@ -543,6 +554,7 @@ module.exports = class PostController {
             return
         }
 
+        query.hideReactionsFrom = await this.permissionService.getHiddenUserIdsForUser(currentUser)
         const results = await this.postDAO.selectPosts(query)
 
         results.meta = await this.postDAO.getPostPageMeta(query)
@@ -691,6 +703,14 @@ module.exports = class PostController {
         })
     }
 
+    /**
+     * GET /post/:id: send a post, if the user can view it.
+     *
+     * @param {Object} request
+     * @param {Object} response
+     *
+     * @returns {Promise<void>}
+     */
     async getPost(request, response) {
         const currentUser = request.session.user
 
@@ -702,9 +722,11 @@ module.exports = class PostController {
 
         const postId = request.params.id
 
+        const hiddenUserIds = await this.permissionService.getHiddenUserIdsForUser(currentUser)
         const postResults = await this.postDAO.selectPosts({
             where: `posts.id = $1`,
-            params: [postId]
+            params: [postId],
+            hideReactionsFrom: hiddenUserIds
         })
 
         const post = postResults.dictionary[postId]
@@ -754,6 +776,14 @@ module.exports = class PostController {
         })
     }
 
+    /**
+     * PATCH /post/:id: edit a post, deleting any files the edit takes off it.
+     *
+     * @param {Object} request
+     * @param {Object} response
+     *
+     * @returns {Promise<void>}
+     */
     async patchPost(request, response) {
         const currentUser = request.session.user
 
@@ -820,9 +850,11 @@ module.exports = class PostController {
             }
         }
 
+        const hiddenUserIds = await this.permissionService.getHiddenUserIdsForUser(currentUser)
         const results = await this.postDAO.selectPosts({
             where: `posts.id = $1`,
-            params: [post.id]
+            params: [post.id],
+            hideReactionsFrom: hiddenUserIds
         })
 
         const entity = results.dictionary[post.id]
