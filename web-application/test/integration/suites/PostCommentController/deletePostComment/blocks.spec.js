@@ -92,8 +92,7 @@ describe('DELETE /post/:postId/comment/:id', function() {
         assert.equal(response.status, 200)
     })
 
-    // See documentation/issues/PostComment/bug/
-    // edits-and-deletes-reveal-comments-the-user-cant-see.md
+    // Its issue is in the infrastructure repository, which is private.
     it(`Should tell a user its author has blocked that a comment isn't there`, {
         todo: `It answers with a 403, as for a comment they can see, which says that the comment exists.`
     }, async function() {

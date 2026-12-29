@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: medium
 labels: PostComment,bug
 code:
   - packages/shared/validation/entities/PostComment.js
@@ -13,7 +14,11 @@ to 5,000. The server only takes fewer than 5,000: `validateContent()` calls
 `mustBeShorterThan(5000)`. So a comment of exactly 5,000 fails to post, or an
 edit to save, after the form has let it through.
 
-Possible fix: `mustBeShorterThan(5001)`, or the same rule in a Schema.
+The form ignores anything typed past the limit, so someone who types until it
+stops them has exactly 5,000. The draft isn't lost: it posts once they remove
+a character.
+
+Possible fix: `mustBeShorterThan(5001)`, as posts do with 10,001, or the same rule in a Schema.
 
 Once it's fixed, take the `todo` off the end-to-end test in
 `web-application/test/e2e/suites/PostComment/create.spec.js`, and off the

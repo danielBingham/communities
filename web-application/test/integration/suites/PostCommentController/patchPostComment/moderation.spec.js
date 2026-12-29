@@ -104,8 +104,7 @@ describe('PATCH /post/:postId/comment/:id', function() {
         assert.equal(moderationAfter.content.entity.status, 'rejected')
     })
 
-    // See documentation/issues/PostComment/bug/
-    // approved-comments-can-be-rewritten-and-not-flagged-again.md
+    // Its issue is in the infrastructure repository, which is private.
     it(`Should let a comment Site moderators approved be flagged again once it's edited`, {
         todo: `A comment keeps its approval through an edit, and can only have one site moderation.`
     }, async function() {

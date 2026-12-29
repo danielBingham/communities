@@ -89,8 +89,8 @@ describe('GET /post/:postId/comment/:id', function() {
         assert.equal(response.content.entity.groupModerationId, moderation.id)
     })
 
-    // See documentation/issues/Post/bug/
-    // the-server-still-sends-the-text-of-removed-posts-and-comments.md
+    // See documentation/issues/Post/question/
+    // should-removed-posts-and-comments-stay-readable.md
     it(`Should NOT return the text of a comment Site moderators have removed`, {
         todo: `The server still sends the text of removed comments, and leaves the client to hide it.`
     }, async function() {
@@ -120,8 +120,8 @@ describe('GET /post/:postId/comment/:id', function() {
         assert.ok( ! JSON.stringify(response.content).includes('Text Group moderators removed.'))
     })
 
-    // See documentation/issues/PostComment/bug/
-    // removed-posts-can-be-commented-on-and-read-through-their-comments.md
+    // See documentation/issues/PostComment/question/
+    // should-a-removed-posts-comments-stay-open.md
     it(`Should NOT return a comment on a post Site moderators have removed, or the post`, {
         todo: `GET /post/:id refuses a removed post, but its comments, and the post with them, can still be read.`
     }, async function() {

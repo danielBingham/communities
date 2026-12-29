@@ -101,7 +101,8 @@ A test of behavior that's broken checks what it should do, and has the `todo`
 option, saying what's wrong. It runs, and reports how it went, without failing
 the run. Point to the bug's file in [`documentation/issues`](../issues/README.md)
 in a comment above it, and say in the issue which tests to take the `todo` off
-once it's fixed.
+once it's fixed. Security issues aren't kept in this repository: for one of
+those, say that its issue is in the infrastructure repository.
 
 ## Feature Flags
 

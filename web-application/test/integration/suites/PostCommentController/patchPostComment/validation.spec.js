@@ -119,8 +119,7 @@ describe('PATCH /post/:postId/comment/:id', function() {
             assert.equal(response.content?.error?.type, 'not-found')
         })
 
-        // See documentation/issues/PostComment/bug/
-        // edits-and-deletes-reveal-comments-the-user-cant-see.md
+        // Its issue is in the infrastructure repository, which is private.
         it(`Should return 404 when the comment is on another post, which the user can't see`, {
             todo: `It answers with a 400 saying the post is wrong, which says that the comment exists.`
         }, async function() {

@@ -45,4 +45,7 @@ Whichever it is, the case ("As a member, my pending post can't be seen by other
 members, even by its link.", in
 `documentation/testing/test-cases/GroupPost/create/full-regression.md`) and its
 end-to-end test (in `web-application/test/e2e/suites/GroupPost/create.spec.js`)
-need to match. They expect it to be hidden, so the test is a `todo` until then.
+need to match. They expect it to be hidden, so the test is a `todo` until then. So
+do the integration tests of its comments, in the `moderation.spec.js` of
+`getPostComments` and `postPostComments` in
+`web-application/test/integration/suites/PostCommentController/`.

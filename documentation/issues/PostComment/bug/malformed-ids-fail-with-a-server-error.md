@@ -1,5 +1,6 @@
 ---
 status: backlog
+severity: low
 labels: PostComment,bug
 code:
   - web-application/server/controllers/PostCommentController.js
@@ -21,6 +22,10 @@ endpoints.
 | `DELETE /post/:postId/comment/:id` | 400 | 500 |
 
 Each one is logged as a server error too.
+
+Most other endpoints do the same: see
+[the issue for the rest](../../foundation/validation/bug/malformed-ids-fail-with-a-server-error.md).
+Fixing them all in one place would fix these.
 
 Possible fix: clean and validate both ids at the top of each method, as
 `CommentReactionController` does with its Schema. PostComment doesn't have a
