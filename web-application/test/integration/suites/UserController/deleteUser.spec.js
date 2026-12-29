@@ -27,6 +27,7 @@ const { createGroup, deleteGroup, getGroup, addConfirmedMember, removeGroupMembe
 const { createGroupPost } = require('../../../lib/posts')
 const { isFeatureEnabled } = require('../../../lib/system')
 const { deleteUser, getUser, findUserByEmail, setUserStatus } = require('../../../lib/users')
+const { openSocket, waitForClose, closeSocket } = require('../../../lib/socket')
 
 // The users these tests log in as, or act on.
 before(async function() {
@@ -98,10 +99,13 @@ describe('DELETE /user/:id', function() {
         it(`Should let a user delete their own account, ending their session`, async function(t) {
             await createTestUsers(t, { 'user-delete-api-self': { name: 'Test User Delete API Self' } })
             const self = await loginAs('user-delete-api-self')
+            const socket = await openSocket(self.session)
+            t.after(() => closeSocket(socket))
 
             const response = await deleteUser(self.session, self.user.id)
 
             assert.equal(response.status, 200)
+            await waitForClose(socket)
             assert.equal(await getSessionUser(self.session), null)
             await assertDeleted(self.fixture)
         })
@@ -135,10 +139,13 @@ describe('DELETE /user/:id', function() {
         it(`Should let a site admin delete another user, ending their sessions`, async function(t) {
             await createTestUsers(t, { 'user-delete-api-by-admin': { name: 'Test User Delete API By Admin' } })
             const deleted = await loginAs('user-delete-api-by-admin')
+            const socket = await openSocket(deleted.session)
+            t.after(() => closeSocket(socket))
 
             const response = await deleteUser(admin.session, deleted.user.id)
 
             assert.equal(response.status, 200)
+            await waitForClose(socket)
             assert.equal(await getSessionUser(deleted.session), null)
             await assertDeleted(deleted.fixture)
         })

@@ -1380,17 +1380,10 @@ module.exports = class UserController extends BaseController{
         await this.recountGroupTotals(groupIds)
 
         if ( userId === currentUser.id ) {
-            request.session.destroy(function(error) {
-                if (error) {
-                    console.error(error)
-                    response.status(500).json({error: 'server-error'})
-                } else {
-                    response.status(200).json(null)
-                }
-            })
-        } else {
-            response.status(200).json(null)
+            await this.sessionService.destroySession(request)
         }
+
+        response.status(200).json(null)
     }
 
 }

@@ -71,13 +71,14 @@ module.exports = class Events {
         this.subscriptions = Object.create(null)
 
         /**
-         * A dictionary tracking users and their connections.
+         * A dictionary tracking users and their connections.  See
+         * registerConnection() for what each connection is.
          *
          * Structure:
          *
          * [userId]: {
-         *   [connectionId]: connection(),
-         *   [connectionId]: connection()
+         *   [connectionId]: { sessionId, send(), close() },
+         *   [connectionId]: { sessionId, send(), close() }
          * }
          */
         this.connections = Object.create(null)
@@ -256,7 +257,7 @@ module.exports = class Events {
 
         const connection = this.connections[userId][connectionId]
         // Don't send the audience.
-        connection({
+        connection.send({
             entity: event.entity,
             action: event.action,
             context: event.context,
@@ -446,12 +447,85 @@ module.exports = class Events {
         }
     }
 
+    /**
+     * Start tracking a user's socket connection, so that events can be sent to
+     * it, and it can be closed when the session it was opened with ends.
+     *
+     * @param {uuid} userId         The id of the connection's user.
+     * @param {uuid} connectionId   The id of the connection.
+     * @param {Object} connection
+     * @param {string} connection.sessionId The id of the session it was opened
+     *  with.  Never sent to a client or logged.
+     * @param {Function} connection.send    Sends the event it's given to the
+     *  client.
+     * @param {Function} connection.close   Closes the connection.  It should
+     *  call unregisterConnection() straight away, rather than when the socket
+     *  has finished closing.
+     *
+     * @returns {void}
+     */
     registerConnection(userId, connectionId, connection) {
         if ( ! (userId in this.connections) ) {
             this.connections[userId] = Object.create(null)
         }
 
         this.connections[userId][connectionId] = connection
+    }
+
+    /**
+     * Get the ids of the sessions that this instance's open connections were
+     * opened with.
+     *
+     * @returns {string[]} Without duplicates.
+     */
+    getConnectedSessionIds() {
+        const sessionIds = new Set()
+        for(const connections of Object.values(this.connections)) {
+            for(const connection of Object.values(connections)) {
+                sessionIds.add(connection.sessionId)
+            }
+        }
+        return [ ...sessionIds ]
+    }
+
+    /**
+     * Close a user's connections that were opened with a session that has
+     * ended.  This only reaches this instance's connections: SessionService
+     * triggers an Authentication:delete event to reach every instance's.
+     *
+     * @param {uuid} userId     The id of the user.
+     * @param {Function} hasEnded   Given the id of the session a connection
+     *  was opened with, returns whether that session has ended.
+     *
+     * @returns {void}
+     */
+    closeUserConnections(userId, hasEnded) {
+        for(const connection of Object.values(this.connections[userId] ?? {})) {
+            if ( ! hasEnded(connection.sessionId) ) {
+                continue
+            }
+
+            // One that fails to close mustn't leave the rest open.
+            try {
+                connection.close()
+            } catch (error) {
+                this.logger.error(`Failed to close a connection whose session has ended: `, error)
+            }
+        }
+    }
+
+    /**
+     * Close every connection on this instance that was opened with a session
+     * that has ended.
+     *
+     * @param {Function} hasEnded   As for closeUserConnections().
+     *
+     * @returns {void}
+     */
+    closeConnections(hasEnded) {
+        for(const userId of Object.keys(this.connections)) {
+            this.closeUserConnections(userId, hasEnded)
+        }
     }
 
     unregisterConnection(userId, connectionId) {

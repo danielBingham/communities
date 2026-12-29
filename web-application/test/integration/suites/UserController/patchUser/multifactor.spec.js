@@ -27,6 +27,7 @@ const { createSuiteUsers, deleteSuiteUsers, createTestUsers } = require('../../.
 const { getFixture } = require('../../../../lib/fixtures')
 const { currentToken, verifyMultifactorSetup } = require('../../../../lib/multifactor')
 const { patchUser, findUserByEmail } = require('../../../../lib/users')
+const { openSocket, waitForClose, closeSocket } = require('../../../../lib/socket')
 
 // The users these tests log in as, or act on.
 before(async function() {
@@ -75,6 +76,8 @@ describe('PATCH /user/:id', function() {
         it(`Should let a user set up Multifactor Authentication, and disable it again`, async function(t) {
             await createTestUsers(t, { 'user-update-api-mfa': { name: 'Test User Update API MFA' } })
             const user = await loginAs('user-update-api-mfa')
+            const socket = await openSocket(user.session)
+            t.after(() => closeSocket(socket))
             try {
                 const setup = await patchUser(user.session, user.user.id, {
                     id: user.user.id,
@@ -90,6 +93,12 @@ describe('PATCH /user/:id', function() {
                 assert.equal(verified.status, 200, `Expected 200 but got ${verified.status}: ${JSON.stringify(verified.content)}`)
                 assert.ok(Array.isArray(verified.content.codes) && verified.content.codes.length > 0, `Expected recovery codes.`)
                 assert.equal((await getSessionUser(user.session))?.authenticationMultifactorState, 'enabled')
+
+                // Finishing the setup replaces the session, so the socket
+                // opened with the old one closes, and the new one can open
+                // another.
+                await waitForClose(socket)
+                await closeSocket(await openSocket(user.session))
 
                 const disabled = await patchUser(user.session, user.user.id, {
                     id: user.user.id,

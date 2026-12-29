@@ -86,15 +86,9 @@ module.exports = class AuthenticationController {
 
                 if ( session.user && session.user.status === 'banned' ) {
                     // If they are banned, destroy the session.
-                    request.session.destroy(function(error) {
-                        if (error) {
-                            console.error(error)
-                            response.status(500).json({error: 'server-error'})
-                        } else {
-                            response.status(200).json({
-                                session: null
-                            })
-                        }
+                    await this.sessionService.destroySession(request)
+                    response.status(200).json({
+                        session: null
                     })
                     return
                 }
@@ -107,15 +101,9 @@ module.exports = class AuthenticationController {
                 })
             } catch (error) {
                 if ( error instanceof ServiceError && error.type == 'no-user' ) {
-                    request.session.destroy(function(error) {
-                        if (error) {
-                            console.error(error)
-                            response.status(500).json({error: 'server-error'})
-                        } else {
-                            response.status(200).json({
-                                session: null
-                            })
-                        }
+                    await this.sessionService.destroySession(request)
+                    response.status(200).json({
+                        session: null
                     })
                 } else {
                     throw error
@@ -376,22 +364,16 @@ module.exports = class AuthenticationController {
      * @param {Object} request  Standard Express request object.
      * @param {Object} response Standard Express response object.
      *
-     * @returns {void}
+     * @returns {Promise<void>}
      */
-    deleteAuthentication(request, response) {
+    async deleteAuthentication(request, response) {
         /**********************************************************************
          * This endpoint simply destroys the session, logging out the user.
          * Anyone may call it.
          **********************************************************************/
 
-        request.session.regenerate(function(error) {
-            if (error) {
-                console.error(error)
-                response.status(500).json({error: 'server-error'})
-            } else {
-                response.status(200).json(null)
-            }
-        })
+        await this.sessionService.resetSession(request)
+        response.status(200).json(null)
     }
 }
 

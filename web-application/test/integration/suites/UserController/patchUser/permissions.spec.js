@@ -26,6 +26,7 @@ const { initialize, logout, loginAs } = require('../../../../lib/authentication'
 const { createSuiteUsers, deleteSuiteUsers, createTestUsers } = require('../../../../lib/testUsers')
 const { getFixture } = require('../../../../lib/fixtures')
 const { getUser, patchUser } = require('../../../../lib/users')
+const { openSocket, waitForClose, closeSocket } = require('../../../../lib/socket')
 
 // The users these tests log in as, or act on.
 before(async function() {
@@ -184,6 +185,8 @@ describe('PATCH /user/:id', function() {
         it(`Should let a site admin ban another user, ending their sessions`, async function(t) {
             await createTestUsers(t, { 'user-update-api-banned': { name: 'Test User Update API Banned' } })
             const banned = await loginAs('user-update-api-banned')
+            const socket = await openSocket(banned.session)
+            t.after(() => closeSocket(socket))
 
             const response = await patchUser(admin.session, banned.user.id, { id: banned.user.id, status: 'banned' })
 
@@ -193,6 +196,9 @@ describe('PATCH /user/:id', function() {
             // Their session is gone, so it can't read even their own profile.
             const ownProfile = await getUser(banned.session, banned.user.id)
             assertRefused(ownProfile, 401, 'not-authenticated')
+
+            // Nor can the socket they had open go on receiving their events.
+            await waitForClose(socket)
         })
 
         it(`Should refuse to let a site admin change another user's username`, async function() {

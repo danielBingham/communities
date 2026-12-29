@@ -20,7 +20,7 @@
 
 const { STATUS_CODES } = require('node:http')
 
-const { WebSocketServer } = require('ws')
+const { WebSocket, WebSocketServer } = require('ws')
 const Uuid = require('uuid')
 
 const { Logger, UserActivityTracker } = require('@communities/backend')
@@ -38,7 +38,8 @@ const MAX_MESSAGE_SIZE = 16 * 1024
 const MESSAGE_LIMIT = 600
 const MESSAGE_PERIOD = 60 * 1000
 
-// The WebSocket close code for breaking a server's rules.
+// The WebSocket close code for breaking a server's rules, such as going on
+// without a session.
 const POLICY_VIOLATION = 1008
 
 // ============ Activity Tracking =============================================
@@ -259,19 +260,22 @@ const createWebSocketServer = function(core, sessionParser, httpServer) {
 
       socket.on('message', (message) => {
         try {
+          // Messages that have already arrived are still delivered after we
+          // close the socket, and so are any the client sends before it
+          // finishes closing its end.
+          if ( socket.readyState !== WebSocket.OPEN ) {
+            return
+          }
+
           if ( Date.now() - periodStart > MESSAGE_PERIOD ) {
             messageCount = 0
             periodStart = Date.now()
           }
 
-          // Messages that have already arrived are still delivered after we
-          // close the socket, so go on ignoring them, but only close it once.
           messageCount += 1
           if ( messageCount > MESSAGE_LIMIT ) {
-            if ( messageCount === MESSAGE_LIMIT + 1 ) {
-              logger.warn(`Closing a socket that sent more than ${MESSAGE_LIMIT} messages in ${MESSAGE_PERIOD / 1000} seconds.`)
-              socket.close(POLICY_VIOLATION)
-            }
+            logger.warn(`Closing a socket that sent more than ${MESSAGE_LIMIT} messages in ${MESSAGE_PERIOD / 1000} seconds.`)
+            socket.close(POLICY_VIOLATION)
             return
           }
 
@@ -301,11 +305,22 @@ const createWebSocketServer = function(core, sessionParser, httpServer) {
         }
       })
 
-      core.events.registerConnection(currentUser.id, connectionId, (event) => {
-        try {
-          socket.send(JSON.stringify(event))
-        } catch (error) {
-          logger.error(`Failed to send registration response: `, error)
+      core.events.registerConnection(currentUser.id, connectionId, {
+        sessionId: request.sessionID,
+        send: (event) => {
+          try {
+            socket.send(JSON.stringify(event))
+          } catch (error) {
+            logger.error(`Failed to send registration response: `, error)
+          }
+        },
+        // The session ended (see AuthenticationEvents).  Stop sending events
+        // now, rather than when the socket has finished closing: `ws` waits up
+        // to 30 seconds for the client to close its end.
+        close: () => {
+          logger.info(`Closing a socket whose session has ended.`)
+          core.events.unregisterConnection(currentUser.id, connectionId)
+          socket.close(POLICY_VIOLATION)
         }
       })
 

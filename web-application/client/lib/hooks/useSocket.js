@@ -5,6 +5,17 @@ import logger from '/logger'
 
 import { connect, disconnect } from '/state/socket'
 
+/**
+ * Keep the WebSocket open while someone is logged in and the app is active,
+ * opening it again, with a growing delay, whenever it closes.
+ *
+ * The server closes it when its session ends.  When the session was replaced
+ * with a new one (setting up Multifactor Authentication does that), it can
+ * close before the response with the new one arrives, and retrying is what
+ * reconnects with it.
+ *
+ * @returns {boolean} Whether it's connected.
+ */
 export const useSocket = function() {
     const currentUser = useSelector((state) => state.authentication.currentUser) 
 
@@ -32,6 +43,8 @@ export const useSocket = function() {
             return () => {
                 if ( retryTimeout.current !== null ) {
                     clearTimeout(retryTimeout.current)
+                    // Otherwise we'd never schedule another.
+                    retryTimeout.current = null
                 }
                 if ( isConnected || inProgress ) {
                     dispatch(disconnect())
@@ -45,6 +58,7 @@ export const useSocket = function() {
         {
             if ( retryTimeout.current !== null ) {
                 clearTimeout(retryTimeout.current)
+                retryTimeout.current = null
             }
             dispatch(disconnect())
         }

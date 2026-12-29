@@ -99,7 +99,7 @@ describe('Events', function() {
 
         beforeEach(function() {
             handler = jest.fn(() => true)
-            connection = jest.fn()
+            connection = { sessionId: 'a-session', send: jest.fn(), close: jest.fn() }
             events.registerHandler('Job', [ 'update' ], handler)
             events.registerHandler('Notification', [ 'create' ], handler)
             events.registerHandler('Feature', [ 'enable' ], handler)
@@ -129,13 +129,13 @@ describe('Events', function() {
                     }
                     for(const [ entity, context ] of Object.entries(contexts)) {
                         handler.mockClear()
-                        connection.mockClear()
+                        connection.send.mockClear()
 
                         send(action, JSON.stringify({ entity: entity, audience: USER, action: action, context: context }))
 
                         const expected = { ...context, userId: USER, connectionId: CONNECTION }
                         expect(handler.mock.calls).toEqual([ [ { entity: entity, action: action, context: expected } ] ])
-                        expect(connection.mock.calls).toEqual([ [ { entity: entity, action: confirmation, context: expected } ] ])
+                        expect(connection.send.mock.calls).toEqual([ [ { entity: entity, action: confirmation, context: expected } ] ])
                     }
                     expect(logger.warn).not.toHaveBeenCalled()
                 })
@@ -147,6 +147,7 @@ describe('Events', function() {
                     'no entity': `{"action":"${action}","context":{"action":"create"}}`,
                     'an unknown entity': `{"entity":"Post","action":"${action}","context":{"action":"create"}}`,
                     "an entity that isn't for clients": `{"entity":"Feature","action":"${action}","context":{"action":"enable"}}`,
+                    'an Authentication event': `{"entity":"Authentication","action":"${action}","context":{"action":"delete"}}`,
                     'an inherited entity': `{"entity":"constructor","action":"${action}","context":{"action":"create"}}`,
                     'a __proto__ entity': `{"entity":"__proto__","action":"${action}","context":{"action":"create"}}`,
                     'an entity in an array': `{"entity":["Notification"],"action":"${action}","context":{"action":"create"}}`,
@@ -170,7 +171,7 @@ describe('Events', function() {
                         send(action, message)
 
                         expect(handler).not.toHaveBeenCalled()
-                        expect(connection).not.toHaveBeenCalled()
+                        expect(connection.send).not.toHaveBeenCalled()
                         expect(logger.warn).toHaveBeenCalledTimes(1)
                         expect(Reflect.ownKeys(Object.prototype)).toEqual(inherited)
                     })

@@ -26,6 +26,7 @@ const { initialize, login, logout, loginAs, getSessionUser, useAuthHeader } = re
 const { createSuiteUsers, deleteSuiteUsers, createTestUsers } = require('../../../../lib/testUsers')
 const { fetchEndpoint } = require('../../../../lib/fetchEndpoint')
 const { uniqueEmail, uniquePassword, getUser, patchUser } = require('../../../../lib/users')
+const { openSocket, ping, waitForClose, closeSocket } = require('../../../../lib/socket')
 
 // The users these tests log in as, or act on.
 before(async function() {
@@ -192,6 +193,9 @@ describe('PATCH /user/:id', function() {
                 const changing = await loginAs('user-update-api-password')
                 const otherSession = await initialize()
                 await login({ email: changing.fixture.email, password: changing.fixture.password }, otherSession)
+                const socket = await openSocket(changing.session)
+                const otherSocket = await openSocket(otherSession)
+                t.after(() => Promise.all([ closeSocket(socket), closeSocket(otherSocket) ]))
                 try {
                     const password = uniquePassword()
 
@@ -207,6 +211,8 @@ describe('PATCH /user/:id', function() {
                     // one doesn't.
                     assert.equal((await getSessionUser(changing.session))?.id, changing.user.id)
                     assert.equal(await getSessionUser(otherSession), null)
+                    await waitForClose(otherSocket)
+                    await ping(socket)
 
                     assert.equal(await canLogIn(changing.fixture.email, password), true, `Expected the new password to work.`)
                     assert.equal(await canLogIn(changing.fixture.email, changing.fixture.password), false, `Expected the old password not to work.`)

@@ -684,9 +684,10 @@ module.exports = function(core) {
         })
     })
 
-    router.delete('/authentication', rateLimit(core, 15), function(request, response) {
-        // Delete isn't async
-        authenticationController.deleteAuthentication(request, response)
+    router.delete('/authentication', rateLimit(core, 15), function(request, response, next) {
+        authenticationController.deleteAuthentication(request, response).catch(function(error) {
+            next(error)
+        })
     })
 
     /**************************************************************************
