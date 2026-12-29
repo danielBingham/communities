@@ -13,8 +13,8 @@ Security vulnerabilities, access and permissions bugs, and bugs on the critical
 paths that a user is likely to run into quickly (during or shortly after
 registration) or often during normal use.
 
-None here. Security, access and permissions issues are tracked in the
-infrastructure repository, which is private.
+None here. Security issues are tracked in the infrastructure repository, which
+is private, until we decide how to handle them. See the [README](README.md).
 
 ## High
 
@@ -35,6 +35,7 @@ Bugs a user can run into through the UI, but is unlikely to during normal use.
 - [GroupMember: Banning a Member Who's Already Banned Fails](GroupMember/bug/banning-a-member-whos-already-banned-fails.md): takes two moderators banning the same member.
 - [GroupModeration: Moderators Can't Reverse a Decision in the App](GroupModeration/feature/moderators-cant-reverse-a-decision-in-the-app.md) *(feature)*
 - [GroupModeration: Who Should See Why a Post Was Removed?](GroupModeration/question/who-should-see-why-a-post-was-removed.md) *(question)*
+- [GroupPost: Should a Pending Post Be Readable by Its Link?](GroupPost/question/should-a-pending-post-be-readable-by-its-link.md) *(question)*
 - [PostComment: A Comment of Exactly 5,000 Characters Fails to Post](PostComment/bug/a-comment-of-exactly-5000-characters-fails-to-post.md): anyone who types until the form stops them.
 - [PostComment: Blank Comments Can Be Posted](PostComment/bug/blank-comments-can-be-posted.md)
 - [User: Site Moderators Can't Open a Banned User's Profile](User/bug/site-moderators-cant-open-a-banned-users-profile.md)
@@ -49,6 +50,7 @@ reach through the UI.
 - [Contribution: Stored Contribution Amounts Go Stale](Contribution/bug/stored-contribution-amounts-go-stale.md): only affects totals we take from the database, not what a user sees.
 - [GroupSubscription: Getting a Group Subscription by Its ID Always Fails](GroupSubscription/bug/getting-a-group-subscription-by-its-id-always-fails.md): nothing calls it yet.
 - [GroupSubscription: Some Group Subscription Changes Fail With a Server Error](GroupSubscription/bug/some-group-subscription-changes-fail-with-a-server-error.md)
+- [Post: Should Removed Posts and Comments Stay Readable?](Post/question/should-removed-posts-and-comments-stay-readable.md) *(question)*: the app hides them, but the API still sends them.
 - [PostComment: Deleting a Member's Comment Doesn't Notify Them](PostComment/bug/deleting-a-members-comment-doesnt-notify-them.md)
 - [PostSubscription: Getting a Post Subscription by Its ID Always Fails](PostSubscription/bug/getting-a-post-subscription-by-its-id-always-fails.md): nothing reaches it yet.
 - [PostSubscription: Subscribing to a Malformed Post ID Fails With a Server Error](PostSubscription/bug/subscribing-to-a-malformed-post-id-fails-with-a-server-error.md)

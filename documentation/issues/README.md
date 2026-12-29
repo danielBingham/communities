@@ -7,10 +7,12 @@ fix, and remove it in the change that does.
 [index.md](index.md) lists every issue by severity. Add an issue's line to it
 when you add the issue, and remove it when you remove the issue.
 
-Security issues don't go here, since this repository is public. That includes
-anything that lets someone see or do what they shouldn't be able to, however
-minor. They're tracked in the infrastructure repository, which is private: tell
-the maintainers about them, rather than opening an issue or a pull request.
+Security issues don't go here, since this repository is public. They're tracked
+in the infrastructure repository, which is private, while we decide how
+critical they are and whether to patch them before we acknowledge them
+publicly. If you find one, email
+[contact@communities.social](mailto:contact@communities.social) rather than
+opening an issue or a pull request.
 
 Issues are stored as markdown files with YAML front matter, organized by Entity
 (`Post`, `Notification`, etc) and type (`bug`, `feature`, `task`, etc).  Issues

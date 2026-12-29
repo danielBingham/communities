@@ -23,7 +23,10 @@ The manual test cases don't agree on whether that's right:
 - `GroupModeration/update/full-regression.md` has User3 see the reason User6's
   comment was removed.
 
-Should everyone see the reason, or only the author and the moderators?
+Should everyone see the reason, or only the author and the moderators? It
+depends on how public moderation should be:
+[Should Removed Posts and Comments Stay Readable?](../../Post/question/should-removed-posts-and-comments-stay-readable.md)
+has the background.
 
 Possible answers:
 
