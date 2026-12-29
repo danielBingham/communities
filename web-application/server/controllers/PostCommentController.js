@@ -27,6 +27,7 @@ const {
     ValidationService,
 
     CommentReactionDAO,
+    GroupModerationDAO,
     GroupSubscriptionDAO,
     PostDAO,
     PostCommentDAO,
@@ -44,6 +45,7 @@ module.exports = class PostCommentController {
         this.core = core
 
         this.commentReactionDAO = new CommentReactionDAO(core)
+        this.groupModerationDAO = new GroupModerationDAO(core)
         this.groupSubscriptionDAO = new GroupSubscriptionDAO(core)
         this.postDAO = new PostDAO(core)
         this.postCommentDAO = new PostCommentDAO(core)
@@ -336,6 +338,19 @@ module.exports = class PostCommentController {
         })
     }
 
+    /**
+     * PATCH /post/:postId/comment/:id
+     *
+     * Edit a comment. Any edit clears moderators' approval of the comment, so
+     * it can be flagged again. A flag that's waiting for them, or a removal,
+     * stays.
+     *
+     * @param {Object} request The Express request: the comment's id and new
+     * content are in its body.
+     * @param {Object} response The Express response.
+     *
+     * @returns {Promise<void>}
+     */
     async patchPostComment(request, response) {
         const currentUser = request.session.user
         const postId = request.params.postId
@@ -390,6 +405,12 @@ module.exports = class PostCommentController {
                 `User submitted an invalid PostComment: ${logString}`,
                 errorString)
         }
+
+        // Moderators approved the comment as it was, not as it's about to be.
+        // Clear their approval before the edit, so that if either fails we're
+        // never left with an edited comment that's still approved.
+        await this.siteModerationDAO.deleteApprovedSiteModerationByPostCommentId(existing.id)
+        await this.groupModerationDAO.deleteApprovedGroupModerationByPostCommentId(existing.id)
 
         await this.postCommentDAO.updatePostComment(comment)
 

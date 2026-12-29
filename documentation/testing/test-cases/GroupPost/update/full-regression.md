@@ -20,6 +20,8 @@ The composition of an edit (text, images, links, drafts) is covered in
       member who can view it and a non-member who cannot.
 - [ ] A site moderator has been created.
 - [ ] A Public Group, Public Group, has been created with User3 as a member.
+- [ ] A Private Group that requires approval to post, Approval Group, has been
+      created with User1 as an admin, and User2 and User3 as members.
 
 #### Cases
 
@@ -51,5 +53,32 @@ The composition of an edit (text, images, links, drafts) is covered in
     - As User3:
         - Update the content of your own group post.
             - **Confirm the content is updated.**
+
+#### Moderation
+
+- [ ] As a member, I can flag a post the group's moderators approved once it's been edited. (covered: integration)
+    - As User2:
+        - Flag User3's post in the Private group for the group's moderators.
+    - As User1:
+        - Approve the post.
+    - As User3:
+        - Edit the post.
+    - As User2:
+        - Reload the page, and open the menu on User3's post.
+            - **Confirm it no longer says "Approved", and offers the flag again.**
+        - Flag the post.
+            - **Confirm the flag is accepted.**
+
+- [ ] As an author, editing a post in a group that requires approval doesn't change whether it's shown. (covered: integration)
+    - As User3:
+        - Post in Approval Group, and edit the post before it's approved.
+            - **Confirm the post is still "Pending".**
+    - As User1:
+        - Approve the post.
+    - As User3:
+        - Edit the post.
+    - As User2:
+        - View Approval Group.
+            - **Confirm the edited post is shown, and its menu offers the flag.**
 
 ### [Permissions](documentation/testing/test-cases/GroupPost/update/permissions.md)
