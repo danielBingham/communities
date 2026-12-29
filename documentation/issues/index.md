@@ -1,0 +1,56 @@
+# Issue Index
+
+Every known issue, by severity. What an issue is, and how to add one, is in the
+[README](README.md).
+
+An issue's severity is how likely a user is to run into it. Those marked
+*(question)* or *(feature)* aren't bugs: they're placed by how likely a user is
+to run into what they're about.
+
+## Critical
+
+Security vulnerabilities, access and permissions bugs, and bugs on the critical
+paths that a user is likely to run into quickly (during or shortly after
+registration) or often during normal use.
+
+None here. Security, access and permissions issues are tracked in the
+infrastructure repository, which is private.
+
+## High
+
+Bugs a user is likely to run into through the UI during normal use.
+
+- [GroupPost: Should We Explain That a Post Is Awaiting Approval?](GroupPost/question/should-we-explain-that-a-post-is-awaiting-approval.md) *(question)*
+- [GroupSubscription: New Group Subscriptions Are Saved Without a Status](GroupSubscription/bug/new-group-subscriptions-are-saved-without-a-status.md): screen readers say "Group subscription: null" to every new member.
+- [Notification: Mentioning No One Real Silences a Group's Subscribers](Notification/bug/mentioning-no-one-real-silences-a-groups-subscribers.md): a typo, or an "@" meant for another site, is enough.
+- [Notification: The Notification Menu Covers the Desktop Notifications Question](Notification/bug/notification-menu-covers-the-desktop-notifications-question.md): in any browser that hasn't been asked yet.
+- [PostComment: Mentions Added in a Comment Edit Send No Notification](PostComment/bug/mentions-added-in-a-comment-edit-send-no-notification.md)
+- [List: Opening a Search Resets Its Sort and Page](foundation/list/bug/opening-a-search-resets-its-sort-and-page.md): reloading, or going back to, a list that's been searched.
+
+## Medium
+
+Bugs a user can run into through the UI, but is unlikely to during normal use.
+
+- [Blocklist: The Blocklist Only Shows Its First Page](Blocklist/bug/the-blocklist-only-shows-its-first-page.md): only site admins, once more than 20 domains are blocked.
+- [GroupMember: Banning a Member Who's Already Banned Fails](GroupMember/bug/banning-a-member-whos-already-banned-fails.md): takes two moderators banning the same member.
+- [GroupModeration: Moderators Can't Reverse a Decision in the App](GroupModeration/feature/moderators-cant-reverse-a-decision-in-the-app.md) *(feature)*
+- [GroupModeration: Who Should See Why a Post Was Removed?](GroupModeration/question/who-should-see-why-a-post-was-removed.md) *(question)*
+- [PostComment: A Comment of Exactly 5,000 Characters Fails to Post](PostComment/bug/a-comment-of-exactly-5000-characters-fails-to-post.md): anyone who types until the form stops them.
+- [PostComment: Blank Comments Can Be Posted](PostComment/bug/blank-comments-can-be-posted.md)
+- [User: Site Moderators Can't Open a Banned User's Profile](User/bug/site-moderators-cant-open-a-banned-users-profile.md)
+- [UserRelationship: Friend Requests Sent at the Same Moment Aren't Confirmed](UserRelationship/bug/friend-requests-sent-at-the-same-moment-arent-confirmed.md)
+
+## Low
+
+Bugs that can only be run into through direct API use, and that a user can't
+reach through the UI.
+
+- [Authentication: An Invalid Invitation Token Fails With a Server Error](Authentication/bug/an-invalid-invitation-token-fails-with-a-server-error.md)
+- [Contribution: Stored Contribution Amounts Go Stale](Contribution/bug/stored-contribution-amounts-go-stale.md): only affects totals we take from the database, not what a user sees.
+- [GroupSubscription: Getting a Group Subscription by Its ID Always Fails](GroupSubscription/bug/getting-a-group-subscription-by-its-id-always-fails.md): nothing calls it yet.
+- [GroupSubscription: Some Group Subscription Changes Fail With a Server Error](GroupSubscription/bug/some-group-subscription-changes-fail-with-a-server-error.md)
+- [PostComment: Deleting a Member's Comment Doesn't Notify Them](PostComment/bug/deleting-a-members-comment-doesnt-notify-them.md)
+- [PostSubscription: Getting a Post Subscription by Its ID Always Fails](PostSubscription/bug/getting-a-post-subscription-by-its-id-always-fails.md): nothing reaches it yet.
+- [PostSubscription: Subscribing to a Malformed Post ID Fails With a Server Error](PostSubscription/bug/subscribing-to-a-malformed-post-id-fails-with-a-server-error.md)
+- [User: Users With a Removed Profile Are Missing From Their Own User List](User/bug/users-with-a-removed-profile-are-missing-from-their-own-user-list.md)
+- [Validation: Malformed IDs Fail With a Server Error](foundation/validation/bug/malformed-ids-fail-with-a-server-error.md)

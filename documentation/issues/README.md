@@ -4,6 +4,14 @@ Problems we know about and haven't fixed yet: what goes wrong, where, and
 how we might fix it. Add one when you find a problem your change doesn't
 fix, and remove it in the change that does.
 
+[index.md](index.md) lists every issue by severity. Add an issue's line to it
+when you add the issue, and remove it when you remove the issue.
+
+Security issues don't go here, since this repository is public. That includes
+anything that lets someone see or do what they shouldn't be able to, however
+minor. They're tracked in the infrastructure repository, which is private: tell
+the maintainers about them, rather than opening an issue or a pull request.
+
 Issues are stored as markdown files with YAML front matter, organized by Entity
 (`Post`, `Notification`, etc) and type (`bug`, `feature`, `task`, etc).  Issues
 that don't belong to an entity are organized into `foundation` and then by
