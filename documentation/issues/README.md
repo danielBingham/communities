@@ -2,11 +2,11 @@
 
 Problems we know about and haven't fixed yet: what goes wrong, where, and
 how we might fix it. Add one when you find a problem your change doesn't
-fix, and remove it in the change that does.
+fix, and move it to [`resolved/`](#resolved-issues) in the change that does.
 
-[index.md](index.md) lists every issue by severity, and says what each severity
-means. Add an issue's line to it when you add the issue, move it when the
-issue's `severity` changes, and remove it when you remove the issue.
+[index.md](index.md) lists every open issue by severity, and says what each
+severity means. Add an issue's line to it when you add the issue, move it when
+the issue's `severity` changes, and remove it when you resolve the issue.
 
 Security issues don't go here, since this repository is public. They're tracked
 in the infrastructure repository, which is private, while we decide how
@@ -22,7 +22,7 @@ sub-system, eg `socket`, `events`, `jobs`, etc.
 
 The front matter should include, at a minimum:
 
-- `status`: The current status of the issue, eg. `backlog`, `in progress`, `review`, etc
+- `status`: The current status of the issue, eg. `backlog`, `in progress`, `review`, `resolved`, etc
 - `severity`: `critical`, `high`, `medium` or `low`, matching the issue's place in [index.md](index.md).
 - `labels`: The labels attached to the issue. Usually `Entity` and `type`. But may include others.
 - `code`: A list of the code files where the issue exists.
@@ -67,3 +67,14 @@ Possible fixes:
   Customers by email) when they arrive.
 - Refresh every linked Customer on a schedule, with a worker job.
 ```
+
+## Resolved Issues
+
+Issues we've fixed are kept in `resolved/`, at the same path they had here:
+`resolved/<Entity>/<type>/<title>.md`. In the change that fixes one:
+
+- Move its file there, and set its `status` to `resolved`.
+- Add a **Resolution** section to the end of it: briefly, how it was fixed, and
+  the GitHub issue it was fixed under (`communities#671`).
+- Remove its line from the index, which only lists open issues.
+- Update anything that still points to its old path, such as another issue.

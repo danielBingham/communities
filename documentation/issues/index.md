@@ -1,6 +1,6 @@
 # Issue Index
 
-Every known issue, by severity. What an issue is, and how to add one, is in the
+Every open issue, by severity. What an issue is, and how to add one, is in the
 [README](README.md).
 
 An issue's severity is how likely a user is to run into it. Those marked
