@@ -59,6 +59,17 @@ module.exports = class PostCommentController {
         this.validationService = new ValidationService(core)
     }
 
+    /**
+     * Get what the client needs to show the comments: the posts they're on, the
+     * user's subscriptions to those, and the comments' moderations and
+     * reactions.
+     *
+     * @param {User} currentUser The user we're sending them to.
+     * @param {Object} results The PostComments, from PostCommentDAO.
+     *
+     * @returns {Promise<Object>} The relations: a dictionary, by id, for each
+     * kind of entity.
+     */
     async getRelations(currentUser, results, requestedRelations) {
         const relations = {}
 
@@ -68,9 +79,11 @@ module.exports = class PostCommentController {
             postIds.push(results.dictionary[commentId].postId)
         }
 
+        const hiddenUserIds = await this.permissionService.getHiddenUserIdsForUser(currentUser)
         const postResults = await this.postDAO.selectPosts({
             where: 'posts.id = ANY($1::uuid[])',
-            params: [ postIds ]
+            params: [ postIds ],
+            hideReactionsFrom: hiddenUserIds
         })
         relations.posts = postResults.dictionary
 
@@ -439,6 +452,15 @@ module.exports = class PostCommentController {
         })
     }
 
+    /**
+     * DELETE /post/:postId/comment/:id: delete a comment, and send its post,
+     * whose `comments` and `activity` have changed.
+     *
+     * @param {Object} request
+     * @param {Object} response
+     *
+     * @returns {Promise<void>}
+     */
     async deletePostComment(request, response) {
         const currentUser = request.session.user
         const postId = request.params.postId
@@ -479,8 +501,11 @@ module.exports = class PostCommentController {
 
         await this.postCommentDAO.deletePostComment({ id: commentId })
 
-        const postResult = await this.postDAO.selectPosts({ where: `posts.id = $1`,
-            params: [ postId ]
+        const hiddenUserIds = await this.permissionService.getHiddenUserIdsForUser(currentUser)
+        const postResult = await this.postDAO.selectPosts({
+            where: `posts.id = $1`,
+            params: [ postId ],
+            hideReactionsFrom: hiddenUserIds
         })
 
         const post = postResult.dictionary[postId]

@@ -38,6 +38,22 @@ module.exports = class PostReactionPermissions {
         this.userRelationshipDAO = new UserRelationshipDAO(core)
     }
 
+    /**
+     * Load what a permission check needs into `context`, where it isn't there
+     * already: `postReaction`, `post` and `userRelationship` (between `user`
+     * and the user who reacted).  To load `userRelationship`, ask for
+     * `postReaction` too.  Something set to null in `context` is taken not to
+     * exist, and isn't loaded.
+     *
+     * @param {User} user The user whose permissions are being checked.
+     * @param {Object} context The context to load them into.
+     * @param {string[]} [required] What the check can't do without.  Throws a
+     * ServiceError if it can't be loaded.
+     * @param {string[]} [optional] What to load, or set to null if it doesn't
+     * exist.
+     *
+     * @returns {Promise<void>}
+     */
     async ensureContext(user, context, required, optional) {
         // PostReaction is the root context, so we need to check and retrieve it first.
         if ( (required?.includes('postReaction') || optional?.includes('postReaction'))
@@ -82,6 +98,18 @@ module.exports = class PostReactionPermissions {
             }
         }
 
+        if ( ( required?.includes('userRelationship') || optional?.includes('userRelationship'))
+            && ( ! util.objectHas(context, 'userRelationship') || context.userRelationship === null ))
+        {
+            if ( context.userRelationship !== null ) {
+                context.userRelationship = await this.userRelationshipDAO.getUserRelationshipByUserAndRelation(user.id, context.postReaction.userId)
+            }
+
+            if ( required?.includes('userRelationship') && context.userRelationship === null ) {
+                throw new ServiceError('missing-context', `'userRelationship' missing from context.`)
+            }
+        }
+
         let postId = null
         if ( util.objectHas(context, 'postId') && context.postId !== null ) {
             postId = context.postId
@@ -104,9 +132,35 @@ module.exports = class PostReactionPermissions {
         }
     }
 
+    /**
+     * Can `user` view a PostReaction?  Not if there's a block between them and
+     * the user who reacted, whoever made it, unless they moderate the site.
+     *
+     * This doesn't check that they can view the post it's on: check that
+     * first.
+     *
+     * @param {User} user The user who wants to view it.
+     * @param {Object} context
+     * @param {PostReaction} [context.postReaction] The reaction.  Loaded from
+     * `postReactionId`, or from `postId` and `userId`, if it's left out.
+     * @param {UserRelationship|null} [context.userRelationship] The
+     * relationship between `user` and the user who reacted, or null if there
+     * isn't one.  Loaded if it's left out.
+     *
+     * @returns {Promise<boolean>}
+     */
     async canViewPostReaction(user, context) {
-        // We're not going to test post visibility, but if you can see the
-        // post, you can view a reaction (for now).
+        await this.ensureContext(user, context, [ 'postReaction' ], [ 'userRelationship' ])
+
+        const canModerateSite = await this.permissionService.can(user, 'moderate', 'Site')
+        if ( canModerateSite === true ) {
+            return true
+        }
+
+        if ( context.userRelationship?.status === 'blocked' ) {
+            return false
+        }
+
         return true
     }
 

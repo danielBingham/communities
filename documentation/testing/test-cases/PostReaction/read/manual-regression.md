@@ -20,8 +20,9 @@ on comments are covered in [Read CommentReaction](documentation/testing/test-cas
 
 #### Blocks
 
-- [ ] As a user, I don't see reactions from people on either side of a block with me.
-    - NOTE: This case covers a current bug.
+- [ ] As a user, I don't see reactions from people on either side of a block with me. (partially covered: integration)
+    - NOTE: The Integration suite checks which reactions are sent, but not the
+      counts and list the user interface makes from them.
     - As User1:
         - Open User2's post.
             - **Confirm it shows 1 like.**

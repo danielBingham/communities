@@ -16,11 +16,13 @@ on comments are covered in [Read CommentReaction](documentation/testing/test-cas
 - [ ] User3 has been created and is **not** friends with User1.
 - [ ] User4 and User5 have reacted to User1's PUBLIC post; User2 has blocked
       User4, and User5 has blocked User2.
+- [ ] A site moderator has been created, and has blocked User4.
 
 #### Reactions
 
 - [ ] A user who can view a post **can** see its reactions and who made them.
 - [ ] A user who can't view a post **cannot** see its reactions.
-- [ ] A user **cannot** see a reaction from a user they have blocked.
-- [ ] A user **cannot** see a reaction from a user who has blocked them.
-- [ ] A user **can** see reactions from users who aren't part of a block with them.
+- [ ] A user **cannot** see a reaction from a user they have blocked. (covered: integration)
+- [ ] A user **cannot** see a reaction from a user who has blocked them. (covered: integration)
+- [ ] A user **can** see reactions from users who aren't part of a block with them. (covered: integration)
+- [ ] A site moderator **can** see a reaction from a user they have a block with. (covered: integration)
