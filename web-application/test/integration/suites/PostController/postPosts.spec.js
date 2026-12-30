@@ -34,6 +34,8 @@ const {
     setGroupMemberRole,
     removeGroupMember
 } = require('../../../lib/groups')
+const { postFile, uploadToFile, waitForProcessing, uploadMedia } = require('../../../lib/files')
+const { getMedia } = require('../../../lib/fixtures/media')
 const { isFeatureEnabled } = require('../../../lib/system')
 
 // The users these tests log in as, or act on.
@@ -68,8 +70,10 @@ let subgroupsEnabled = false
 // pass the permission check first (feed posts, or groups the caller may post
 // to) so that validation is actually the gate being exercised.
 //
-// Media attachments (files / linkPreviewId) are deliberately out of scope for
-// this pass, per plan; sharedPostId is covered since it needs no upload.
+// For media attachments, only whether files are ready to be posted is covered;
+// the rest (their ownership and use, and linkPreviewId) is deliberately out of
+// scope for this pass, per plan. sharedPostId is covered since it needs no
+// upload.
 // ============================================================================
 
 async function submitPost(session, body) {
@@ -569,6 +573,47 @@ describe('POST /posts', function() {
 
             it(`Should NOT let a user post on behalf of another user`, async function() {
                 await assertInvalid(owner.session, feedSubmission(owner.user.id, { userId: other.user.id }))
+            })
+        })
+
+        describe("files", function() {
+            let owner
+
+            before(async function() {
+                owner = await loginAs('user1')
+            })
+
+            after(async function() {
+                await deleteAllPostsForUser(owner.session, owner.user.id)
+                await logout(owner.session)
+            })
+
+            async function assertUnfinished(files) {
+                const response = await submitPost(owner.session, feedSubmission(owner.user.id, { files: files }))
+                assert.equal(response.status, 400)
+                assert.equal(response.content.error.type, 'invalid')
+                assert.match(response.content.error.message, /wait for them to finish/)
+            }
+
+            it(`Should reject a post with a file that hasn't been uploaded, or is processing, and accept it once it's ready`, async function() {
+                const { id } = await postFile(owner.session, owner.user.id, getMedia('image-1'))
+                await assertUnfinished([ id ])
+
+                const uploaded = await uploadToFile(owner.session, id, getMedia('image-1'))
+                assert.equal(uploaded.status, 200)
+                await assertUnfinished([ id ])
+
+                const file = await waitForProcessing(owner.session, id)
+                assert.equal(file.state, 'ready')
+                const { entity } = await assertCreated(owner.session, feedSubmission(owner.user.id, { files: [ id ] }))
+                assert.deepEqual(entity.files, [ id ])
+            })
+
+            it(`Should reject a post when only one of its files isn't ready`, async function() {
+                const ready = await uploadMedia(owner.session, owner.user.id, 'image-1')
+                const { id } = await postFile(owner.session, owner.user.id, getMedia('image-2'))
+
+                await assertUnfinished([ ready.id, id ])
             })
         })
 

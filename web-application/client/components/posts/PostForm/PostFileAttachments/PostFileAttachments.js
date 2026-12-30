@@ -28,7 +28,17 @@ import PostFileAttachment from './PostFileAttachment'
 
 import './PostFileAttachments.css'
 
-const PostFileAttachments = function({ postId, groupId, sharedPostId }) {
+/**
+ * The files attached to a post draft, which can be dragged to reorder them.
+ *
+ * @param {Object} props
+ * @param {string} [props.postId] The post that's being edited.
+ * @param {string} [props.groupId]
+ * @param {string} [props.sharedPostId]
+ * @param {Function} [props.onLoad] Called with a file's id once it's shown.
+ * @param {Function} [props.onError] Called with a file's id if it can't be.
+ */
+const PostFileAttachments = function({ postId, groupId, sharedPostId, onLoad, onError }) {
 
     const [draft, setDraft] = usePostDraft(postId, groupId, sharedPostId)
 
@@ -70,6 +80,8 @@ const PostFileAttachments = function({ postId, groupId, sharedPostId }) {
                 postId={postId}
                 groupId={groupId}
                 sharedPostId={sharedPostId}
+                onLoad={onLoad}
+                onError={onError}
             />
         )
     }

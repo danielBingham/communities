@@ -34,7 +34,7 @@ import { useLinkRetry } from '/lib/hooks/File'
 
 import './File.css'
 
-const File = function({ id, width, type, fallback, className, onLoad, onError, ref }) {
+const File = function({ id, width, type, fallback, className, onLoad, onPosterLoad, onError, ref }) {
     const [file, fileRequest] = useFile(id, width)
     const [thumbnail, thumbnailRequest] = useFile( file?.kind === 'video' && file?.thumbId ? file.thumbId : undefined, width)
 
@@ -99,6 +99,10 @@ const File = function({ id, width, type, fallback, className, onLoad, onError, r
     // Video shows the play button on black while the poster is missing.
     const onPosterLoadInternal = function() {
         posterRetry.onLoad()
+
+        if ( onPosterLoad !== undefined && onPosterLoad !== null ) {
+            onPosterLoad()
+        }
     }
 
     const onPosterErrorInternal = function(event) {
@@ -121,6 +125,19 @@ const File = function({ id, width, type, fallback, className, onLoad, onError, r
             </div>
         )
     }
+
+    // We couldn't get a link to the file at all, so there's nothing to show,
+    // and no element to tell us it failed to load.
+    const hasNoLink = file === null
+        || ( url === undefined && sourceRequest?.state === 'failed' )
+        || ( file !== undefined && url === null
+            && ( rootUrl === null || ( rootUrl === undefined && rootRequest?.state === 'failed' ) ) )
+
+    useEffect(() => {
+        if ( hasNoLink && onError !== undefined && onError !== null ) {
+            onError()
+        }
+    }, [ hasNoLink ])
 
     useEffect(() => {
         return function cleanup() {

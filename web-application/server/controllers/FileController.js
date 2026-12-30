@@ -71,15 +71,16 @@ module.exports = class FileController {
      *
      * @returns {Promise<string>} The path the upload is stored at. The File is
      * 'processing'.
-     * @throws {ControllerError} 409 'conflict' if the File isn't 'pending'.
+     * @throws {ControllerError} 409 'conflict' if the File isn't 'pending', or is
+     * already on a post.
      */
     async storeUpload(file, currentPath) {
         const isClaimed = await this.fileDAO.claimPendingFile(file.id)
         if ( isClaimed !== true ) {
             this.local.removeFile(currentPath)
             throw new ControllerError(409, 'conflict',
-                `Attempt to upload to File(${file.id}), which isn't 'pending'.`,
-                `That file has already been uploaded.  To replace it, remove it and upload a new one.`)
+                `Attempt to upload to File(${file.id}), which isn't 'pending', or is on a post.`,
+                `You can't upload to that file any more.  To replace it, remove it and upload a new one.`)
         }
 
         const filepath = this.fileService.getPath(file)

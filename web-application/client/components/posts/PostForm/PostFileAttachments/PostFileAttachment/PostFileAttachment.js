@@ -27,7 +27,7 @@ import DraftFile from '/components/files/DraftFile'
 
 import './PostFileAttachment.css'
 
-const PostFileAttachment = function({ fileId, postId, groupId, sharedPostId  }) {
+const PostFileAttachment = function({ fileId, postId, groupId, sharedPostId, onLoad, onError }) {
     const [post] = usePost(postId) 
 
     const [draft, setDraft] = usePostDraft(postId, groupId, sharedPostId)
@@ -55,6 +55,8 @@ const PostFileAttachment = function({ fileId, postId, groupId, sharedPostId  }) 
                 onRemove={removeFile} 
                 width={650} 
                 deleteOnRemove={ ! post || ! post.files.includes(fileId) }  
+                onLoad={onLoad}
+                onError={onError}
             />
         </div>
     )

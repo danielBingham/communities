@@ -138,6 +138,14 @@ The sample media are in `web-application/test/lib/fixtures/assets`.
         - Make an image post using a `.png`.
             - **Confirm the post is created and the image renders.**
 
+- [ ] As a user, I can't post until my image has finished uploading. (covered: e2e)
+    - As User1:
+        - Open the post form, slow down your network connection, and attach an image.
+        - Click "post" while it's still uploading.
+            - **Confirm an error says the file is still uploading, and the form stays open.**
+        - Once the image is shown, click "post".
+            - **Confirm the post is created and the image renders.**
+
 - [ ] As a user, corrupted images are rejected. (covered: e2e)
     - As User1:
         - Attempt to make a post with a corrupted `.png`.
@@ -168,6 +176,14 @@ The sample media are in `web-application/test/lib/fixtures/assets`.
             - **Confirm the post is created and the video plays.**
         - Make a video post using a `.mov`.
             - **Confirm the post is created and the video plays.**
+
+- [ ] As a user, I can't post until my video has finished processing, unless I remove it. (covered: e2e)
+    - As User1:
+        - Open the post form, enter some text, and attach a video.
+        - Click "post" while it's still processing.
+            - **Confirm an error says the file is still processing, and the form stays open.**
+        - Click the "X" on the video, and click "post".
+            - **Confirm the post is created without the video.**
 
 - [ ] As a user, corrupted videos are rejected. (covered: e2e)
     - As User1:

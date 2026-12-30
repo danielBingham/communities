@@ -38,6 +38,17 @@ module.exports = class PostValidation {
         this.permissionService = new PermissionService(core)
     }
 
+    /**
+     * Check a post before it's created or edited: its fields, the things it
+     * refers to, and that they fit together.
+     *
+     * @param {User} currentUser The user creating or editing the post.
+     * @param {Object} post The post, or the fields of it that are changing.
+     * @param {Post} [existing] The post as it is now, if it's being edited.
+     *
+     * @returns {Promise<Object[]>} What's wrong with it, as `{ type, log,
+     * message }`: `message` is for the user. Empty if it's valid.
+     */
     async validatePost(currentUser, post, existing) {
         const errors = []
 
@@ -108,7 +119,7 @@ module.exports = class PostValidation {
 
             } else {
                 const fileResults = await this.core.database.query(`
-                            SELECT id, user_id FROM files WHERE id = ANY($1::uuid[])
+                            SELECT id, user_id, state FROM files WHERE id = ANY($1::uuid[])
                         `, [ post.files ])
 
                 if ( fileResults.rows.length !== post.files.length ) {
@@ -176,6 +187,20 @@ module.exports = class PostValidation {
                                     message: `You may not attach files that are already in use.`
                                 })
                             }
+                        }
+
+                        // What's on a post has to be there when it's posted,
+                        // so that it's what people see and moderators judge.
+                        // That goes for files already on a post that's being
+                        // edited too, since they could still be waiting for
+                        // their upload.
+                        const unfinished = fileResults.rows.filter((f) => f.state === 'pending' || f.state === 'processing')
+                        if ( unfinished.length > 0 ) {
+                            errors.push({
+                                type: 'files:unfinished',
+                                log: `User attempting to attach files that are still uploading or processing: ${unfinished.map((f) => `File(${f.id}) is '${f.state}'`).join(', ')}.`,
+                                message: `Your files are still uploading or processing. Please wait for them to finish before posting.`
+                            })
                         }
                     }
                 }

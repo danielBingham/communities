@@ -39,6 +39,8 @@ const { makeFriends, sendFriendRequest, blockUser, deleteRelationship } = requir
 const { flagForGroup, getGroupModeration, moderateForGroup } = require('../../../lib/groupModerations')
 const { flagForSite, moderateForSite } = require('../../../lib/siteModerations')
 const { isFeatureEnabled } = require('../../../lib/system')
+const { postFile, uploadMedia } = require('../../../lib/files')
+const { getMedia } = require('../../../lib/fixtures/media')
 
 // The users these tests log in as, or act on.
 before(async function() {
@@ -465,6 +467,44 @@ describe('PATCH /post/:id', function() {
                 await assertInvalid(owner.session, post.id, patchBody(post.id, { visibility: 'secret' }))
             })
 
+        })
+
+        describe("files", function() {
+            let owner
+
+            before(async function() {
+                owner = await loginAs('user1')
+            })
+
+            after(async function() {
+                await deleteAllPostsForUser(owner.session, owner.user.id)
+                await logout(owner.session)
+            })
+
+            it(`Should reject adding a file that hasn't been uploaded, and leave the post as it was`, async function() {
+                const original = await uploadMedia(owner.session, owner.user.id, 'image-1')
+                const post = await createPost(owner.session, owner.user.id, { files: [ original.id ] })
+                const { id } = await postFile(owner.session, owner.user.id, getMedia('image-2'))
+
+                const response = await patchPost(owner.session, post.id, patchBody(post.id, { files: [ original.id, id ] }))
+
+                assert.equal(response.status, 400)
+                assert.equal(response.content.error.type, 'invalid')
+                assert.match(response.content.error.message, /wait for them to finish/)
+                const read = await getPost(owner.session, post.id)
+                assert.deepEqual(read.content.entity.files, [ original.id ])
+            })
+
+            it(`Should let a file that's ready be added`, async function() {
+                const original = await uploadMedia(owner.session, owner.user.id, 'image-1')
+                const post = await createPost(owner.session, owner.user.id, { files: [ original.id ] })
+                const added = await uploadMedia(owner.session, owner.user.id, 'image-2')
+
+                const response = await patchPost(owner.session, post.id, patchBody(post.id, { files: [ original.id, added.id ] }))
+
+                assert.equal(response.status, 201)
+                assert.deepEqual(response.content.entity.files, [ original.id, added.id ])
+            })
         })
 
         describe("group post visibility consistency", function() {

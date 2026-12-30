@@ -912,6 +912,57 @@ describe('ValidationService.validatePost()', function() {
             const fileId = '21a44cd9-4141-43a3-aae3-93735bcb6a32'
             const videoId = 'd6a9a5b2-3c1e-4f0a-9e57-2f1c1b0c9a11'
 
+            for (const [ state, expected ] of [
+                [ 'pending', [ 'files:unfinished' ] ],
+                [ 'processing', [ 'files:unfinished' ] ],
+                [ 'ready', [] ]
+            ]) {
+                it(`Should ${ expected.length > 0 ? 'error' : 'pass' } when creating a post with a file that is '${state}'`, async function() {
+                    const service = new ValidationService(core)
+
+                    const currentUser = entities.users.dictionary['5c44ce06-1687-4709-b67e-de76c05acb6a']
+
+                    const post = {
+                        type: 'feed',
+                        userId: currentUser.id,
+                        visibility: 'private',
+                        files: [ videoId, fileId ]
+                    }
+
+                    core.database.query.mockReturnValue(undefined)
+                        .mockReturnValueOnce({ rowCount: 1, rows: [{ id: currentUser.id }]})
+                        .mockReturnValueOnce({ rowCount: 2, rows: [
+                            { id: videoId, user_id: currentUser.id, state: 'ready' },
+                            { id: fileId, user_id: currentUser.id, state: state }
+                        ]})
+                        .mockReturnValueOnce({ rowCount: 0, rows: []})
+
+                    const errors = await service.validatePost(currentUser, post, undefined)
+
+                    expect(errors.map((error) => error.type)).toEqual(expected)
+                })
+
+                it(`Should ${ expected.length > 0 ? 'error' : 'pass' } when editing a post that already has a file that is '${state}'`, async function() {
+                    const service = new ValidationService(core)
+
+                    const currentUser = entities.users.dictionary['5c44ce06-1687-4709-b67e-de76c05acb6a']
+                    const existing = entities['posts'].dictionary['789307dc-fe1f-4d57-ad88-1ecbb8a38a4e']
+
+                    const post = {
+                        id: existing.id,
+                        files: [ fileId ]
+                    }
+
+                    core.database.query.mockReturnValue(undefined)
+                        .mockReturnValueOnce({ rowCount: 1, rows: [{ id: fileId, user_id: currentUser.id, state: state }]})
+                        .mockReturnValueOnce({ rowCount: 1, rows: [{ id: fileId, postId: existing.id, userId: null, groupId: null, linkPreviewId: null, parentId: null }]})
+
+                    const errors = await service.validatePost(currentUser, post, existing)
+
+                    expect(errors.map((error) => error.type)).toEqual(expected)
+                })
+            }
+
             it('Should error when attaching a file that is the thumbnail of another file', async function() {
                 const service = new ValidationService(core)
 

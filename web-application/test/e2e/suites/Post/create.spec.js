@@ -700,6 +700,40 @@ describe('Create Post', function() {
             }
         })
 
+        it(`As a user, I can't post until my image has finished uploading.`, { tags: [ 'full-regression' ] }, async function() {
+            const { page } = await openAs('user1')
+            const text = postLib.uniqueText('A post that waited for its image')
+            const errorLocator = page.getByRole('alert').filter({ hasText: 'Your file is still uploading.' })
+
+            // Hold the upload until we've tried to post.
+            let release = null
+            const released = new Promise((resolve) => { release = resolve })
+            await page.route('**/upload/*/image', async (route) => {
+                await released
+                await route.continue()
+            })
+
+            await openPage(page, '/')
+            await postLib.openPostForm(page)
+            await postLib.getPostFormTextbox(page).fill(text)
+            await mediaLib.chooseFiles(page, mediaLib.getAddImageButton(page), [ getMedia('image-1').path ])
+            await mediaLib.getDraftFiles(page).getByText('Uploading.').waitFor()
+            await page.getByRole('button', { name: 'Post', exact: true }).click()
+
+            // The form says to wait, and stays open with the draft in it.
+            await errorLocator.waitFor()
+            assert.equal(await errorLocator.innerText(), 'Your file is still uploading. Please wait for it to finish before posting.')
+            assert.equal(await postLib.getPostFormTextbox(page).inputValue(), text)
+
+            release()
+            await mediaLib.waitForDraftFile(page, getMedia('image-1').name)
+            await postLib.submitPost(page, '/')
+            await postLib.waitForPostList(page)
+            const postLocator = postLib.getPostByText(page, text)
+            assert.equal(await postLocator.count(), 1, `Expected the post on the feed.`)
+            await mediaLib.waitForMedia(mediaLib.getShownMedia(postLocator))
+        })
+
         it('As a user, corrupted images are rejected.', { tags: [ 'full-regression' ] }, async function() {
             const { page } = await openAs('user1')
             const failureLocator = page.getByRole('alert').filter({ hasText: 'Image failed to process.' })
@@ -798,6 +832,27 @@ describe('Create Post', function() {
                     assert.ok(playback.currentTime >= 1 || playback.ended, `Expected the ${video.name} to play: it's at ${playback.currentTime}s.`)
                 })
             }
+        })
+
+        it(`As a user, I can't post until my video has finished processing, unless I remove it.`, { tags: [ 'full-regression' ] }, async function() {
+            const { page } = await openAs('user1')
+            const text = postLib.uniqueText(`A post that didn't wait for its video`)
+            const errorLocator = page.getByRole('alert').filter({ hasText: 'Your file is still processing.' })
+
+            await openPage(page, '/')
+            await postLib.openPostForm(page)
+            await postLib.getPostFormTextbox(page).fill(text)
+            await mediaLib.chooseFiles(page, mediaLib.getAddVideoButton(page), [ getMedia('video').path ])
+            await mediaLib.getDraftFiles(page).getByText('Processing.').waitFor({ timeout: config.MEDIA_TIMEOUT })
+            await page.getByRole('button', { name: 'Post', exact: true }).click()
+
+            await errorLocator.waitFor()
+            assert.equal(await errorLocator.innerText(), 'Your file is still processing. Please wait for it to finish before posting.')
+
+            await mediaLib.removeDraftFile(mediaLib.getDraftFiles(page))
+            await postLib.submitPost(page, '/')
+            await postLib.waitForPostList(page)
+            assert.equal(await postLib.getPostByText(page, text).count(), 1, `Expected the post on the feed.`)
         })
 
         it('As a user, corrupted videos are rejected.', { tags: [ 'full-regression' ] }, async function() {

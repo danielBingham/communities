@@ -51,6 +51,16 @@ cases that aren't marked as covered are run by hand.
 
 #### Attaching
 
+- [ ] As a user, I can only post files that have finished uploading and processing. (covered: integration)
+    - As User1, through the API:
+        - Create a file, and request to make a post with it before uploading to it.
+        - Upload an image to it, and request to make the post again while it's processing.
+            - **Confirm each request is refused, saying to wait for the files to finish.**
+        - Request to edit a post, adding a file that hasn't been uploaded to.
+            - **Confirm the request is refused, and the post hasn't changed.**
+        - Once the image is ready, request to make the post.
+            - **Confirm the post is created with the image.**
+
 - [ ] As a user, a file can only be attached to one post.
     - As User1:
         - Make a post with an image.
