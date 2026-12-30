@@ -720,6 +720,11 @@ describe('Create Post', function() {
                 await eventually(async () => assert.equal(await mediaLib.getDraftFiles(page).count(), 0,
                     `Expected ${corrupted.name} not to be attached.`))
             }
+
+            // Trying again is a new upload, which isn't held up by the ones
+            // that failed.
+            await mediaLib.attachMedia(page, [ getMedia('image-1') ])
+            assert.equal(await mediaLib.getDraftFiles(page).count(), 1)
         })
 
         it(`As a user, images of a type we don't support are refused.`, { tags: [ 'full-regression' ] }, async function() {
@@ -813,6 +818,11 @@ describe('Create Post', function() {
                 await eventually(async () => assert.equal(await mediaLib.getDraftFiles(page).count(), 0,
                     `Expected ${corrupted.name} not to be attached.`))
             }
+
+            // Trying again is a new upload, which isn't held up by the ones
+            // that failed.
+            await mediaLib.attachMedia(page, [ getMedia('mov') ])
+            assert.equal(await mediaLib.getDraftFiles(page).count(), 1)
         })
 
         it(`As a user, videos of a type we don't support are refused.`, { tags: [ 'full-regression' ] }, async function() {

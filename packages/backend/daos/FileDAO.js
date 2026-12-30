@@ -184,6 +184,27 @@ module.exports = class FilesDAO extends DAO {
         await this.update('File', file)
     }
 
+    /**
+     * Move a File from 'pending' to 'processing', so that only one upload to
+     * it is ever accepted. It's checked and changed in one statement, so if two
+     * uploads arrive together, only one of them gets it.
+     *
+     * @param {string} fileId The File that's being uploaded to.
+     *
+     * @returns {Promise<boolean>} True if the File was pending, and is now this
+     * upload's. False if it wasn't, and mustn't be uploaded to.
+     */
+    async claimPendingFile(fileId) {
+        const results = await this.database.query(`
+            UPDATE files
+                SET state = 'processing', updated_date = now()
+            WHERE id = $1 AND state = 'pending'
+            RETURNING id
+        `, [ fileId ])
+
+        return results.rows.length > 0
+    }
+
     async deleteFile(fileId) {
         await this.database.query(`
             DELETE FROM files WHERE id = $1
