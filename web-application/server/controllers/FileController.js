@@ -58,10 +58,50 @@ module.exports = class FileController {
     }
 
     /**
+     * Put what a user has uploaded into storage, as the content of a File
+     * that's waiting for it.
+     *
+     * A File only ever takes one upload, so what a post's readers and moderators
+     * saw is what stays on it. To replace a file, or to try again after one
+     * fails to process, the user removes it and uploads a new one.
+     *
+     * @param {File} file The File to upload to, which the user may update.
+     * @param {string} currentPath Where multer put the upload. It's removed if
+     * this fails.
+     *
+     * @returns {Promise<string>} The path the upload is stored at. The File is
+     * 'processing'.
+     * @throws {ControllerError} 409 'conflict' if the File isn't 'pending', or is
+     * already on a post.
+     */
+    async storeUpload(file, currentPath) {
+        const isClaimed = await this.fileDAO.claimPendingFile(file.id)
+        if ( isClaimed !== true ) {
+            this.local.removeFile(currentPath)
+            throw new ControllerError(409, 'conflict',
+                `Attempt to upload to File(${file.id}), which isn't 'pending', or is on a post.`,
+                `You can't upload to that file any more.  To replace it, remove it and upload a new one.`)
+        }
+
+        const filepath = this.fileService.getPath(file)
+        try {
+            await this.storage.uploadFile(currentPath, filepath)
+        } catch (error) {
+            // Nothing was stored, so the File is still waiting for its upload.
+            await this.fileDAO.updateFile({ id: file.id, state: 'pending' })
+            this.local.removeFile(currentPath)
+            throw error
+        }
+
+        return filepath
+    }
+
+    /**
      * POST /upload/image
      *
      * Allows the user to upload an image, which can then be used by other
-     * entities.
+     * entities. The image goes to a File made with `POST /files`, which must
+     * still be 'pending' (see storeUpload()).
      *
      * @param {Object} request  Standard Express request object.
      * @param {Object} request.file The file information, defined by multer.
@@ -119,9 +159,7 @@ module.exports = class FileController {
                 `You may not upload to another user's file.`)
         }
 
-        const filepath = this.fileService.getPath(existing)
-
-        await this.storage.uploadFile(currentPath, filepath)
+        const filepath = await this.storeUpload(existing, currentPath)
 
         const file = {
             ...existing,
@@ -169,7 +207,8 @@ module.exports = class FileController {
      * POST /upload/video
      *
      * Allows the user to upload a video, which can then be used by other
-     * entities.
+     * entities. The video goes to a File made with `POST /files`, which must
+     * still be 'pending' (see storeUpload()).
      *
      * @param {Object} request  Standard Express request object.
      * @param {Object} request.file The file information, defined by multer.
@@ -237,9 +276,7 @@ module.exports = class FileController {
                 `You may not upload to another user's file.`)
         }
 
-        const filepath = this.fileService.getPath(existing)
-
-        await this.storage.uploadFile(currentPath, filepath)
+        const filepath = await this.storeUpload(existing, currentPath)
 
         await this.fileDAO.updateFile({
             id: id,
@@ -334,6 +371,10 @@ module.exports = class FileController {
                     errorString)
 
             }
+
+            // A new File is always waiting for its upload, whatever the
+            // request says, since it can only be uploaded to while it is.
+            file.state = 'pending'
         }
 
         await this.fileDAO.insertFiles(files)

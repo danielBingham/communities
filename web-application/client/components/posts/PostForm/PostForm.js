@@ -39,6 +39,7 @@ import { postPosts, patchPost } from '/state/Post'
 import Button from '/components/ui/Button'
 import Spinner from '/components/Spinner'
 import AreYouSure from '/components/AreYouSure'
+import Alert from '/components/ui/Alert'
 
 import PostContent from './PostContent'
 import SharedPostAttachment from './SharedPostAttachment'
@@ -75,7 +76,13 @@ const PostForm = function({ postId, groupId, sharedPostId, origin }) {
     const [deleteFileRequest, makeDeleteFileRequest] = useRequest()
 
     const uploadRequests = useSelector((state) => state.File.requests)
+    const files = useSelector((state) => state.File.dictionary)
     const [ areYouSure, setAreYouSure ] = useState(false)
+
+    // Whether each attached file is on screen, by its id: 'shown', 'failed', or
+    // missing while we wait for it.
+    const [ fileDisplay, setFileDisplay ] = useState({})
+    const [ fileError, setFileError ] = useState(null)
 
     const dispatch = useDispatch()
     const navigate = useNavigate()
@@ -140,7 +147,58 @@ const PostForm = function({ postId, groupId, sharedPostId, origin }) {
         }
     }
 
+    /**
+     * Find out whether we have to wait for any of the draft's files. A file has
+     * to be uploaded, processed and shown in the form before it's posted, so
+     * that people post what they've seen. The server refuses files that are
+     * still uploading or processing too (see PostValidation).
+     *
+     * @returns {string|null} What to tell the user about the first file that
+     * isn't ready, or null if they all are.
+     */
+    const validateFiles = function() {
+        if ( ! Array.isArray(draft.files) ) {
+            return null
+        }
+
+        const name = draft.files.length > 1 ? 'One of your files' : 'Your file'
+        for(const fileId of draft.files) {
+            if ( fileId === null || fileId === undefined ) {
+                continue
+            }
+
+            const state = files[fileId]?.state
+            if ( state === 'pending' ) {
+                return `${name} is still uploading. Please wait for it to finish before posting.`
+            } else if ( state === 'processing' ) {
+                return `${name} is still processing. Please wait for it to finish before posting.`
+            }
+
+            // It was shown before it was posted. Don't hold up an edit to the
+            // text over it.
+            if ( post?.files?.includes(fileId) ) {
+                continue
+            }
+
+            if ( state === 'error' ) {
+                return `${name} failed to process. Please remove it before posting.`
+            } else if ( fileDisplay[fileId] === 'failed' ) {
+                return `${name} failed to load. Please remove it and try again.`
+            } else if ( fileDisplay[fileId] !== 'shown' ) {
+                return `${name} is still loading. Please wait for it to finish before posting.`
+            }
+        }
+
+        return null
+    }
+
     const submit = function() {
+        const error = validateFiles()
+        setFileError(error)
+        if ( error !== null ) {
+            return
+        }
+
         const newPost = {
             type: draft.type, 
             visibility: draft.visibility,
@@ -259,7 +317,13 @@ const PostForm = function({ postId, groupId, sharedPostId, origin }) {
             <div className="attachments">
                 <SharedPostAttachment postId={postId} groupId={groupId} sharedPostId={sharedPostId} />
                 <PostLinkPreviewAttachment postId={postId} groupId={groupId} sharedPostId={sharedPostId} />
-                <PostFileAttachments postId={postId} groupId={groupId} sharedPostId={sharedPostId} />
+                <PostFileAttachments
+                    postId={postId}
+                    groupId={groupId}
+                    sharedPostId={sharedPostId}
+                    onLoad={(fileId) => setFileDisplay((display) => ({ ...display, [fileId]: 'shown' }))}
+                    onError={(fileId) => setFileDisplay((display) => ({ ...display, [fileId]: 'failed' }))}
+                />
             </div>
             <div className="post-form__controls">
                 <div className="post-form__controls__attachments">
@@ -283,6 +347,7 @@ const PostForm = function({ postId, groupId, sharedPostId, origin }) {
             >
                 <p>Are you sure you want to discard your { postId ? "edits" : "post" }?</p>
             </AreYouSure>
+            { fileError !== null && <Alert key={fileError} type="error" timeout={5000} onClear={() => setFileError(null)}>{ fileError }</Alert> }
             <RequestErrorModal message="Attempt to post" request={postRequest} />
             <RequestErrorModal message="Attempt to edit post" request={patchRequest} />
         </div>

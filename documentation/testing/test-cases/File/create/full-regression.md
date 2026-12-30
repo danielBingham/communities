@@ -11,8 +11,28 @@ Cases covering uploading files.
 - [ ] User1 has been created.
 - [ ] Sample images and videos are available to upload.
 
-The file endpoints are not yet covered by the Integration suite, so these
-cases are run by hand.
+The Integration suite only covers creating files and uploading to them, so the
+cases that aren't marked as covered are run by hand.
+
+#### Uploading
+
+- [ ] As a user, I can only upload to a file once. (covered: integration)
+    - As User1, through the API:
+        - Create a file and upload an image to it.
+            - **Confirm the upload is accepted.**
+        - Upload another image to the same file, while the first is processing
+          and once it's ready.
+            - **Confirm each upload is refused with a 409, and the file still shows the first image.**
+        - Do the same with a video.
+            - **Confirm the same.**
+
+- [ ] As a user, I can't upload again to a file that failed to process, but I can remove it and upload a new one. (covered: integration)
+    - As User1, through the API:
+        - Create a file and upload a corrupted image to it.
+        - Once it has failed to process, upload an image to the same file.
+            - **Confirm the upload is refused with a 409.**
+        - Delete the file, create a new one, and upload the image to that.
+            - **Confirm the upload is accepted.**
 
 #### Processing
 
@@ -30,6 +50,16 @@ cases are run by hand.
             - **Confirm the video shows its poster image before it plays, and plays.**
 
 #### Attaching
+
+- [ ] As a user, I can only post files that have finished uploading and processing. (covered: integration)
+    - As User1, through the API:
+        - Create a file, and request to make a post with it before uploading to it.
+        - Upload an image to it, and request to make the post again while it's processing.
+            - **Confirm each request is refused, saying to wait for the files to finish.**
+        - Request to edit a post, adding a file that hasn't been uploaded to.
+            - **Confirm the request is refused, and the post hasn't changed.**
+        - Once the image is ready, request to make the post.
+            - **Confirm the post is created with the image.**
 
 - [ ] As a user, a file can only be attached to one post.
     - As User1:

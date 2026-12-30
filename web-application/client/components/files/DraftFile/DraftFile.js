@@ -50,12 +50,28 @@ const State = {
     isPendingUpload: 'isPendingUpload',
     isUploading: 'isUploading',
     isProcessing: 'isProcessing',
+    isFailedProcess: 'isFailedProcess',
     isReady: 'isReady'
 }
 
+/**
+ * A file that's being attached to something: its upload and processing as
+ * they go, then the file itself, with a button to remove it.
+ *
+ * @param {Object} props
+ * @param {string} props.fileId
+ * @param {number} [props.width=650] The width to show it at.
+ * @param {Function} props.onRemove Called with the file's id when it's removed,
+ * by the user or because it failed.
+ * @param {boolean} [props.deleteOnRemove=true] Whether removing it deletes it.
+ * @param {Function} [props.onLoad] Called with the file's id once it's shown.
+ * @param {Function} [props.onError] Called with the file's id if it's been
+ * processed, but can't be shown.
+ */
 const DraftFile = function({
     fileId, width,
-    onRemove, deleteOnRemove
+    onRemove, deleteOnRemove,
+    onLoad, onError
 }) {
 
     const uploadInfo = useSelector((state) => fileId in state.File.requests ? state.File.requests[fileId] : null)
@@ -88,10 +104,30 @@ const DraftFile = function({
         }
     }
 
+    const onLoadInternal = function() {
+        setIsLoaded(true)
+
+        if ( onLoad ) {
+            onLoad(fileId)
+        }
+    }
+
+    const onErrorInternal = function() {
+        setLoadFailed(true)
+
+        if ( onError ) {
+            onError(fileId)
+        }
+    }
+
     useEffect(function() {
         if ( job?.progress?.step === 'complete') {
             refreshFile()
-        } else if ( job?.finishedOn !== null ) {
+        } else if ( job && job.finishedOn !== null ) {
+            // Only once there's a job. A refresh while it's still uploading can
+            // land after the upload does and put back the file from before it,
+            // which has no job to follow, and we'd wait forever (see
+            // DraftProfileImage).
             refreshFile()
         }
     }, [ job ])
@@ -148,6 +184,8 @@ const DraftFile = function({
         state = State.isUploading
     } else if ( file.state === 'processing' ) {
         state = State.isProcessing
+    } else if ( file.state === 'error' ) {
+        state = State.isFailedProcess
     } else if ( file.state === 'ready' ) {
         state = State.isReady
     }
@@ -178,6 +216,14 @@ const DraftFile = function({
                     </div>
                 </div>
             }
+            { state === State.isFailedProcess &&
+                <div className="draft-file__file">
+                    <a className="draft-file__remove" href="" role="button" aria-label="Remove file" onClick={(e) => { e.preventDefault(); remove() }}><XMarkIcon /></a>
+                    <div className="draft-file__failed-load">
+                        <p>File failed to process.</p>
+                    </div>
+                </div>
+            }
             { state === State.isReady &&
                 <div className="draft-file__file" aria-label={`Draft file ${uploadInfo?.fileName ? uploadInfo.fileName : ''}`}>
                     { (isLoaded || loadFailed) && <a className="draft-file__remove" href="" role="button" aria-label="Remove file" onClick={(e) => { e.preventDefault(); remove() }}><XMarkIcon /></a> }
@@ -187,7 +233,7 @@ const DraftFile = function({
                             <p><PhotoIcon /></p>
                         </div>
                     </div> }
-                    { ! loadFailed && <File id={fileId} width={renderWidth} onLoad={() => setIsLoaded(true)} onError={() => setLoadFailed(true)} type={type}  /> }
+                    { ! loadFailed && <File id={fileId} width={renderWidth} onLoad={onLoadInternal} onPosterLoad={onLoadInternal} onError={onErrorInternal} type={type}  /> }
                 </div>
             }
             <JobError message={'File processing'} job={job} onContinue={() => remove() } />
