@@ -66,7 +66,11 @@ const openSocket = async function(session) {
         'x-communities-auth', encodeURIComponent(session.auth)
     ]
 
-    const socket = new WebSocket(url, protocols)
+    // Browsers send an Origin with the handshake, and webpack's dev server
+    // (6.1+) refuses a proxied WebSocket without a same-origin one. Node's
+    // WebSocket doesn't send one unless asked, so send the page's.
+    const origin = new URL(API_ROOT).origin
+    const socket = new WebSocket(url, { protocols: protocols, headers: { Origin: origin } })
     await new Promise((resolve, reject) => {
         socket.addEventListener('open', () => resolve(), { once: true })
         socket.addEventListener('error', (event) => {

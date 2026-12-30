@@ -79,12 +79,13 @@ describe('Redis connections', function() {
 
     describe('nodeRedisOptions()', function() {
         it('Should connect in plaintext, without a password, by default', function() {
-            expect(nodeRedisOptions(redis)).toEqual({ socket: { host, port: 6379 } })
-            expect(nodeRedisOptions({ ...redis, auth: 'none', password: token })).toEqual({ socket: { host, port: 6379 } })
+            expect(nodeRedisOptions(redis)).toEqual({ RESP: 2, socket: { host, port: 6379 } })
+            expect(nodeRedisOptions({ ...redis, auth: 'none', password: token })).toEqual({ RESP: 2, socket: { host, port: 6379 } })
         })
 
         it('Should verify the server\'s certificate and host name, and send the token', function() {
             expect(nodeRedisOptions(hardened)).toEqual({
+                RESP: 2,
                 socket: { host, port: 6379, tls: true, servername: host, rejectUnauthorized: true },
                 password: token
             })

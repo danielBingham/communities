@@ -68,7 +68,7 @@ describe('Authentication pages', function() {
 
         await act(async () => root.render(
             <Provider store={store}>
-                <MemoryRouter initialEntries={[ path ]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                <MemoryRouter initialEntries={[ path ]}>
                     <Routes>
                         <Route path="/" element={ <p id="home">Home</p> } />
                         <Route path={path} element={ element } />

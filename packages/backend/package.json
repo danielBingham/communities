@@ -17,30 +17,29 @@
     "verbose": true
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "3.864.0",
-    "@aws-sdk/client-ssm": "3.955.0",
-    "@aws-sdk/s3-request-presigner": "3.864.0",
-    "@babel/runtime": "7.28.2",
+    "@aws-sdk/client-s3": "3.1199.0",
+    "@aws-sdk/client-ssm": "3.1199.0",
+    "@aws-sdk/s3-request-presigner": "3.1199.0",
     "@communities/shared": "file:../shared",
     "bcrypt": "6.0.0",
     "bull": "4.16.5",
-    "firebase-admin": "13.4.0",
-    "handlebars": "4.7.8",
-    "image-size": "2.0.2",
-    "jsdom": "26.1.0",
-    "linkpeek": "2.1.1",
+    "firebase-admin": "14.7.0",
+    "handlebars": "4.7.10",
+    "image-size": "2.4.0",
+    "linkpeek": "4.2.0",
     "mime": "3.0.0",
-    "otplib": "13.4.1",
-    "pg": "8.16.3",
-    "postmark": "4.0.5",
-    "redis": "5.8.0",
-    "sharp": "0.33.5",
-    "stripe": "23.2.0",
-    "undici": "8.7.0",
-    "uuid": "11.1.0",
-    "ws": "8.18.3"
+    "otplib": "13.6.0",
+    "pg": "8.23.1",
+    "postmark": "5.1.1",
+    "redis": "6.4.0",
+    "sharp": "0.35.6",
+    "stripe": "23.4.0",
+    "undici": "8.14.1",
+    "uuid": "11.1.1",
+    "ws": "8.23.4"
   },
   "devDependencies": {
-    "jest": "29.7.0"
+    "jest": "30.5.2",
+    "jsdom": "26.1.0"
   }
 }

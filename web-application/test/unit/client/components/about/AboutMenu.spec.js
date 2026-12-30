@@ -40,7 +40,7 @@ describe('AboutMenu', function() {
      */
     const renderAt = async function(path) {
         await act(async () => root.render(
-            <MemoryRouter initialEntries={[ path ]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <MemoryRouter initialEntries={[ path ]}>
                 <AboutMenu />
             </MemoryRouter>
         ))
@@ -85,7 +85,7 @@ describe('AboutMenu', function() {
         expect(container.querySelector('nav').getAttribute('aria-label')).toBe('About')
 
         await act(async () => root.render(
-            <MemoryRouter initialEntries={[ '/about' ]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <MemoryRouter initialEntries={[ '/about' ]}>
                 <AboutMenu label="Learn more" />
             </MemoryRouter>
         ))

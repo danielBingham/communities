@@ -25,7 +25,9 @@ null once it has ended.
 
 `socket.js` opens the WebSocket as a session, the way the apps do, with
 Node's built-in WebSocket client: `openSocket(session)`, `ping(socket)` and
-`closeSocket(socket)`. The server closes a socket when its session ends:
+`closeSocket(socket)`. It sends `API_ROOT`'s origin as the `Origin`, as a
+browser would, since webpack's dev server refuses a proxied WebSocket
+without one. The server closes a socket when its session ends:
 `waitForClose(socket)` waits for that, and `ping(socket)` checks that it
 hasn't. Its URL is `/socket` on `API_ROOT`'s host; set
 `WS_HOST` if the socket is somewhere else. Opening a socket records its

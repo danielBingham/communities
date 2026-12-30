@@ -63,7 +63,7 @@ describe('FrequentlyAskedQuestions', function() {
      */
     const renderAt = async function(path) {
         await act(async () => root.render(
-            <MemoryRouter initialEntries={[ path ]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <MemoryRouter initialEntries={[ path ]}>
                 <NavigateCatcher />
                 <Routes>
                     <Route path="/about/faq" element={ <FrequentlyAskedQuestions /> } />

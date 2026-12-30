@@ -114,7 +114,7 @@ const GroupInviteView = function({ groupId }) {
         content = null
     } 
 
-    let descriptor = descriptor ? descriptor : 'Friends'
+    const descriptor = 'Friends'
     let explanation = ''
     if ( ! query || parseInt(query.meta.count) === 0 ) {
         explanation = `0 ${descriptor}`

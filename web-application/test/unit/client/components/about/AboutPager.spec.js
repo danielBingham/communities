@@ -33,7 +33,7 @@ describe('AboutPager', function() {
 
     const renderPager = async function(page, numberOfPages, path) {
         await act(async () => root.render(
-            <MemoryRouter initialEntries={[ path ? path : `/about/news?page=${page}` ]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <MemoryRouter initialEntries={[ path ? path : `/about/news?page=${page}` ]}>
                 <AboutPager page={page} numberOfPages={numberOfPages} label="Pages of news" previousText="Newer" nextText="Older" />
             </MemoryRouter>
         ))

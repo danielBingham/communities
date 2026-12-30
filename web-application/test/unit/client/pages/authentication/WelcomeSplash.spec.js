@@ -49,7 +49,7 @@ describe('WelcomeSplash', function() {
 
         await act(async () => root.render(
             <Provider store={store}>
-                <MemoryRouter initialEntries={[ '/' ]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                <MemoryRouter initialEntries={[ '/' ]}>
                     <WelcomeSplash />
                 </MemoryRouter>
             </Provider>

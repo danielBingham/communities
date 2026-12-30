@@ -19,7 +19,8 @@ npm run jest -w packages/backend -- test/services/EmailService.spec.js   # one f
 
 `npm test` runs `packages/shared`, `packages/backend` and `web-application`.
 `packages/session` has its own Mocha tests (`npm test -w packages/session`),
-inherited from express-session.
+inherited from express-session, which don't pass at the moment: see
+[The Session Fork's Tests Don't Run](../issues/foundation/session/bug/the-session-forks-tests-dont-run.md).
 
 ## Where They Live
 

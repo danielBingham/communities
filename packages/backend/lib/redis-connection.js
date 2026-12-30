@@ -217,6 +217,10 @@ function nodeRedisOptions(redis) {
     const secret = password(redis)
 
     return {
+        // node-redis 6 speaks RESP3 by default, and authenticates with
+        // HELLO 3 AUTH. Keep RESP2, the protocol and AUTH handshake we've
+        // always used with ElastiCache.
+        RESP: 2,
         socket: {
             host: redis.host,
             port: Number(redis.port),

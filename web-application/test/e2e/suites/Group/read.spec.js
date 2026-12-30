@@ -329,4 +329,21 @@ describe('Read Group', function() {
         // A non-member isn't offered "Leave".
         assert.deepEqual(await getActions(nonMember.page), [ 'About', 'Flag for Site Moderators', 'Copy Link' ])
     })
+
+    it(`As a group admin, the group's "More" menu opens Moderation and Settings from any of the group's pages.`, { tags: [ 'full-regression' ] }, async function() {
+        const admin = await openAs('user1')
+
+        // From pages under the group's as well as its feed: a relative link
+        // in the menu would be resolved from the page it's on.
+        for (const tab of [ undefined, 'members', 'members/admin', 'about' ]) {
+            for (const [ action, path ] of [ [ 'Moderation', 'moderation' ], [ 'Settings', 'settings' ] ]) {
+                await groupLib.openGroup(admin.page, publicGroup, tab)
+                const from = admin.page.url()
+                await groupLib.chooseMoreAction(admin.page, action)
+                await admin.page.waitForURL((url) => url.href !== from)
+                assert.equal(new URL(admin.page.url()).pathname, `/group/${publicGroup.slug}/${path}`,
+                    `"${action}" from /group/${publicGroup.slug}/${tab ?? ''}`)
+            }
+        }
+    })
 })

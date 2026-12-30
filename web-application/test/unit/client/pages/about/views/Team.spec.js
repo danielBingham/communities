@@ -53,7 +53,7 @@ describe('Team', function() {
 
         await act(async () => root.render(
             <Provider store={store}>
-                <MemoryRouter initialEntries={[ '/about/team' ]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                <MemoryRouter initialEntries={[ '/about/team' ]}>
                     <Team />
                 </MemoryRouter>
             </Provider>

@@ -41,7 +41,7 @@ describe('AboutFooter', function() {
      */
     const renderAt = async function(path, props) {
         await act(async () => root.render(
-            <MemoryRouter key={path} initialEntries={[ path ]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <MemoryRouter key={path} initialEntries={[ path ]}>
                 <AboutFooter {...props} />
             </MemoryRouter>
         ))

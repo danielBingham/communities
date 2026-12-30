@@ -57,7 +57,7 @@ describe('RootLayout', function() {
 
         await act(async () => root.render(
             <Provider store={store}>
-                <MemoryRouter initialEntries={[ path ]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                <MemoryRouter initialEntries={[ path ]}>
                     <Routes>
                         <Route element={ <RootLayout /> }>
                             <Route path="*" element={ <p>Page</p> } />

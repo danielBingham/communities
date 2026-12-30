@@ -69,6 +69,13 @@ description, and who can view its content.
         - Visit Public Group and open "More".
             - **Confirm it offers "About", "Flag for Site Moderators" and "Copy Link", and not "Leave".**
 
+- [ ] As a group admin, the group's "More" menu opens "Moderation" and "Settings" from any of the group's pages. (covered: e2e)
+    - As User1:
+        - Visit Public Group's Members page, open "More" and click "Moderation".
+            - **Confirm Public Group's moderation queue opens.**
+        - Visit Public Group's Administrators page, open "More" and click "Settings".
+            - **Confirm Public Group's settings open.**
+
 #### Basics
 
 - [ ] As an unauthenticated visitor, I cannot read a group. (covered: integration)

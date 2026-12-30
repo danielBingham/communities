@@ -56,7 +56,7 @@ describe('News', function() {
         const store = configureStore({ reducer: { authentication: (state = { currentUser: null }) => state } })
         await act(async () => root.render(
             <Provider store={store}>
-                <MemoryRouter initialEntries={[ path ]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                <MemoryRouter initialEntries={[ path ]}>
                     <Routes>
                         <Route path="/about/news/:url?" element={ <News /> } />
                     </Routes>
