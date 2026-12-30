@@ -13,7 +13,7 @@
     "@communities/shared": "file:../packages/shared"
   },
   "devDependencies": {
-    "dotenv": "16.6.1",
-    "nodemon": "3.1.10"
+    "dotenv": "18.0.10",
+    "nodemon": "3.1.15"
   }
 }

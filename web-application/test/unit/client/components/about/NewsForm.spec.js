@@ -92,7 +92,7 @@ describe('NewsForm', function() {
         })
         await act(async () => root.render(
             <Provider store={store}>
-                <MemoryRouter initialEntries={[ '/admin/news/create' ]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                <MemoryRouter initialEntries={[ '/admin/news/create' ]}>
                     <NewsForm slug={slug} authors={AUTHORS} />
                 </MemoryRouter>
             </Provider>

@@ -89,8 +89,8 @@ const GroupNavigationMenu = function({ groupId }) {
                 <NavigationSubmenuLink to={`/group/${group.slug}/about`} icon="QuestionMarkCircle" text="About" />
                 { hasFlagProfilesAndGroups && <FlagGroupAction groupId={group.id} /> }
                 { ( ! isNativePlatform() || appBuild >= 15 ) && <CopyGroupLink groupId={group.id} /> }
-                { canModerateGroup === true && <NavigationSubmenuLink to="moderation" icon="Flag" text="Moderation" /> }
-                { canAdminGroup === true && <NavigationSubmenuLink to="settings" icon="Cog6Tooth" text="Settings" /> }
+                { canModerateGroup === true && <NavigationSubmenuLink to={`/group/${group.slug}/moderation`} icon="Flag" text="Moderation" /> }
+                { canAdminGroup === true && <NavigationSubmenuLink to={`/group/${group.slug}/settings`} icon="Cog6Tooth" text="Settings" /> }
                 { isMember && <LeaveGroupAction groupId={group.id} /> }
             </NavigationSubmenu> 
         </NavigationMenu> 

@@ -41,7 +41,7 @@ describe('AboutPage', function() {
      */
     const renderAt = async function(path) {
         await act(async () => root.render(
-            <MemoryRouter key={path} initialEntries={[ path ]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <MemoryRouter key={path} initialEntries={[ path ]}>
                 <Routes>
                     <Route path="/about" element={ <AboutPage /> }>
                         <Route path="news/:url?" element={ <p id="news-page">News</p> } />

@@ -62,7 +62,7 @@ describe('Contact', function() {
         })
         await act(async () => root.render(
             <Provider store={store}>
-                <MemoryRouter initialEntries={[ '/about/contact' ]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                <MemoryRouter initialEntries={[ '/about/contact' ]}>
                     <Contact />
                 </MemoryRouter>
             </Provider>

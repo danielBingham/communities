@@ -102,7 +102,7 @@ describe('CurrentContribution', function() {
     const render = async function() {
         await act(async () => root.render(
             <Provider store={store}>
-                <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                <MemoryRouter>
                     <CurrentContribution contribution={contribution} onCancel={jest.fn()} isCancelling={false} />
                 </MemoryRouter>
             </Provider>

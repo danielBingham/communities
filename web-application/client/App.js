@@ -202,7 +202,11 @@ const App = function(props) {
     // fulfilled.
     return (
         <ErrorBoundary>
-            <Router>
+            {/* React Router 7 applies navigations in React transitions by
+                default, so the address can change a moment before the page
+                does. The app is written for navigation that takes effect at
+                once, as it did in 6, so keep that. */}
+            <Router useTransitions={false}>
                 <Routes>
                     <Route element={ <RootLayout /> }>
                         { /* These pages are primarily used in various

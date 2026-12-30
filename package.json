@@ -48,6 +48,6 @@
   },
   "devDependencies": {
     "@capacitor/assets": "3.0.5",
-    "concurrently": "9.2.1"
+    "concurrently": "10.1.0"
   }
 }

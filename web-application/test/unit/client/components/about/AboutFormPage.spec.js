@@ -39,7 +39,7 @@ describe('AboutFormPage', function() {
      */
     const renderPage = async function(props) {
         await act(async () => root.render(
-            <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <MemoryRouter>
                 <AboutFormPage {...props}>
                     <form className="test-form"><input name="email" /></form>
                 </AboutFormPage>

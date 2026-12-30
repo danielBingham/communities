@@ -85,7 +85,7 @@ describe('NewsPost', function() {
         })
         await act(async () => root.render(
             <Provider store={store}>
-                <MemoryRouter initialEntries={[ '/about/news' ]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                <MemoryRouter initialEntries={[ '/about/news' ]}>
                     <NewsPost slug="any" {...props} />
                 </MemoryRouter>
             </Provider>

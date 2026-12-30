@@ -20,6 +20,7 @@ if ( process.env.NODE_ENV == 'development' ) {
     // environment win over both. Only the values the configuration file
     // declares with `env:` are read from it.
     require('dotenv').config({
+        quiet: true,
         path: [ '.env', require('path').join(__dirname, '..', '..', '.env') ]
     })
 }

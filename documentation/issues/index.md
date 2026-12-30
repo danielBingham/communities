@@ -4,8 +4,8 @@ Every open issue, by severity. What an issue is, and how to add one, is in the
 [README](README.md).
 
 An issue's severity is how likely a user is to run into it. Those marked
-*(question)* or *(feature)* aren't bugs: they're placed by how likely a user is
-to run into what they're about.
+*(question)*, *(feature)* or *(task)* aren't bugs: they're placed by how likely
+a user is to run into what they're about.
 
 ## Critical
 
@@ -65,5 +65,8 @@ reach through the UI.
 - [PostSubscription: Getting a Post Subscription by Its ID Always Fails](PostSubscription/bug/getting-a-post-subscription-by-its-id-always-fails.md): nothing reaches it yet.
 - [PostSubscription: Subscribing to a Malformed Post ID Fails With a Server Error](PostSubscription/bug/subscribing-to-a-malformed-post-id-fails-with-a-server-error.md)
 - [User: Users With a Removed Profile Are Missing From Their Own User List](User/bug/users-with-a-removed-profile-are-missing-from-their-own-user-list.md)
+- [Build: Moving to Babel 8 Waits on Jest](foundation/build/task/moving-to-babel-8-waits-on-jest.md) *(task)*: a user sees nothing.
 - [Events: Job Subscriptions Outlive Their Connections](foundation/events/bug/job-subscriptions-outlive-their-connections.md): only takes up memory and logs errors, and a user never sees it.
+- [Mobile: Capacitor Plugins Differ Between the Apps and the Client](foundation/mobile/bug/capacitor-plugins-differ-between-the-apps-and-the-client.md): nothing has been seen to go wrong.
+- [Session: The Session Fork's Tests Don't Run](foundation/session/bug/the-session-forks-tests-dont-run.md): only matters when the fork changes.
 - [Validation: Malformed IDs Fail With a Server Error](foundation/validation/bug/malformed-ids-fail-with-a-server-error.md)

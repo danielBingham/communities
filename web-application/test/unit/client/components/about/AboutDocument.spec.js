@@ -65,7 +65,7 @@ describe('AboutDocument', function() {
 
     const renderDocument = async function(doc) {
         await act(async () => root.render(
-            <MemoryRouter initialEntries={[ '/about/test' ]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <MemoryRouter initialEntries={[ '/about/test' ]}>
                 <AboutDocument document={doc} />
             </MemoryRouter>
         ))
