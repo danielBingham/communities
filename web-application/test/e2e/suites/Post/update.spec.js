@@ -400,7 +400,8 @@ describe('Update Post', function() {
 
             /**
              * Assert that editing the post again picks up the draft: its
-             * text and image.
+             * text and image. Waits for the image to be shown, since the form
+             * can't be saved until it is.
              *
              * @param {Page} page
              * @param {string} draft The draft's text.
@@ -410,6 +411,7 @@ describe('Update Post', function() {
              */
             const assertDraft = async function(page, draft, imageId) {
                 assert.equal(await postLib.getPostFormTextbox(page).inputValue(), draft)
+                await mediaLib.getRemoveFileButton(mediaLib.getDraftFiles(page).first()).waitFor()
                 assert.deepEqual(await mediaLib.getDraftFileIds(page), [ imageId ])
             }
 
