@@ -32,13 +32,13 @@
     "db:init": "bash database/initialization-scripts/initialize.sh"
   },
   "dependencies": {
-    "@capacitor/android": "7.4.2",
+    "@capacitor/android": "7.6.11",
     "@capacitor/app": "7.1.0",
-    "@capacitor/cli": "7.4.2",
+    "@capacitor/cli": "7.6.11",
     "@capacitor/clipboard": "7.0.4",
-    "@capacitor/core": "7.4.2",
+    "@capacitor/core": "7.6.11",
     "@capacitor/device": "7.0.2",
-    "@capacitor/ios": "7.4.2",
+    "@capacitor/ios": "7.6.11",
     "@capacitor/push-notifications": "7.0.6",
     "@capacitor/status-bar": "7.0.3",
     "@capacitor/text-zoom": "7.0.4",
@@ -47,7 +47,7 @@
     "capacitor-secure-storage-plugin": "0.11.0"
   },
   "devDependencies": {
-    "@capacitor/assets": "3.0.5",
+    "@capacitor/assets": "4.0.0",
     "concurrently": "10.1.0"
   }
 }

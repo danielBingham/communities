@@ -25,6 +25,8 @@ import "linkify-plugin-mention"
 
 import logger from '/logger'
 
+import { isLinkable } from '/lib/links'
+
 import UserMention from '/components/users/UserMention'
 
 const TextWithMentions = function({ text }) {
@@ -51,6 +53,8 @@ const TextWithMentions = function({ text }) {
 
                 if ( link.type === 'mention' ) {
                     views.push(<UserMention key={link.start} username={link.value.substring(1).trim()} />)
+                } else if ( link.type === 'url' && ! isLinkable(link.href, host) ) {
+                    views.push(<span key={link.start}>{ link.value }</span>)
                 } else if ( link.type === 'url' ) {
                     const url = new URL(link.href)
                     const hostUrl = new URL(host)

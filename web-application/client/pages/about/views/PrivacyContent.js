@@ -138,6 +138,7 @@ export const PRIVACY_STATEMENT = {
                         <li>PostMark: Email provider.</li>
                         <li>Stripe: Billing and payments provider.</li>
                         <li>Sentry: Error tracking and logging provider.</li>
+                        <li>Capgo: Mobile app update tool and app usage statistics.</li>
                     </ul>
                     <p>We may add additional providers as needed.  We will update this list if and when they are added.</p>
                 </>

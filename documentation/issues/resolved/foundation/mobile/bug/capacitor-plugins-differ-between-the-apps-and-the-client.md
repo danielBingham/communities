@@ -1,5 +1,5 @@
 ---
-status: backlog
+status: resolved
 severity: low
 labels: foundation,mobile,bug
 code:
@@ -26,3 +26,16 @@ apart, and it's the one that installs live updates.
 
 Possible fix: declare the same versions in both, or only at the root if the
 client can use the root's copies, as part of the next Capacitor upgrade.
+
+## Resolution
+
+Fixed under communities-infrastructure#31, in
+`security-31-apps-capacitor-critical-advisories`.
+
+`web-application` now declares the same version of every Capacitor package as
+the root, so npm installs one copy of each. `@capacitor/core` moved to 7.6.11
+in both. For the other two, `web-application` moved to the version the apps
+already had: `@capacitor/push-notifications` 7.0.6 and
+`@capgo/capacitor-updater` 7.8.7. Nothing checks that they stay the same;
+[Mobile](../../../../../architecture/mobile.md#native-projects-and-plugins)
+asks for it.

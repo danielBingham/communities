@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux'
 import logger from '/logger'
 
 import { useLinkPreview } from '/lib/hooks/LinkPreview'
+import { isLinkable } from '/lib/links'
 
 import File from '/components/files/File'
 import Image from '/components/ui/Image'
@@ -14,6 +15,7 @@ import './LinkPreview.css'
 const LinkPreview = function({ id }) {
 
     const configuration = useSelector((state) => state.system.configuration)
+    const host = useSelector((state) => state.system.host)
     const [ linkPreview, request ] = useLinkPreview(id)
 
     if ( linkPreview === undefined ) {
@@ -61,17 +63,21 @@ const LinkPreview = function({ id }) {
         }
     }
 
+    const content = (
+        <>
+            { linkPreview.fileId !== null && <File id={linkPreview.fileId} width={650} type="image" /> }
+            { linkPreview.fileId === null && linkPreview.imageUrl && <Image src={linkPreview.imageUrl} /> }
+            <div className="link-preview__details">
+                <div className="link-preview__site">{linkPreview.siteName}</div>
+                <h2 className="link-preview__title">{linkPreview.title}</h2>
+                <div className="link-preview__description">{description}</div>
+            </div>
+        </>
+    )
+
     return (
         <div className="link-preview">
-            <a target="_blank" href={linkPreview.url}>
-                { linkPreview.fileId !== null && <File id={linkPreview.fileId} width={650} type="image" /> }
-                { linkPreview.fileId === null && linkPreview.imageUrl && <Image src={linkPreview.imageUrl} /> }
-                <div className="link-preview__details">
-                    <div className="link-preview__site">{linkPreview.siteName}</div>
-                    <h2 className="link-preview__title">{linkPreview.title}</h2>
-                    <div className="link-preview__description">{description}</div>
-                </div>
-            </a>
+            { isLinkable(linkPreview.url, host) ? <a target="_blank" href={linkPreview.url}>{ content }</a> : content }
         </div>
     )
 
