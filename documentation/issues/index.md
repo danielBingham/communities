@@ -65,4 +65,5 @@ reach through the UI.
 - [PostSubscription: Getting a Post Subscription by Its ID Always Fails](PostSubscription/bug/getting-a-post-subscription-by-its-id-always-fails.md): nothing reaches it yet.
 - [PostSubscription: Subscribing to a Malformed Post ID Fails With a Server Error](PostSubscription/bug/subscribing-to-a-malformed-post-id-fails-with-a-server-error.md)
 - [User: Users With a Removed Profile Are Missing From Their Own User List](User/bug/users-with-a-removed-profile-are-missing-from-their-own-user-list.md)
+- [Events: Job Subscriptions Outlive Their Connections](foundation/events/bug/job-subscriptions-outlive-their-connections.md): only takes up memory and logs errors, and a user never sees it.
 - [Validation: Malformed IDs Fail With a Server Error](foundation/validation/bug/malformed-ids-fail-with-a-server-error.md)
