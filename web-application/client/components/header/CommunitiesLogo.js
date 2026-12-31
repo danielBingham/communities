@@ -17,14 +17,32 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  ******************************************************************************/
-import { NavLink } from 'react-router-dom'
+import { NavLink, useInRouterContext } from 'react-router-dom'
 
 import logo from '/assets/communities-logo.svg'
 import marque from '/assets/communities-marque.svg'
 
 import './CommunitiesLogo.css'
 
+/**
+ * The Communities logo, linking to the site's root.
+ *
+ * Inside the router the link navigates without reloading the app. The error
+ * page (see /errors/ErrorBoundary) shows the logo outside of the router, where
+ * a `NavLink` would crash, so there it's a plain link. That reloads the app,
+ * which is what the error page needs: the app has crashed.
+ *
+ * @param {object} props
+ * @param {string} [props.type] `logo` to always show the full logo, or
+ * `marque` to always show the marque. Left out, it shows the logo on wide
+ * screens and the marque on narrow ones.
+ * @param {string} [props.className] Classes to add to the link.
+ *
+ * @returns {React.ReactElement}
+ */
 const CommunitiesLogo = function({ type, className }) {
+
+    const isInRouter = useInRouterContext()
 
     let typeClass = 'communities-logo__responsive'
     if ( type === 'logo' ) {
@@ -33,10 +51,21 @@ const CommunitiesLogo = function({ type, className }) {
         typeClass = 'communities-logo__always-marque'
     }
 
-    return (
-        <NavLink className={`communities-logo ${ typeClass } ${ className ? className : ''}`} to="/" aria-label="Communities">
+    const linkClass = `communities-logo ${ typeClass } ${ className ? className : ''}`
+    const images = (
+        <>
             <img className="communities-logo__logo" src={logo} alt="" aria-hidden="true" /><img className="communities-logo__marque" src={marque} alt="" aria-hidden="true" />
-        </NavLink>
+        </>
+    )
+
+    if ( ! isInRouter ) {
+        return (
+            <a className={linkClass} href="/" aria-label="Communities">{ images }</a>
+        )
+    }
+
+    return (
+        <NavLink className={linkClass} to="/" aria-label="Communities">{ images }</NavLink>
     )
 
 }
