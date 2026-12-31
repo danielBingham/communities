@@ -207,6 +207,27 @@ describe('Update Group', function() {
         assert.equal((await groupLib.getPostingPermissions(page).innerText()).trim(), 'Posts Require Approval')
     })
 
+    it(`As a group admin, I can update a group and keep its image.`, { tags: [ 'full-regression' ] }, async function() {
+        const image = await uploadMedia(user1.session, user1.user.id, 'image-3')
+        const group = await createGroupToUpdate({ fileId: image.id })
+        const description = 'A group with an image already.'
+        const { page } = await openAs('user1')
+        await openSettings(page, group)
+
+        // The form crops the image again, and has to wait for it to be
+        // processed before it saves the group.
+        await mediaLib.waitForMedia(mediaLib.getDraftImage(page))
+        await groupLib.getShortDescriptionField(page).fill(description)
+        await groupLib.saveGroupSettings(page)
+
+        assert.equal(await groupLib.getShortDescription(page), description)
+        // The page shows the image from before it was cropped until it's
+        // reloaded: see
+        // documentation/issues/File/bug/a-cropped-image-shows-uncropped-until-a-reload.md
+        await page.reload()
+        await assertImage(page, image.id)
+    })
+
     it(`As a group admin, the group settings form doesn't commit until submitted.`, { tags: [ 'full-regression' ] }, async function() {
         const group = await createGroupToUpdate()
         const title = `Retitled Group ${groupLib.uniqueTag()}`

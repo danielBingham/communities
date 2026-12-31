@@ -229,6 +229,26 @@ describe('Update User', function() {
             await assertProfileImage(page, profileUser.user, fileId)
         })
 
+        it('As a user, I can edit my profile and keep its image.', { tags: [ 'full-regression' ] }, async function(t) {
+            const profileUser = await createProfileUser(t)
+            const about = 'Someone with an image already.'
+            const image = await uploadMedia(profileUser.session, profileUser.user.id, 'image-3')
+            const response = await patchUser(profileUser.session, profileUser.user.id, { id: profileUser.user.id, fileId: image.id })
+            assert.equal(response.status, 200, `Couldn't set the profile image: ${JSON.stringify(response.content)}`)
+            const { page } = await openEditProfile()
+
+            // The form crops the image again, and has to wait for it to be
+            // processed before it saves the profile.
+            await mediaLib.waitForMedia(mediaLib.getDraftImage(page))
+            await userLib.getAboutField(page).fill(about)
+            await userLib.submitProfileForm(page, profileUser.user)
+
+            const profileLocator = userLib.getProfile(page, profileUser.user)
+            await profileLocator.waitFor()
+            assert.equal((await userLib.getProfileAbout(profileLocator).innerText()).trim(), about)
+            await assertProfileImage(page, profileUser.user, image.id)
+        })
+
         it('As a user, I can remove an uploaded profile image.', { tags: [ 'full-regression' ] }, async function(t) {
             const profileUser = await createProfileUser(t)
             const image = await uploadMedia(profileUser.session, profileUser.user.id, 'image-3')

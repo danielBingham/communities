@@ -1367,6 +1367,35 @@ describe('ValidationService.validateUser()', function() {
             expect(errors.length).toBe(0)
 
         })
+
+        for (const [ state, expected ] of [
+            [ 'pending', [ 'files:unfinished' ] ],
+            [ 'processing', [ 'files:unfinished' ] ],
+            [ 'ready', [] ]
+        ]) {
+            for (const inUse of [ false, true ]) {
+                it(`should ${ expected.length > 0 ? 'error' : 'pass' } when ${ inUse ? 'the profile already has' : 'attaching' } a file that is '${state}'`, async function() {
+                    const service = new ValidationService(core)
+
+                    const existing = entities['users'].dictionary['032563a3-1a0d-42f2-ad85-aef588b81ebe']
+                    const user = {
+                        id: existing.id,
+                        fileId: 'd9c7b8c3-ab8e-41d7-8c07-a52c33794e72'
+                    }
+
+                    const usage = inUse
+                        ? [{ id: user.fileId, postId: null, userId: existing.id, groupId: null, linkPreviewId: null, parentId: null }]
+                        : []
+                    core.database.query.mockReturnValue(undefined)
+                        .mockReturnValueOnce({ rowCount: 1, rows: [{ id: user.fileId, user_id: user.id, state: state }]})
+                        .mockReturnValueOnce({ rowCount: usage.length, rows: usage })
+
+                    const errors = await service.validateUser(user, existing, 'edit')
+
+                    expect(errors.map((error) => error.type)).toEqual(expected)
+                })
+            }
+        }
     })
 
     describe('for status',  function() {

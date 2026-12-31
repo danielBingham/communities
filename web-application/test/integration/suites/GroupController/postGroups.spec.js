@@ -30,6 +30,8 @@ const {
     joinOpenGroup,
     setGroupMemberRole
 } = require('../../../lib/groups')
+const { postFile, uploadToFile, waitForProcessing } = require('../../../lib/files')
+const { getMedia } = require('../../../lib/fixtures/media')
 const { isFeatureEnabled } = require('../../../lib/system')
 
 // The users these tests log in as, or act on.
@@ -63,7 +65,7 @@ let subgroupsEnabled = false
 //   5. getGroupBySlug() uniqueness                                 -> 400 conflict
 //   6. ValidationService.validateGroup(user, group)               -> 400 invalid
 //        - groupSchema.validate() (schema/Group.js) for every field, then
-//        - parentId existence, then fileId existence/ownership/usage.
+//        - parentId existence, then fileId existence/ownership/usage/state.
 //   7. insert + make creator an admin member + subscribe          -> 201 { entity }
 //
 // Note the ORDERING: permission is checked before validation; the slug is
@@ -814,14 +816,34 @@ describe('POST /groups', function() {
         })
 
         describe("fileId", function() {
-            // TODO File ownership / in-use validation needs a real uploaded file and
-            // is out of scope for this pass (as media is in postPosts.spec.js).
-            // The two paths that need no upload are covered here.
+            // TODO Cover file ownership and in-use validation.
             it(`Should reject a group with a non-UUID fileId`, async function() {
                 await assertInvalid(owner.session, groupSubmission({ fileId: 'not-a-uuid' }))
             })
             it(`Should reject a group whose fileId references a non-existent file`, async function() {
                 await assertInvalid(owner.session, groupSubmission({ fileId: crypto.randomUUID() }))
+            })
+
+            async function assertUnfinished(fileId) {
+                const response = await submitGroup(owner.session, groupSubmission({ fileId: fileId }))
+                assert.equal(response.status, 400)
+                assert.equal(response.content.error.type, 'invalid')
+                assert.match(response.content.error.message, /wait for it to finish/)
+            }
+
+            it(`Should reject a group whose fileId hasn't been uploaded, or is processing, and accept it once it's ready`, async function() {
+                const { id } = await postFile(owner.session, owner.user.id, getMedia('image-1'))
+                await assertUnfinished(id)
+
+                const uploaded = await uploadToFile(owner.session, id, getMedia('image-1'))
+                assert.equal(uploaded.status, 200)
+                await assertUnfinished(id)
+
+                const file = await waitForProcessing(owner.session, id)
+                assert.equal(file.state, 'ready')
+                const group = await assertCreated(owner.session, groupSubmission({ fileId: id }))
+                await deleteGroup(owner.session, group.id)
+                assert.equal(group.fileId, id)
             })
         })
 

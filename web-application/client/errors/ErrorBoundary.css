@@ -121,11 +121,20 @@ header.error-boundary {
 
     font-size: 18px;
 }
-.iosheader.error-boundary {
+/** Clear the phone's status bar, as Header.css does for the app's header. **/
+.ios header.error-boundary {
     padding-top: 60px;
 }
-.androidheader.error-boundary {
+.android header.error-boundary {
     padding-top: 50px;
+}
+/** That makes the header 50px taller on iOS and 40px taller on Android, so add
+ * as much to main's 65px. **/
+.ios main#error-boundary {
+    margin-top: 115px;
+}
+.android main#error-boundary {
+    margin-top: 105px;
 }
 
 

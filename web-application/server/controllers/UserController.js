@@ -55,6 +55,10 @@ const shared = require('@communities/shared')
 const BaseController = require('./BaseController')
 const ControllerError = require('../errors/ControllerError')
 
+// The fields of a User that make up their profile, and so what site moderators
+// approve when they approve one. `location` can't be set yet.
+const PROFILE_FIELDS = [ 'fileId', 'name', 'username', 'about', 'location' ]
+
 module.exports = class UserController extends BaseController{
 
     constructor(core) {
@@ -781,9 +785,30 @@ module.exports = class UserController extends BaseController{
     }
 
     /**
+     * Check whether a patch would change what's on a user's profile.
+     *
+     * `PATCH /user/:id` also saves settings, notices, passwords and more, and
+     * the profile form sends its fields whether or not they've changed, so
+     * finding one in the patch isn't enough.
+     *
+     * @param {User} user The patch.
+     * @param {User} existing The user as they are now, with all their fields.
+     *
+     * @returns {boolean} True if a profile field in the patch is different.
+     * An empty field is the same as one that isn't set.
+     */
+    changesProfile(user, existing) {
+        return PROFILE_FIELDS.some((field) => field in user && (user[field] ?? '') !== (existing[field] ?? ''))
+    }
+
+    /**
      * PATCH /user/:id
      *
      * Update an existing user from a patch.
+     *
+     * A change to their profile clears site moderators' approval of it, so it
+     * can be flagged again. A flag that's waiting for them, or a removal,
+     * stays.
      *
      * @param {Object} request  Standard Express request object.
      * @param {int} request.params.id   The id of the user we wish to update.
@@ -1130,6 +1155,13 @@ module.exports = class UserController extends BaseController{
                 // new email is unconfirmed. Make sure to update the status.
                 user.status = 'unconfirmed'
             }
+        }
+
+        // Moderators approved the profile as it was, not as it's about to be.
+        // Clear their approval before the edit, so that if either fails we're
+        // never left with an edited profile that's still approved.
+        if ( this.core.features.has('feat-408-flag-profiles-and-groups') && this.changesProfile(user, existingUser) ) {
+            await this.siteModerationDAO.deleteApprovedSiteModerationByUserProfileId(existingUser.id)
         }
 
         if ( existingUser.fileId && user.fileId !== undefined && existingUser.fileId != user.fileId ) {
