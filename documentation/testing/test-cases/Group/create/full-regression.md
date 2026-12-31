@@ -33,6 +33,18 @@ Cases covering group creation.
         - Drag the crop box to an appropriate crop and submit.
             - **Confirm the group image is cropped to the chosen crop box.**
 
+- [ ] As a user, I can't create a group until its image has finished uploading and processing. (partially covered: integration)
+    - The requests through the API are covered, but not the form.
+    - As User1:
+        - Go to Groups -> Create, slow down your network connection, and upload an image.
+            - **Confirm the form can't be submitted until the image is shown.**
+    - As User1, through the API:
+        - Create a file, and request to create a group with it as its image
+          before uploading to it, and while what you uploaded is processing.
+            - **Confirm each request is refused with a 400.**
+        - Request it again once the file is ready.
+            - **Confirm the group is created with the image.**
+
 - [ ] As a user, I cannot create a group with a URL that is already taken. (covered: e2e)
     - As User1:
         - Create a group with the name 'Public Group'.

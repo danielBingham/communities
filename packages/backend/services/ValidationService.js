@@ -593,7 +593,7 @@ module.exports = class ValidationService {
                     })
                 } else {
                     const fileResults = await this.core.database.query(`
-                                SELECT id, user_id FROM files WHERE id = $1
+                                SELECT id, user_id, state FROM files WHERE id = $1
                             `, [ user.fileId ])
 
                     if ( fileResults.rows.length <= 0 ) {
@@ -643,6 +643,19 @@ module.exports = class ValidationService {
                                         message: `You may not attach files that are already in use.`
                                     })
                                 }
+                            }
+
+                            // As for a post's files (see PostValidation), the
+                            // profile image has to be there when it's saved, so
+                            // that it's what people see and moderators judge.
+                            // That goes for one the profile already has too.
+                            const file = fileResults.rows[0]
+                            if ( file.state === 'pending' || file.state === 'processing' ) {
+                                errors.push({
+                                    type: 'files:unfinished',
+                                    log: `User attempting to attach a file that is still uploading or processing to their profile: File(${file.id}) is '${file.state}'.`,
+                                    message: `Your profile image is still uploading or processing. Please wait for it to finish before saving.`
+                                })
                             }
                         }
                     }

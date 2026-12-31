@@ -63,6 +63,12 @@ settings, and resetting a forgotten password.
 - [ ] User1 has registered.
 - [ ] A site admin has been created.
 
+##### Moderation
+
+- [ ] The `feat-408-flag-profiles-and-groups` feature is enabled.
+- [ ] User1 and User2 have registered.
+- [ ] A site moderator has been created.
+
 #### Profile
 
 Cases covering the user updating their profile.
@@ -74,6 +80,25 @@ Cases covering the user updating their profile.
             - **Confirm image successfully uploaded.**
         - Drag the crop box to an appropriate crop.  Submit the profile form.
             - **Confirm the image is cropped to the chosen crop box.**
+
+- [ ] As a user, I can't save a profile image until it has finished uploading and processing. (partially covered: integration)
+    - The requests through the API are covered, but not the form.
+    - As User1:
+        - Select "Edit Profile" from the User Menu, slow down your network
+          connection, and upload a profile image.
+            - **Confirm the form can't be submitted until the image is shown.**
+    - As User1, through the API:
+        - Create a file, and request to set it as your profile image before
+          uploading to it, and while what you uploaded is processing.
+            - **Confirm each request is refused with a 400.**
+        - Request it again once the file is ready.
+            - **Confirm it's your profile image.**
+
+- [ ] As a user, I can edit my profile and keep its image. (covered: e2e)
+    - As User1:
+        - Select "Edit Profile" from the User Menu.
+        - Change "About You", leave the image as it is, and submit the form.
+            - **Confirm About You updated, and the profile still shows its image.**
 
 - [ ] As a user, I can remove an uploaded profile image. (covered: e2e)
     - As User1:
@@ -444,6 +469,55 @@ admin user list.
             - **Confirm the welcome notice doesn't show.**
         - Log out, and log in again from another browser.
             - **Confirm the welcome notice doesn't show.**
+
+#### Moderation
+
+Cases covering the user updating a profile that's been flagged for site
+moderators.
+
+- [ ] As a user, I can flag a profile moderators approved once it's been edited. (covered: integration)
+    - As User2:
+        - Go to User1's profile, open "More" and flag it for site moderators.
+    - As the site moderator:
+        - Approve the profile.
+    - As User1:
+        - Select "Edit Profile" from the User Menu, change your name, and submit.
+    - As User2:
+        - Reload User1's profile, and open "More".
+            - **Confirm it no longer says "Approved", and offers the flag again.**
+        - Flag the profile.
+            - **Confirm the flag is accepted.**
+    - Do the same, changing "About You", and adding, replacing and removing the
+      profile image.
+        - **Confirm the profile can be flagged again after each.**
+
+- [ ] As a user, my profile stays approved when I haven't changed what's on it. (covered: integration)
+    - As User2:
+        - Flag User1's profile for site moderators.
+    - As the site moderator:
+        - Approve the profile.
+    - As User1:
+        - Change a setting in each of User Menu -> Preferences and User Menu ->
+          Notifications.
+        - Select "Edit Profile" from the User Menu, and submit it without a
+          change.
+    - As User2:
+        - Reload User1's profile, and open "More".
+            - **Confirm it still says "Approved".**
+
+- [ ] As a user, editing my profile doesn't clear a flag on it, or bring it back once it's removed. (covered: integration)
+    - As User2:
+        - Flag User1's profile for site moderators.
+    - As User1:
+        - Edit your profile.
+    - As the site moderator:
+        - **Confirm the profile is still in the moderation queue.**
+        - Reject the profile.
+    - As User1:
+        - Request to edit your profile.
+    - As User2:
+        - Go to User1's profile.
+            - **Confirm it still shows as removed.**
 
 #### Username
 

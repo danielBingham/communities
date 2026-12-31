@@ -85,12 +85,59 @@ const flagForSite = async function(session, userId, postId, postCommentId = null
 }
 
 /**
+ * Flag a user's profile for the site's moderators, as the user `session`
+ * belongs to, and return the moderation. Throws if the flag is refused.
+ *
+ * @param {Object} session The flagging user's session, from loginAs().
+ * @param {string} userId The flagging user's id.
+ * @param {string} userProfileId The id of the user whose profile it is.
+ *
+ * @returns {Promise<SiteModeration>}
+ */
+const flagProfileForSite = async function(session, userId, userProfileId) {
+    const response = await postSiteModerations(session, {
+        userId: userId,
+        status: 'flagged',
+        userProfileId: userProfileId
+    })
+    if ( ! response.ok ) {
+        throw new Error(`Failed to flag User(${userProfileId})'s profile for the site: `
+            + `${response.status} ${JSON.stringify(response.content)}`)
+    }
+    return response.content.entity
+}
+
+/**
+ * Flag a group for the site's moderators, as the user `session` belongs to,
+ * and return the moderation. Throws if the flag is refused.
+ *
+ * @param {Object} session The flagging user's session, from loginAs().
+ * @param {string} userId The flagging user's id.
+ * @param {string} groupId The group's id.
+ *
+ * @returns {Promise<SiteModeration>}
+ */
+const flagGroupForSite = async function(session, userId, groupId) {
+    const response = await postSiteModerations(session, {
+        userId: userId,
+        status: 'flagged',
+        groupId: groupId
+    })
+    if ( ! response.ok ) {
+        throw new Error(`Failed to flag Group(${groupId}) for the site: `
+            + `${response.status} ${JSON.stringify(response.content)}`)
+    }
+    return response.content.entity
+}
+
+/**
  * Approve or reject a site moderation, as a site moderator, and return the
  * moderation as it is after. Throws if the decision is refused.
  *
  * @param {Object} session A site moderator's session, from loginAs().
  * @param {string} userId The site moderator's id.
- * @param {SiteModeration} moderation From flagForSite().
+ * @param {SiteModeration} moderation From flagForSite(), flagProfileForSite()
+ * or flagGroupForSite().
  * @param {string} status 'approved' or 'rejected'.
  * @param {string} [reason=''] Why, for the author.
  *
@@ -116,5 +163,7 @@ module.exports = {
     postSiteModerations: postSiteModerations,
     getSiteModeration: getSiteModeration,
     flagForSite: flagForSite,
+    flagProfileForSite: flagProfileForSite,
+    flagGroupForSite: flagGroupForSite,
     moderateForSite: moderateForSite
 }
