@@ -1,5 +1,5 @@
 ---
-status: backlog
+status: resolved
 severity: medium
 labels: foundation,errors,mobile,bug
 code:
@@ -19,3 +19,12 @@ space of their own: `.iosheader.error-boundary` and
 Possible fix: make them `.ios header.error-boundary` and
 `.android header.error-boundary`. The header will then be taller than the 65px
 `main#error-boundary` leaves for it, so that needs more room in the apps too.
+
+## Resolution
+
+Fixed under communities#688, in `fix-688-blank-error-page`.
+
+The selectors have their spaces, so the header has 60px above its logo on iOS
+and 50px on Android, like the app's header. `main#error-boundary` starts 50px
+lower on iOS and 40px lower on Android, as much as the header grew, so the gap
+between them is the same as on the web.

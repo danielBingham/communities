@@ -48,7 +48,6 @@ Bugs a user can run into through the UI, but is unlikely to during normal use.
 - [User: Site Moderators Can't Open a Banned User's Profile](User/bug/site-moderators-cant-open-a-banned-users-profile.md)
 - [UserRelationship: Friend Requests Sent at the Same Moment Aren't Confirmed](UserRelationship/bug/friend-requests-sent-at-the-same-moment-arent-confirmed.md)
 - [Errors: The App Never Says It Can't Reach the Server](foundation/errors/bug/the-app-never-says-it-cant-reach-the-server.md): only when the server can't be reached as the app opens.
-- [Errors: The Error Page's Header Sits Under the Status Bar](foundation/errors/bug/the-error-pages-header-sits-under-the-status-bar.md): only in the apps, once something else has crashed.
 - [Mobile: A Failed Live Update Isn't Tried Again](foundation/mobile/bug/a-failed-live-update-isnt-tried-again.md): only in the apps, on a poor connection.
 - [Mobile: Capacitor 7 Is Out of Support](foundation/mobile/task/capacitor-7-is-out-of-support.md) *(task)*: a user would only notice if a problem in it went unfixed.
 - [Navigation: A Link's # Part Can Crash the Page](foundation/navigation/bug/a-links-hash-can-crash-the-page.md): none of our own links do it.
