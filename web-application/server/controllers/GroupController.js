@@ -408,6 +408,19 @@ module.exports = class GroupController {
         })
     }
 
+    /**
+     * PATCH /group/:id
+     *
+     * Edit a group. Any edit clears site moderators' approval of the group, so
+     * it can be flagged again. A flag that's waiting for them, or a removal,
+     * stays.
+     *
+     * @param {Object} request The Express request: the group's id and the
+     * fields to change are in its body.
+     * @param {Object} response The Express response.
+     *
+     * @returns {Promise<void>}
+     */
     async patchGroup(request, response) {
         const currentUser = request.session.user
 
@@ -454,6 +467,13 @@ module.exports = class GroupController {
             throw new ControllerError(400, 'invalid',
                 `User submitted an invalid group: ${logString}`,
                 errorString)
+        }
+
+        // Moderators approved the group as it was, not as it's about to be.
+        // Clear their approval before the edit, so that if either fails we're
+        // never left with an edited group that's still approved.
+        if ( this.core.features.has('feat-408-flag-profiles-and-groups') ) {
+            await this.siteModerationDAO.deleteApprovedSiteModerationByGroupId(existing.id)
         }
 
         await this.groupDAO.updateGroup(group)

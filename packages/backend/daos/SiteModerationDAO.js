@@ -307,4 +307,44 @@ module.exports = class SiteModerationDAO extends DAO {
         `, [ postCommentId ])
     }
 
+    /**
+     * Delete a group's moderation if it's approved, as
+     * deleteApprovedSiteModerationByPostId() does a post's. Those of the
+     * group's posts are left alone.
+     *
+     * Needs the `feat-408-flag-profiles-and-groups` feature: without it, the
+     * column may not exist.
+     *
+     * @param {string} groupId The group that's being edited.
+     *
+     * @returns {Promise<void>}
+     */
+    async deleteApprovedSiteModerationByGroupId(groupId) {
+        await this.core.database.query(`
+            DELETE FROM site_moderation
+                WHERE site_moderation.group_id = $1
+                    AND site_moderation.status = 'approved'
+        `, [ groupId ])
+    }
+
+    /**
+     * Delete the moderation of a user's profile if it's approved, as
+     * deleteApprovedSiteModerationByPostId() does a post's. Those of what the
+     * user has posted, or flagged, are left alone.
+     *
+     * Needs the `feat-408-flag-profiles-and-groups` feature: without it, the
+     * column may not exist.
+     *
+     * @param {string} userProfileId The user whose profile is being edited.
+     *
+     * @returns {Promise<void>}
+     */
+    async deleteApprovedSiteModerationByUserProfileId(userProfileId) {
+        await this.core.database.query(`
+            DELETE FROM site_moderation
+                WHERE site_moderation.user_profile_id = $1
+                    AND site_moderation.status = 'approved'
+        `, [ userProfileId ])
+    }
+
 }

@@ -21,6 +21,7 @@ Cases covering group updates.
 - [ ] A file has been uploaded that can be referenced by fileId.
 - [ ] A Public Group, Public Group, has been created with User1 as admin, and
       User2 and User3 as members.
+- [ ] The `feat-408-flag-profiles-and-groups` feature is enabled.
 
 #### Cases
 
@@ -275,5 +276,37 @@ Cases covering group updates.
             - **Confirm the update is refused.**
         - Attempt to re-parent a subgroup.
             - **Confirm the update is refused.**
+
+#### Moderation
+
+- [ ] As a user, I can flag a group moderators approved once it's been edited. (covered: integration)
+    - As User7:
+        - Visit Public Group, open "More" and flag it for site moderators.
+    - As the site moderator:
+        - Approve the group.
+    - As User1:
+        - Go to Public Group -> Settings, change the title and submit.
+    - As User7:
+        - Reload Public Group, and open "More".
+            - **Confirm it no longer says "Approved", and offers the flag again.**
+        - Flag the group.
+            - **Confirm the flag is accepted.**
+    - Do the same, changing the group's image, description, short description,
+      rules and Posting Permissions.
+        - **Confirm the group can be flagged again after each.**
+
+- [ ] As a group admin, editing my group doesn't clear a flag on it, or bring it back once it's removed. (covered: integration)
+    - As User7:
+        - Flag Public Group for site moderators.
+    - As User1:
+        - Edit the group.
+    - As the site moderator:
+        - **Confirm the group is still in the moderation queue.**
+        - Reject the group.
+    - As User1:
+        - Request to edit the group.
+    - As User7:
+        - Visit Public Group.
+            - **Confirm it still shows as removed.**
 
 ### [Permissions](documentation/testing/test-cases/Group/update/permissions.md)

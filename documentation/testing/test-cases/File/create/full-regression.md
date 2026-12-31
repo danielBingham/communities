@@ -34,6 +34,15 @@ cases that aren't marked as covered are run by hand.
         - Delete the file, create a new one, and upload the image to that.
             - **Confirm the upload is accepted.**
 
+- [ ] As a user, I can't upload to a file that's already my profile's or group's image. (covered: integration)
+    - As User1, through the API:
+        - Create a file, and request to set it as your profile image before
+          uploading to it.
+        - Upload an image to it.
+            - **Confirm the upload is refused with a 409.**
+        - Do the same with the image of a group you're an admin of.
+            - **Confirm the same.**
+
 #### Processing
 
 - [ ] As a user, an uploaded image is resized into the sizes the app shows.

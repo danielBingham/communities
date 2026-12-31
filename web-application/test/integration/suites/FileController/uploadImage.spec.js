@@ -25,6 +25,8 @@ const { logout, loginAs } = require('../../../lib/authentication')
 const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
 const { fetchEndpoint } = require('../../../lib/fetchEndpoint')
 const { createPost, deleteAllPostsForUser } = require('../../../lib/posts')
+const { patchUser } = require('../../../lib/users')
+const { createGroup, deleteGroup, getGroup, patchGroup } = require('../../../lib/groups')
 const { postFile, uploadToFile, waitForProcessing, uploadMedia } = require('../../../lib/files')
 const { getMedia, getCorruptedMedia } = require('../../../lib/fixtures/media')
 
@@ -95,6 +97,37 @@ describe('POST /upload/:id/image', function() {
         assert.deepEqual(await readFile(other.session, id), original)
     })
 
+
+    it(`Should NOT accept an upload to a 'pending' File that's a user's profile picture`, async function() {
+        const { id } = await postFile(owner.session, owner.user.id, getMedia('image-1'))
+        const patched = await patchUser(owner.session, owner.user.id, { id: owner.user.id, fileId: id })
+        assert.equal(patched.status, 200)
+
+        assertRefused(await uploadToFile(owner.session, id, getMedia('image-1')))
+
+        const file = await fetchEndpoint('GET', `/file/${encodeURIComponent(id)}`, { session: owner.session })
+        assert.equal(file.content.entity.state, 'pending')
+        const removed = await patchUser(owner.session, owner.user.id, { id: owner.user.id, fileId: null })
+        assert.equal(removed.status, 200)
+    })
+
+    it(`Should NOT accept an upload to a 'pending' File that's a group's picture`, async function() {
+        const { id } = await postFile(owner.session, owner.user.id, getMedia('image-1'))
+        const group = await createGroup(owner.session)
+        try {
+            const patched = await patchGroup(owner.session, group.id, { id: group.id, fileId: id })
+            assert.equal(patched.status, 201)
+
+            assertRefused(await uploadToFile(owner.session, id, getMedia('image-1')))
+
+            const read = await getGroup(owner.session, group.id)
+            assert.equal(read.content.entity.fileId, id)
+            const file = await fetchEndpoint('GET', `/file/${encodeURIComponent(id)}`, { session: owner.session })
+            assert.equal(file.content.entity.state, 'pending')
+        } finally {
+            await deleteGroup(owner.session, group.id)
+        }
+    })
 
     it(`Should NOT let another user upload to a 'pending' File`, async function() {
         const { id } = await postFile(owner.session, owner.user.id, getMedia('image-1'))

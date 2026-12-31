@@ -61,9 +61,10 @@ module.exports = class FileController {
      * Put what a user has uploaded into storage, as the content of a File
      * that's waiting for it.
      *
-     * A File only ever takes one upload, so what a post's readers and moderators
-     * saw is what stays on it. To replace a file, or to try again after one
-     * fails to process, the user removes it and uploads a new one.
+     * A File only ever takes one upload, and only before it's on anything, so
+     * what readers and moderators saw on a post, profile or group is what stays
+     * on it. To replace a file, or to try again after one fails to process, the
+     * user removes it and uploads a new one.
      *
      * @param {File} file The File to upload to, which the user may update.
      * @param {string} currentPath Where multer put the upload. It's removed if
@@ -72,14 +73,14 @@ module.exports = class FileController {
      * @returns {Promise<string>} The path the upload is stored at. The File is
      * 'processing'.
      * @throws {ControllerError} 409 'conflict' if the File isn't 'pending', or is
-     * already on a post.
+     * already on a post, or a user's or group's picture.
      */
     async storeUpload(file, currentPath) {
         const isClaimed = await this.fileDAO.claimPendingFile(file.id)
         if ( isClaimed !== true ) {
             this.local.removeFile(currentPath)
             throw new ControllerError(409, 'conflict',
-                `Attempt to upload to File(${file.id}), which isn't 'pending', or is on a post.`,
+                `Attempt to upload to File(${file.id}), which isn't 'pending', or is in use.`,
                 `You can't upload to that file any more.  To replace it, remove it and upload a new one.`)
         }
 

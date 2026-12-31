@@ -36,6 +36,15 @@ const {
     setGroupMemberStatus,
     setGroupMemberRole
 } = require('../../../lib/groups')
+const { createGroupPost } = require('../../../lib/posts')
+const { uploadMedia } = require('../../../lib/files')
+const {
+    postSiteModerations,
+    getSiteModeration,
+    flagForSite,
+    flagGroupForSite,
+    moderateForSite
+} = require('../../../lib/siteModerations')
 const { isFeatureEnabled } = require('../../../lib/system')
 
 // The users these tests log in as, or act on.
@@ -61,6 +70,11 @@ after(async function() {
 const SUBGROUPS_FEATURE = 'issue-165-subgroups'
 let subgroupsEnabled = false
 
+// Groups can only be flagged behind this feature flag; the moderation describe
+// below skips itself when it is off.
+const FLAG_GROUPS_FEATURE = 'feat-408-flag-profiles-and-groups'
+let flagGroupsEnabled = false
+
 // ============================================================================
 // PATCH /group/:id drives GroupController.patchGroup(), which runs, in order:
 //   1. authentication                                     -> 401 not-authenticated
@@ -70,7 +84,8 @@ let subgroupsEnabled = false
 //   5. PermissionService.can(user, 'view', 'Group')       -> 404 not-found
 //   6. PermissionService.can(user, 'update', 'Group')     -> 403 not-authorized
 //   7. ValidationService.validateGroup(user, group, existing) -> 400 invalid
-//   8. updateGroup() + re-select                          -> 201 { entity, relations }
+//   8. clear site moderators' approval of the group, if it has one
+//   9. updateGroup() + re-select                          -> 201 { entity, relations }
 //
 // Note the ORDERING: the id-match check (step 3) happens BEFORE the group is
 // loaded, so a mismatched id on a group that doesn't exist is a 400 and not a
@@ -150,6 +165,7 @@ describe('PATCH /group/:id', function() {
 
     before(async function() {
         subgroupsEnabled = await isFeatureEnabled(SUBGROUPS_FEATURE)
+        flagGroupsEnabled = await isFeatureEnabled(FLAG_GROUPS_FEATURE)
     })
 
     describe("authentication and existence", function() {
@@ -1009,6 +1025,145 @@ describe('PATCH /group/:id', function() {
                     patchBody(hiddenPrivateChild.id, { type: 'hidden-private' }))
                 assert.equal(entity.type, 'hidden-private')
             })
+        })
+    })
+
+    // Editing a group that site moderators have looked at. Any edit clears
+    // their approval, as it does a post's.
+    describe("moderation", function() {
+        let owner, viewer, siteModerator
+
+        before(async function() {
+            owner = await loginAs('user1')
+            viewer = await loginAs('user7')
+            siteModerator = await loginAs('user-site-moderator')
+        })
+
+        after(async function() {
+            for (const user of [ owner, viewer, siteModerator ]) {
+                if ( user ) await logout(user.session)
+            }
+        })
+
+        // Flag a group as the viewer and, unless it's left flagged, decide on
+        // it as the site moderator.
+        async function moderate(groupId, status) {
+            const moderation = await flagGroupForSite(viewer.session, viewer.user.id, groupId)
+            if ( status !== 'flagged' ) {
+                await moderateForSite(siteModerator.session, siteModerator.user.id, moderation, status)
+            }
+            return moderation
+        }
+
+        // Make an open group for one test, moderated as above. It's deleted
+        // when the test ends, by a site moderator, since its admin can't see it
+        // once it's been removed.
+        async function createModeratedGroup(t, status) {
+            const group = await createGroup(owner.session, { type: 'open', postPermissions: 'anyone', about: 'Before the edit.' })
+            t.after(() => deleteGroup(siteModerator.session, group.id))
+            return { group: group, moderation: await moderate(group.id, status) }
+        }
+
+        // Check that a group has the moderation it had, and can't be flagged
+        // again.
+        async function assertStillModerated(groupId, moderation, status) {
+            const read = await getSiteModeration(siteModerator.session, moderation.id)
+            assert.equal(read.status, 200)
+            assert.equal(read.content.entity.status, status)
+            assert.equal(read.content.relations.groups[groupId]?.siteModerationId, moderation.id)
+
+            const flagged = await postSiteModerations(viewer.session, {
+                userId: viewer.user.id,
+                status: 'flagged',
+                groupId: groupId
+            })
+            assert.equal(flagged.status, 409)
+        }
+
+        for (const fields of [
+            { title: 'After the edit' },
+            { about: 'After the edit.' },
+            { shortDescription: 'After the edit.' },
+            { rules: 'After the edit.' },
+            { postPermissions: 'members' }
+        ]) {
+            it(`Should let an approved group be flagged again once its '${Object.keys(fields)[0]}' is edited`, async function(t) {
+                if ( ! flagGroupsEnabled ) { t.skip(`${FLAG_GROUPS_FEATURE} feature is not enabled`); return }
+                const { group, moderation } = await createModeratedGroup(t, 'approved')
+
+                const entity = await assertUpdated(owner.session, group.id, patchBody(group.id, fields))
+
+                assert.equal(entity.siteModerationId, null)
+                const cleared = await getSiteModeration(viewer.session, moderation.id)
+                assert.equal(cleared.status, 404)
+                const flagged = await flagGroupForSite(viewer.session, viewer.user.id, group.id)
+                assert.equal(flagged.status, 'flagged')
+                assert.notEqual(flagged.id, moderation.id)
+            })
+        }
+
+        it(`Should let an approved group be flagged again once its picture is added, replaced or removed`, async function(t) {
+            if ( ! flagGroupsEnabled ) { t.skip(`${FLAG_GROUPS_FEATURE} feature is not enabled`); return }
+            const { group } = await createModeratedGroup(t, 'approved')
+            const pictures = [
+                (await uploadMedia(owner.session, owner.user.id, 'image-1')).id,
+                (await uploadMedia(owner.session, owner.user.id, 'image-2')).id,
+                null
+            ]
+
+            for (const fileId of pictures) {
+                const entity = await assertUpdated(owner.session, group.id, patchBody(group.id, { fileId: fileId }))
+
+                assert.equal(entity.fileId, fileId)
+                assert.equal(entity.siteModerationId, null)
+                await moderate(group.id, 'approved')
+            }
+        })
+
+        it(`Should keep a group's approval when an edit to it is refused`, async function(t) {
+            if ( ! flagGroupsEnabled ) { t.skip(`${FLAG_GROUPS_FEATURE} feature is not enabled`); return }
+            const { group, moderation } = await createModeratedGroup(t, 'approved')
+
+            await assertForbidden(viewer.session, group.id, patchBody(group.id, { title: uniqueTitle() }))
+            await assertInvalid(owner.session, group.id, patchBody(group.id, { title: '' }))
+
+            await assertStillModerated(group.id, moderation, 'approved')
+        })
+
+        it(`Should leave the approval of other groups, and of a post in the group`, async function(t) {
+            if ( ! flagGroupsEnabled ) { t.skip(`${FLAG_GROUPS_FEATURE} feature is not enabled`); return }
+            const { group } = await createModeratedGroup(t, 'approved')
+            const other = await createModeratedGroup(t, 'approved')
+            const post = await createGroupPost(owner.session, owner.user.id, group.id, group.type)
+            const postModeration = await flagForSite(viewer.session, viewer.user.id, post.id)
+            await moderateForSite(siteModerator.session, siteModerator.user.id, postModeration, 'approved')
+
+            await assertUpdated(owner.session, group.id, patchBody(group.id, { title: uniqueTitle() }))
+
+            await assertStillModerated(other.group.id, other.moderation, 'approved')
+            const readPost = await getSiteModeration(viewer.session, postModeration.id)
+            assert.equal(readPost.status, 200)
+            assert.equal(readPost.content.entity.status, 'approved')
+        })
+
+        it(`Should leave a group flagged when it's edited before moderators decide`, async function(t) {
+            if ( ! flagGroupsEnabled ) { t.skip(`${FLAG_GROUPS_FEATURE} feature is not enabled`); return }
+            const { group, moderation } = await createModeratedGroup(t, 'flagged')
+
+            await assertUpdated(owner.session, group.id, patchBody(group.id, { title: uniqueTitle() }))
+
+            await assertStillModerated(group.id, moderation, 'flagged')
+        })
+
+        it(`Should NOT bring back a group moderators have removed`, async function(t) {
+            if ( ! flagGroupsEnabled ) { t.skip(`${FLAG_GROUPS_FEATURE} feature is not enabled`); return }
+            const { group, moderation } = await createModeratedGroup(t, 'rejected')
+
+            await assertUpdated(owner.session, group.id, patchBody(group.id, { title: uniqueTitle() }))
+
+            await assertStillModerated(group.id, moderation, 'rejected')
+            const read = await getGroup(viewer.session, group.id)
+            assert.equal(read.status, 403)
         })
     })
 })
