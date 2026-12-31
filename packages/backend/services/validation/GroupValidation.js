@@ -39,6 +39,17 @@ module.exports = class GroupValidation {
         this.groupSchema = new schema.GroupSchema()
     }
 
+    /**
+     * Check a group before it's created or edited: its fields, the things it
+     * refers to, and that they fit together.
+     *
+     * @param {User} currentUser The user creating or editing the group.
+     * @param {Object} group The group, or the fields of it that are changing.
+     * @param {Group} [existing] The group as it is now, if it's being edited.
+     *
+     * @returns {Promise<Object[]>} What's wrong with it, as `{ type, log,
+     * message }`: `message` is for the user. Empty if it's valid.
+     */
     async validateGroup(currentUser, group, existing) {
         const errors = []
 
@@ -91,7 +102,7 @@ module.exports = class GroupValidation {
             // fileId may be null.
             if ( group.fileId !== null ) {
                 const fileResults = await this.core.database.query(`
-                    SELECT id, user_id FROM files WHERE id = $1
+                    SELECT id, user_id, state FROM files WHERE id = $1
                 `, [ group.fileId ])
 
                 if ( fileResults.rows.length <= 0 ) {
@@ -145,6 +156,19 @@ module.exports = class GroupValidation {
                                     message: `You may not attach files that are already in use.`
                                 })
                             }
+                        }
+
+                        // As for a post's files (see PostValidation), the
+                        // group's image has to be there when it's saved, so
+                        // that it's what people see and moderators judge. That
+                        // goes for one the group already has too.
+                        const file = fileResults.rows[0]
+                        if ( file.state === 'pending' || file.state === 'processing' ) {
+                            errors.push({
+                                type: 'files:unfinished',
+                                log: `User attempting to attach a file that is still uploading or processing to their group: File(${file.id}) is '${file.state}'.`,
+                                message: `The group's image is still uploading or processing. Please wait for it to finish before saving.`
+                            })
                         }
                     }
                 }

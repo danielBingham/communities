@@ -81,6 +81,25 @@ Cases covering the user updating their profile.
         - Drag the crop box to an appropriate crop.  Submit the profile form.
             - **Confirm the image is cropped to the chosen crop box.**
 
+- [ ] As a user, I can't save a profile image until it has finished uploading and processing. (partially covered: integration)
+    - The requests through the API are covered, but not the form.
+    - As User1:
+        - Select "Edit Profile" from the User Menu, slow down your network
+          connection, and upload a profile image.
+            - **Confirm the form can't be submitted until the image is shown.**
+    - As User1, through the API:
+        - Create a file, and request to set it as your profile image before
+          uploading to it, and while what you uploaded is processing.
+            - **Confirm each request is refused with a 400.**
+        - Request it again once the file is ready.
+            - **Confirm it's your profile image.**
+
+- [ ] As a user, I can edit my profile and keep its image. (covered: e2e)
+    - As User1:
+        - Select "Edit Profile" from the User Menu.
+        - Change "About You", leave the image as it is, and submit the form.
+            - **Confirm About You updated, and the profile still shows its image.**
+
 - [ ] As a user, I can remove an uploaded profile image. (covered: e2e)
     - As User1:
         - Select "Edit Profile" from the User Menu.

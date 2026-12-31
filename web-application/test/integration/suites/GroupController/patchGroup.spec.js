@@ -37,7 +37,8 @@ const {
     setGroupMemberRole
 } = require('../../../lib/groups')
 const { createGroupPost } = require('../../../lib/posts')
-const { uploadMedia } = require('../../../lib/files')
+const { postFile, uploadToFile, waitForProcessing, uploadMedia } = require('../../../lib/files')
+const { getMedia } = require('../../../lib/fixtures/media')
 const {
     postSiteModerations,
     getSiteModeration,
@@ -844,9 +845,6 @@ describe('PATCH /group/:id', function() {
         })
 
         describe("fileId", function() {
-            // Attaching a real file needs an upload, which is out of scope for
-            // this pass (as it is in postGroups.spec.js).  The paths that need
-            // no upload are covered here.
             it(`Should reject a non-UUID fileId`, async function() {
                 await assertInvalid(owner.session, group.id, patchBody(group.id, { fileId: 'not-a-uuid' }))
             })
@@ -856,6 +854,29 @@ describe('PATCH /group/:id', function() {
             it(`Should accept a null fileId`, async function() {
                 const entity = await assertUpdated(owner.session, group.id, patchBody(group.id, { fileId: null }))
                 assert.equal(entity.fileId, null)
+            })
+
+            async function assertUnfinished(fileId) {
+                const response = await patchGroup(owner.session, group.id, patchBody(group.id, { fileId: fileId }))
+                assert.equal(response.status, 400)
+                assert.equal(response.content.error.type, 'invalid')
+                assert.match(response.content.error.message, /wait for it to finish/)
+            }
+
+            it(`Should reject a fileId that hasn't been uploaded, or is processing, and accept it once it's ready`, async function() {
+                const { id } = await postFile(owner.session, owner.user.id, getMedia('image-1'))
+                await assertUnfinished(id)
+
+                const uploaded = await uploadToFile(owner.session, id, getMedia('image-1'))
+                assert.equal(uploaded.status, 200)
+                await assertUnfinished(id)
+                const read = await getGroup(owner.session, group.id)
+                assert.equal(read.content.entity.fileId, null)
+
+                const file = await waitForProcessing(owner.session, id)
+                assert.equal(file.state, 'ready')
+                const entity = await assertUpdated(owner.session, group.id, patchBody(group.id, { fileId: id }))
+                assert.equal(entity.fileId, id)
             })
         })
 

@@ -59,6 +59,7 @@ reach through the UI.
 
 - [Authentication: An Invalid Invitation Token Fails With a Server Error](Authentication/bug/an-invalid-invitation-token-fails-with-a-server-error.md)
 - [Contribution: Stored Contribution Amounts Go Stale](Contribution/bug/stored-contribution-amounts-go-stale.md): only affects totals we take from the database, not what a user sees.
+- [File: A Cropped Image Shows Uncropped Until a Reload](File/bug/a-cropped-image-shows-uncropped-until-a-reload.md): only when it's an image the page has already shown.
 - [File: Some Refused Uploads Stay in `tmp`](File/bug/some-refused-uploads-stay-in-tmp.md): they take up a web pod's disk until it's replaced.
 - [Group: Editing a Group Responds Without Its Relations](Group/bug/editing-a-group-responds-without-its-relations.md): the app already has them.
 - [GroupSubscription: Getting a Group Subscription by Its ID Always Fails](GroupSubscription/bug/getting-a-group-subscription-by-its-id-always-fails.md): nothing calls it yet.

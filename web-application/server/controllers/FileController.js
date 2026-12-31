@@ -625,14 +625,14 @@ module.exports = class FileController {
             }
         }
 
+        // Before the job's queued, as for an upload. If the job finished first,
+        // this would undo its 'ready', and the image couldn't be saved to a
+        // profile or group.
+        await this.fileDAO.updateFile({ id: fileId, state: 'processing' })
+
         const job = await this.core.queues['resize-image'].add({ session: { user: currentUser }, fileId: file.id }, { attempts: 3 })
 
-        const patch = {
-            id: fileId,
-            state: 'processing',
-            jobId: job.id
-        }
-        await this.fileDAO.updateFile(patch)
+        await this.fileDAO.updateFile({ id: fileId, jobId: job.id })
 
         const entityResults = await this.fileDAO.selectFiles({
             where: `files.id = $1`,

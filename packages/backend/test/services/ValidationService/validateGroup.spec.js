@@ -214,5 +214,52 @@ describe('ValidationService.validateGroup()', function() {
 
             expect(errors.length).toBe(0)
         })
+
+        for (const [ state, expected ] of [
+            [ 'pending', [ 'files:unfinished' ] ],
+            [ 'processing', [ 'files:unfinished' ] ],
+            [ 'ready', [] ]
+        ]) {
+            it(`Should ${ expected.length > 0 ? 'error' : 'pass' } when creating a group with a file that is '${state}'`, async function() {
+                const service = new ValidationService(core)
+
+                const currentUser = entities.users.dictionary['f5e9e853-6803-4a74-98c3-23fb0933062f']
+                const group = {
+                    type: 'open',
+                    postPermissions: 'members',
+                    title: 'A Test Group',
+                    slug: 'a-test-group',
+                    fileId: 'c8d958ac-4bed-44ad-a934-ca28e3525461'
+                }
+
+                core.database.query.mockReturnValue(undefined)
+                    .mockReturnValueOnce({ rowCount: 1, rows: [{ id: group.fileId, user_id: currentUser.id, state: state }]})
+                    .mockReturnValueOnce({ rowCount: 0, rows: []})
+
+                const errors = await service.validateGroup(currentUser, group, null)
+
+                expect(errors.map((error) => error.type)).toEqual(expected)
+            })
+
+            // The file may be another admin's.
+            it(`Should ${ expected.length > 0 ? 'error' : 'pass' } when editing a group that already has a file that is '${state}'`, async function() {
+                const service = new ValidationService(core)
+
+                const currentUser = entities.users.dictionary['f5e9e853-6803-4a74-98c3-23fb0933062f']
+                const existing = {
+                    id: 'd3d5d52e-8c9b-427e-9823-9b9c5af77a6a',
+                    fileId: 'c8d958ac-4bed-44ad-a934-ca28e3525461'
+                }
+                const group = { id: existing.id, fileId: existing.fileId }
+
+                core.database.query.mockReturnValue(undefined)
+                    .mockReturnValueOnce({ rowCount: 1, rows: [{ id: group.fileId, user_id: '5c44ce06-1687-4709-b67e-de76c05acb6a', state: state }]})
+                    .mockReturnValueOnce({ rowCount: 1, rows: [{ id: group.fileId, postId: null, userId: null, groupId: existing.id, linkPreviewId: null, parentId: null }]})
+
+                const errors = await service.validateGroup(currentUser, group, existing)
+
+                expect(errors.map((error) => error.type)).toEqual(expected)
+            })
+        }
     })
 })

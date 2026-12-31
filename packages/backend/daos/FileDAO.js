@@ -191,9 +191,10 @@ module.exports = class FilesDAO extends DAO {
      *
      * A File that's on a post, or is a user's or group's picture, can't be
      * claimed, even if it's pending, so that what's on them only changes when
-     * they're edited. The app waits for a file to be ready before it saves a
-     * profile, group or post with it. Only posts are refused without that (see
-     * PostValidation), and posts from before they were can have pending files.
+     * they're edited. Files have to be ready before they're attached to any of
+     * them (see PostValidation, GroupValidation and validateUser() on
+     * ValidationService), but ones from before that was so can have files that
+     * aren't.
      *
      * @param {string} fileId The File that's being uploaded to.
      *

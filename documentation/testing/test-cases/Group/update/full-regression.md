@@ -39,6 +39,25 @@ Cases covering group updates.
             - **Confirm the URL field is not editable.**
             - **Confirm the Visibility control is not editable.**
 
+- [ ] As a group admin, I can update a group and keep its image. (covered: e2e)
+    - As User1:
+        - Go to the Settings of a group with an image.
+        - Change the short description, leave the image as it is, and submit.
+            - **Confirm the description changed, and the group still shows its image.**
+
+- [ ] As a group admin, I can't change the group's image until it has finished uploading and processing. (partially covered: integration)
+    - The requests through the API are covered, but not the form.
+    - As User1:
+        - Go to Public Group -> Settings, slow down your network connection, and
+          upload a new image.
+            - **Confirm the form can't be submitted until the image is shown.**
+    - As User1, through the API:
+        - Create a file, and request to set it as the group's image before
+          uploading to it, and while what you uploaded is processing.
+            - **Confirm each request is refused with a 400.**
+        - Request it again once the file is ready.
+            - **Confirm it's the group's image.**
+
 - [ ] As a group admin, renaming the group notifies its members. (covered: e2e)
     - As User1:
         - Go to Public Group -> Settings, change the title to "Renamed Group" and submit.
