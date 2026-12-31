@@ -47,7 +47,7 @@ Bugs a user can run into through the UI, but is unlikely to during normal use.
 - [PostComment: The Comment Endpoints Hide Blocked Users' Comments From Site Moderators](PostComment/bug/the-comment-endpoints-hide-blocked-users-comments-from-site-moderators.md): only site moderators, when they open the moderation of one.
 - [User: Site Moderators Can't Open a Banned User's Profile](User/bug/site-moderators-cant-open-a-banned-users-profile.md)
 - [UserRelationship: Friend Requests Sent at the Same Moment Aren't Confirmed](UserRelationship/bug/friend-requests-sent-at-the-same-moment-arent-confirmed.md)
-- [Errors: The Error Page Is Blank](foundation/errors/bug/the-error-page-is-blank.md): only once something else has crashed.
+- [Errors: The App Never Says It Can't Reach the Server](foundation/errors/bug/the-app-never-says-it-cant-reach-the-server.md): only when the server can't be reached as the app opens.
 - [Mobile: A Failed Live Update Isn't Tried Again](foundation/mobile/bug/a-failed-live-update-isnt-tried-again.md): only in the apps, on a poor connection.
 - [Mobile: Capacitor 7 Is Out of Support](foundation/mobile/task/capacitor-7-is-out-of-support.md) *(task)*: a user would only notice if a problem in it went unfixed.
 - [Navigation: A Link's # Part Can Crash the Page](foundation/navigation/bug/a-links-hash-can-crash-the-page.md): none of our own links do it.
@@ -73,9 +73,11 @@ reach through the UI.
 - [PostSubscription: Getting a Post Subscription by Its ID Always Fails](PostSubscription/bug/getting-a-post-subscription-by-its-id-always-fails.md): nothing reaches it yet.
 - [PostSubscription: Subscribing to a Malformed Post ID Fails With a Server Error](PostSubscription/bug/subscribing-to-a-malformed-post-id-fails-with-a-server-error.md)
 - [User: Users With a Removed Profile Are Missing From Their Own User List](User/bug/users-with-a-removed-profile-are-missing-from-their-own-user-list.md)
+- [Build: Changing an Import Can Stop the Dev Server](foundation/build/bug/changing-an-import-can-stop-the-dev-server.md): only in development.
 - [Build: Moving to Babel 8 Waits on Jest](foundation/build/task/moving-to-babel-8-waits-on-jest.md) *(task)*: a user sees nothing.
 - [Events: Job Subscriptions Outlive Their Connections](foundation/events/bug/job-subscriptions-outlive-their-connections.md): only takes up memory and logs errors, and a user never sees it.
 - [Mobile: Generating Icons Stops at the Web Icons](foundation/mobile/bug/generating-icons-stops-at-the-web-icons.md): a user sees nothing.
+- [Mobile: Pull to Refresh Listeners Outlive Their Pages on iOS](foundation/mobile/bug/pull-to-refresh-listeners-outlive-their-pages-on-ios.md): a user sees nothing.
 - [Mobile: The Apps Send Usage Statistics to Capgo](foundation/mobile/task/the-apps-send-usage-statistics-to-capgo.md) *(task)*: a user sees nothing, and it's in the Privacy Statement.
 - [Session: The Session Fork's Tests Don't Run](foundation/session/bug/the-session-forks-tests-dont-run.md): only matters when the fork changes.
 - [Validation: Malformed IDs Fail With a Server Error](foundation/validation/bug/malformed-ids-fail-with-a-server-error.md)
