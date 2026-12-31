@@ -83,15 +83,17 @@ const LinkPreview = function({ id }) {
 
     if ( isLinkable(linkPreview.url, host) ) {
         return (
-            <a target="_blank" href={linkPreview.url}>
-                { linkPreview.fileId !== null && <File id={linkPreview.fileId} width={650} type="image" /> }
-                { linkPreview.fileId === null && linkPreview.imageUrl && <Image src={linkPreview.imageUrl} /> }
-                <div className="link-preview__details">
-                    <div className="link-preview__site">{linkPreview.siteName}</div>
-                    <h2 className="link-preview__title">{linkPreview.title}</h2>
-                    <div className="link-preview__description">{description}</div>
-                </div>
-            </a>
+            <div className="link-preview">
+                <a target="_blank" href={linkPreview.url}>
+                    { linkPreview.fileId !== null && <File id={linkPreview.fileId} width={650} type="image" /> }
+                    { linkPreview.fileId === null && linkPreview.imageUrl && <Image src={linkPreview.imageUrl} /> }
+                    <div className="link-preview__details">
+                        <div className="link-preview__site">{linkPreview.siteName}</div>
+                        <h2 className="link-preview__title">{linkPreview.title}</h2>
+                        <div className="link-preview__description">{description}</div>
+                    </div>
+                </a>
+            </div>
         )
     }
 

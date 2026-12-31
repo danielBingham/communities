@@ -69,11 +69,11 @@ describe('LinkPreview', function() {
         expect(link.querySelector('.link-preview__title').textContent).toBe('A Page')
     })
 
-    it('Should show the preview without a link when it is not an address we link to', async function() {
+    it('Should refuse to render the preview when the address is not linkable', async function() {
         await renderPreview('https://localhost/a')
 
         expect(container.querySelector('a')).toBeNull()
-        expect(container.querySelector('.link-preview__title').textContent).toBe('A Page')
-        expect(container.querySelector('.link-preview__description').textContent).toBe('About it.')
+        expect(container.querySelector('.link-preview__title')).toBeNull()
+        expect(container.querySelector('.link-preview__description')).toBeNull()
     })
 })
