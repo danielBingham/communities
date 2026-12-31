@@ -7,8 +7,18 @@ stack or another environment.
 
 ## What You Need
 
-- **iOS:** a Mac with Xcode and CocoaPods.
-- **Android:** Android Studio, with an emulator or a device.
+- **iOS:** a Mac with Xcode 26 and CocoaPods. Not Xcode 27 yet: apps it
+  builds have to use iOS's scene life cycle, which Capacitor 7 doesn't, so
+  ours would crash when it opens (see
+  [Capacitor 7 Is Out of Support](../issues/foundation/mobile/task/capacitor-7-is-out-of-support.md)).
+- **Android:** Android Studio, with an emulator or a device, and:
+  - Android SDK Platform 36, from the SDK Manager.
+  - A **Gradle JDK** of 21, in Settings > Build, Execution, Deployment >
+    Build Tools > Gradle. Newer versions of Android Studio come with Java 25,
+    which our version of Gradle can't run on: the build fails with
+    `Unsupported class file major version 69`.
+  - Decline Android Studio's offers to upgrade the Android Gradle plugin.
+    Version 9 needs changes to our build files, and to Capacitor's.
 - The repository's dependencies installed (`npm ci`).
 
 ## Building

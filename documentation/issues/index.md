@@ -32,6 +32,7 @@ Bugs a user is likely to run into through the UI during normal use.
 Bugs a user can run into through the UI, but is unlikely to during normal use.
 
 - [Blocklist: The Blocklist Only Shows Its First Page](Blocklist/bug/the-blocklist-only-shows-its-first-page.md): only site admins, once more than 20 domains are blocked.
+- [File: An Image That Fails Quickly Can Look Stuck](File/bug/an-image-that-fails-quickly-can-look-stuck.md): only seen now and then, with a corrupted image.
 - [GroupMember: Banning a Member Who's Already Banned Fails](GroupMember/bug/banning-a-member-whos-already-banned-fails.md): takes two moderators banning the same member.
 - [GroupModeration: Moderators Can't Reverse a Decision in the App](GroupModeration/feature/moderators-cant-reverse-a-decision-in-the-app.md) *(feature)*
 - [GroupModeration: Who Should See Why a Post Was Removed?](GroupModeration/question/who-should-see-why-a-post-was-removed.md) *(question)*
@@ -46,6 +47,10 @@ Bugs a user can run into through the UI, but is unlikely to during normal use.
 - [PostComment: The Comment Endpoints Hide Blocked Users' Comments From Site Moderators](PostComment/bug/the-comment-endpoints-hide-blocked-users-comments-from-site-moderators.md): only site moderators, when they open the moderation of one.
 - [User: Site Moderators Can't Open a Banned User's Profile](User/bug/site-moderators-cant-open-a-banned-users-profile.md)
 - [UserRelationship: Friend Requests Sent at the Same Moment Aren't Confirmed](UserRelationship/bug/friend-requests-sent-at-the-same-moment-arent-confirmed.md)
+- [Errors: The Error Page Is Blank](foundation/errors/bug/the-error-page-is-blank.md): only once something else has crashed.
+- [Mobile: A Failed Live Update Isn't Tried Again](foundation/mobile/bug/a-failed-live-update-isnt-tried-again.md): only in the apps, on a poor connection.
+- [Mobile: Capacitor 7 Is Out of Support](foundation/mobile/task/capacitor-7-is-out-of-support.md) *(task)*: a user would only notice if a problem in it went unfixed.
+- [Navigation: A Link's # Part Can Crash the Page](foundation/navigation/bug/a-links-hash-can-crash-the-page.md): none of our own links do it.
 
 ## Low
 
@@ -67,6 +72,7 @@ reach through the UI.
 - [User: Users With a Removed Profile Are Missing From Their Own User List](User/bug/users-with-a-removed-profile-are-missing-from-their-own-user-list.md)
 - [Build: Moving to Babel 8 Waits on Jest](foundation/build/task/moving-to-babel-8-waits-on-jest.md) *(task)*: a user sees nothing.
 - [Events: Job Subscriptions Outlive Their Connections](foundation/events/bug/job-subscriptions-outlive-their-connections.md): only takes up memory and logs errors, and a user never sees it.
-- [Mobile: Capacitor Plugins Differ Between the Apps and the Client](foundation/mobile/bug/capacitor-plugins-differ-between-the-apps-and-the-client.md): nothing has been seen to go wrong.
+- [Mobile: Generating Icons Stops at the Web Icons](foundation/mobile/bug/generating-icons-stops-at-the-web-icons.md): a user sees nothing.
+- [Mobile: The Apps Send Usage Statistics to Capgo](foundation/mobile/task/the-apps-send-usage-statistics-to-capgo.md) *(task)*: a user sees nothing, and it's in the Privacy Statement.
 - [Session: The Session Fork's Tests Don't Run](foundation/session/bug/the-session-forks-tests-dont-run.md): only matters when the fork changes.
 - [Validation: Malformed IDs Fail With a Server Error](foundation/validation/bug/malformed-ids-fail-with-a-server-error.md)

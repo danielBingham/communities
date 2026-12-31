@@ -26,10 +26,12 @@ export const useAppState = function() {
     const dispatch = useDispatch()
 
     useEffect(() => {
+        let listener = null
+
         // If this is mobile, refresh authentication anytime the app is
         // brought back to the foreground.
         if ( Capacitor.getPlatform() === 'ios' || Capacitor.getPlatform() === 'android' ) {
-            App.addListener('appStateChange', (event) => {
+            listener = App.addListener('appStateChange', (event) => {
                 try { 
                     dispatch(setIsActive(event.isActive))
                     if ( event.isActive ) {
@@ -80,10 +82,14 @@ export const useAppState = function() {
             })
         }
 
+        // Only remove our own listener.  This runs whenever currentUser
+        // changes, which is each time the app comes back to the foreground, and
+        // App.removeAllListeners() would also remove the one
+        // useNativeDeepLinks() adds once, when the app starts.
         return () => {
-            if ( Capacitor.getPlatform() === 'ios' || Capacitor.getPlatform() === 'android' ) {
-                App.removeAllListeners()
-            }
+            listener?.then((handle) => handle.remove()).catch((error) => {
+                logger.error(`Failed to remove the app state listener: `, error)
+            })
         }
     }, [ currentUser ])
 }

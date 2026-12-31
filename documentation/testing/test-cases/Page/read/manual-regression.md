@@ -98,6 +98,22 @@ News posts themselves are covered in [Read News](documentation/testing/test-case
         - Open the app.
             - **Confirm the logo shows, then "Log in to Communities" over the login form.**
 
+#### Links that open the apps
+
+- [ ] As a user of the mobile app, a link to Communities opens its page in the app.
+    - As User1, logged in to the iOS or Android app:
+        - Close the app completely.
+        - From another app, such as Messages, open a link to a post.
+            - **Confirm the app opens on the post.**
+
+- [ ] As a user of the mobile app, links still open their page after I've been away from the app.
+    - As User1, logged in to the iOS or Android app:
+        - Go to the phone's home screen and back to the app, twice.
+        - From another app, open a link to a post.
+            - **Confirm the app shows the post.**
+        - From another app, open a link to a comment on another post.
+            - **Confirm the app shows that post.**
+
 #### The About page
 
 - [ ] As anyone, the About page shows the latest news.

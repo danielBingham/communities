@@ -124,6 +124,13 @@ The sample media are in `web-application/test/lib/fixtures/assets`.
         - Make a post with an incomplete link, without its `https://`.
             - **Confirm the link is highlighted.**
 
+- [ ] As a user, an address that isn't on the web shows as text in the post body.
+    - NOTE: This needs staging. Running locally, `localhost` is where
+      Communities is, so it's a link.
+    - As User1:
+        - Make a post with `https://localhost/a/page` in the body.
+            - **Confirm the address shows as text, and isn't a link.**
+
 - [ ] As a user, a long link doesn't break the mobile layout. (covered: e2e)
     - As User1:
         - Make a post with a link with a long string in the body.
