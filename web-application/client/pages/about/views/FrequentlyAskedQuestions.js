@@ -28,6 +28,8 @@ import {
     ShieldExclamationIcon
 } from '@heroicons/react/24/solid'
 
+import { getHashId } from '/lib/links'
+
 import AboutMasthead from '/components/about/AboutMasthead'
 import AboutSearch from '/components/about/AboutSearch'
 import AboutQuestion from '/components/about/AboutQuestion'
@@ -110,7 +112,7 @@ const FrequentlyAskedQuestions = function() {
 
     // Open the question a link points to.
     useEffect(() => {
-        const id = decodeURIComponent(location.hash.replace(/^#/, ''))
+        const id = getHashId(location.hash)
         const exists = FAQ_TOPICS.some((topic) => topic.questions.some((question) => question.id === id))
         if ( exists ) {
             setOpenIds((current) => new Set(current).add(id))

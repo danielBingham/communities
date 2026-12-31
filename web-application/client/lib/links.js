@@ -71,3 +71,31 @@ export const isLinkable = function(href, host) {
         .replace(/^\/+/, '/')
     return ! path.toLowerCase().startsWith(NATIVE_PATH_PREFIX)
 }
+
+/**
+ * Get the id of the part of the page a link's hash points to, to compare with
+ * an element's or to look one up with `document.getElementById()`.
+ *
+ * Links come from anywhere, so a hash can be anything.  Never give one to
+ * `document.querySelector()`, which throws on any that isn't a valid CSS
+ * selector (`#1`, `#a=b`), or to `decodeURIComponent()` on its own, which
+ * throws on a malformed escape (`#100%`).  Either crashes the page.
+ *
+ * @param {string} [hash] The hash, from the router's location, with its `#`.
+ *
+ * @returns {string} The id, or '' if the link doesn't point to a part of the
+ * page.  There may be no element with it.
+ */
+export const getHashId = function(hash) {
+    if ( ! hash ) {
+        return ''
+    }
+
+    const id = hash.replace(/^#/, '')
+    try {
+        return decodeURIComponent(id)
+    } catch (error) {
+        // It has a malformed escape, so take it as it's written.
+        return id
+    }
+}

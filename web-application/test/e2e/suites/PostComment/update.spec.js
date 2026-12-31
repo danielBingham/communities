@@ -40,8 +40,10 @@ const assert = require('node:assert/strict')
 
 const { loginAs } = require('../../../lib/authentication')
 const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
-const { createPost } = require('../../../lib/posts')
+const { createPost, createGroupPost } = require('../../../lib/posts')
 const { addComment } = require('../../../lib/postComments')
+const { createGroup, deleteGroup, joinOpenGroup } = require('../../../lib/groups')
+const { flagForGroup } = require('../../../lib/groupModerations')
 const { makeFriends } = require('../../../lib/relationships')
 
 const { startBrowser, stopBrowser, openAs, cleanUp } = require('../../lib/browser')
@@ -59,6 +61,9 @@ describe('Update PostComment', function() {
 
     // User1's public post, which the tests comment on, made through the API.
     let post = null
+
+    // User1's group, which User2 has joined, made by the test that needs it.
+    let group = null
 
     before(async function() {
         await startBrowser()
@@ -90,6 +95,9 @@ describe('Update PostComment', function() {
 
     after(async function() {
         await stopBrowser()
+        if ( group !== null ) {
+            await deleteGroup(user1.session, group.id)
+        }
         await deleteSuiteUsers()
     })
 
@@ -233,6 +241,35 @@ describe('Update PostComment', function() {
         await commentLib.discardCommentForm(formLocator)
         await assertComment(postLocator, original.id, original.content)
         assert.equal(await postLocator.getByText(changed).count(), 0)
+    })
+
+    it('As a user, I can edit a comment I opened by its link, after it was flagged.', { tags: [ 'full-regression' ] }, async function() {
+        group = await createGroup(user1.session)
+        await joinOpenGroup(user2.session, group.id, user2.user.id)
+        const groupPost = await createGroupPost(user1.session, user1.user.id, group.id, group.type, {
+            content: postLib.uniqueText('A group post to comment on')
+        })
+        const original = await addComment(user2.session, groupPost.id, postLib.uniqueText('A comment to flag'))
+        const edited = postLib.uniqueText('An edit once flagged')
+
+        // User2 opens the link to their comment.
+        const { page } = await openAs('user2')
+        await openPage(page, `/group/${group.slug}/${groupPost.id}#comment-${original.id}`)
+        await postLib.waitForPermalinkPage(page)
+        const postLocator = postLib.getPostById(page, groupPost.id)
+        const commentLocator = commentLib.getCommentById(postLocator, original.id)
+        await assertComment(postLocator, original.id, original.content)
+        const classes = (await commentLocator.getAttribute('class')).split(/\s+/)
+        assert.ok(classes.includes('highlight'), `Expected the linked comment to be highlighted: its classes are ${JSON.stringify(classes)}.`)
+
+        // User1 flags it while User2 has it open, so User2's page first hears
+        // of the flag when it saves the edit.
+        await flagForGroup(user1.session, user1.user.id, group.id, groupPost.id, original.id)
+        await commentLib.editComment(postLocator, commentLocator)
+        await commentLib.getCommentTextbox(commentLib.getEditForm(postLocator)).fill(edited)
+        await commentLib.saveCommentEdit(postLocator, commentLocator)
+
+        await assertComment(postLocator, original.id, edited)
     })
 
     it(`A user cannot edit another user's comment.`, { tags: [ 'full-regression' ] }, async function() {

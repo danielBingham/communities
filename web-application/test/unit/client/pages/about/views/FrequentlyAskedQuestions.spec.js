@@ -148,6 +148,15 @@ describe('FrequentlyAskedQuestions', function() {
         }
     })
 
+    it.each([ '#1', '#how-is-it-funded?a=b', '#%', '#100%', '#%E0%A4%A' ])('Should show every question, closed, for a link ending in %s', async function(hash) {
+        await renderAt(`/about/faq${hash}`)
+
+        expect(shownIds()).toEqual(QUESTIONS.map((question) => question.id))
+        for (const question of QUESTIONS) {
+            expect(isOpen(question.id)).toBe(false)
+        }
+    })
+
     it('Should find questions by their question, short answer, or full answer', async function() {
         await renderAt('/about/faq')
 

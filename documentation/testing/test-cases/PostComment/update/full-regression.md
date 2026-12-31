@@ -12,6 +12,7 @@ Cases covering editing comments on posts.
 - [ ] User2 has been created.
 - [ ] User3 has been created and is friends with User2.
 - [ ] A site moderator has been created.
+- [ ] A Public Group has been created by User1, with a post in it, and User2 has joined it.
 
 #### Cases
 
@@ -34,6 +35,17 @@ Cases covering editing comments on posts.
             - **Confirm the edit still has the changed text.**
         - Click "Cancel", then "Discard Edits".
             - **Confirm the comment shows its original text.**
+
+- [ ] As a user, I can edit a comment I opened by its link, after it was flagged. (covered: e2e)
+    - As User2:
+        - Comment on User1's post in Public Group.
+        - Copy the link to your comment, and paste it into the browser's address bar.
+            - **Confirm the post shows, with your comment highlighted.**
+    - As User1:
+        - Flag User2's comment for group moderators.
+    - As User2:
+        - Without reloading the page, edit your comment.
+            - **Confirm the page still shows, with your comment as you edited it.**
 
 - [ ] A user **cannot** edit another user's comment. (covered: e2e, integration)
     - As User2:
