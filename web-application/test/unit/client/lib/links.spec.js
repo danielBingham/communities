@@ -1,9 +1,10 @@
 /******************************************************************************
  * Which addresses the client links to: the ones people write in posts, and
- * the ones that open the native apps.
+ * the ones that open the native apps.  And what the hash at the end of a link
+ * points to.
  ******************************************************************************/
 
-import { isLinkable } from '/lib/links'
+import { isLinkable, getHashId } from '/lib/links'
 
 const HOST = 'https://communities.social'
 const LOCAL_HOST = 'https://localhost:3000'
@@ -64,5 +65,34 @@ describe('isLinkable()', function() {
     it('Should link to localhost when Communities is running there', function() {
         expect(isLinkable('https://localhost:3000/a/page', LOCAL_HOST)).toBe(true)
         expect(isLinkable('https://localhost:3000/_capacitor_test', LOCAL_HOST)).toBe(false)
+    })
+})
+
+describe('getHashId()', function() {
+
+    it.each([ '', '#', null, undefined ])('Should get nothing from %p, which does not point anywhere', function(hash) {
+        expect(getHashId(hash)).toBe('')
+    })
+
+    it.each([
+        [ '#funded-by-you', 'funded-by-you' ],
+        [ '#comment-7c0f4d8e-0000-4000-8000-000000000001', 'comment-7c0f4d8e-0000-4000-8000-000000000001' ],
+        [ '#1', '1' ],
+        [ '##', '#' ],
+        [ '#a=b?c/d', 'a=b?c/d' ],
+        [ '#caf%C3%A9', 'café' ],
+        [ '#café', 'café' ],
+        [ '#100%25', '100%' ]
+    ])('Should get the id %s points to', function(hash, id) {
+        expect(getHashId(hash)).toBe(id)
+    })
+
+    it.each([
+        [ '#%', '%' ],
+        [ '#100%', '100%' ],
+        [ '#%E0%A4%A', '%E0%A4%A' ],
+        [ '#%ff', '%ff' ]
+    ])('Should take %s, whose escape is malformed, as it is written', function(hash, id) {
+        expect(getHashId(hash)).toBe(id)
     })
 })

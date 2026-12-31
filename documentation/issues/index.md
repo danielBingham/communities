@@ -50,7 +50,6 @@ Bugs a user can run into through the UI, but is unlikely to during normal use.
 - [Errors: The Error Page Is Blank](foundation/errors/bug/the-error-page-is-blank.md): only once something else has crashed.
 - [Mobile: A Failed Live Update Isn't Tried Again](foundation/mobile/bug/a-failed-live-update-isnt-tried-again.md): only in the apps, on a poor connection.
 - [Mobile: Capacitor 7 Is Out of Support](foundation/mobile/task/capacitor-7-is-out-of-support.md) *(task)*: a user would only notice if a problem in it went unfixed.
-- [Navigation: A Link's # Part Can Crash the Page](foundation/navigation/bug/a-links-hash-can-crash-the-page.md): none of our own links do it.
 
 ## Low
 

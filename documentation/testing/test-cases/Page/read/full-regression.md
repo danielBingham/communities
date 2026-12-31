@@ -2,7 +2,7 @@
 
 Cases covering the pages anyone can open without an account (the welcome page
 and the about pages), the metadata the server puts in each page for link
-previews, and addresses that aren't pages.
+previews, addresses that aren't pages, and links to part of a page.
 
 News posts themselves are covered in [Read News](documentation/testing/test-cases/News/read/).
 
@@ -50,6 +50,22 @@ metadata is the `<title>` tag and the `og:` and `twitter:` `<meta>` tags.
           Friends page.
             - **Confirm each has the site's default title and description.**
             - **Confirm none of them includes any of the post's content or your profile's details.**
+
+#### Links to part of a page
+
+- [ ] As anyone, a link to part of a page shows the page, whatever is after its #. (covered: e2e)
+    - As an unauthenticated visitor:
+        - Go to `/about#1`, then `/about/team#daniel-bingham?utm_source=newsletter`, then `/about/faq#100%`, each in a new tab.
+            - **Confirm each shows its page, from the top.**
+        - Go to `/about/faq#how-is-it-funded`.
+            - **Confirm the page scrolls to "How is it funded?", with its full answer open.**
+
+- [ ] As a user, I can follow a link in a post to part of a page, whatever is after its #. (covered: e2e)
+    - As User1:
+        - Create a post with a link to `/about#1` on the site's host, and click the link.
+            - **Confirm the About page shows.**
+        - Click "FAQ" in the About menu.
+            - **Confirm the FAQ page shows.**
 
 #### Mobile apps
 

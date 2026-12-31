@@ -11,6 +11,8 @@ import { useSiteModeration } from '/lib/hooks/SiteModeration'
 import { useGroupModeration } from '/lib/hooks/GroupModeration'
 import { usePostLink } from '/lib/hooks/Post'
 
+import { getHashId } from '/lib/links'
+
 import DateTag from '/components/DateTag'
 import UserTag from '/components/users/UserTag'
 
@@ -54,26 +56,29 @@ const PostComment = function({ postId, id, onReply, hideReactions }) {
     // usePostLink doesn't query, so this won't double query.
     const postLink = usePostLink(postId)
 
+    // We don't show the comment until we have its moderations, since they decide
+    // what we show.  They can load after it does.
+    const isLoaded = comment !== null && comment !== undefined
+        && ( comment.siteModerationId === null || siteModeration !== null )
+        && ( comment.groupModerationId === null || groupModeration !== null )
+
     const location = useLocation()
     // This is necessary to enable linking to anchors in the page.
     //
     // TODO Techdebt Arguably we could put this on the top level App page...
     useEffect(function() {
-        if ( comment !== null && comment !== undefined && location.hash && location.hash == `#comment-${id}` ) {
-            document.querySelector(location.hash).scrollIntoView({
+        const elementId = `comment-${id}`
+        if ( isLoaded && getHashId(location.hash) === elementId ) {
+            document.getElementById(elementId)?.scrollIntoView({
                 block: 'center'
             })
             setHighlight(true)
         } else {
             setHighlight(false)
         }
-    }, [ id, location, comment ])
+    }, [ id, location, comment, isLoaded ])
 
-    if ( comment == null 
-        || ( comment.siteModerationId !== null && siteModeration === null)
-        || ( comment.groupModerationId !== null && groupModeration === null)
-        ) 
-    {
+    if ( ! isLoaded ) {
         return null
     }
 

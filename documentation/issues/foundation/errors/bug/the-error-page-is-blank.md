@@ -19,8 +19,8 @@ The error page's header is `CommunitiesLogo`, which is a `NavLink`, and a
 `ErrorBoundary` outside the `Router`, so the error page crashes as well, and
 there's nothing left to catch that.
 
-To see it, open `/about#1` (see [A Link's # Part Can Crash the
-Page](../../navigation/bug/a-links-hash-can-crash-the-page.md)).
+To see it, throw an error from any page's component in development, and open
+that page.
 
 Possible fix: show the logo in the error page as a plain `<a href="/">`, like
 its other links, which also gets the user out of the broken client. Test
