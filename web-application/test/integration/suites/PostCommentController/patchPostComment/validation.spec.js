@@ -134,7 +134,7 @@ describe('PATCH /post/:postId/comment/:id', function() {
             assert.equal(response.content?.error?.type, 'not-found')
         })
 
-        // See documentation/issues/PostComment/bug/
+        // See documentation/issues/bug/PostComment/
         // missing-comments-and-posts-fail-with-a-server-error.md
         it(`Should return 404 when the post doesn't exist`, {
             todo: `PostPermissions throws when it can't load the post, so it answers with a 500.`
@@ -148,7 +148,7 @@ describe('PATCH /post/:postId/comment/:id', function() {
             assert.equal(response.content?.error?.type, 'not-found')
         })
 
-        // See documentation/issues/PostComment/bug/
+        // See documentation/issues/bug/PostComment/
         // malformed-ids-fail-with-a-server-error.md
         it(`Should return 400 when the post id isn't a uuid`, {
             todo: `The id isn't validated, so the database query fails and it answers with a 500.`
@@ -244,7 +244,7 @@ describe('PATCH /post/:postId/comment/:id', function() {
             assert.equal(response.content.entity.content.length, 4999)
         })
 
-        // See documentation/issues/PostComment/bug/
+        // See documentation/issues/bug/PostComment/
         // comments-of-exactly-5000-characters-are-refused.md
         it(`Should accept exactly 5,000 characters`, {
             todo: `The comment form takes 5,000 characters, but the server only accepts fewer than 5,000.`
@@ -261,7 +261,7 @@ describe('PATCH /post/:postId/comment/:id', function() {
             assert.equal(response.content.entity.content.length, 5000)
         })
 
-        // See documentation/issues/PostComment/bug/
+        // See documentation/issues/bug/PostComment/
         // empty-comments-can-be-posted.md
         it(`Should refuse empty content`, {
             todo: `Nothing checks that a comment has any text.`
@@ -294,7 +294,7 @@ describe('PATCH /post/:postId/comment/:id', function() {
             assert.equal(response.content?.error?.type, 'invalid')
         })
 
-        // See documentation/issues/PostComment/bug/
+        // See documentation/issues/bug/PostComment/
         // some-invalid-comments-fail-with-a-server-error.md
         it(`Should return 400 when the request has no body`, {
             todo: `The controller reads \`id\` from a body that isn't there, so it answers with a 500.`

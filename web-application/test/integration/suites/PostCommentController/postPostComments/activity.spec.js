@@ -74,7 +74,7 @@ describe('POST /post/:postId/comments', function() {
         assert.equal(Number(readBack.content.entity.activity), activity + 3)
     })
 
-    // See documentation/issues/PostComment/bug/
+    // See documentation/issues/bug/PostComment/
     // comments-made-or-deleted-at-the-same-moment-miscount-activity.md
     it(`Should count comments made at the same moment`, {
         todo: `Each request reads the activity and writes it back plus one, so they overwrite each other.`

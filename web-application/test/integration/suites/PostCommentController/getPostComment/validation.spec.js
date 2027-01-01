@@ -59,7 +59,7 @@ describe('GET /post/:postId/comment/:id', function() {
         assert.equal(response.content?.error?.type, 'not-found')
     })
 
-    // See documentation/issues/PostComment/bug/
+    // See documentation/issues/bug/PostComment/
     // missing-comments-and-posts-fail-with-a-server-error.md
     it(`Should return 404 when the comment doesn't exist`, {
         todo: `PostCommentPermissions throws when it can't load the comment, so it answers with a 500.`
@@ -80,7 +80,7 @@ describe('GET /post/:postId/comment/:id', function() {
         assert.equal(response.content?.error?.type, 'not-found')
     })
 
-    // See documentation/issues/PostComment/bug/
+    // See documentation/issues/bug/PostComment/
     // malformed-ids-fail-with-a-server-error.md
     it(`Should return 400 when the post id isn't a uuid`, {
         todo: `The id isn't validated, so the database query fails and it answers with a 500.`

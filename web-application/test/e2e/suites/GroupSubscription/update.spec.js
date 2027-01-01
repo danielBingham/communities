@@ -288,7 +288,7 @@ describe('Update GroupSubscription', function() {
     describe('Default setting', function() {
 
         // A to-do until the bug is fixed: see
-        // documentation/issues/GroupSubscription/bug/new-group-subscriptions-are-saved-without-a-status.md.
+        // documentation/issues/bug/GroupSubscription/new-group-subscriptions-are-saved-without-a-status.md.
         it('As a new member, my notification setting starts at "Mentions and Replies".', {
             tags: [ 'full-regression' ],
             todo: `A new member's notification setting is saved as null, so their bell says 'Group subscription: null'.`

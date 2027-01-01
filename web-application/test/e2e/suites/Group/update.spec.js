@@ -223,7 +223,7 @@ describe('Update Group', function() {
         assert.equal(await groupLib.getShortDescription(page), description)
         // The page shows the image from before it was cropped until it's
         // reloaded: see
-        // documentation/issues/File/bug/a-cropped-image-shows-uncropped-until-a-reload.md
+        // documentation/issues/bug/File/a-cropped-image-shows-uncropped-until-a-reload.md
         await page.reload()
         await assertImage(page, image.id)
     })

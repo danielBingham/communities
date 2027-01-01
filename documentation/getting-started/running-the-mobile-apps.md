@@ -10,7 +10,7 @@ stack or another environment.
 - **iOS:** a Mac with Xcode 26 and CocoaPods. Not Xcode 27 yet: apps it
   builds have to use iOS's scene life cycle, which Capacitor 7 doesn't, so
   ours would crash when it opens (see
-  [Capacitor 7 Is Out of Support](../issues/foundation/mobile/task/capacitor-7-is-out-of-support.md)).
+  [Capacitor 7 Is Out of Support](../issues/task/foundation/mobile/capacitor-7-is-out-of-support.md)).
 - **Android:** Android Studio, with an emulator or a device, and:
   - Android SDK Platform 36, from the SDK Manager.
   - A **Gradle JDK** of 21, in Settings > Build, Execution, Deployment >

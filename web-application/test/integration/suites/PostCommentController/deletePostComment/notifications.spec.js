@@ -57,7 +57,7 @@ describe('DELETE /post/:postId/comment/:id', function() {
         await deleteSuiteUsers()
     })
 
-    // See documentation/issues/PostComment/bug/
+    // See documentation/issues/bug/PostComment/
     // no-one-is-told-when-a-group-moderator-deletes-their-comment.md
     it(`Should notify the comment's author when a moderator deletes it`, {
         todo: `The controller sends 'Group:post:comment:deleted', which the worker has no definition for.`
