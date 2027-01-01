@@ -21,6 +21,14 @@ make those requests keep `session` on it with `useAuthHeader(response,
 session)`. `getSessionUser(session)` says who a session is logged in as, or
 null once it has ended.
 
+### Visitors
+
+The rate limits that go by IP address don't count the tests' own requests, in
+development or on staging. To test one of those limits, make the requests as an
+ordinary visitor's browser would, with `lib/visitors.js`. Use a route that does
+nothing and that nobody will miss, since you share the limit with everyone at
+your address.
+
 ## Sockets
 
 `socket.js` opens the WebSocket as a session, the way the apps do, with

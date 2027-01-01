@@ -40,6 +40,8 @@ settings, and resetting a forgotten password.
 
 #### Reset Password
 
-- [ ] Anyone **can** request a password reset for an email address. (covered: integration)
+- [ ] A visitor **can** request a password reset for an email address. (covered: integration)
+- [ ] A logged-in user **cannot** request a password reset, for themselves or anyone else. (covered: integration)
+- [ ] A visitor **cannot** have more than 10 emails sent to an address in 15 minutes. (covered: integration)
 - [ ] A visitor with a valid reset link **can** set a new password for that account.
 - [ ] A user logged in as someone else **cannot** use another user's reset link.

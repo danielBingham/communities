@@ -1070,6 +1070,10 @@ module.exports = class UserController extends BaseController{
                         throw new ControllerError(400, 'invalid',
                             error.message,
                             `Your current password is required.`)
+                    } else if ( error.type == 'authentication-timeout' ) {
+                        throw new ControllerError(429, 'authentication-timeout',
+                            error.message,
+                            `Too many attempts.  Please wait 15 minutes and try again.`)
                     } else {
                         throw error
                     }
@@ -1154,6 +1158,13 @@ module.exports = class UserController extends BaseController{
                 // Otherwise, if we're about to change their email, then the
                 // new email is unconfirmed. Make sure to update the status.
                 user.status = 'unconfirmed'
+
+                // We're going to email it, and it might not be theirs.
+                if ( await this.emailService.recordRequest(user.email) !== true ) {
+                    throw new ControllerError(429, 'too-many-emails',
+                        `User(${existingUser.id}) attempted to change to an email that's been sent too many requests.`,
+                        `Too many emails have been requested for that address.  Please wait 15 minutes and try again.`)
+                }
             }
         }
 

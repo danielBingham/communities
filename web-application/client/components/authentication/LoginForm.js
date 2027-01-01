@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
 
@@ -86,6 +86,16 @@ const LoginForm = function(props) {
 
     // ======= Effect Handling ======================================
 
+    const isAlreadyLoggedIn = request?.state === 'failed' && request.error?.type === 'logged-in'
+
+    // They've logged in since this page loaded, probably in another tab. Load
+    // the app again, as whoever they're logged in as.
+    useEffect(function() {
+        if ( isAlreadyLoggedIn ) {
+            window.location.href = '/'
+        }
+    }, [ isAlreadyLoggedIn ])
+
     // ====================== Render ==========================================
     
     if ( currentUser ) {
@@ -102,7 +112,8 @@ const LoginForm = function(props) {
                 errorMessage = "Login failed."
             }
         } else if ( request.response.status === 429 ) {
-            errorMessage = "Too many failed attempts.  Please wait 15 minutes and try again."
+            // There's more than one limit, and the server knows how long each lasts.
+            errorMessage = request.error?.message || "Too many attempts.  Please wait a few minutes and try again."
         } else if ( request.response.status == 400) {
             if ( request.error.type == 'no-password' ) {
                 errorMessage = "Your account appears to have been created using OAuth.  Please login with the authentication method you used to create it."
@@ -120,7 +131,7 @@ const LoginForm = function(props) {
 
     const errorView = ( <div className="error">{ errorMessage }</div> )
 
-    const isLoading = request && request.state == 'pending'
+    const isLoading = isAlreadyLoggedIn || ( request && request.state == 'pending' )
     if ( isLoading ) {
         return (
             <div className="login-form">

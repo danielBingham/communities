@@ -23,9 +23,36 @@ const { generateSecret, verify } = require('otplib')
 
 const UserDAO = require('../daos/UserDAO')
 
+const Limiter = require('../lib/Limiter')
+
+const EmailService = require('./EmailService')
 const EncryptionService = require('./EncryptionService')
 
 const ServiceError = require('../errors/ServiceError')
+
+const SECOND = 1000
+const MINUTE = 60 * SECOND
+const DAY = 24 * 60 * MINUTE
+
+const LIMIT_PREFIX = 'web-application:limit:multifactor'
+
+/**
+ * How many codes and recovery codes someone can try, until one is right.
+ *
+ * The 30 second limit is how many guesses anyone gets at the same code, since a
+ * code lasts that long. Each guess has the same chance whichever code is current,
+ * though, so it's the 15 minute limit that keeps them from getting in by guessing
+ * for long enough.
+ *
+ * The longest is first, so that someone who's reached both is told the right wait.
+ */
+const ATTEMPT_LIMITS = [
+    { limit: 30, period: 15 * MINUTE, wait: '15 minutes' },
+    { limit: 10, period: 30 * SECOND, wait: '30 seconds' }
+]
+
+// How many wrong codes there can be in a day before we tell the user.
+const WRONG_CODES_BEFORE_ALERT = 10
 
 /**
  * A service to handle all aspects of managing Multifactor Authentication using
@@ -38,7 +65,10 @@ module.exports = class MultifactorAuthenticationService {
 
         this.userDAO = new UserDAO(core)
         
+        this.emailService = new EmailService(core)
         this.encryptionService = new EncryptionService(core)
+
+        this.limiter = new Limiter(core)
     }
 
     /**
@@ -322,55 +352,92 @@ module.exports = class MultifactorAuthenticationService {
         }
     }
 
-    async shouldRateLimit(userId) {
-        const rateLimitResults = await this.core.database.query(`
-                    SELECT authentication__multifactor_failed_attempts, authentication__multifactor_last_attempt_date FROM users WHERE users.id = $1
-                `, [ userId ])
-
-        if ( rateLimitResults.rows.length <= 0 ) {
-            throw new ServiceError('not-found', `Failed to retrieve rate limits for User(${userId})`)
+    /**
+     * Count an attempt to log in with a code or a recovery code, before
+     * checking it, if User(userId) can make one. Once it's right, call
+     * clearAttempts(). If it's wrong, call recordWrongCode().
+     *
+     * @param {uuid} userId
+     *
+     * @returns {Promise<string|null>} null when the code can be checked.
+     * Otherwise, how long they have to wait: '30 seconds'.
+     */
+    async recordAttempt(userId) {
+        const taken = []
+        for (const { limit, period, wait } of ATTEMPT_LIMITS) {
+            const key = this.getLimitKey(userId, period)
+            const entry = await this.limiter.take(key, limit, period)
+            if ( entry === null ) {
+                // It won't be checked, so it doesn't count towards the others.
+                for (const { key, entry } of taken) {
+                    await this.limiter.giveBack(key, entry)
+                }
+                return wait
+            }
+            taken.push({ key: key, entry: entry })
         }
-
-        const rateLimits = rateLimitResults.rows[0]
-        const lastAttempt = new Date(rateLimits.authentication__multifactor_last_attempt_date)
-        const hasBeenThirtySecondsSinceLastAttempt = Date.now() - lastAttempt.getTime() > 30 * 1000 // 30 seconds 
-
-        // If they've made more than 10 or more attempts in the last 30 seconds, then rate limit them.
-        if ( rateLimits.authentication__multifactor_failed_attempts >= 10 && hasBeenThirtySecondsSinceLastAttempt !== true ) {
-            return true
-        } else if ( hasBeenThirtySecondsSinceLastAttempt === true ) {
-            // If it has been 30 seconds, then go ahead and reset their attempts.
-            await this.clearRateLimit(userId)
-        }
-
-        return false
+        return null
     }
 
-    async incrementRateLimit(userId) {
-        try { 
-            await this.core.database.query(`
-                UPDATE users 
-                    SET authentication__multifactor_failed_attempts = authentication__multifactor_failed_attempts+1,
-                        authentication__multifactor_last_attempt_date = now()
-                    WHERE id = $1
-            `, [ userId ])
-        } catch (error ) {
-            this.core.logger.error(error)
-            throw new ServiceError('database-error', `Failed to increment rate limit.`)
+    /**
+     * Forget User(userId)'s attempts to enter a code, now that they've entered
+     * the right one.
+     *
+     * @param {uuid} userId
+     *
+     * @returns {Promise<void>}
+     */
+    async clearAttempts(userId) {
+        for (const { period } of ATTEMPT_LIMITS) {
+            await this.limiter.clear(this.getLimitKey(userId, period))
         }
     }
 
-    async clearRateLimit(userId) {
-        try { 
-        await this.core.database.query(`
-            UPDATE users 
-                SET authentication__multifactor_failed_attempts = 0,
-                    authentication__multifactor_last_attempt_date = now()
-                WHERE id = $1
-        `, [ userId ])
+    /**
+     * Record that someone entered a wrong code for User(userId), and email the
+     * user once there have been WRONG_CODES_BEFORE_ALERT in a day. Whoever it
+     * is has their password, and if it isn't them, they need to change it.
+     *
+     * It goes by the day, and not by whether anyone's been refused, so that
+     * someone can't stay just under the limits on attempts and go unnoticed.
+     * Entering the right code doesn't clear it, or the user would hide the
+     * wrong ones by logging in themselves.
+     *
+     * Doesn't throw when the email can't be sent: the code is still wrong.
+     *
+     * @param {uuid} userId
+     *
+     * @returns {Promise<void>}
+     */
+    async recordWrongCode(userId) {
+        const isBelowAlert = await this.limiter.take(`${LIMIT_PREFIX}:${userId}:wrong-codes`, WRONG_CODES_BEFORE_ALERT - 1, DAY)
+        if ( isBelowAlert !== null ) {
+            return
+        }
+
+        const alertKey = `${LIMIT_PREFIX}:${userId}:alerts`
+        const alert = await this.limiter.take(alertKey, 1, DAY)
+        if ( alert === null ) {
+            return
+        }
+
+        try {
+            const user = await this.userDAO.getUserById(userId, 'all')
+            await this.emailService.sendWrongCodesAlert(user)
         } catch (error) {
-            this.core.logger.error(error)
-            throw new ServiceError('database-error', `Failed to clear rate limit.`)
+            this.core.logger.error(`Failed to alert User(${userId}) to wrong multifactor codes: `, error)
+            // Let the next wrong code try again.
+            await this.limiter.giveBack(alertKey, alert)
         }
+    }
+
+    /**
+     * @param {uuid} userId
+     * @param {number} period   Which of ATTEMPT_LIMITS it's for.
+     *
+     * @returns {string} The key Limiter keeps it under.
+     */
+    getLimitKey(userId, period) {
+        return `${LIMIT_PREFIX}:${userId}:attempts:${period}`
     }
 }

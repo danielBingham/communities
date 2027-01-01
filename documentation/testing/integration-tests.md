@@ -59,7 +59,8 @@ local secret is never sent to staging.
 
 The suites are organized by controller and route handler
 (`suites/PostController/patchPost.spec.js` tests `PATCH /post/:id`), or a
-directory of suites for a handler with many cases. The
+directory of suites for a handler with many cases. `suites/RateLimits/` tests
+the rate limits, which don't count any other suite's requests. The
 test cases they automate are marked `(covered: integration)` in
 [the manual test cases](test-cases); endpoints without a suite yet are
 still covered by those.

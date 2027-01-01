@@ -60,7 +60,9 @@ module.exports = function(core) {
         })
     })
 
-    router.post('/system/log', rateLimit(core, 240), function(request, response, next) {
+    // The client sends about five of these each time it's loaded, logged in or
+    // not.
+    router.post('/system/log', rateLimit(core, 240, { addressLimit: 2400 }), function(request, response, next) {
         systemController.postLog(request, response).catch(function(error) {
             next(error)
         })
@@ -156,7 +158,10 @@ module.exports = function(core) {
     const FileController = require('./controllers/FileController')
     const fileController = new FileController(core)
 
-    router.post('/upload/:id/image', rateLimit(core, 30), createImageUploadMiddleware(), function(request, response, next) {
+    // The client uploads a gallery's images, up to 30, all at once, and deletes
+    // them the same way when a draft is discarded. This, and the limit on
+    // `DELETE /file/:id`, leave room for two full galleries a minute.
+    router.post('/upload/:id/image', rateLimit(core, 60), createImageUploadMiddleware(), function(request, response, next) {
         fileController.uploadImage(request, response).catch(function(error) {
             next(error)
         })
@@ -192,7 +197,7 @@ module.exports = function(core) {
         })
     })
 
-    router.delete('/file/:id', rateLimit(core, 30), function(request, response, next) {
+    router.delete('/file/:id', rateLimit(core, 60), function(request, response, next) {
         fileController.deleteFile(request, response).catch(function(error) {
             next(error)
         })

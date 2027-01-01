@@ -224,8 +224,7 @@ describe('Update Authentication', function() {
      * account has had too many wrong ones, and that the page says so.
      *
      * The error's type is the account's limit ('too-many-attempts'), and not
-     * the server's limit on requests ('too-many-requests'), which the page
-     * says the same thing about.
+     * the server's limit on requests ('too-many-requests').
      *
      * @param {Page} page
      * @param {Promise<Object>} answered    From waitForVerification().

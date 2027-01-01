@@ -64,9 +64,9 @@ module.exports = class TokenController extends BaseController {
      * @param {Object} request.body The parameters used to create the
      * token.
      * @param {string} request.body.type    The type of token we wish to
-     * create.  Currently only 'reset-password' is supported.
+     * create: 'reset-password' or 'email-confirmation'.
      * @param {string} request.body.email   The email for which we are creating
-     * a password reset token.
+     * the token.
      * @param {Object} response Standard Express response object.
      *
      * @returns {Promise}   Resolves to void.
@@ -76,11 +76,16 @@ module.exports = class TokenController extends BaseController {
          * Permissions Checking and Input Validation
          *
          * Permissions:
-         * Anyone may hit this endpoint to create a reset password token.
+         * 1. Anyone who isn't logged in may create a 'reset-password' token.
+         *    It's for getting back into an account: someone who's logged in
+         *    changes their password with PATCH /user/:id.
+         * 2. Anyone may create an 'email-confirmation' token, but someone
+         *    who's logged in only for themselves.
          *
          * Validation:
          * 1. A User with request.body.email must exist.
          * 2. request.body.type must be 'reset-password' or 'email-confirmation'
+         * 3. There can't have been too many requests for request.body.email.
          *
          * **********************************************************/
 
@@ -103,6 +108,33 @@ module.exports = class TokenController extends BaseController {
             throw new ControllerError(400, 'invalid',
                 `Invalid token request: ${ logString }`,
                 `Your token request is invalid.`)
+        }
+
+        // Permissions: 1. Only someone who isn't logged in may reset a password.
+        if ( tokenParams.type === 'reset-password' && request.session.user ) {
+            throw new ControllerError(400, 'logged-in',
+                `User(${request.session.user.id}) attempted to request a password reset while logged in.`,
+                `You are currently logged in.  To change your password, go to your account's security settings.`)
+        }
+
+        // Permissions: 2. Someone who's logged in may only confirm their own
+        // email. Check before counting the request, so that they can't use up
+        // anyone else's.
+        if ( tokenParams.type === 'email-confirmation' && request.session.user && request.session.user.email !== tokenParams.email ) {
+            throw new ControllerError(403, 'not-authorized',
+                `User(${request.session.user.id}) attempting to require email confirmation for User(${tokenParams.email}).`,
+                `You may only request an email confirmation for yourself.`)
+        }
+
+        // Validation: 3. There can't have been too many requests for the email.
+        // Check before we look it up, so that the answer doesn't say whether it
+        // has an account.
+        if ( [ 'reset-password', 'email-confirmation' ].includes(tokenParams.type)
+            && await this.emailService.recordRequest(tokenParams.email) !== true )
+        {
+            throw new ControllerError(429, 'too-many-emails',
+                `Too many requests to send a '${tokenParams.type}' email to the same address.`,
+                `Too many emails have been requested for that address.  If you're expecting one, check your spam folder.  Otherwise, please wait 15 minutes and try again.`)
         }
 
         // Validation: 2. request.body.type must be 'reset-password'
@@ -140,12 +172,6 @@ module.exports = class TokenController extends BaseController {
             response.status(200).json(null)
         } else if (tokenParams.type == 'email-confirmation' ) {
             const currentUser = request.session.user
-
-            if ( currentUser && currentUser.email !== tokenParams.email ) {
-                throw new ControllerError(403, 'not-authorized',
-                    `User(${currentUser.id}) attempting to require email confirmation for User(${tokenParams.email}).`,
-                    `You may only request an email confirmation for yourself.`)
-            }
 
             const userResults = await this.userDAO.selectUsers({ where: 'email=$1', params: [ tokenParams.email ], fields: 'all' })
 

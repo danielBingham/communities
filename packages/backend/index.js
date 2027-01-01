@@ -85,6 +85,7 @@ exports.createStorage = require('./services/storage').createStorage
 
 exports.NotificationWorker = require('./services/notification/NotificationWorker')
 
+exports.Limiter = require('./lib/Limiter')
 exports.Logger = require('./logger')
 exports.FeatureFlags = require('./features')
 exports.Core = require('./core')

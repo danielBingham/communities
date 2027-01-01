@@ -252,6 +252,25 @@ describe('PATCH /user/:id', function() {
                 assert.equal(response.content?.error?.type, 'not-authorized')
                 assert.equal((await getSelf(user)).email, user.fixture.email)
             })
+
+            it(`Should say to wait once they've re-entered the wrong password too many times`, async function(t) {
+                await createTestUsers(t, { 'user-update-api-lockout': { name: 'Test User Update API Lockout' } })
+                const locked = await loginAs('user-update-api-lockout')
+                const change = (oldPassword) => patchUser(locked.session, locked.user.id, {
+                    id: locked.user.id,
+                    oldPassword: oldPassword,
+                    password: uniquePassword()
+                })
+
+                for (let attempt = 1; attempt <= 10; attempt++) {
+                    assert.equal((await change(uniquePassword())).status, 403)
+                }
+
+                const response = await change(locked.fixture.password)
+                assert.equal(response.status, 429, `Expected 429 but got ${response.status}: ${JSON.stringify(response.content)}`)
+                assert.equal(response.content?.error?.type, 'authentication-timeout')
+                await logout(locked.session)
+            })
         })
     })
 })

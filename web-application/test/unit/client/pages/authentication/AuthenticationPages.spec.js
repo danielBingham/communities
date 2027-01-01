@@ -71,6 +71,7 @@ describe('Authentication pages', function() {
                 <MemoryRouter initialEntries={[ path ]}>
                     <Routes>
                         <Route path="/" element={ <p id="home">Home</p> } />
+                        <Route path="/account/security/change-password" element={ <p id="change-password">Change Password</p> } />
                         <Route path={path} element={ element } />
                     </Routes>
                 </MemoryRouter>
@@ -149,6 +150,12 @@ describe('Authentication pages', function() {
             await renderAt('/reset-password-request', <ResetPasswordRequestPage />)
 
             expect(container.querySelector('#reset-password-request').classList.contains('about-form-page')).toBe(true)
+        })
+
+        it('Should send someone who\'s already logged in to where they can change their password', async function() {
+            await renderAt('/reset-password-request', <ResetPasswordRequestPage />, { id: 'a4b9a3a4-6a1c-4b5e-9e0e-0f6f1f6b2c11' })
+
+            expect(container.querySelector('#change-password')).not.toBeNull()
         })
     })
 

@@ -51,8 +51,19 @@ const createExpressApp = function(core, sessionParser) {
     // We use 'qs' on the frontend to create them.
     app.set('query parser', 'extended')
 
-    // Trust the proxy.
-    app.set('trust proxy', true)
+    // Trust the one proxy in front of us, and no more: the load balancer on
+    // staging and production, webpack's dev server in development. It adds the
+    // address each request came from to the end of X-Forwarded-For, after
+    // whatever the caller sent, so that's the only one in it we can believe.
+    // `request.ip` is that address, and the rate limits depend on it
+    // (middleware/rateLimit.js).
+    //
+    // If the number of proxies changes, this has to change with it.
+    //
+    // The load balancer leaves X-Forwarded-Host as the caller sent it, so
+    // don't rely on `request.host` or `request.hostname`. Use
+    // `core.config.host`.
+    app.set('trust proxy', 1)
 
     // Make sure the request limit is large so that we don't run into it.
     app.use(express.json({ limit: "50mb" }))

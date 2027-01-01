@@ -73,8 +73,29 @@ const isTestBrowser = function(core, request) {
     return cookies.includes(`${COOKIE_NAME}=${createTestBrowserToken(secret)}`)
 }
 
+/**
+ * Whether `request` is from the integration or end-to-end tests: from their API
+ * helpers, or one of their browsers. Only ever in development or on staging.
+ *
+ * The limits that many people could share, because they're by address, don't
+ * count the tests' requests.
+ *
+ * @param {Core} core
+ * @param {Request} request
+ *
+ * @returns {boolean}
+ */
+const isTest = function(core, request) {
+    if ( process.env.NODE_ENV !== 'development' && process.env.NODE_ENV !== 'staging' ) {
+        return false
+    }
+
+    return request.session?.platform === 'test' || isTestBrowser(core, request)
+}
+
 module.exports = {
     COOKIE_NAME: COOKIE_NAME,
     createTestBrowserToken: createTestBrowserToken,
-    isTestBrowser: isTestBrowser
+    isTestBrowser: isTestBrowser,
+    isTest: isTest
 }

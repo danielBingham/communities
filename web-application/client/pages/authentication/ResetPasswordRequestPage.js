@@ -1,4 +1,6 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
+import { useSelector } from 'react-redux'
+import { Navigate } from 'react-router-dom'
 
 import { useRequest } from '/lib/hooks/useRequest'
 import { validateEmail } from '/lib/validation/user'
@@ -13,11 +15,29 @@ import Button from '/components/ui/Button'
 
 import './ResetPasswordRequestPage.css'
 
+const CHANGE_PASSWORD_PATH = '/account/security/change-password'
+
+/**
+ * Asks for the email of an account to send a password reset link to. It's for
+ * someone who can't log in: anyone who's logged in is taken to where they can
+ * change their password instead.
+ */
 const ResetPasswordRequestPage = function(props) {
     const [ email, setEmail ] = useState('')
     const [ emailErrors, setEmailErrors ] = useState([])
 
     const [ request, makeRequest ] = useRequest()
+
+    const currentUser = useSelector((state) => state.authentication.currentUser)
+
+    // They've logged in since this page loaded, probably in another tab. Load
+    // the app again, as whoever they're logged in as.
+    const isAlreadyLoggedIn = request?.state === 'failed' && request.error?.type === 'logged-in'
+    useEffect(function() {
+        if ( isAlreadyLoggedIn ) {
+            window.location.href = CHANGE_PASSWORD_PATH
+        }
+    }, [ isAlreadyLoggedIn ])
 
     const isValid = function(field) {
 
@@ -44,6 +64,10 @@ const ResetPasswordRequestPage = function(props) {
         makeRequest(createToken({ type: 'reset-password', email: email }))
     }
 
+    if ( currentUser ) {
+        return ( <Navigate to={CHANGE_PASSWORD_PATH} replace={true} /> )
+    }
+
     let content = ( <div className="error">If you see this, it's a bug.  Please report it!</div> )
     let inProgress = request && request.state == 'pending'
 
@@ -56,6 +80,14 @@ const ResetPasswordRequestPage = function(props) {
                     page to request another one.</p> 
                 <p>Make sure to type your email correctly, as we can't tell you
                     if you've entered an incorrect email.</p> 
+            </div>
+        )
+    } else if ( isAlreadyLoggedIn ) {
+        content = ( <Spinner /> )
+    } else if ( request && request.state == 'failed' && request.response?.status === 429 ) {
+        content = (
+            <div className="error">
+                <p>{ request.error?.message || 'Too many attempts.  Please wait a few minutes and try again.' }</p>
             </div>
         )
     } else if ( request && request.state == 'failed' ) {

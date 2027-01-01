@@ -67,6 +67,7 @@ describe('AuthenticationService', function() {
 
             core.database.query.mockReturnValue(undefined)
                 .mockReturnValueOnce({ rowCount: 1, rows: [ { id: 1, password: hash, status: 'confirmed' } ]})
+                .mockReturnValueOnce({ rowCount: 1, rows: [ { id: 1 } ] })
 
             const userId = await auth.authenticateUser(credentials)
 
@@ -81,6 +82,7 @@ describe('AuthenticationService', function() {
 
             core.database.query.mockReturnValue(undefined)
                 .mockReturnValueOnce({ rowCount: 1, rows: [ { id: 1, password: hash, status: 'confirmed' } ]})
+                .mockReturnValueOnce({ rowCount: 1, rows: [ { id: 1 } ] })
 
 
             try {
@@ -91,6 +93,39 @@ describe('AuthenticationService', function() {
             }
 
             expect.hasAssertions()
+        })
+
+        it(`Should count the attempt before it checks the password`, async function() {
+            const auth = new AuthenticationService(core)
+            const hash = auth.hashPassword('PasswordPassword')
+            const checkPassword = jest.spyOn(auth, 'checkPassword')
+
+            core.database.query.mockReturnValue(undefined)
+                .mockReturnValueOnce({ rowCount: 1, rows: [ { id: 1, password: hash, status: 'confirmed' } ]})
+                .mockImplementationOnce(function(sql) {
+                    expect(sql).toMatch(/UPDATE users/)
+                    expect(checkPassword).not.toHaveBeenCalled()
+                    return { rowCount: 1, rows: [ { id: 1 } ] }
+                })
+
+            await auth.authenticateUser({ email: 'jwatson@university.edu', password: 'PasswordPassword' })
+
+            expect(checkPassword).toHaveBeenCalledTimes(1)
+        })
+
+        it(`Shouldn't check the password when there have been too many attempts`, async function() {
+            const auth = new AuthenticationService(core)
+            const hash = auth.hashPassword('PasswordPassword')
+            const checkPassword = jest.spyOn(auth, 'checkPassword')
+
+            core.database.query.mockReturnValue(undefined)
+                .mockReturnValueOnce({ rowCount: 1, rows: [ { id: 1, password: hash, status: 'confirmed' } ]})
+                .mockReturnValueOnce({ rowCount: 0, rows: [] })
+
+            await expect(auth.authenticateUser({ email: 'jwatson@university.edu', password: 'PasswordPassword' }))
+                .rejects.toMatchObject({ type: 'authentication-timeout' })
+
+            expect(checkPassword).not.toHaveBeenCalled()
         })
 
         it('Should throw a ServiceError when the user has been banned', async function() {

@@ -259,10 +259,29 @@ describe('Create Authentication', function() {
         assert.deepEqual(failure, { errorType: 'authentication-failed', message: LOG_IN_FAILED })
 
         // ...and then the account's locked out, even with the right password.
-        // (The error's type tells it from the server's limit on requests,
-        // which the form says the same thing about.)
         const locked = await failToLogIn(page, fixture)
         assert.deepEqual(locked, { errorType: 'authentication-timeout', message: LOCKED_OUT })
+    })
+
+    it(`As a user who has logged in from another tab, logging in from this one takes me into the app.`, { tags: [ 'full-regression' ] }, async function() {
+        const { page, context } = await openLoggedOut()
+        await page.goto('/login')
+        await getLogInForm(page).waitFor()
+
+        // They log in from another tab, which this one doesn't know about.
+        const otherPage = await context.newPage()
+        await logIn(otherPage, user1)
+        await postLib.waitForPostList(otherPage)
+
+        const failure = page.waitForResponse((response) => response.request().method() === 'POST'
+            && new URL(response.url()).pathname.endsWith('/authentication'))
+        await getLogInForm(page).getByRole('textbox', { name: 'Email', exact: true }).fill(user1.email)
+        await getLogInForm(page).getByRole('textbox', { name: 'Password', exact: true }).fill(user1.password)
+        await getLogInForm(page).getByRole('button', { name: 'Log In', exact: true }).click()
+        assert.equal((await failure).status(), 400)
+
+        await postLib.waitForPostList(page)
+        assert.match(await getAccountMenuButton(page).innerText(), new RegExp(user1.name))
     })
 
     it('As a user, I can only log in with the correct password.', { tags: [ 'full-regression' ] }, async function() {

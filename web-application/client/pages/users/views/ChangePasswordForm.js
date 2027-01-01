@@ -145,7 +145,8 @@ const ChangePasswordForm = function(props) {
                     name="old-password"
                     type="password"
                     label="Old Password"
-                    explanation="Please enter your old password to authenticate."
+                    explanation={`Please enter your old password to authenticate.  If you've
+                        forgotten it, log out and use "Forgot password?" on the login page.`}
                     value={oldPassword}
                     className="old-password"
                     onChange={(event) => setOldPassword(event.target.value)}
