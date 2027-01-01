@@ -52,6 +52,24 @@ Cases covering logging in.
         - Login with correct password.
             - **Confirm logged in.**
 
+- [ ] As a user, I can't log in for a minute after too many failed logins from my network. (covered: integration)
+    - NOTE: Everyone on your network is refused for the minute, and the 15
+      failures have to be within a minute of each other.
+    - As unauthenticated user:
+        - Attempt to log in 15 times, with emails that aren't associated to an account.
+            - **Confirm each fails with "Login failed."**
+        - Log in with User1's email and correct password.
+            - **Confirm the message says there have been too many failed logins from your network, and to wait one minute.**
+        - Wait a minute and log in again.
+            - **Confirm logged in.**
+
+- [ ] As a user who has logged in from another tab, logging in from this one takes me into the app. (covered: e2e)
+    - As User1:
+        - Open the login page in two tabs.
+        - Log in from the first.
+        - Log in from the second, without reloading it.
+            - **Confirm the second tab opens the app, logged in.**
+
 - [ ] As a user, I can only log in with the correct password. (covered: e2e, integration)
     - As unauthenticated user:
         - Attempt to log in with User1's email and incorrect password.

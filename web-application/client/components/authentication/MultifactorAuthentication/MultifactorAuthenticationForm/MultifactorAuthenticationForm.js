@@ -159,6 +159,9 @@ const MultifactorAuthenticationForm = function() {
         state = State.LogoutFailed
     }
 
+    // There's more than one limit, and the server knows how long each lasts.
+    const rateLimitMessage = patchAuthenticationRequest?.error?.message || 'Too many attempts.  Please wait a few minutes and try again.'
+
     return (
         <div className="multifactor-authentication-form">
             <h2>Multifactor Authentication</h2>
@@ -182,7 +185,7 @@ const MultifactorAuthenticationForm = function() {
             { ( state === State.PendingMultifactor || state === State.AuthenticationFailed || state === State.RateLimited || state === State.LogoutFailed) && needsRecovery !== true && 
                 <>
                     { state === State.AuthenticationFailed && <Alert type="error" timeout={5000} onClear={() => resetPatchAuthenticationRequest()}>Authentication failed.  Did you enter the correct token?</Alert> }
-                    { state === State.RateLimited && <Alert type="error" timeout={5000} onClear={() => resetPatchAuthenticationRequest()}>Too many attempts.  Please wait 60 seconds before trying again.</Alert> }
+                    { state === State.RateLimited && <Alert type="error" timeout={5000} onClear={() => resetPatchAuthenticationRequest()}>{ rateLimitMessage }</Alert> }
                     { state === State.LogoutFailed && <Alert type="error" timeout={5000} onClear={() => resetDeleteAuthenticationRequest()}>Logout failed.  This is probably a network error. Check your connection and try again!</Alert>}
                     <Input 
                         name="mfa" 
@@ -208,7 +211,7 @@ const MultifactorAuthenticationForm = function() {
             { ( state === State.PendingMultifactor || state === State.AuthenticationFailed || state === State.RateLimited || state === State.LogoutFailed) && needsRecovery === true && 
                 <>
                     { state === State.AuthenticationFailed && <Alert type="error" timeout={5000} onClear={() => resetPatchAuthenticationRequest()}>Authentication failed.  Did you enter the correct recovery code?</Alert> }
-                    { state === State.RateLimited && <Alert type="error" timeout={5000} onClear={() => resetPatchAuthenticationRequest()}>Too many attempts.  Please wait 60 seconds before trying again.</Alert> }
+                    { state === State.RateLimited && <Alert type="error" timeout={5000} onClear={() => resetPatchAuthenticationRequest()}>{ rateLimitMessage }</Alert> }
                     { state === State.LogoutFailed && <Alert type="error" timeout={5000} onClear={() => resetDeleteAuthenticationRequest()}>Logout failed.  This is probably a network error. Check your connection and try again!</Alert>}
                     <Input 
                         name="recovery" 

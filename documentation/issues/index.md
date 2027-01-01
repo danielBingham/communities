@@ -108,11 +108,13 @@ it's about.
 
 ### Medium
 
+- [Authentication: We Keep a Device Identifier We Don't Use](task/Authentication/we-keep-a-device-identifier-we-dont-use.md): a user sees nothing, but it's about them.
 - [Mobile: Capacitor 7 Is Out of Support](task/foundation/mobile/capacitor-7-is-out-of-support.md): a user would only notice if a problem in it went unfixed.
 
 ### Low
 
 - [Build: Moving to Babel 8 Waits on Jest](task/foundation/build/moving-to-babel-8-waits-on-jest.md): a user sees nothing.
+- [Authentication: Unused Multifactor Attempt Columns](task/Authentication/unused-multifactor-attempt-columns.md): a user sees nothing.
 - [Mobile: The Apps Send Usage Statistics to Capgo](task/foundation/mobile/the-apps-send-usage-statistics-to-capgo.md): a user sees nothing, and it's in the Privacy Statement.
 
 ## Features

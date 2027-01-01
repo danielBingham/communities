@@ -35,6 +35,9 @@ const https = require('node:https')
 
 const { refuseProduction } = require('./production')
 const { API_ROOT } = require('./fetchEndpoint')
+const { getTestSecret } = require('./testSecret')
+
+const { COOKIE_NAME, createTestBrowserToken } = require('../../server/testBrowser')
 
 /**
  * Make a request as `visitor`. It's made with `https`, because `fetch()` can't
@@ -111,7 +114,9 @@ const logInAsVisitor = async function(visitor, { email, password }) {
 }
 
 /**
- * Start a session and log it in, for a test that isn't about logging in.
+ * Start a session and log it in, for a test that isn't about logging in. It
+ * logs in as the tests' browsers do, and not as a visitor, in case a test that
+ * is about logging in has used up the address's failed logins.
  *
  * @param {Object} fixture  As getFixture() returns it.
  *
@@ -119,6 +124,10 @@ const logInAsVisitor = async function(visitor, { email, password }) {
  */
 const createLoggedInVisitor = async function(fixture) {
     const visitor = await createVisitor()
+    const sessionCookie = visitor.headers['Cookie']
+    visitor.headers['Cookie'] = `${sessionCookie}; ${COOKIE_NAME}=${createTestBrowserToken(getTestSecret())}`
+
+    // The cookie with their new session replaces both of these.
     const { status, content } = await logInAsVisitor(visitor, fixture)
     if ( status !== 200 ) {
         throw new Error(`Couldn't log in as '${fixture.key}': ${status} ${JSON.stringify(content)}`)

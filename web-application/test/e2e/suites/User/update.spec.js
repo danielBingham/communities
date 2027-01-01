@@ -1168,6 +1168,15 @@ describe('Update User', function() {
             const known = await requestReset(getFixture('user1').email)
             assert.equal(unknown, known, `Expected the same message for an email with no account as for one with.`)
         })
+
+        it(`As a user who's logged in, asking for a password reset takes me to where I can change my password.`, { tags: [ 'full-regression' ] }, async function() {
+            const { page } = await openAs('user1')
+
+            await page.goto('/reset-password-request')
+            await page.waitForURL((url) => url.pathname === '/account/security/change-password')
+            await page.getByLabel('Old Password', { exact: true }).waitFor()
+            await page.getByText('log out and use "Forgot password?" on the login page', { exact: false }).waitFor()
+        })
     })
 
     // ========================================================================

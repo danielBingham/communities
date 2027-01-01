@@ -27,6 +27,25 @@ Cases covering completing a log in with Multifactor Authentication.
         - Enter a valid TOPT token.
             - **Confirm login success.**
 
+- [ ] As a user with MFA enabled, I should have to wait longer when I go on entering invalid codes.
+    - As User1:
+        - Log out.
+        - Log in with email and password.
+        - Enter an invalid TOPT token 10 times, then wait 30 seconds. Do it three times.
+        - Enter an invalid TOPT token.
+            - **Confirm the message says to wait 15 minutes.**
+        - Wait 15 minutes, and enter a valid TOPT token.
+            - **Confirm login success.**
+
+- [ ] As a user with MFA enabled, I should be emailed when someone with my password enters 10 invalid codes in a day.
+    - As User1:
+        - Log out.
+        - Log in with email and password.
+        - Enter an invalid TOPT token 10 times.
+            - **Confirm an email arrives, titled "Someone may have your password".**
+        - Wait 30 seconds, and enter several more.
+            - **Confirm no more emails arrive.**
+
 - [ ] As a user with MFA enabled, I should only be able to use each recovery code once. (covered: e2e)
     - As User1:
         - Log out.

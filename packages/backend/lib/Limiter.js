@@ -29,7 +29,7 @@ const crypto = require('node:crypto')
  * when. What counts is whatever is in it from the last `period`, so a limit
  * never starts again from nothing all at once.
  *
- * Take an entry before doing the thing, not after. Entries taken at the same
+ * Take an entry before doing the thing, not after, if you can. Entries taken at the same
  * time, by any instance, count each other, so that nobody can get past a limit
  * by doing everything at once. If it turns out that it shouldn't count (the
  * password was right, say), give the entry back.
@@ -73,6 +73,22 @@ module.exports = class Limiter {
 
         await this.giveBack(key, entry)
         return null
+    }
+
+    /**
+     * Ask whether a limit has been reached, without taking an entry. Anyone
+     * else can take the last one before you do, so only use it when you won't be
+     * taking one yourself.
+     *
+     * @param {string} key
+     * @param {number} limit    As for take().
+     * @param {number} period   As for take().
+     *
+     * @returns {Promise<boolean>}
+     */
+    async isReached(key, limit, period) {
+        const now = Date.now()
+        return await this.core.redis.zCount(key, now - period + 1, '+inf') >= limit
     }
 
     /**

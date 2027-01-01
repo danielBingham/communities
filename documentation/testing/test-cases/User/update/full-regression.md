@@ -321,6 +321,14 @@ Cases covering the user updating their security fields.
         - Log out and log in with the new password.
             - **Confirm the MFA screen is shown and a valid TOPT token is required.**
 
+##### Reset Password
+
+- [ ] As a user who's logged in, asking for a password reset takes me to where I can change my password. (covered: e2e)
+    - As User1:
+        - Go to `/reset-password-request`.
+            - **Confirm the app takes you to the Change Password form.**
+            - **Confirm the form says how to reset a password you've forgotten.**
+
 #### Privacy
 
 Cases covering the user updating their feed and display preferences.

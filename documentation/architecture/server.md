@@ -45,6 +45,20 @@ about, check permissions, write, read back, respond.
   logged in is counted by who they are and their IP address, with five times the
   limit across all of their addresses. Everyone else at an address shares a limit,
   of at least 300.
+- **Limits on attacks** are separate from the rate limits, and count only what
+  an attack does a lot of, so that they can be strict without refusing people
+  using the site:
+
+  | What | How many | Counted in |
+  | ---- | -------- | ---------- |
+  | Wrong passwords for an account | 10, until 15 minutes after the last | `AuthenticationService` |
+  | Failed logins from an IP address | 15 a minute | `AuthenticationController` |
+  | Multifactor codes for an account | 10 in 30 seconds, and 30 in 15 minutes | `MultifactorAuthenticationService` |
+  | Confirmation and password reset emails to an address | 10 in 15 minutes | `EmailService` |
+
+  Ten wrong multifactor codes in a day also email the account's owner, since
+  whoever entered them has the password. An answer that refuses someone must be
+  the same whether or not the account or email they gave exists.
 - **The IP address** is the one the proxy in front of the server added to
   `X-Forwarded-For`, so Express's `trust proxy` setting, in `app.js`, has to
   match how many proxies there are: one, in every environment.

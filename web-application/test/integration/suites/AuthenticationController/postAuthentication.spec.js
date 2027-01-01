@@ -212,6 +212,20 @@ describe(`POST /authentication`, function() {
         await logout(session)
     })
 
+    it(`Should refuse someone who's logged in, whether or not the password is right`, async function() {
+        const user1 = getFixture('user1')
+        const session = await initialize()
+        await login({ email: user1.email, password: user1.password }, session)
+
+        for (const password of [ user1.password, `${user1.password}-not` ]) {
+            const response = await fetchEndpoint('POST', '/authentication', { body: { email: user1.email, password: password }, session: session })
+            assert.equal(response.status, 400)
+            assert.equal(response.content?.error?.type, 'logged-in')
+        }
+
+        await logout(session)
+    })
+
     it(`Should reject a banned user`, async function() {
         const session = await initialize()
 

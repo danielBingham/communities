@@ -24,6 +24,10 @@ const ServiceError = require('../errors/ServiceError')
 const UserDAO = require('../daos/UserDAO')
 const FileDAO = require('../daos/FileDAO')
 
+// How many wrong passwords in a row an account can have before we stop checking
+// them, until 15 minutes after the last.
+const MAX_FAILED_ATTEMPTS = 10
+
 module.exports = class AuthenticationService {
 
     constructor(core) {
@@ -81,6 +85,24 @@ module.exports = class AuthenticationService {
         }
     }
 
+    /**
+     * Check a user's email and password.
+     *
+     * An account only has so many wrong passwords in a row before we stop
+     * checking them for a while. Each attempt is counted before its password
+     * is checked, in one statement, so that attempts made at the same time
+     * count each other. The right password clears the count.
+     *
+     * @param {Object} credentials
+     * @param {string} credentials.email
+     * @param {string} credentials.password
+     *
+     * @returns {Promise<string>} The user's id.
+     *
+     * @throws {ServiceError} When they're wrong, or can't be checked. Its type
+     * says why, which mustn't reach whoever is logging in: it would tell them
+     * whether the account exists.
+     */
     async authenticateUser(credentials) {
         /*************************************************************
          * To authenticate the user we need to check the following things:
@@ -89,12 +111,12 @@ module.exports = class AuthenticationService {
          * 2. Their email is only attached to one user record in the database.
          * 3. They have a password set.
          * 4. The submitted credentials include a password.
-         * 5. They are not currently in authentication timeout (more than 10 failed attempts in 15 minutes).
+         * 5. They are not currently in authentication timeout (10 failed attempts, until 15 minutes after the last).
          * 6. The passwords match.
          *
          * **********************************************************/
 
-        const sql = 'select id, password, failed_authentication_attempts, last_authentication_attempt_date, status from users where email = $1'
+        const sql = 'select id, password, status from users where email = $1'
 
         const results = await this.database.query(
             sql,
@@ -128,22 +150,31 @@ module.exports = class AuthenticationService {
 
         const userMatch = results.rows[0]
 
-        // 5. They are not currently in authentication timeout (10 failed attempts in 15 minutes).
-        const failedAttempts = userMatch.failed_authentication_attempts
-        const lastAttempt = new Date(userMatch.last_authentication_attempt_date)
-        const fifteenMinutes = 15 * 60 * 1000
-        const hasBeenFifteenMinutesSinceLastAttempt = Date.now() - lastAttempt.getTime() > fifteenMinutes
-        if ( failedAttempts >= 10 && hasBeenFifteenMinutesSinceLastAttempt !== true) {
+        // 5. They are not currently in authentication timeout. Count this
+        // attempt, unless they are.
+        const attempt = await this.database.query(`
+            UPDATE users
+                SET failed_authentication_attempts = CASE
+                        WHEN last_authentication_attempt_date > now() - interval '15 minutes'
+                            THEN COALESCE(failed_authentication_attempts, 0) + 1
+                        ELSE 1
+                    END,
+                    last_authentication_attempt_date = now()
+                WHERE id = $1 AND (
+                    COALESCE(failed_authentication_attempts, 0) < $2
+                    OR last_authentication_attempt_date IS NULL
+                    OR last_authentication_attempt_date <= now() - interval '15 minutes'
+                )
+                RETURNING id
+        `, [ userMatch.id, MAX_FAILED_ATTEMPTS ])
+
+        if ( attempt.rows.length <= 0 ) {
             throw new ServiceError('authentication-timeout', `Too many failed log in attempts.  Please wait 15 minutes.`)
-        } else if ( failedAttempts >= 10 && hasBeenFifteenMinutesSinceLastAttempt === true ) {
-            await this.database.query(`UPDATE users SET failed_authentication_attempts = 0 WHERE id = $1`, [ userMatch.id ])
         }
 
         // 6. The passwords match.
         const passwords_match = this.checkPassword(credentials.password, userMatch.password)
         if (passwords_match !== true) {
-            await this.database.query(`UPDATE users SET failed_authentication_attempts = failed_authentication_attempts+1, last_authentication_attempt_date = now() WHERE id = $1`, [ userMatch.id])
-
             throw new ServiceError('authentication-failed', `Failed login for email ${credentials.email}.`)
         }
 

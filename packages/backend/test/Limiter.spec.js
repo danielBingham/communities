@@ -73,6 +73,22 @@ describe('Limiter', function() {
         expect(await takeMany(LIMIT + 1)).toBe(LIMIT)
     })
 
+    it('Should say whether the limit has been reached, without counting', async function() {
+        expect(await limiter.isReached(KEY, LIMIT, PERIOD)).toBe(false)
+        await takeMany(LIMIT - 1)
+        for (let time = 0; time < LIMIT; time++) {
+            expect(await limiter.isReached(KEY, LIMIT, PERIOD)).toBe(false)
+        }
+        await takeMany(1)
+        expect(await limiter.isReached(KEY, LIMIT, PERIOD)).toBe(true)
+
+        // Until the same moment as take() gives out entries again.
+        jest.advanceTimersByTime(PERIOD - 1)
+        expect(await limiter.isReached(KEY, LIMIT, PERIOD)).toBe(true)
+        jest.advanceTimersByTime(1)
+        expect(await limiter.isReached(KEY, LIMIT, PERIOD)).toBe(false)
+    })
+
     it('Should let an entry be given back', async function() {
         const entry = await limiter.take(KEY, LIMIT, PERIOD)
         expect(await takeMany(LIMIT)).toBe(LIMIT - 1)

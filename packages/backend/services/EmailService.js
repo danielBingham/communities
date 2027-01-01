@@ -17,9 +17,19 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  ******************************************************************************/
+const crypto = require('node:crypto')
+
 const Handlebars = require('handlebars')
 
+const Limiter = require('../lib/Limiter')
+
 const ServiceError = require('../errors/ServiceError')
+
+// How many emails anyone can ask us to send to an address, in how long. It's no
+// longer than a password reset link works for (see TokenService), so someone
+// who's reached the limit has links that still work.
+const MAX_REQUESTS = 10
+const REQUESTS_PERIOD = 15 * 60 * 1000
 
 module.exports = class EmailService {
 
@@ -28,6 +38,27 @@ module.exports = class EmailService {
 
         this.logger = core.logger
         this.config = core.config
+
+        this.limiter = new Limiter(core)
+    }
+
+    /**
+     * Ask whether we can send another email to `email` that someone asked for,
+     * such as a password reset, and count it if so. It's so that nobody can
+     * use us to flood someone's inbox.
+     *
+     * Ask before finding out whether `email` has an account, and ask whether
+     * or not it does, so that the answer doesn't say which.
+     *
+     * @param {string} email
+     *
+     * @returns {Promise<boolean>}
+     */
+    async recordRequest(email) {
+        // Don't keep people's emails in Redis.
+        const hash = crypto.createHash('sha256').update(email.trim().toLowerCase()).digest('hex')
+        const entry = await this.limiter.take(`web-application:limit:emails:${hash}`, MAX_REQUESTS, REQUESTS_PERIOD)
+        return entry !== null
     }
 
     /**
@@ -64,6 +95,18 @@ module.exports = class EmailService {
         })
     }
 
+    /**
+     * Send someone the link that confirms their email.
+     *
+     * It doesn't have their name in it, or anything else they've told us.
+     * Anyone can register with anyone's email, so they could have us send
+     * whatever they like to whoever they like.
+     *
+     * @param {User} user
+     * @param {string} token
+     *
+     * @returns {Promise<void>}
+     */
     async sendEmailConfirmation(user, token) {
         const searchParams = new URLSearchParams({ token: token })
         const relativeUrl = `email-confirmation?${searchParams.toString()}`
@@ -75,7 +118,7 @@ module.exports = class EmailService {
 <head></head>
 <body>
 <div>
-<p>Hello {{ user.name }}!</p>
+<p>Hello!</p>
 <p>Your confirmation token is:</p>
 <p>{{ token }}</p>
 <p>You can confirm your email address by following this link: <a href="{{ confirmationLink }}">Confirm Email</a></p>
@@ -87,26 +130,28 @@ module.exports = class EmailService {
 `
         const bodyTemplate = Handlebars.compile(bodyTemplateString)
         const body = bodyTemplate({
-            user: user,
             token: token,
             confirmationLink: confirmationLink
         })
 
-        const subjectTemplateString = `[Communities] Please confirm your email, {{ user.name }}!`
-        const subjectTemplate = Handlebars.compile(subjectTemplateString)
-        const subject = subjectTemplate({ user: user })
-
-
-
         await this.sendEmail({
             "From": "no-reply@communities.social",
             "To": user.email,
-            "Subject": subject,
+            "Subject": "[Communities] Please confirm your email",
             "HtmlBody": body,
             "MessageStream": "email-confirmation"
         })
     }
 
+    /**
+     * Send someone a link to reset their password. It doesn't have their name
+     * in it, for the same reason as sendEmailConfirmation().
+     *
+     * @param {User} user
+     * @param {string} token
+     *
+     * @returns {Promise<void>}
+     */
     async sendPasswordReset(user, token) {
         const searchParams = new URLSearchParams({ token: token })
         const relativeUrl = `reset-password?${searchParams.toString()}`
@@ -117,7 +162,7 @@ module.exports = class EmailService {
 <head></head>
 <body>
 <div>
-<p>Hello {{ user.name }},</p>
+<p>Hello,</p>
 <p>Someone requested a password reset for your Communities account.</p>
 <p>If this was you, please use the following link to reset your password: <a href="{{ resetLink }}">Reset Password</a></p>
 <p>Cheers,</p>
@@ -127,7 +172,7 @@ module.exports = class EmailService {
 </html>
 `
         const bodyTemplate = Handlebars.compile(bodyTemplateString)
-        const body = bodyTemplate({ user: user, resetLink: resetLink })
+        const body = bodyTemplate({ resetLink: resetLink })
 
 
         await this.sendEmail({
@@ -237,6 +282,42 @@ module.exports = class EmailService {
             "From": "no-reply@communities.social",
             "To": user.email,
             "Subject": subject,
+            "HtmlBody": body,
+            "MessageStream": "security"
+        })
+    }
+
+    /**
+     * Sends an alert to the user that someone with their password has been
+     * entering wrong multifactor codes. Since this is a security alert, it
+     * shouldn't go through NotificationService. We don't want them to be able
+     * to turn this off, and recordRequest() doesn't apply to it, or someone
+     * could stop it being sent.
+     *
+     * @param {User} user
+     *
+     * @returns {Promise<void>}
+     */
+    async sendWrongCodesAlert(user) {
+        const bodyTemplateString = `
+<html>
+<head></head>
+<body>
+<div>
+<p>Someone has entered the correct password for your Communities account, and then several wrong Multifactor Authentication codes.</p>
+<p>If this was you, no further action is necessary.</p>
+<p>If this wasn't you, then someone else knows your password.  Multifactor Authentication stopped these attempts, but you should change your password right away, here and anywhere else you use it.</p>
+</div>
+</body>
+</html>
+`
+        const bodyTemplate = Handlebars.compile(bodyTemplateString)
+        const body = bodyTemplate()
+
+        await this.sendEmail({
+            "From": "no-reply@communities.social",
+            "To": user.email,
+            "Subject": `[Communities] Someone may have your password`,
             "HtmlBody": body,
             "MessageStream": "security"
         })

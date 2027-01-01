@@ -35,6 +35,11 @@ class FakeRedis {
         this.sets.set(key, entries.filter((entry) => entry.value !== value))
     }
 
+    async zCount(key, min, max) {
+        const isBelowMax = (score) => max === '+inf' || score <= max
+        return ( this.sets.get(key) ?? [] ).filter((entry) => entry.score >= min && isBelowMax(entry.score)).length
+    }
+
     async del(key) {
         this.sets.delete(key)
     }

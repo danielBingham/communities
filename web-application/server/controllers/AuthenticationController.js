@@ -21,6 +21,7 @@
 const {
     AuthenticationService,
     EmailService,
+    Limiter,
     MultifactorAuthenticationService,
     SessionService,
     TokenService,
@@ -31,6 +32,21 @@ const {
 } = require('@communities/backend')
 
 const ControllerError = require('../errors/ControllerError')
+
+const { isTest } = require('../testBrowser')
+
+const MINUTE = 60 * 1000
+
+// How many failed logins there can be from an address in a minute, before we
+// refuse any more, right or wrong. It's for someone who's trying a few
+// passwords on a lot of accounts, which an account's own limit can't see (see
+// AuthenticationService). It only counts failures, so that any number of people
+// at one address can log in.
+const MAX_FAILED_LOGINS = 15
+
+// The AuthenticationService errors that are a failed login. They all get the
+// same answer, so that it doesn't say which emails have accounts.
+const FAILED_LOGIN_TYPES = [ 'no-user', 'multiple-users', 'no-user-password', 'banned', 'authentication-failed' ]
 
 /**
  * Controller for the authentication resource.
@@ -54,6 +70,8 @@ module.exports = class AuthenticationController {
         this.sessionService = new SessionService(core)
 
         this.userDAO = new UserDAO(core)
+
+        this.limiter = new Limiter(core)
     }
 
 
@@ -144,15 +162,43 @@ module.exports = class AuthenticationController {
         const credentials = request.body
 
         /************************************************************
-         *  This is the authentication endpoint, so anyone may call it.
-         *  Authentication checks happen in
+         *  This is the authentication endpoint, so anyone who isn't already
+         *  logged in may call it.  Authentication checks happen in
          *  AuthenticationService::authenticateUser()
          ************************************************************/
+
+        // Refuse before we check the password, or someone could use an account
+        // of their own to guess other people's. They'd be counted by who they
+        // are and not by their address (see middleware/rateLimit.js).
+        if ( request.session.user ) {
+            throw new ControllerError(400, 'logged-in',
+                `User(${request.session.user.id}) attempted to log in while logged in.`,
+                `You are already logged in.  Please log out first.`)
+        }
+
+        // Nobody at this address can log in once there have been too many failures
+        // from it. We ask again after checking the password, before we say what
+        // came of it: others may have failed since, and someone who tries a lot of
+        // passwords at once shouldn't find out about any more of them.
+        //
+        // We don't count a login before we've checked it, as an account's limit
+        // does. People logging in together would count as failures while they were
+        // being checked, and refuse each other.
+        const isCounted = ! isTest(this.core, request)
+        const failuresKey = `web-application:limit:failed-logins:${request.ip}`
+        const assertAddressCanLogIn = async () => {
+            if ( isCounted && await this.limiter.isReached(failuresKey, MAX_FAILED_LOGINS, MINUTE) ) {
+                throw this.createTooManyFailedLoginsError(request)
+            }
+        }
+        await assertAddressCanLogIn()
+
         try {
             let userId = null
             if ( 'email' in credentials) {
                 credentials.email = credentials.email.trim().toLowerCase()
                 userId = await this.auth.authenticateUser(credentials)
+                await assertAddressCanLogIn()
             } else if ( 'token' in credentials) {
                 const token = await this.tokenService.validateToken(credentials.token, [ 'invitation'])
                 userId = token.userId
@@ -186,20 +232,15 @@ module.exports = class AuthenticationController {
         } catch (error ) {
             request.logger.warn(error)
             if ( error instanceof ServiceError ) {
-                if ( error.type == 'no-user' ) {
-                    throw new ControllerError(403, 'authentication-failed', error.message, `Authentication failed.`)
-                } else if ( error.type == 'multiple-users') {
-                    throw new ControllerError(403, 'authentication-failed', error.message, `Authentication failed.`)
-                } else if ( error.type == 'no-user-password' ) {
-                    throw new ControllerError(403, 'authentication-failed', error.message, `Authentication failed.`)
-                } else if ( error.type === 'banned' ) {
+                if ( FAILED_LOGIN_TYPES.includes(error.type) ) {
+                    if ( isCounted && await this.limiter.take(failuresKey, MAX_FAILED_LOGINS, MINUTE) === null ) {
+                        throw this.createTooManyFailedLoginsError(request)
+                    }
                     throw new ControllerError(403, 'authentication-failed', error.message, `Authentication failed.`)
                 } else if ( error.type == 'no-credential-password' ) {
                     throw new ControllerError(400, 'password-required', error.message, `You must include your password to authenticate.`)
-                } else if ( error.type == 'authentication-failed' ) {
-                    throw new ControllerError(403, 'authentication-failed', error.message, `Authentication failed.`)
                 } else if ( error.type == 'authentication-timeout' ) {
-                    throw new ControllerError(429, 'authentication-timeout', error.message, `Too many attempts. Please wait 15 minutes before trying again.`)
+                    throw new ControllerError(429, 'authentication-timeout', error.message, `Too many failed attempts.  Please wait 15 minutes and try again.`)
                 } else {
                     throw error
                 }
@@ -276,15 +317,6 @@ module.exports = class AuthenticationController {
             }
 
 
-            // If they've made more than 10 or more attempts in the last 30 seconds, then rate limit them.
-            const shouldRateLimit = await this.multifactorAuthentication.shouldRateLimit(pendingUserId)
-            if ( shouldRateLimit !== false ) {
-                throw new ControllerError(429, 'too-many-attempts',
-                    `User(${pendingUserId}) is being rate limited for too many MFA attempts.`,
-                    `Too many attempts.  Please wait 30 seconds and try again.`)
-
-            }
-
             // If they provided a TOPT token, then use that to verify them.
             if ( 'token' in request.body ) {
                 const token = request.body.token
@@ -294,15 +326,21 @@ module.exports = class AuthenticationController {
                         `You must include an TOPT token to verify your authentication.`)
                 }
 
+                // Count the attempt before we check it, if they can make one.
+                const wait = await this.multifactorAuthentication.recordAttempt(pendingUserId)
+                if ( wait !== null ) {
+                    throw this.createTooManyAttemptsError(pendingUserId, wait)
+                }
+
                 const verified = await this.multifactorAuthentication.verify(pendingUserId, token)
                 if ( verified !== true ) {
-                    await this.multifactorAuthentication.incrementRateLimit(pendingUserId)
+                    await this.multifactorAuthentication.recordWrongCode(pendingUserId)
 
                     throw new ControllerError(404, 'not-found',
                         `User(${pendingUserId}) failed to validate their multifactor authentication.`,
                         `Authentication failed.`)
                 } else {
-                    await this.multifactorAuthentication.clearRateLimit(pendingUserId)
+                    await this.multifactorAuthentication.clearAttempts(pendingUserId)
                 }
 
                 await this.sessionService.regenerateSession(request)
@@ -323,16 +361,22 @@ module.exports = class AuthenticationController {
                         `You must include a valid recovery code to verify your authentication.`)
                 }
 
+                // Count the attempt before we check it, if they can make one.
+                const wait = await this.multifactorAuthentication.recordAttempt(pendingUserId)
+                if ( wait !== null ) {
+                    throw this.createTooManyAttemptsError(pendingUserId, wait)
+                }
+
                 const verified = await this.multifactorAuthentication.verifyRecoveryCode(pendingUserId, code)
 
                 if ( verified !== true ) {
-                    await this.multifactorAuthentication.incrementRateLimit(pendingUserId)
+                    await this.multifactorAuthentication.recordWrongCode(pendingUserId)
 
                     throw new ControllerError(404, 'not-found',
                         `User(${pendingUserId}) failed to validate their recovery code.`,
                         `Authentication failed.`)
                 } else {
-                    await this.multifactorAuthentication.clearRateLimit(pendingUserId)
+                    await this.multifactorAuthentication.clearAttempts(pendingUserId)
                 }
 
                 await this.sessionService.regenerateSession(request)
@@ -354,6 +398,35 @@ module.exports = class AuthenticationController {
                 `User attempting to verify authentication without a token or recovery code.`,
                 `You must include an TOPT token or recovery code to verify your authentication.`)
         }
+    }
+
+    /**
+     * Make the error for someone logging in from an address that's had too many
+     * failed logins.
+     *
+     * @param {Request} request
+     *
+     * @returns {ControllerError}
+     */
+    createTooManyFailedLoginsError(request) {
+        return new ControllerError(429, 'too-many-failed-logins',
+            `IP(${request.ip}) has had ${MAX_FAILED_LOGINS} failed logins in the last minute.`,
+            `There have been too many failed logins from your network.  Please wait one minute and try again.`)
+    }
+
+    /**
+     * Make the error for someone who has entered too many codes or recovery
+     * codes to have another checked yet.
+     *
+     * @param {uuid} userId
+     * @param {string} wait How long they have to wait, from recordAttempt().
+     *
+     * @returns {ControllerError}
+     */
+    createTooManyAttemptsError(userId, wait) {
+        return new ControllerError(429, 'too-many-attempts',
+            `User(${userId}) has made too many MFA attempts, and has to wait ${wait}.`,
+            `Too many attempts.  Please wait ${wait} and try again.`)
     }
 
     /**

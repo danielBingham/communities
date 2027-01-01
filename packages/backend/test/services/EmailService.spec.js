@@ -9,12 +9,14 @@ const { createEmailDriver } = require('../../services/email')
 const LogEmailDriver = require('../../services/email/LogEmailDriver')
 const PostmarkEmailDriver = require('../../services/email/PostmarkEmailDriver')
 
+const FakeRedis = require('../fixtures/FakeRedis')
+
 describe('Email', function() {
 
     const message = {
         From: 'no-reply@communities.social',
         To: 'someone@example.com',
-        Subject: '[Communities] Please confirm your email, Someone!',
+        Subject: '[Communities] Please confirm your email',
         // Handlebars escapes `=` in the link as `&#x3D;`.
         HtmlBody: '<p>Follow this link: <a href="https://localhost:3000/email-confirmation?token&#x3D;abc&amp;x&#61;1">Confirm Email</a></p>',
         MessageStream: 'email-confirmation'
@@ -168,6 +170,48 @@ describe('Email', function() {
 
             core.emailDriver = { send: jest.fn(async () => { throw new Error('ENOSPC') }) }
             await expect(service.sendEmail(message)).rejects.toMatchObject({ type: 'email-failed' })
+        })
+    })
+
+    describe('EmailService, for emails anyone can ask us to send', function() {
+        it.each([ 'sendEmailConfirmation', 'sendPasswordReset' ])(`%s() shouldn't include anything the user has told us`, async function(method) {
+            const core = coreWith()
+            core.config.host = 'https://localhost:3000/'
+            core.emailDriver = { send: jest.fn(async () => {}) }
+
+            const user = {
+                name: 'Visit example.org', username: 'visit-example-org', about: 'Visit example.org', email: 'someone@example.com'
+            }
+            await new EmailService(core)[method](user, 'the-token')
+
+            const sent = core.emailDriver.send.mock.calls[0][0]
+            expect(sent.To).toBe('someone@example.com')
+            expect(sent.HtmlBody).toContain('the-token')
+            expect(`${sent.Subject} ${sent.HtmlBody}`).not.toMatch(/example.org|example-org/)
+        })
+
+        it('Should only send so many to an address, however it is written', async function() {
+            jest.useFakeTimers()
+            try {
+                const core = coreWith()
+                core.redis = new FakeRedis()
+                const service = new EmailService(core)
+
+                for (let request = 0; request < 10; request++) {
+                    expect(await service.recordRequest('someone@example.com')).toBe(true)
+                }
+                expect(await service.recordRequest('someone@example.com')).toBe(false)
+                expect(await service.recordRequest(' Someone@Example.com ')).toBe(false)
+                expect(await service.recordRequest('another@example.com')).toBe(true)
+
+                // It doesn't keep the address itself.
+                expect(Array.from(core.redis.sets.keys()).join(' ')).not.toContain('example.com')
+
+                jest.advanceTimersByTime(15 * 60 * 1000)
+                expect(await service.recordRequest('someone@example.com')).toBe(true)
+            } finally {
+                jest.useRealTimers()
+            }
         })
     })
 })

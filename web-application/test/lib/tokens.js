@@ -45,6 +45,23 @@ const requestPasswordReset = async function(session, email) {
     })
 }
 
+/**
+ * Ask for a new email confirmation for `email`, as the "Resend" button does.
+ * Doesn't throw on a non-2xx.
+ *
+ * @param {Object} session  Any session: logged in or not.
+ * @param {string} email
+ *
+ * @returns {Promise<Object>} `{ status, ok, content, raw }`
+ */
+const requestEmailConfirmation = async function(session, email) {
+    return await fetchEndpoint('POST', '/tokens', {
+        session: session,
+        body: { type: 'email-confirmation', email: email }
+    })
+}
+
 module.exports = {
-    requestPasswordReset: requestPasswordReset
+    requestPasswordReset: requestPasswordReset,
+    requestEmailConfirmation: requestEmailConfirmation
 }
