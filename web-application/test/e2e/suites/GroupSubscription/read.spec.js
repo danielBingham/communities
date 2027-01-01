@@ -47,7 +47,7 @@ const groupSubscriptionLib = require('../../lib/groupSubscriptions')
 
 // Why the tests that check what setting a new member starts with are to-dos:
 // they fail until it's fixed. See
-// documentation/issues/GroupSubscription/bug/new-group-subscriptions-are-saved-without-a-status.md.
+// documentation/issues/bug/GroupSubscription/new-group-subscriptions-are-saved-without-a-status.md.
 const NEW_SETTING_BUG = `A new member's notification setting is saved as null, so their bell says 'Group subscription: null'.`
 
 describe('Read GroupSubscription', function() {

@@ -133,7 +133,7 @@ describe('GET /post/:postId/comments', function() {
             assert.equal(Number(response.content.meta.count), COMMENTS)
         })
 
-        // See documentation/issues/PostComment/bug/
+        // See documentation/issues/bug/PostComment/
         // a-posts-comments-arent-paged-but-say-they-are.md
         it(`Should say how many pages the list it returns is split into`, {
             todo: `Every comment comes back at once, but the meta describes the first of two pages.`

@@ -113,7 +113,7 @@ describe('GET /post/:postId/comment/:id', function() {
         assert.equal(response.content.entity.id, comment.id)
     })
 
-    // See documentation/issues/PostComment/bug/
+    // See documentation/issues/bug/PostComment/
     // the-comment-endpoints-hide-blocked-users-comments-from-site-moderators.md
     it(`Should return a comment to a Site moderator who has a block with its author`, {
         todo: `GET /post/:id ignores a Site moderator's blocks, but the comment endpoints don't.`
@@ -125,7 +125,7 @@ describe('GET /post/:postId/comment/:id', function() {
     })
 
     // What it does today. Whether it should is an open question: see
-    // documentation/issues/PostComment/question/
+    // documentation/issues/question/PostComment/
     // should-group-moderators-see-comments-from-users-who-block-them.md
     it(`Should NOT return a comment to a Group Moderator its author has blocked`, async function() {
         const response = await getPostComment(users.groupModerator.session, groupPost.id, groupComment.id)

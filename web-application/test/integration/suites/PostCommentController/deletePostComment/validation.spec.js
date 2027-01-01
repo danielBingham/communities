@@ -110,7 +110,7 @@ describe('DELETE /post/:postId/comment/:id', function() {
         assert.equal(response.content?.error?.type, 'not-found')
     })
 
-    // See documentation/issues/PostComment/bug/
+    // See documentation/issues/bug/PostComment/
     // malformed-ids-fail-with-a-server-error.md
     it(`Should return 400 when the comment id isn't a uuid`, {
         todo: `The id isn't validated, so the database query fails and it answers with a 500.`

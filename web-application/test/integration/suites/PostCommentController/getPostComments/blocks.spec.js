@@ -124,7 +124,7 @@ describe('GET /post/:postId/comments', function() {
         ])
     })
 
-    // See documentation/issues/PostComment/bug/
+    // See documentation/issues/bug/PostComment/
     // the-comment-endpoints-hide-blocked-users-comments-from-site-moderators.md
     it(`Should return every comment to a Site moderator, blocks or not`, {
         todo: `GET /post/:id ignores a Site moderator's blocks, but the comment endpoints don't.`

@@ -94,7 +94,7 @@ describe('POST /post/:postId/comments', function() {
     })
 
     // What the next two do today. Whether they should is an open question: see
-    // documentation/issues/PostComment/question/
+    // documentation/issues/question/PostComment/
     // should-commenting-resubscribe-someone-who-unsubscribed.md
     it(`Should subscribe a commenter who has unsubscribed from the post again`, async function() {
         const { author, commenter } = users

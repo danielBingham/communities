@@ -89,7 +89,7 @@ covered in [Create Post](documentation/testing/test-cases/Post/create/).
       which was intentional and is being reconsidered. The end-to-end test
       runs as a to-do, which reports its result without failing the run,
       until it's decided. See
-      `documentation/issues/GroupPost/question/should-a-pending-post-be-readable-by-its-link.md`.
+      `documentation/issues/question/GroupPost/should-a-pending-post-be-readable-by-its-link.md`.
     - As User3:
         - Post into the group set to 'Requires Approval', and copy the post's link.
     - As User8:

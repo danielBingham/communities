@@ -75,7 +75,7 @@ describe('PATCH /post/:postId/comment/:id', function() {
         assert.equal(mentionedsNotifications.length, 1)
     })
 
-    // See documentation/issues/PostComment/bug/
+    // See documentation/issues/bug/PostComment/
     // mentions-added-in-an-edit-notify-no-one.md
     it(`Should notify a user the edit mentions for the first time`, {
         todo: `Editing a comment sends no notifications, so a mention added in an edit goes unannounced.`

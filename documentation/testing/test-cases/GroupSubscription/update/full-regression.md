@@ -30,7 +30,7 @@ the Integration suite, which doesn't cover GroupSubscription yet.
       as null, so the bell's accessible name says "null" (its icon is right).
       The end-to-end test runs as a to-do, which reports its result without
       failing the run, until the bug is fixed. See
-      `documentation/issues/GroupSubscription/bug/new-group-subscriptions-are-saved-without-a-status.md`.
+      `documentation/issues/bug/GroupSubscription/new-group-subscriptions-are-saved-without-a-status.md`.
     - As User1:
         - Create a group.
             - **Confirm the new group's notification bell shows "Mentions and Replies".**
@@ -119,7 +119,7 @@ the Integration suite, which doesn't cover GroupSubscription yet.
 - [ ] As a member with no notification setting on record, changing it creates one.
     - NOTE: This case covers a current bug: the request fails with a server
       error. See
-      `documentation/issues/GroupSubscription/bug/some-group-subscription-changes-fail-with-a-server-error.md`.
+      `documentation/issues/bug/GroupSubscription/some-group-subscription-changes-fail-with-a-server-error.md`.
     - As User3:
         - Set Private Group's subscription to "posts".
             - **Confirm the change succeeds, and User3 now has a "posts" subscription to Private Group.**

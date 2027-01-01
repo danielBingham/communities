@@ -77,7 +77,7 @@ describe('DELETE /post/:postId/comment/:id', function() {
         assert.equal(Number(postAfter.content.entity.activity), Number(post.activity))
     })
 
-    // See documentation/issues/PostComment/bug/
+    // See documentation/issues/bug/PostComment/
     // comments-made-or-deleted-at-the-same-moment-miscount-activity.md
     it(`Should count comments deleted at the same moment`, {
         todo: `Each request reads the activity and writes it back minus one, so they overwrite each other.`

@@ -31,7 +31,7 @@
  * it's waiting for approval, and a post waiting for approval can be read by
  * its link. Their tests are to-dos (the `todo` option), which run and report
  * how they went without failing the run, until each is decided. See
- * documentation/issues/GroupPost/question/.
+ * documentation/issues/question/GroupPost/.
  *
  * Each test is tagged with every suite it's in (see ../../lib/suites.js):
  * all of them 'full-regression', and the Smoke Test's cases 'smoke-test'

@@ -26,7 +26,7 @@ the Integration suite, which doesn't cover GroupSubscription yet.
       as null, so the bell's accessible name says "null" (its icon is right).
       The end-to-end test runs as a to-do, which reports its result without
       failing the run, until the bug is fixed. See
-      `documentation/issues/GroupSubscription/bug/new-group-subscriptions-are-saved-without-a-status.md`.
+      `documentation/issues/bug/GroupSubscription/new-group-subscriptions-are-saved-without-a-status.md`.
     - As User1:
         - Leave Public Group.
         - Open Public Group's profile.
@@ -39,7 +39,7 @@ the Integration suite, which doesn't cover GroupSubscription yet.
       as null, so the bell's accessible name says "null" (its icon is right).
       The end-to-end test runs as a to-do, which reports its result without
       failing the run, until the bug is fixed. See
-      `documentation/issues/GroupSubscription/bug/new-group-subscriptions-are-saved-without-a-status.md`.
+      `documentation/issues/bug/GroupSubscription/new-group-subscriptions-are-saved-without-a-status.md`.
     - As User4:
         - Open Public Group's profile.
             - **Confirm no notification bell is shown.**
