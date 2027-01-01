@@ -18,11 +18,65 @@
  *
  ******************************************************************************/
 
+/******************************************************************************
+ * The rate limits: how many requests each IP address may make to each route in
+ * a minute.
+ *
+ * The address is `request.ip`, which is only the caller's own because of the
+ * 'trust proxy' setting (see app.js).
+ *
+ * Each address has a sorted set in Redis for each route and method, with an
+ * entry for each of its requests, scored by when it was made. The count is the
+ * entries from the last minute, so there's no moment when it starts again from
+ * nothing. Requests that are refused count too.
+ ******************************************************************************/
+
+const crypto = require('node:crypto')
+
 const { isTestBrowser } = require('../testBrowser')
 
 // Calculate rate limits as requests per minute
 const PERIOD = 60 * 1000
 
+/**
+ * Record a request against `key`, and count the ones made against it in the
+ * last PERIOD, this one included.
+ *
+ * It's a single transaction, so that requests made at the same time, to any
+ * instance, each count the others. Reading the count and writing it back
+ * separately would let them all through on the same one.
+ *
+ * @param {Core} core
+ * @param {string} key
+ * @param {number} limit
+ *
+ * @returns {Promise<number>} The count, which stops at `limit + 1`: we don't
+ * keep any more than it takes to know that a caller is over.
+ */
+const countRequest = async function(core, key, limit) {
+    const now = Date.now()
+
+    const results = await core.redis.multi()
+        .zRemRangeByScore(key, 0, now - PERIOD)
+        .zAdd(key, { score: now, value: crypto.randomUUID() })
+        // Everything but the newest `limit + 1`.
+        .zRemRangeByRank(key, 0, -(limit + 2))
+        .zCard(key)
+        .pExpire(key, PERIOD)
+        .exec()
+
+    return results[3]
+}
+
+/**
+ * Make the middleware that limits a route to `limit` requests a minute from
+ * each IP address. Those over it get a 429.
+ *
+ * @param {Core} core
+ * @param {number} limit
+ *
+ * @returns {Function} The Express middleware.
+ */
 const rateLimit = function(core, limit) {
     return async function(request, response, next) {
         const route = request.route.path.replaceAll('/', '-')
@@ -51,33 +105,11 @@ const rateLimit = function(core, limit) {
 
         const ipAddress = request.ip
 
-        let previousRequestsJSON = await core.redis.get(`web-application:${route}:${method}:requests:${ipAddress}`)
-        let previousRequests = {}
-        if ( previousRequestsJSON !== null ) {
-            previousRequests = JSON.parse(previousRequestsJSON)
-        }
-
-        const now = Date.now()
-        let requestCount = 0
-        for(const [timestamp, previousRequest] of Object.entries(previousRequests)) {
-            if ( now - timestamp > PERIOD ) {
-                delete previousRequests[timestamp]
-                continue
-            }
-            requestCount += 1
-        }
-
-        // Pages are rate limited too, and requests for pages don't have a
-        // session.
-        const userId = request.session?.user?.id
-        previousRequests[now] = {
-            userId: userId || null
-        }
-        await core.redis.set(`web-application:${route}:${method}:requests:${ipAddress}`, JSON.stringify(previousRequests))
+        const requestCount = await countRequest(core, `web-application:rate-limit:${method}:${route}:${ipAddress}`, limit)
 
         request.logger.debug(`IP(${ipAddress}) has made ${requestCount} requests to ${method} ${route} against ${limit} in the last ${PERIOD / 1000} seconds.`)
         if ( requestCount > limit ) {
-            request.logger.warn(`IP(${request.ip}) is being rate limited.`)
+            request.logger.warn(`IP(${ipAddress}) is being rate limited.`)
             response.status(429).json({
                 error: {
                     type: 'too-many-requests',

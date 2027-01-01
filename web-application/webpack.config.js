@@ -22,6 +22,22 @@ if ( process.env.NODE_ENV === 'development') {
 
 let api = '/api/0.0.0'
 
+/**
+ * Add the address a request came from to the end of its X-Forwarded-For, as the
+ * load balancer does on staging and production. The server takes the last one as
+ * the caller's (see 'trust proxy' in server/app.js). The dev server's own option
+ * for this, `xfwd`, leaves the header alone when the caller sent one.
+ *
+ * @param {ClientRequest} proxyRequest The request we're about to send the server.
+ * @param {IncomingMessage} request The request we were sent.
+ *
+ * @returns {void}
+ */
+const addForwardedFor = function(proxyRequest, request) {
+    const addresses = [ request.headers['x-forwarded-for'], request.socket.remoteAddress ]
+    proxyRequest.setHeader('X-Forwarded-For', addresses.filter(Boolean).join(', '))
+}
+
 const outputDirectory = 'public/dist';
 
 module.exports = {
@@ -82,7 +98,8 @@ module.exports = {
                 context: ["/health", api],
                 target: "https://localhost:8443",
                 changeOrigin: true,
-                secure: false
+                secure: false,
+                on: { proxyReq: addForwardedFor }
             },
             {
                 context: [ "/socket" ],
@@ -110,7 +127,8 @@ module.exports = {
                 },
                 target: "https://localhost:8443",
                 changeOrigin: true,
-                secure: false
+                secure: false,
+                on: { proxyReq: addForwardedFor }
             }
         ]
     },

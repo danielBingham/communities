@@ -1,7 +1,7 @@
 /******************************************************************************
- * The rate limits: who they apply to. The tests' own requests don't count,
- * but only in development and on staging, and only if they really are the
- * tests'.
+ * The rate limits: what counts against them, and who they apply to. The tests'
+ * own requests don't count, but only in development and on staging, and only
+ * if they really are the tests'.
  ******************************************************************************/
 
 const Logger = require('@communities/backend/logger')
@@ -9,8 +9,11 @@ const Logger = require('@communities/backend/logger')
 const rateLimit = require('../../../server/middleware/rateLimit')
 const { COOKIE_NAME, createTestBrowserToken } = require('../../../server/testBrowser')
 
+const FakeRedis = require('./fixtures/FakeRedis')
+
 const SECRET = 'a-shared-secret-for-the-end-to-end-tests'
 const LIMIT = 2
+const MINUTE = 60 * 1000
 
 describe('rateLimit', function() {
 
@@ -19,18 +22,11 @@ describe('rateLimit', function() {
     let core = null
 
     beforeEach(function() {
-        // A stand in for Redis, for the counters.
-        const values = new Map()
         core = {
             config: { test: { secret: SECRET } },
-            redis: {
-                get: async (key) => values.get(key) ?? null,
-                set: async (key, value) => { values.set(key, value) }
-            }
+            redis: new FakeRedis()
         }
 
-        // The middleware tells one request from another by the millisecond
-        // it was made in.
         jest.useFakeTimers()
     })
 
@@ -40,46 +36,118 @@ describe('rateLimit', function() {
     })
 
     /**
-     * Make more requests than the limit allows, once any made before have
-     * stopped counting.
+     * Make a request to a route that allows LIMIT a minute.
      *
-     * @param {string} environment        What NODE_ENV is.
      * @param {Object} [options]
+     * @param {string} [options.ip]
+     * @param {string} [options.method]
+     * @param {string} [options.path]
      * @param {string} [options.platform] The session's platform.
      * @param {string} [options.cookie]   The Cookie header.
      *
-     * @returns {Promise<boolean>} Whether any of them was refused.
+     * @returns {Promise<boolean>} Whether it was let through.
      */
-    const isLimited = async function(environment, { platform = 'web', cookie } = {}) {
-        process.env.NODE_ENV = environment
-        jest.advanceTimersByTime(61 * 1000)
-
+    const makeRequest = async function({ ip = '203.0.113.7', method = 'POST', path = '/authentication', platform = 'web', cookie } = {}) {
         const logger = new Logger()
         logger.level = -1
 
-        const middleware = rateLimit(core, LIMIT)
-        let limited = false
-        for (let count = 0; count < LIMIT + 2; count++) {
-            const request = {
-                route: { path: '/authentication' },
-                method: 'POST',
-                ip: '127.0.0.1',
-                session: { platform: platform },
-                logger: logger,
-                get: (header) => header === 'Cookie' ? cookie : undefined
-            }
-            const response = {
-                status: function(status) {
-                    limited = status === 429
-                    return this
-                },
-                json: function() {}
-            }
-            await middleware(request, response, function() {})
-            jest.advanceTimersByTime(1)
+        const request = {
+            route: { path: path },
+            method: method,
+            ip: ip,
+            session: { platform: platform },
+            logger: logger,
+            get: (header) => header === 'Cookie' ? cookie : undefined
         }
-        return limited
+
+        let status = null
+        const response = {
+            status: function(code) {
+                status = code
+                return this
+            },
+            json: function() {}
+        }
+
+        let allowed = false
+        await rateLimit(core, LIMIT)(request, response, function() { allowed = true })
+
+        expect(status).toBe(allowed ? null : 429)
+        return allowed
     }
+
+    /**
+     * Make more requests than the limit allows, once any made before have
+     * stopped counting.
+     *
+     * @param {string} environment What NODE_ENV is.
+     * @param {Object} [options]   As for makeRequest().
+     *
+     * @returns {Promise<boolean>} Whether the last was refused.
+     */
+    const isLimited = async function(environment, options) {
+        process.env.NODE_ENV = environment
+        jest.advanceTimersByTime(MINUTE + 1)
+
+        let allowed = true
+        for (let count = 0; count < LIMIT + 2; count++) {
+            allowed = await makeRequest(options)
+        }
+        return ! allowed
+    }
+
+    it('Should allow as many requests as the limit, and refuse the next', async function() {
+        expect(await makeRequest()).toBe(true)
+        expect(await makeRequest()).toBe(true)
+        expect(await makeRequest()).toBe(false)
+    })
+
+    it('Should count requests made at the same time', async function() {
+        const allowed = await Promise.all(Array.from({ length: 20 }, () => makeRequest()))
+        expect(allowed.filter(Boolean)).toHaveLength(LIMIT)
+    })
+
+    it('Should count each address, method and route separately', async function() {
+        expect(await isLimited('production')).toBe(true)
+
+        expect(await makeRequest({ ip: '203.0.113.8' })).toBe(true)
+        expect(await makeRequest({ method: 'DELETE' })).toBe(true)
+        expect(await makeRequest({ path: '/tokens' })).toBe(true)
+        expect(await makeRequest()).toBe(false)
+    })
+
+    it('Should stop counting each request a minute after it was made', async function() {
+        expect(await makeRequest()).toBe(true)
+        jest.advanceTimersByTime(MINUTE / 2)
+        expect(await makeRequest()).toBe(true)
+
+        // The first has stopped counting, and the second hasn't.
+        jest.advanceTimersByTime(MINUTE / 2)
+        expect(await makeRequest()).toBe(true)
+        expect(await makeRequest()).toBe(false)
+    })
+
+    it('Should count refused requests', async function() {
+        expect(await isLimited('production')).toBe(true)
+
+        jest.advanceTimersByTime(MINUTE / 2)
+        for (let count = 0; count < LIMIT; count++) {
+            expect(await makeRequest()).toBe(false)
+        }
+
+        // Only the refused ones are from the last minute now.
+        jest.advanceTimersByTime(MINUTE / 2)
+        expect(await makeRequest()).toBe(false)
+    })
+
+    it(`Should only keep what it needs, for as long as it needs it`, async function() {
+        for (let count = 0; count < 20; count++) {
+            await makeRequest()
+        }
+
+        expect([ ...core.redis.sets.values() ].map((entries) => entries.length)).toEqual([ LIMIT + 1 ])
+        expect([ ...core.redis.expirations.values() ]).toEqual([ MINUTE ])
+    })
 
     // One cookie among others, as a browser sends them.
     const testBrowserCookie = `communities_id=an-id; ${COOKIE_NAME}=${createTestBrowserToken(SECRET)}`

@@ -33,6 +33,8 @@ const { createErrorsMiddleware } = require('../../../server/errors')
 const PageController = require('../../../server/controllers/PageController')
 const NewsController = require('../../../server/controllers/NewsController')
 
+const FakeRedis = require('./fixtures/FakeRedis')
+
 // Shaped like the production build's index.html: minified, with the markers
 // kept and the static default metadata between them.
 const INDEX_HTML = '<!doctype html><html lang="en"><head><meta charset="UTF-8"/>'
@@ -71,16 +73,6 @@ describe('Page routes', function() {
         content: '# Protocols\n\nThere\'s been a lot of talk about **protocols** lately.'
     }
 
-    // A stand in for Redis, for the rate limits.
-    const createRedis = function() {
-        const values = new Map()
-        return {
-            values: values,
-            get: async (key) => values.get(key) ?? null,
-            set: async (key, value) => { values.set(key, value) }
-        }
-    }
-
     // Start the app.  PageController reads index.html relative to the working
     // directory, as it does in the container.
     const start = async function(environment) {
@@ -91,7 +83,7 @@ describe('Page routes', function() {
         core = {
             config: { environment: environment ?? 'production', host: 'https://communities.social' },
             logger: logger,
-            redis: createRedis()
+            redis: new FakeRedis()
         }
 
         // The filesystem driver may only be configured in development, but
@@ -321,11 +313,13 @@ describe('Page routes', function() {
         it('Should be rate limited like the API', async function() {
             await start()
 
-            // Pretend this address has already made its limit of requests in
-            // the last minute.
+            const first = await getPage(`/about/news/${news.slug}`)
+            expect(first.response.status).toBe(200)
+
+            // Pretend it was the last this address could make this minute.
             const now = Date.now()
-            const previous = Object.fromEntries(Array.from({ length: 2401 }, (_, index) => [ now - index, { userId: null } ]))
-            core.redis.get = async () => JSON.stringify(previous)
+            const [ key ] = core.redis.sets.keys()
+            core.redis.sets.set(key, Array.from({ length: 2400 }, (_, index) => ({ value: `${index}`, score: now })))
 
             const page = await getPage(`/about/news/${news.slug}`)
             expect(page.response.status).toBe(429)

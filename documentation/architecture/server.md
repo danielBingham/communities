@@ -40,7 +40,9 @@ about, check permissions, write, read back, respond.
   `ControllerError(status, type, logMessage, publicMessage)`. Only the
   public message reaches the client.
 - **Rate limits** are set per route in `router.js`, per IP address, counted
-  in Redis.
+  in Redis. The address is the one the proxy in front of the server added to
+  `X-Forwarded-For`, so Express's `trust proxy` setting, in `app.js`, has to
+  match how many proxies there are: one, in every environment.
 
 ## Response Shapes
 
