@@ -18,7 +18,7 @@ code it points to.
 | `services/email/`, `services/storage/`, `services/push/` | The drivers. |
 | `events.js`, `events/` | Publishing events on Redis, and the per-entity handlers that send them to WebSocket connections. Two do something else: `FeatureEvents` keeps `core.features` current, and `AuthenticationEvents` closes connections whose session has ended. |
 | `services/FeatureService.js`, `migrations/` | The feature flag registry and the migrations that go with flags. See [Add a Feature Flag](../how-to/add-a-feature-flag.md). |
-| `lib/` | Connection helpers (TLS for the database and Redis), and `ssrf-safe-fetch.js` for fetching user-supplied URLs. |
+| `lib/` | Connection helpers (TLS for the database and Redis), `ssrf-safe-fetch.js` for fetching user-supplied URLs, and `Limiter.js` for limiting how often something can happen. |
 | `index.js` | Everything the package exports. |
 
 ## The Layers

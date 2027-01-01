@@ -19,7 +19,7 @@
  ******************************************************************************/
 
 /**
- * A stand in for Redis, with the sorted set commands the rate limits use. As in
+ * A stand in for Redis, with the commands Limiter uses. As in
  * Redis, a transaction's commands run together, some time after it's sent.
  */
 class FakeRedis {
@@ -28,6 +28,15 @@ class FakeRedis {
         this.sets = new Map()
         // How long each key was last given to live.
         this.expirations = new Map()
+    }
+
+    async zRem(key, value) {
+        const entries = this.sets.get(key) ?? []
+        this.sets.set(key, entries.filter((entry) => entry.value !== value))
+    }
+
+    async del(key) {
+        this.sets.delete(key)
     }
 
     /**
@@ -43,10 +52,6 @@ class FakeRedis {
             },
             zAdd: (key, entry) => {
                 this.sets.set(key, [ ...entries(key), entry ].sort((a, b) => a.score - b.score))
-            },
-            zRemRangeByRank: (key, start, stop) => {
-                const last = stop < 0 ? entries(key).length + stop : stop
-                this.sets.set(key, entries(key).filter((entry, rank) => rank < start || rank > last))
             },
             zCard: (key) => entries(key).length,
             pExpire: (key, milliseconds) => { this.expirations.set(key, milliseconds) }

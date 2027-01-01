@@ -22,105 +22,89 @@
  * The rate limits (server/middleware/rateLimit.js), through the proxy in front
  * of the server: webpack's dev server locally, the load balancer on staging.
  *
- * The tests' own requests don't count, so these are made as an ordinary
- * visitor's. They go to routes only site admins can use, so that they're
- * refused without doing anything, and so that nobody testing from the same
- * address is kept out of anything they need for the next minute. Each test has
- * a route of its own, since each route has its own limit.
- *
- * They still pass when they're run again within the minute, when all of their
- * requests are refused.
+ * They use routes that only site admins can, and each test has one of its own,
+ * since each route has its own limit. They still pass when they're run again
+ * within the minute, when some of their requests are refused.
  ******************************************************************************/
 
-const { describe, it, before } = require('node:test')
+const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
-const https = require('node:https')
 
-const { API_ROOT, fetchEndpoint } = require('../../../lib/fetchEndpoint')
+const { createSuiteUsers, deleteSuiteUsers } = require('../../../lib/testUsers')
+const { getFixture } = require('../../../lib/fixtures')
+const { fetchAsVisitor, createVisitor, createLoggedInVisitor } = require('../../../lib/visitors')
 
-// What each of the routes allows in a minute (server/router.js), and how many
-// requests the tests make.
+// What each of the routes allows in a minute (server/router.js): a person who's
+// logged in, and everyone at an address who isn't.
 const LIMIT = 30
-const REQUESTS = 40
+const ADDRESS_LIMIT = 300
 
 describe('Rate limits', function() {
 
-    let headers = null
-
     before(async function() {
-        // An ordinary visitor's session is in a cookie.
-        const response = await fetchEndpoint('GET', '/system/initialization', {
-            headers: { 'X-Communities-Platform': 'web' }
+        await createSuiteUsers({
+            'user1': { name: 'Test User1' },
+            'user2': { name: 'Test User2' }
         })
-        assert.equal(response.status, 200)
+    })
 
-        headers = {
-            'X-Communities-Platform': 'web',
-            'X-Communities-CSRF-Token': response.content.csrf,
-            'Cookie': response.raw.headers.getSetCookie().map((cookie) => cookie.split(';')[0]).join('; ')
-        }
+    after(async function() {
+        await deleteSuiteUsers()
     })
 
     /**
-     * Make a request as the visitor. It's made with `https`, because `fetch()`
-     * can't send the same header twice.
+     * Make `count` requests, `together` at a time.
      *
-     * @param {string} method
-     * @param {string} endpoint
-     * @param {string[]} [forwardedFor] The X-Forwarded-For headers to send.
+     * @param {number} count
+     * @param {number} together
+     * @param {Function} makeRequest    Takes the request's number, from 1, and
+     * returns a promise of its `{ status }`.
      *
-     * @returns {Promise<number>} The response's status.
+     * @returns {Promise<number>} How many the limit let through, for the route
+     * itself to refuse.
      */
-    const getStatus = function(method, endpoint, forwardedFor = []) {
-        return new Promise(function(resolve, reject) {
-            const url = new URL(`.${endpoint}`, API_ROOT)
-            const request = https.request(url, {
-                method: method,
-                headers: { ...headers, 'X-Forwarded-For': forwardedFor }
-            }, function(response) {
-                response.resume()
-                response.on('end', () => resolve(response.statusCode))
-            })
-            request.on('error', reject)
-            request.end()
-        })
+    const countAllowed = async function(count, together, makeRequest) {
+        const statuses = []
+        for (let first = 1; first <= count; first += together) {
+            const numbers = Array.from({ length: Math.min(together, count - first + 1) }, (_, index) => first + index)
+            const responses = await Promise.all(numbers.map(makeRequest))
+            statuses.push(...responses.map((response) => response.status))
+        }
+
+        const limited = statuses.filter((status) => status === 429).length
+        const allowed = statuses.filter((status) => status === 401 || status === 404 || status === 403).length
+        assert.equal(limited + allowed, count, `Unexpected statuses: ${statuses.join(', ')}`)
+        return allowed
     }
 
-    /**
-     * Check that no more requests than the limit got through, to be refused by
-     * the route itself, and that the rest were refused for being over it.
-     *
-     * @param {number[]} statuses The responses' statuses.
-     *
-     * @returns {void}
-     */
-    const assertLimited = function(statuses) {
-        const limited = statuses.filter((status) => status === 429)
-        const allowed = statuses.filter((status) => status === 401 || status === 404)
+    it('Should count people who share an address separately', async function() {
+        // More than the limit at once, so that they count each other.
+        for (const key of [ 'user1', 'user2' ]) {
+            const visitor = await createLoggedInVisitor(getFixture(key))
+            const allowed = await countAllowed(LIMIT + 10, LIMIT + 10, () => fetchAsVisitor(visitor, 'DELETE', '/feature/rate-limits'))
+            assert.equal(allowed, LIMIT)
+        }
+    })
 
-        assert.equal(limited.length + allowed.length, REQUESTS, `Unexpected statuses: ${statuses.join(', ')}`)
-        assert.ok(allowed.length <= LIMIT, `${allowed.length} requests got through a limit of ${LIMIT}.`)
-    }
-
-    it('Should count requests made at the same time', async function() {
-        assertLimited(await Promise.all(
-            Array.from({ length: REQUESTS }, () => getStatus('DELETE', '/feature/rate-limits'))
-        ))
+    it(`Should allow an address more for people who aren't logged in`, async function() {
+        const visitor = await createVisitor()
+        const allowed = await countAllowed(LIMIT + 10, LIMIT + 10, () => fetchAsVisitor(visitor, 'PATCH', '/news/rate-limits'))
+        assert.equal(allowed, LIMIT + 10)
     })
 
     it('Should count requests by the address they came from, not one they give', async function() {
-        const statuses = []
-        for (let count = 1; count <= REQUESTS; count++) {
-            statuses.push(await getStatus('PATCH', '/feature/rate-limits', [ `192.0.2.${count}` ]))
-        }
-        assertLimited(statuses)
+        const visitor = await createVisitor()
+        const allowed = await countAllowed(ADDRESS_LIMIT + 20, 20, (number) => fetchAsVisitor(visitor, 'PATCH', '/feature/rate-limits', {
+            forwardedFor: [ `192.0.2.${number % 250}` ]
+        }))
+        assert.ok(allowed <= ADDRESS_LIMIT, `${allowed} requests got through a limit of ${ADDRESS_LIMIT}.`)
     })
 
     it('Should count requests by the address they came from when they give more than one', async function() {
-        const statuses = []
-        for (let count = 1; count <= REQUESTS; count++) {
-            statuses.push(await getStatus('POST', '/features', [ `192.0.2.${count}`, `198.51.100.${count}` ]))
-        }
-        assertLimited(statuses)
+        const visitor = await createVisitor()
+        const allowed = await countAllowed(ADDRESS_LIMIT + 20, 20, (number) => fetchAsVisitor(visitor, 'POST', '/features', {
+            forwardedFor: [ `192.0.2.${number % 250}`, `198.51.100.${number % 250}` ]
+        }))
+        assert.ok(allowed <= ADDRESS_LIMIT, `${allowed} requests got through a limit of ${ADDRESS_LIMIT}.`)
     })
 })

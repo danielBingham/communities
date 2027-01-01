@@ -19,101 +19,112 @@
  ******************************************************************************/
 
 /******************************************************************************
- * The rate limits: how many requests each IP address may make to each route in
- * a minute.
+ * The rate limits: how many requests may be made to each route in a minute.
+ *
+ * They're a safety net against floods, and nobody should reach one in normal
+ * use. What limits someone guessing passwords, say, is how many they get
+ * wrong: that's in the controllers and services that check them, with the same
+ * Limiter.
+ *
+ * Someone who's logged in is counted by who they are, along with the address
+ * they're at, so that people who share an address (a home, an office, everyone
+ * at a meeting) don't share a limit. They also have a limit across all of their
+ * addresses, so changing address only gets them so far.
+ *
+ * Anyone else can only be counted by address, which any number of people could
+ * be sharing, so those limits are higher.
  *
  * The address is `request.ip`, which is only the caller's own because of the
  * 'trust proxy' setting (see app.js).
- *
- * Each address has a sorted set in Redis for each route and method, with an
- * entry for each of its requests, scored by when it was made. The count is the
- * entries from the last minute, so there's no moment when it starts again from
- * nothing. Requests that are refused count too.
  ******************************************************************************/
 
-const crypto = require('node:crypto')
+const { Limiter } = require('@communities/backend')
 
-const { isTestBrowser } = require('../testBrowser')
+const { isTest } = require('../testBrowser')
 
-// Calculate rate limits as requests per minute
+// The limits are in requests per minute.
 const PERIOD = 60 * 1000
 
+// How many times a route's limit someone who's logged in can reach, across all
+// of their addresses.
+const USER_MULTIPLE = 5
+
+// The least that an address gets, for the people there who aren't logged in.
+const MINIMUM_ADDRESS_LIMIT = 300
+
 /**
- * Record a request against `key`, and count the ones made against it in the
- * last PERIOD, this one included.
+ * Get what a request counts against: each of the limits it has to be under.
  *
- * It's a single transaction, so that requests made at the same time, to any
- * instance, each count the others. Reading the count and writing it back
- * separately would let them all through on the same one.
- *
- * @param {Core} core
- * @param {string} key
+ * @param {Request} request
  * @param {number} limit
+ * @param {number} addressLimit
  *
- * @returns {Promise<number>} The count, which stops at `limit + 1`: we don't
- * keep any more than it takes to know that a caller is over.
+ * @returns {Object[]} Each limit's `key`, its `limit`, and `who` it's for, for
+ * the log. The narrowest comes first.
  */
-const countRequest = async function(core, key, limit) {
-    const now = Date.now()
+const getLimits = function(request, limit, addressLimit) {
+    const route = request.route.path.replaceAll('/', '-')
+    const prefix = `web-application:rate-limit:${request.method}:${route}`
 
-    const results = await core.redis.multi()
-        .zRemRangeByScore(key, 0, now - PERIOD)
-        .zAdd(key, { score: now, value: crypto.randomUUID() })
-        // Everything but the newest `limit + 1`.
-        .zRemRangeByRank(key, 0, -(limit + 2))
-        .zCard(key)
-        .pExpire(key, PERIOD)
-        .exec()
+    // Requests for pages don't have a session.
+    const userId = request.session?.user?.id
+    if ( userId ) {
+        return [
+            { key: `${prefix}:user:${userId}:${request.ip}`, limit: limit, who: `User(${userId}) at IP(${request.ip})` },
+            { key: `${prefix}:user:${userId}`, limit: limit * USER_MULTIPLE, who: `User(${userId})` }
+        ]
+    }
 
-    return results[3]
+    return [ { key: `${prefix}:address:${request.ip}`, limit: addressLimit, who: `IP(${request.ip})` } ]
 }
 
 /**
- * Make the middleware that limits a route to `limit` requests a minute from
- * each IP address. Those over it get a 429.
+ * Make the middleware that limits how many requests a route takes in a minute.
+ * Those over the limit get a 429.
  *
  * @param {Core} core
- * @param {number} limit
+ * @param {number} limit    How many requests each person who's logged in can
+ * make, from one address.
+ * @param {Object} [options]
+ * @param {number} [options.addressLimit]   How many requests everyone at an
+ * address who isn't logged in can make between them. By default it's `limit`,
+ * or MINIMUM_ADDRESS_LIMIT if that's higher.
  *
  * @returns {Function} The Express middleware.
  */
-const rateLimit = function(core, limit) {
+const rateLimit = function(core, limit, { addressLimit = Math.max(limit, MINIMUM_ADDRESS_LIMIT) } = {}) {
+    const limiter = new Limiter(core)
+
     return async function(request, response, next) {
-        const route = request.route.path.replaceAll('/', '-')
-        const method = request.method
-
-        if ( limit === undefined || limit === null || typeof limit !== 'number' ) {
+        // The tests all run from one address, and make more requests than the
+        // limits let any one person.
+        if ( isTest(core, request) ) {
             next()
             return
         }
 
-        if ( route === undefined || route === null || method === undefined || method === null) {
-            next()
-            return
-        }
+        // Stop at the first that's been reached, and give back what was taken
+        // from the others, so that a refused request doesn't count against
+        // any. Otherwise one device that won't stop trying could use up
+        // everything its user has elsewhere.
+        const limits = getLimits(request, limit, addressLimit)
+        const taken = []
+        for (const current of limits) {
+            const entry = await limiter.take(current.key, current.limit, PERIOD)
+            if ( entry !== null ) {
+                taken.push({ key: current.key, entry: entry })
+                continue
+            }
 
+            for (const { key, entry } of taken) {
+                await limiter.giveBack(key, entry)
+            }
 
-        // Skip the rate limiting when we're on dev or staging and the request is
-        // from the integration or end-to-end tests: from their API helpers, or
-        // one of their browsers.
-        if ( ( process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'staging')
-            && ( request.session?.platform === 'test' || isTestBrowser(core, request) )
-        ) {
-            next()
-            return
-        }
-
-        const ipAddress = request.ip
-
-        const requestCount = await countRequest(core, `web-application:rate-limit:${method}:${route}:${ipAddress}`, limit)
-
-        request.logger.debug(`IP(${ipAddress}) has made ${requestCount} requests to ${method} ${route} against ${limit} in the last ${PERIOD / 1000} seconds.`)
-        if ( requestCount > limit ) {
-            request.logger.warn(`IP(${ipAddress}) is being rate limited.`)
+            request.logger.warn(`${current.who} has reached the rate limit of ${current.limit} requests a minute to ${request.method} ${request.route.path}.`)
             response.status(429).json({
                 error: {
                     type: 'too-many-requests',
-                    message: `You are submitting too many requests. Only ${limit} per ${PERIOD / 1000} seconds allowed.`
+                    message: `You are submitting too many requests. Please wait a minute and try again.`
                 }
             })
             return

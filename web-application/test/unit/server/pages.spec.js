@@ -16,6 +16,7 @@ const path = require('path')
 // The backend's index loads modules jest can't (linkpeek is ESM-only), so
 // stand in for it with just what the pages and NewsController use.
 jest.mock('@communities/backend', () => ({
+    Limiter: require('@communities/backend/lib/Limiter'),
     NewsService: require('@communities/backend/services/NewsService'),
     PageMetadataService: require('@communities/backend/services/PageMetadataService'),
     PermissionService: require('@communities/backend/services/PermissionService'),
@@ -33,7 +34,7 @@ const { createErrorsMiddleware } = require('../../../server/errors')
 const PageController = require('../../../server/controllers/PageController')
 const NewsController = require('../../../server/controllers/NewsController')
 
-const FakeRedis = require('./fixtures/FakeRedis')
+const FakeRedis = require('@communities/backend/test/fixtures/FakeRedis')
 
 // Shaped like the production build's index.html: minified, with the markers
 // kept and the static default metadata between them.

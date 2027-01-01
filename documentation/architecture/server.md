@@ -39,8 +39,13 @@ about, check permissions, write, read back, respond.
 - **Errors** are thrown as
   `ControllerError(status, type, logMessage, publicMessage)`. Only the
   public message reaches the client.
-- **Rate limits** are set per route in `router.js`, per IP address, counted
-  in Redis. The address is the one the proxy in front of the server added to
+- **Rate limits** are set per route in `router.js`, in requests a minute, and
+  counted in Redis. They're a safety net against floods: nobody should reach one
+  in normal use, including a room full of people on one network. Someone who's
+  logged in is counted by who they are and their IP address, with five times the
+  limit across all of their addresses. Everyone else at an address shares a limit,
+  of at least 300.
+- **The IP address** is the one the proxy in front of the server added to
   `X-Forwarded-For`, so Express's `trust proxy` setting, in `app.js`, has to
   match how many proxies there are: one, in every environment.
 

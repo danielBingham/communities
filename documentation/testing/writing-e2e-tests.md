@@ -19,8 +19,8 @@ read alike and say plainly what they check. Running them is in
   each user in once, through the API as the client does, and later windows
   reuse that session. A test that logs out asks for its own session,
   `openAs(key, { fresh: true })`, so it doesn't end the shared one.
-- **Rate limits.** The API's rate limits are for each IP address, and every
-  file that's running shares one. So each window carries a cookie that tells
+- **Rate limits.** Some of the API's rate limits are for each IP address, and
+  every file that's running shares one. So each window carries a cookie that tells
   the server it's one of the tests' (`server/testBrowser.js`), whose requests
   don't count, in development and on staging. The limits on wrong passwords
   and wrong Multifactor Authentication codes are for each account, so they

@@ -60,7 +60,9 @@ module.exports = function(core) {
         })
     })
 
-    router.post('/system/log', rateLimit(core, 240), function(request, response, next) {
+    // The client sends about five of these each time it's loaded, logged in or
+    // not.
+    router.post('/system/log', rateLimit(core, 240, { addressLimit: 2400 }), function(request, response, next) {
         systemController.postLog(request, response).catch(function(error) {
             next(error)
         })
